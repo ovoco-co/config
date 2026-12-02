@@ -124,7 +124,8 @@ def services(records: Records, today: str | None = None) -> Sheet:
 
     The owner is whoever a current ResponsibleOwner responsibility for the service names: a person,
     a post, or an organization. The host, the version, and the support end come from the resources
-    that provide the service now.
+    that provide the service now. The services it depends on are those its `dependsOn` names, and
+    those that provide a resource its own resources depend on.
     """
     day = today or date.today().isoformat()
     owners: dict[str, str] = {}
@@ -177,10 +178,17 @@ def services(records: Records, today: str | None = None) -> Sheet:
                 LIST.join(
                     unique(
                         sorted(
-                            names.get(provided_by[n], provided_by[n])
-                            for r in mine
-                            for n in needs.get(r, set())
-                            if n in provided_by and provided_by[n] != key
+                            {
+                                names.get(provided_by[n], provided_by[n])
+                                for r in mine
+                                for n in needs.get(r, set())
+                                if n in provided_by and provided_by[n] != key
+                            }
+                            | {
+                                names.get(fold(s), s)
+                                for s in (bare(records, d) for d in service.get("dependsOn") or [])
+                                if fold(s) != key
+                            }
                         )
                     )
                 ),

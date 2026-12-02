@@ -130,5 +130,53 @@
       "EXD0000055A"
     ],
     "distributionStatus": "Held"
+  },
+  {
+    "Name": "Workflow Control 6.0.0 build 1305 media",
+    "description": "The controlled copy of Workflow Control 6.0.0 build 1305, moved from the version's own place and checksum.",
+    "libraryItemType": "Product Media",
+    "productVersion": "Workflow Control 6.0.0 build 1305",
+    "checksum": "sha256:1f4d9c02a7be5138e6a0c4718d3b62f905ae7c31d84b06925fe3a1c7d0b8e246",
+    "libraryLocation": "dml/pln/8.0.0/process-control-1305.tar.gz"
+  },
+  {
+    "Name": "Data Management 6.0.0 build 1305 media",
+    "description": "The controlled copy of Data Management 6.0.0 build 1305, moved from the version's own place and checksum.",
+    "libraryItemType": "Product Media",
+    "productVersion": "Data Management 6.0.0 build 1305",
+    "checksum": "sha256:83c5be107f2a94d6018e7b35cd4290fa6e17b8d5309c2fa47be015d938c7a061",
+    "libraryLocation": "dml/pln/8.0.0/data-management-1305.tar.gz"
+  },
+  {
+    "Name": "Common Runtime 6.0.0 build 1305 media",
+    "description": "The controlled copy of Common Runtime 6.0.0 build 1305, moved from the version's own place and checksum.",
+    "libraryItemType": "Product Media",
+    "productVersion": "Common Runtime 6.0.0 build 1305",
+    "checksum": "sha256:2b70e9146ac835df0e51728b6c94a3f10de85b27946cf0138ae62d5b7c904f13",
+    "libraryLocation": "dml/pln/8.0.0/sae-1305.tar.gz"
+  },
+  {
+    "Name": "Route Builder 6.0.0 build 1305 media",
+    "description": "The controlled copy of Route Builder 6.0.0 build 1305, moved from the version's own place and checksum.",
+    "libraryItemType": "Product Media",
+    "productVersion": "Route Builder 6.0.0 build 1305",
+    "checksum": "sha256:9e0a63c5741bd28f03ac95e6108b74d2fa3c801579be642d0a7f18c39b5e0d84",
+    "libraryLocation": "dml/pln/8.0.0/mission-route-planning-1305.tar.gz"
+  },
+  {
+    "Name": "Workflow Control 5.0.5 build 1201 media",
+    "description": "The controlled copy of Workflow Control 5.0.5 build 1201, moved from the version's own place and checksum.",
+    "libraryItemType": "Product Media",
+    "productVersion": "Workflow Control 5.0.5 build 1201",
+    "checksum": "sha256:4a17c8de905b3f2617ad0e94c5b8317f062da9e4718c03b5d9f2a640e7c81b53",
+    "libraryLocation": "dml/pln/7.0.5/process-control-1201.tar.gz"
+  },
+  {
+    "Name": "LUM Web Services 5.0.5 build 1204 media",
+    "description": "The controlled copy of LUM Web Services 5.0.5 build 1204, moved from the version's own place and checksum.",
+    "libraryItemType": "Product Media",
+    "productVersion": "LUM Web Services 5.0.5 build 1204",
+    "checksum": "sha256:6d3b0942ae715cf8203e4b6910d7a5c84fe2039b71dc5a86049e3f7b2c108da5",
+    "libraryLocation": "dml/lum/7.0.5/web-services-1204.tar.gz"
   }
 ]

@@ -43,6 +43,12 @@
       "max": -1,
       "description": "The products the service serves (UAF Supports)."
     },
+    "dependsOn": {
+      "type": 1,
+      "referenceType": "Service",
+      "max": -1,
+      "description": "The other services this one needs in order to run. A change to one of them reaches this service, and the services sheet and the impact report follow it."
+    },
     "criticality": {
       "type": 1,
       "referenceType": "Criticality",
@@ -304,7 +310,28 @@
     "softwareKind": {
       "type": 1,
       "referenceType": "Software Kind",
-      "description": "Application, tool or infrastructure: exactly one."
+      "description": "What the software does for the team: its role, such as an application, a tool, infrastructure, a database, or a guard."
+    },
+    "breakdownLevel": {
+      "type": 1,
+      "referenceType": "Breakdown Level",
+      "description": "Where the software sits in the product's breakdown: CSCI, a part the program manages as a configuration item of its own; CSC, a component; or Software Unit."
+    },
+    "packaging": {
+      "type": 1,
+      "referenceType": "Software Packaging",
+      "description": "How the software is packaged to run, such as a container image."
+    },
+    "classification": {
+      "type": 1,
+      "referenceType": "Security Level",
+      "description": "The classification of the item, as the Security Level lookup states. A version is at least as high as each of its components and documents."
+    },
+    "releaseMarkings": {
+      "type": 1,
+      "referenceType": "Release Marking",
+      "max": -1,
+      "description": "The release markings the item carries, such as a distribution statement or NOFORN."
     },
     "vendor": {
       "type": 1,
@@ -323,7 +350,7 @@
     "readiness": {
       "type": 1,
       "referenceType": "Readiness Kind",
-      "description": "Whether the configuration item is in service, superseded, or retired."
+      "description": "Whether the software is in service, deployed, out of service, or no longer used, as the Readiness Kind lookup states. This is its operational state; `retiredDate` gives the day it left service, and the check names a record where the two disagree."
     },
     "repository": {
       "type": 0,
@@ -605,18 +632,21 @@
       "identity": 2,
       "description": "The number the build system gave this build."
     },
-    "checksum": {
-      "type": 0,
-      "description": "The digest of the built artifact, prefixed by the algorithm, which proves the artifact in the library is the one built."
-    },
-    "dmlPath": {
-      "type": 0,
-      "description": "The path of the built artifact in the definitive media library."
-    },
     "origin": {
       "type": 1,
       "referenceType": "Component Origin",
       "description": "Where the instance came from: built by the team, supplied by another contractor, or commercial, as the Component Origin lookup states."
+    },
+    "classification": {
+      "type": 1,
+      "referenceType": "Security Level",
+      "description": "The classification of the item, as the Security Level lookup states. A version is at least as high as each of its components and documents."
+    },
+    "releaseMarkings": {
+      "type": 1,
+      "referenceType": "Release Marking",
+      "max": -1,
+      "description": "The release markings the item carries, such as a distribution statement or NOFORN."
     },
     "supplier": {
       "type": 1,
@@ -2453,6 +2483,17 @@
       "type": 0,
       "defaultTypeId": 2,
       "description": "Whether an item at this status is out of use. Taken from iTop 3.3, where obsolescence marks a record out of use while leaving it readable."
+    },
+    "next": {
+      "type": 1,
+      "referenceType": "Readiness Kind",
+      "max": -1,
+      "description": "The values a record may move to from this one. A State Change to another value is a finding."
+    },
+    "terminal": {
+      "type": 0,
+      "defaultTypeId": 2,
+      "description": "Whether the value is a last one, which a record does not move out of."
     }
   },
   "Role Kind": {
@@ -2482,13 +2523,19 @@
       "description": "What the value means."
     }
   },
-  "Relationship Kind": {
+  "Breakdown Level": {
     "description": {
       "type": 0,
       "description": "What the value means."
     }
   },
-  "Document State": {
+  "Software Packaging": {
+    "description": {
+      "type": 0,
+      "description": "What the value means."
+    }
+  },
+  "Relationship Kind": {
     "description": {
       "type": 0,
       "description": "What the value means."
@@ -2549,7 +2596,7 @@
     "sequence": {
       "type": 0,
       "defaultTypeId": 1,
-      "description": "The order of the level from lowest to highest, so a delivery across levels can be told from one within a level."
+      "description": "The order of the level from lowest to highest, so a delivery across levels can be told from one within a level, and a version's classification can be checked against its parts'."
     }
   },
   "Service Family": {
@@ -2997,6 +3044,12 @@
       "referenceType": "Board Decision",
       "description": "The board decision that authorized the deployment."
     },
+    "authorizingDocuments": {
+      "type": 1,
+      "referenceType": "Information",
+      "max": -1,
+      "description": "The documents that authorize the change to the site's installed configuration, such as an installation notice, a field change order, or a Class II engineering change proposal."
+    },
     "replacedBy": {
       "type": 1,
       "referenceType": "Capability Configuration",
@@ -3006,36 +3059,6 @@
       "type": 1,
       "referenceType": "Partner Configuration",
       "description": "The FMS partner configuration the instance installs, for an install at an FMS site."
-    }
-  },
-  "Baseline Member": {
-    "description": {
-      "type": 0,
-      "description": "What the version of configuration is."
-    },
-    "baseline": {
-      "type": 1,
-      "referenceType": "Baseline",
-      "description": "The baseline the member belongs to."
-    },
-    "memberType": {
-      "type": 0,
-      "description": "Which kind of record the member is: a requirement version, a component instance, or a document."
-    },
-    "requirementVersion": {
-      "type": 1,
-      "referenceType": "Requirement Version",
-      "description": "The requirement version that is the member, when it is one."
-    },
-    "componentInstance": {
-      "type": 1,
-      "referenceType": "Version",
-      "description": "The build that is the member, when it is one."
-    },
-    "document": {
-      "type": 1,
-      "referenceType": "Information",
-      "description": "The document that is the member, when it is one."
     }
   },
   "Information": {
@@ -3097,10 +3120,6 @@
       "type": 0,
       "description": "Its filename."
     },
-    "dmlPath": {
-      "type": 0,
-      "description": "Where the controlled copy is."
-    },
     "classification": {
       "type": 1,
       "referenceType": "Security Level",
@@ -3157,12 +3176,6 @@
       "type": 0,
       "defaultTypeId": 1,
       "description": "The order of the level from entry upward, as a number."
-    }
-  },
-  "Store Kind": {
-    "description": {
-      "type": 0,
-      "description": "What sort of store the kind names and what its reference means."
     }
   },
   "Baseline": {
@@ -3223,6 +3236,12 @@
       "max": -1,
       "description": "The documents in the baseline."
     },
+    "requirementVersions": {
+      "type": 1,
+      "referenceType": "Requirement Version",
+      "max": -1,
+      "description": "The requirement versions the baseline holds. A baseline's members are its own lists alone: its components, component instances, documents, and requirement versions."
+    },
     "milestone": {
       "type": 1,
       "referenceType": "Baseline Milestone",
@@ -3248,18 +3267,51 @@
     "description": {
       "type": 0,
       "description": "What the status means for the product."
+    },
+    "next": {
+      "type": 1,
+      "referenceType": "Product Status",
+      "max": -1,
+      "description": "The values a record may move to from this one. A State Change to another value is a finding."
+    },
+    "terminal": {
+      "type": 0,
+      "defaultTypeId": 2,
+      "description": "Whether the value is a last one, which a record does not move out of."
     }
   },
   "Version Status": {
     "description": {
       "type": 0,
       "description": "What the status means for the version."
+    },
+    "next": {
+      "type": 1,
+      "referenceType": "Version Status",
+      "max": -1,
+      "description": "The values a record may move to from this one. A State Change to another value is a finding."
+    },
+    "terminal": {
+      "type": 0,
+      "defaultTypeId": 2,
+      "description": "Whether the value is a last one, which a record does not move out of."
     }
   },
   "Deployment Status": {
     "description": {
       "type": 0,
       "description": "What the status means for the deployment."
+    },
+    "next": {
+      "type": 1,
+      "referenceType": "Deployment Status",
+      "max": -1,
+      "description": "The values a record may move to from this one. A State Change to another value is a finding."
+    },
+    "terminal": {
+      "type": 0,
+      "defaultTypeId": 2,
+      "description": "Whether the value is a last one, which a record does not move out of."
     }
   },
   "Environment Type": {
@@ -3272,6 +3324,17 @@
     "description": {
       "type": 0,
       "description": "What the state means and who controls the document in it."
+    },
+    "next": {
+      "type": 1,
+      "referenceType": "Document Status",
+      "max": -1,
+      "description": "The values a record may move to from this one. A State Change to another value is a finding."
+    },
+    "terminal": {
+      "type": 0,
+      "defaultTypeId": 2,
+      "description": "Whether the value is a last one, which a record does not move out of."
     }
   },
   "Priority": {
@@ -3290,6 +3353,17 @@
     "description": {
       "type": 0,
       "description": "What the status means for the baseline's contents and whether they can move."
+    },
+    "next": {
+      "type": 1,
+      "referenceType": "Baseline Status",
+      "max": -1,
+      "description": "The values a record may move to from this one. A State Change to another value is a finding."
+    },
+    "terminal": {
+      "type": 0,
+      "defaultTypeId": 2,
+      "description": "Whether the value is a last one, which a record does not move out of."
     }
   },
   "Component Origin": {
@@ -3421,17 +3495,6 @@
     "description": {
       "type": 0,
       "description": "The full name of the review."
-    }
-  },
-  "Delivery Method": {
-    "description": {
-      "type": 0,
-      "description": "How a delivery by this method travels."
-    },
-    "overANetwork": {
-      "type": 0,
-      "defaultTypeId": 2,
-      "description": "Whether the delivery travels over a network rather than on physical media."
     }
   },
   "Control Change": {
@@ -3759,17 +3822,6 @@
       "referenceType": "Security Control",
       "max": -1,
       "description": "The controls the waiver covers."
-    }
-  },
-  "Scan Finding Category": {
-    "description": {
-      "type": 0,
-      "description": "What a finding in this category means."
-    },
-    "blocksClearance": {
-      "type": 0,
-      "defaultTypeId": 2,
-      "description": "Whether an open finding in this category stops a release from being cleared."
     }
   },
   "Refresh Run": {
@@ -4722,12 +4774,6 @@
       "referenceType": "Requirement Version",
       "description": "The earlier version this one replaced."
     },
-    "baselines": {
-      "type": 1,
-      "referenceType": "Baseline",
-      "max": -1,
-      "description": "The baselines that hold this version."
-    },
     "safetyRelevanceRationale": {
       "type": 0,
       "description": "Why the safety relevance was judged as it was."
@@ -4878,7 +4924,18 @@
     },
     "libraryLocation": {
       "type": 0,
-      "description": "Where the artifact is kept in the library."
+      "description": "Where the artifact is kept in the library. It is the one place a controlled copy's location is kept: a Version or an Information names no place of its own."
+    },
+    "classification": {
+      "type": 1,
+      "referenceType": "Security Level",
+      "description": "The classification of the item, as the Security Level lookup states. A version is at least as high as each of its components and documents."
+    },
+    "releaseMarkings": {
+      "type": 1,
+      "referenceType": "Release Marking",
+      "max": -1,
+      "description": "The release markings the item carries, such as a distribution statement or NOFORN."
     },
     "producedBy": {
       "type": 1,
@@ -5043,6 +5100,17 @@
     "description": {
       "type": 0,
       "description": "What the state means for the version."
+    },
+    "next": {
+      "type": 1,
+      "referenceType": "Requirement Status",
+      "max": -1,
+      "description": "The values a record may move to from this one. A State Change to another value is a finding."
+    },
+    "terminal": {
+      "type": 0,
+      "defaultTypeId": 2,
+      "description": "Whether the value is a last one, which a record does not move out of."
     }
   },
   "Verification Method": {
@@ -5072,31 +5140,23 @@
     "description": {
       "type": 0,
       "description": "What the status means for whether the item may leave the library."
+    },
+    "next": {
+      "type": 1,
+      "referenceType": "Distribution Status",
+      "max": -1,
+      "description": "The values a record may move to from this one. A State Change to another value is a finding."
+    },
+    "terminal": {
+      "type": 0,
+      "defaultTypeId": 2,
+      "description": "Whether the value is a last one, which a record does not move out of."
     }
   },
   "Review Status": {
     "description": {
       "type": 0,
       "description": "What the state means for the review."
-    }
-  },
-  "ERB Status": {
-    "description": {
-      "type": 0,
-      "description": "What the status applies to and whether it counts as open."
-    },
-    "openOrClosed": {
-      "type": 0,
-      "description": "Whether an item in this status counts as open or closed."
-    },
-    "appliesTo": {
-      "type": 0,
-      "description": "Whether the status applies to software, documentation, or both."
-    },
-    "discretionary": {
-      "type": 0,
-      "defaultTypeId": 2,
-      "description": "Whether the board may choose to apply the status rather than the process requiring it."
     }
   },
   "Peer Review Type": {
@@ -5117,12 +5177,6 @@
       "description": "The lifecycle phase the review belongs to, by its abbreviation."
     }
   },
-  "Peer Review Role": {
-    "description": {
-      "type": 0,
-      "description": "What a person in this role does at the review."
-    }
-  },
   "Defect Category": {
     "description": {
       "type": 0,
@@ -5141,23 +5195,6 @@
     "code": {
       "type": 0,
       "description": "The two letter code the defect and issue report form uses."
-    }
-  },
-  "Problem Cause": {
-    "description": {
-      "type": 0,
-      "description": "What went wrong to cause the problem."
-    },
-    "preventable": {
-      "type": 0,
-      "defaultTypeId": 2,
-      "description": "Whether the plan counts the cause as preventable."
-    }
-  },
-  "Lifecycle Phase": {
-    "description": {
-      "type": 0,
-      "description": "What work the phase covers."
     }
   },
   "Baseline Manifest Row": {
@@ -6731,18 +6768,6 @@
       "description": "Why the component moved."
     }
   },
-  "Commit Source": {
-    "description": {
-      "type": 0,
-      "description": "Where a commit with this source was read from."
-    }
-  },
-  "Report Scope": {
-    "description": {
-      "type": 0,
-      "description": "What a report with this scope is about."
-    }
-  },
   "Controlled Branch": {
     "description": {
       "type": 0,
@@ -6937,169 +6962,6 @@
       "description": "What the option does to partner code in a build."
     }
   },
-  "Classification Domain": {
-    "description": {
-      "type": 0,
-      "description": "What the domain is and who operates in it."
-    },
-    "shortName": {
-      "type": 0,
-      "description": "The short form a reader meets in a table or a filename, such as high or low."
-    },
-    "operatedBy": {
-      "type": 1,
-      "referenceType": "Actual Organization",
-      "description": "The organization that operates the domain, where it is not the team."
-    },
-    "guideParagraph": {
-      "type": 0,
-      "description": "The security classification guide paragraph the domain was read from, so a reader checks the source rather than the record."
-    },
-    "crossingRequired": {
-      "type": 0,
-      "defaultTypeId": 2,
-      "description": "Whether material moving out of this domain needs an approved crossing."
-    },
-    "retiredDate": {
-      "type": 0,
-      "defaultTypeId": 4,
-      "description": "The date the domain stopped being one the team works with, when it has."
-    }
-  },
-  "CR Type": {
-    "description": {
-      "type": 0,
-      "description": "The customer's kind of change as the tracker records it."
-    },
-    "category": {
-      "type": 0,
-      "description": "ER for an enhancement request or a new requirement, DR for a discrepancy report: the category a customer change request of this CR Type takes."
-    }
-  },
-  "Feature State": {
-    "description": {
-      "type": 0,
-      "description": "What standing in this state means."
-    },
-    "sequence": {
-      "type": 0,
-      "defaultTypeId": 1,
-      "description": "The order the states read in through a change's life."
-    },
-    "frontCategory": {
-      "type": 0,
-      "description": "Which of the front's four categories this state stands in: Proposed, InProgress, Resolved, or Completed. The sequence states the order a change reads in and the front asks for a category as well, so the two are stated together rather than one being worked out from the other. Only one state stands under Completed, which the front enforces by removing whatever was there."
-    },
-    "frontColor": {
-      "type": 0,
-      "description": "The color the front shows this state in, as six hexadecimal digits. The shades are the ones Azure DevOps gives the states it creates for itself, so a board reads in the shades the portal uses everywhere else."
-    },
-    "decisionGroup": {
-      "type": 0,
-      "description": "The Azure DevOps security group whose members may move a change into this state. Empty means anyone who can edit the record may. The front allows one group per state, so where several boards decide, the boards' own groups are members of this one."
-    }
-  },
-  "Bug State": {
-    "description": {
-      "type": 0,
-      "description": "What standing in this state means."
-    },
-    "sequence": {
-      "type": 0,
-      "defaultTypeId": 1,
-      "description": "The order the states read in through a change's life."
-    },
-    "frontCategory": {
-      "type": 0,
-      "description": "Which of the front's four categories this state stands in: Proposed, InProgress, Resolved, or Completed. The sequence states the order a change reads in and the front asks for a category as well, so the two are stated together rather than one being worked out from the other. Only one state stands under Completed, which the front enforces by removing whatever was there."
-    },
-    "frontColor": {
-      "type": 0,
-      "description": "The color the front shows this state in, as six hexadecimal digits. The shades are the ones Azure DevOps gives the states it creates for itself, so a board reads in the shades the portal uses everywhere else."
-    },
-    "decisionGroup": {
-      "type": 0,
-      "description": "The Azure DevOps security group whose members may move a change into this state. Empty means anyone who can edit the record may. The front allows one group per state, so where several boards decide, the boards' own groups are members of this one."
-    }
-  },
-  "Feature Field": {
-    "description": {
-      "type": 0,
-      "description": "What the field records."
-    },
-    "valueKind": {
-      "type": 0,
-      "description": "The kind of value the field takes on the front: `string` for a line of text, `html` for a body of it, `dateTime` for a date, `integer` for a whole number, `double` for a decimal number, and `boolean` for true or false. A field's kind is settled when it is created and cannot be changed afterwards."
-    },
-    "listFrom": {
-      "type": 0,
-      "description": "The records behind the field's allowed value list, as a path under the build, where it offers one. A field offering a list is created naming that list, because a field created plain keeps none afterwards."
-    },
-    "sequence": {
-      "type": 0,
-      "defaultTypeId": 1,
-      "description": "The order the fields are written in."
-    },
-    "requiredWhen": {
-      "type": 0,
-      "description": "A field and the values that make this field required, as JSON `{\"field\": \"CR Type\", \"values\": [\"DR Preventative\"]}`. Written onto the front as a rule with a `$When` condition and `makeRequired`. Empty means the field is required by no value of another field."
-    },
-    "requiredLeavingFirstState": {
-      "type": 0,
-      "defaultTypeId": 2,
-      "description": "Whether the field is required once the record leaves its first state, so at Approved, the second. Written onto the front as a rule on the state."
-    }
-  },
-  "Bug Field": {
-    "description": {
-      "type": 0,
-      "description": "What the field records."
-    },
-    "valueKind": {
-      "type": 0,
-      "description": "The kind of value the field takes on the front: `string` for a line of text, `html` for a body of it, `dateTime` for a date, `integer` for a whole number, `double` for a decimal number, and `boolean` for true or false. A field's kind is settled when it is created and cannot be changed afterwards."
-    },
-    "listFrom": {
-      "type": 0,
-      "description": "The records behind the field's allowed value list, as a path under the build, where it offers one. A field offering a list is created naming that list, because a field created plain keeps none afterwards."
-    },
-    "sequence": {
-      "type": 0,
-      "defaultTypeId": 1,
-      "description": "The order the fields are written in."
-    },
-    "requiredWhen": {
-      "type": 0,
-      "description": "A field and the values that make this field required, as JSON `{\"field\": \"CR Type\", \"values\": [\"DR Preventative\"]}`. Written onto the front as a rule with a `$When` condition and `makeRequired`. Empty means the field is required by no value of another field."
-    },
-    "requiredLeavingFirstState": {
-      "type": 0,
-      "defaultTypeId": 2,
-      "description": "Whether the field is required once the record leaves its first state, so at Approved, the second. Written onto the front as a rule on the state."
-    }
-  },
-  "Relation": {
-    "description": {
-      "type": 0,
-      "description": "What the dependency means, in the words a person approving a change would use."
-    },
-    "subjectType": {
-      "type": 0,
-      "description": "The type the attribute is declared on, such as Database."
-    },
-    "attribute": {
-      "type": 0,
-      "description": "The reference attribute stating the dependency, such as server."
-    },
-    "targetType": {
-      "type": 0,
-      "description": "The type the attribute points at, which the impact walk arrives at."
-    },
-    "direction": {
-      "type": 0,
-      "description": "Which way the attribute is read. \"depends on\" means the subject needs the target, so a change against the target reaches the subject. \"supports\" means the reverse, where the attribute points from the thing relied on to the thing relying."
-    }
-  },
   "DevOps Project": {
     "description": {
       "type": 0,
@@ -7243,6 +7105,19 @@
     "changes": {
       "type": 0,
       "description": "Each field the edit changed, with its value before and after, as JSON."
+    },
+    "reason": {
+      "type": 0,
+      "description": "Why the record was changed, in the words of the person who asked for it."
+    },
+    "approvedBy": {
+      "type": 1,
+      "referenceType": "Board Decision",
+      "description": "The board decision that approved the change, where a board approved it."
+    },
+    "workItem": {
+      "type": 0,
+      "description": "The number of the server's work item the change came from."
     },
     "keptAt": {
       "type": 0,
@@ -7652,6 +7527,51 @@
     "description": {
       "type": 0,
       "description": "What the value means."
+    }
+  },
+  "State Change": {
+    "description": {
+      "type": 0,
+      "description": "What the change was for."
+    },
+    "recordType": {
+      "type": 0,
+      "description": "The record type of the record that moved, such as Baseline."
+    },
+    "record": {
+      "type": 0,
+      "description": "The Name of the record that moved."
+    },
+    "attribute": {
+      "type": 0,
+      "description": "The attribute that holds the state, such as status."
+    },
+    "fromState": {
+      "type": 0,
+      "description": "The state the record was in before."
+    },
+    "toState": {
+      "type": 0,
+      "description": "The state the record moved to."
+    },
+    "changedDate": {
+      "type": 0,
+      "defaultTypeId": 4,
+      "description": "The date the record moved."
+    },
+    "changedBy": {
+      "type": 1,
+      "referenceType": "Actual Person",
+      "description": "The person who moved it."
+    },
+    "reason": {
+      "type": 0,
+      "description": "Why the record moved."
+    },
+    "approvedBy": {
+      "type": 1,
+      "referenceType": "Board Decision",
+      "description": "The board decision that approved the move, where a board approved it."
     }
   }
 }

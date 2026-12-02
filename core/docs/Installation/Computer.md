@@ -194,12 +194,13 @@ PowerShell lists the folders. In Bash, the next prompt appears when `mkdir` ends
 
 Do this on Alpha.
 
-Clone cm-kit, which has the CMDB module in its `cmdb` folder, and the additions to ATC into the folders of the layout. Give a clone kept in another folder a line in cm-kit's `manual` section, so each page after this one names the folder you cloned into. See [Filled Manuals](Filled-Manuals.md). Skip the line of a kit you cloned already. Bravo installs the kits from wheel folders instead of clones.
+Clone cm-kit, which has the CMDB module in its `cmdb` folder, ATC from ATC's GitLab, and the additions to ATC into the folders of the layout. Give a clone kept in another folder a line in cm-kit's `manual` section, so each page after this one names the folder you cloned into. See [Filled Manuals](Filled-Manuals.md). Skip the line of a kit you cloned already. Bravo installs the kits from wheel folders instead of clones.
 
 PowerShell:
 
 ```powershell
 git clone <cm-kit-address> <kit-repository>
+git clone <atc-address> <atc-source>
 git clone <additions-address> <additions-clone>
 ```
 
@@ -207,6 +208,7 @@ Git Bash:
 
 ```bash
 git clone <cm-kit-address> <kit-repository>
+git clone <atc-address> <atc-source>
 git clone <additions-address> <additions-clone>
 ```
 

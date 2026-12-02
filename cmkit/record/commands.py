@@ -8,28 +8,6 @@ NAME = "record"
 HELP = "the record store and its loaders"
 CM_KIT = f"=={__version__}"
 LAYER = 1
-COMMANDS = [
-    ("record start", "write the settings file from its values and create the store"),
-    ("record create", "create the record store in the workspace folder"),
-    ("record status", "count the rows of each record type"),
-    ("record join <project-workspace> [--dry-run]", "copy a project workspace's records in"),
-    ("record types", "list the record types and their fields"),
-    ("record find <file-or-sha256>", "name the records a file or its checksum is"),
-    ("record fields <work-item-type>", "list a work item type's fields on the server"),
-    ("record model", "write the kit's modules and record types for a modeling tool"),
-    ("record manual <docs>", "write the manual with your values beside each command"),
-    ("record export", "write the records as CSV files for the warehouse"),
-    ("record load work-items", "load the work items from the work tracking server"),
-    (
-        "record load code",
-        "load the commits and pull requests of each repository's integration branch",
-    ),
-    ("record load tags", "load each repository's tags and the commits each tag reaches"),
-    (
-        "record load files",
-        "load the files each commit on the code section's integration branch changed",
-    ),
-]
 
 
 def add_verbs(verbs: Any) -> dict[str, str]:
@@ -66,12 +44,14 @@ def add_verbs(verbs: Any) -> dict[str, str]:
     joining.add_argument("--dry-run", action="store_true", help="name the counts, write nothing")
     kinds = verbs.add_parser("types", help="list the record types and their fields")
     kinds.add_argument("--markdown", action="store_true", help="print the records reference page")
-    looked = verbs.add_parser("find", help="name the records a file or a checksum is")
+    looked = verbs.add_parser("find", help="name the records a file or its checksum is")
     looked.add_argument("value", metavar="<file-or-sha256>", help="a file, or its SHA-256")
     named = verbs.add_parser("fields", help="list a work item type's fields on the server")
     named.add_argument("type", metavar="<work-item-type>", help="the type, such as Feature")
-    verbs.add_parser("model", help="write the model files for a modeling tool")
-    filled = verbs.add_parser("manual", help="write the manual with your values")
+    verbs.add_parser("model", help="write the kit's modules and record types for a modeling tool")
+    filled = verbs.add_parser(
+        "manual", help="write the manual with your values beside each command"
+    )
     filled.add_argument("docs", metavar="<docs-folder>", help="the kit's docs folder")
     filled.add_argument(
         "--with",

@@ -26,7 +26,7 @@ cm platform read media-log <workbook> --out <folder>
 
 The kit shows how many records it read, then each question, then the line `Wrote <n> decision files and <n> questions to <folder>`.
 
-The kit reads each sheet whose heading row has `Assigned Media Number`, and finds each column by its heading's first words. Each row with a media number is a Transfer Media record, named by the number and the date it came under control. A disc gets the media type `Optical Disc`, and a drive gets `Removable Drive`. Media marked destroyed gets the disposition `Destroyed`, with the date it went to security. A master copy, or a copy kept in house, gets `Retained`. The record's description keeps what the log says of the media in its own words, its final disposition among them.
+The kit reads each sheet whose heading row has `Assigned Media Number`, and finds each column by its heading's first words. Each row with a media number is a Transfer Media record, named by the number and the date it came under control, or by the number alone where the row gives no date. A disc gets the media type `Optical Disc`, and a drive gets `Removable Drive`. Media marked destroyed gets the disposition `Destroyed`, with the date it went to security. A master copy, a copy kept in house, or media kept in a room or a building gets `Retained`. The record's description keeps what the log says of the media in its own words, its final disposition among them.
 
 ## Decision Entry
 

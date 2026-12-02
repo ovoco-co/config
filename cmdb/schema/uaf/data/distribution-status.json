@@ -1,18 +1,31 @@
 [
   {
     "Name": "Held",
-    "description": "In the library, not released for distribution"
+    "description": "In the library, not released for distribution",
+    "next": [
+      "Releasable",
+      "Withdrawn"
+    ]
   },
   {
     "Name": "Releasable",
-    "description": "Cleared for distribution"
+    "description": "Cleared for distribution",
+    "next": [
+      "Distributed",
+      "Held",
+      "Withdrawn"
+    ]
   },
   {
     "Name": "Distributed",
-    "description": "Sent to at least one recipient"
+    "description": "Sent to at least one recipient",
+    "next": [
+      "Withdrawn"
+    ]
   },
   {
     "Name": "Withdrawn",
-    "description": "Recalled, no longer distributable"
+    "description": "Recalled, no longer distributable",
+    "terminal": true
   }
 ]

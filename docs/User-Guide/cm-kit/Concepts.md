@@ -717,7 +717,7 @@ Each revision of a document moves the revision before it from `current` to `arch
 
 ### Records Of The DML
 
-The CMDB module keeps the records that say what each folder has. A Version record's `dmlPath` names the folder of a release. A Library Item record names an artifact accepted into the library, with its place and its checksum. It keeps the result of each intake check, and the person who accepted the item. Its distribution status reads `Held` until the item passes its last check, then `Releasable`, then `Distributed` once a copy has gone, or `Withdrawn`. An Information record's `dmlPath` names the place of a document revision.
+The CMDB module keeps the records that say what each folder has. A Library Item record names an artifact accepted into the library, with its place and its checksum, and the version or the document it is a copy of. A release's folder is its `Product Suite` item's place. It keeps the result of each intake check, and the person who accepted the item. Its distribution status reads `Held` until the item passes its last check, then `Releasable`, then `Distributed` once a copy has gone, or `Withdrawn`. A document revision's place is its `Document` item's.
 
 A Baseline record names the versions and the documents that make up a baseline, and those files are already in the DML. So the DML keeps a baseline's files in the folders of its releases and documents, and the record names them there. A product baseline's evidence goes in its release's `reports` folder, and the reports of the reviews and audits that approve a baseline go in the document library under `configuration`.
 

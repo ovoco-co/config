@@ -8,13 +8,6 @@ NAME = "excerpt"
 HELP = "the components a change touched"
 CM_KIT = f"=={__version__}"
 LAYER = 4
-COMMANDS = [
-    ("excerpt map <sheet>", "load the file to component map"),
-    ("excerpt interfaces <sheet>", "load the interfaces with the component on each side"),
-    ("excerpt components <id>", "list the components and interfaces a change touched"),
-    ("excerpt mark <id> <component>", "mark a component or an interface as not affected"),
-    ("excerpt check <tag>", "check each change of a release for its component list"),
-]
 
 
 def add_verbs(verbs: Any) -> dict[str, str]:
@@ -28,7 +21,9 @@ def add_verbs(verbs: Any) -> dict[str, str]:
         mapped.add_argument(
             "--dry-run", action="store_true", help="print the report, write nothing"
         )
-    listed_parts = verbs.add_parser("components", help="list a change's components")
+    listed_parts = verbs.add_parser(
+        "components", help="list the components and interfaces a change touched"
+    )
     listed_parts.add_argument("id", type=int, help="the change's work item id")
     marked = verbs.add_parser("mark", help="mark a component or an interface as not affected")
     marked.add_argument("id", type=int, help="the change's work item id")
@@ -36,7 +31,9 @@ def add_verbs(verbs: Any) -> dict[str, str]:
     marked.add_argument("--reason", help="why the change does not affect it")
     marked.add_argument("--by", help="who marks it")
     marked.add_argument("--clear", action="store_true", help="remove the mark")
-    checked = verbs.add_parser("check", help="check a release's changes")
+    checked = verbs.add_parser(
+        "check", help="check each change of a release for its component list"
+    )
     checked.add_argument("tag", help="the release's tag")
     checked.add_argument("--since", help="the base release's tag")
     return {

@@ -25,6 +25,9 @@ class RecordType:
     key: tuple[str, ...]
     fields: tuple[Field, ...]
     exported: bool = True
+    # fact: read from a system or made by the kit's own runs; decision: a record a person makes;
+    # copy: a copy of a record the CMDB keeps; bookkeeping: the kit's own, or worked out from rows
+    kind: str = "fact"
 
     @property
     def module(self) -> str:
@@ -33,24 +36,24 @@ class RecordType:
 
 
 OWNERS = {
-    "work-items": "Record",
-    "code": "Record",
-    "every": "Record",
-    "items": "Record",
-    "tags": "Record",
-    "files": "Record",
-    "objectives": "Record",
-    "people": "Record",
-    "intake": "Intake",
-    "pipeline": "Pipeline",
-    "collect": "Pipeline",
-    "release": "Release",
-    "install": "Install",
-    "document": "Document",
-    "transfer": "Transfer",
-    "excerpt": "Excerpt",
-    "service": "Service",
-    "governance": "Governance",
+    "work-items": "record",
+    "code": "record",
+    "every": "record",
+    "items": "record",
+    "tags": "record",
+    "files": "record",
+    "objectives": "record",
+    "people": "record",
+    "intake": "intake",
+    "pipeline": "pipeline",
+    "collect": "pipeline",
+    "release": "release",
+    "install": "install",
+    "document": "document",
+    "transfer": "transfer",
+    "excerpt": "excerpt",
+    "service": "service",
+    "governance": "governance",
 }
 
 
@@ -394,6 +397,7 @@ RECORD_TYPES: tuple[RecordType, ...] = (
     ),
     RecordType(
         name="site_expected",
+        kind="copy",
         description="What one site system should run. It names the release and the updates.",
         loader="install",
         key=("site_key", "system_key"),
@@ -435,6 +439,7 @@ RECORD_TYPES: tuple[RecordType, ...] = (
     ),
     RecordType(
         name="document_revision",
+        kind="copy",
         description="One approved revision of a controlled document, with a checksum of its file.",
         loader="document",
         key=("document_key", "revision"),
@@ -515,6 +520,7 @@ RECORD_TYPES: tuple[RecordType, ...] = (
     ),
     RecordType(
         name="contract_deliverable",
+        kind="copy",
         description=(
             "One item of the contract data requirements list, from the CMDB module's exchange."
         ),
@@ -543,6 +549,7 @@ RECORD_TYPES: tuple[RecordType, ...] = (
     ),
     RecordType(
         name="transfer",
+        kind="decision",
         description="One transfer of a batch of items between networks, from request to arrival.",
         loader="transfer",
         key=("reference",),
@@ -568,6 +575,7 @@ RECORD_TYPES: tuple[RecordType, ...] = (
     ),
     RecordType(
         name="transfer_item",
+        kind="decision",
         description="One item of a transfer, with its hash before and after it crossed.",
         loader="transfer",
         key=("reference", "path"),
@@ -642,6 +650,7 @@ RECORD_TYPES: tuple[RecordType, ...] = (
     ),
     RecordType(
         name="interface",
+        kind="copy",
         description="One interface of the product, with the component on each side.",
         loader="excerpt",
         key=("name",),
@@ -653,6 +662,7 @@ RECORD_TYPES: tuple[RecordType, ...] = (
     ),
     RecordType(
         name="excerpt_mark",
+        kind="decision",
         description="One component marked as not affected by a change, with the reason.",
         loader="excerpt",
         key=("change_id", "component"),
@@ -693,6 +703,7 @@ RECORD_TYPES: tuple[RecordType, ...] = (
     ),
     RecordType(
         name="service",
+        kind="copy",
         description="One shared service, with its owner, its support end, and what it depends on.",
         loader="service",
         key=("service_key",),
@@ -710,6 +721,7 @@ RECORD_TYPES: tuple[RecordType, ...] = (
     ),
     RecordType(
         name="finding",
+        kind="decision",
         description="What a person decided about one commit a release audit flags.",
         loader="governance",
         key=("tag", "commit_id"),
@@ -731,6 +743,7 @@ RECORD_TYPES: tuple[RecordType, ...] = (
     ),
     RecordType(
         name="receipt",
+        kind="decision",
         description="One receipt of software from another organization into the library.",
         loader="transfer",
         key=("reference",),
@@ -749,6 +762,7 @@ RECORD_TYPES: tuple[RecordType, ...] = (
     ),
     RecordType(
         name="receipt_item",
+        kind="decision",
         description="One file of a receipt, with its hash when it was received.",
         loader="transfer",
         key=("reference", "path"),
@@ -793,6 +807,7 @@ RECORD_TYPES: tuple[RecordType, ...] = (
     ),
     RecordType(
         name="release_decision",
+        kind="decision",
         description="One decision a named person made about a release.",
         loader="release",
         key=("tag", "kind"),
@@ -860,6 +875,7 @@ RECORD_TYPES: tuple[RecordType, ...] = (
     ),
     RecordType(
         name="control_change",
+        kind="decision",
         description="The day from which the rule governs a branch, and who decided it.",
         loader="governance",
         key=(
@@ -884,6 +900,7 @@ RECORD_TYPES: tuple[RecordType, ...] = (
     ),
     RecordType(
         name="control_commit",
+        kind="decision",
         description=(
             "The commit from which the rule governs the branch, and who decided it: a converted"
             " branch's, or the commit of a release audited before the kit. The commits it reaches"
@@ -923,6 +940,7 @@ RECORD_TYPES: tuple[RecordType, ...] = (
     ),
     RecordType(
         name="converted_commit",
+        kind="bookkeeping",
         description=(
             "A commit the branch's control commit reaches, from the server's history of that"
             " commit. It reads converted in the branch list."
@@ -941,6 +959,7 @@ RECORD_TYPES: tuple[RecordType, ...] = (
     ),
     RecordType(
         name="commit_acceptance",
+        kind="decision",
         description=(
             "A flagged commit on the integration branch that an acceptance covers, or that"
             " cm-kit 0.1.0 accepted on its own."
@@ -981,6 +1000,7 @@ RECORD_TYPES: tuple[RecordType, ...] = (
     ),
     RecordType(
         name="closed_release",
+        kind="decision",
         description=(
             "A release of the integration branch whose audit is decided, closed as the team's"
             " internal baseline, so the gate judges only the commits after it."
@@ -1010,6 +1030,7 @@ RECORD_TYPES: tuple[RecordType, ...] = (
     ),
     RecordType(
         name="closed_commit",
+        kind="bookkeeping",
         description=(
             "A commit the newest closed release's commit reaches, from the server's history of"
             " that commit. Where its own status does not pass, it reads closed in the branch list."
@@ -1028,6 +1049,7 @@ RECORD_TYPES: tuple[RecordType, ...] = (
     ),
     RecordType(
         name="commit_flag",
+        kind="bookkeeping",
         description=(
             "The first time the kit judged a commit of the integration branch flagged, and the"
             " first time after that it read the commit as passing."
@@ -1069,6 +1091,7 @@ RECORD_TYPES: tuple[RecordType, ...] = (
     ),
     RecordType(
         name="acceptance",
+        kind="decision",
         description=(
             "A person's acceptance of a departure from the rule on the integration branch: flagged"
             " commits, or a period in which the gate reports and does not stop."
@@ -1344,6 +1367,7 @@ RECORD_TYPES: tuple[RecordType, ...] = (
     ),
     RecordType(
         name="load_run",
+        kind="bookkeeping",
         description="One run of a loader, with when it ran and what it counted.",
         loader="every",
         key=("id",),
@@ -1422,6 +1446,7 @@ RECORD_TYPES: tuple[RecordType, ...] = (
     ),
     RecordType(
         name="problem_declaration",
+        kind="decision",
         description=(
             "The problems a release declared it ships with: its day and the count. A declaration"
             " made again is a row of its own, and the row it replaces stays, marked withdrawn."
@@ -1448,6 +1473,7 @@ RECORD_TYPES: tuple[RecordType, ...] = (
     ),
     RecordType(
         name="declared_problem",
+        kind="bookkeeping",
         description="One problem a release declared, with its state on the release's day.",
         loader="release",
         key=("tag", "declaration", "work_item_id"),
@@ -1465,6 +1491,7 @@ RECORD_TYPES: tuple[RecordType, ...] = (
     ),
     RecordType(
         name="release_value",
+        kind="copy",
         description="One value of a release's Software Version Description, from the CMDB.",
         loader="release",
         key=("tag", "part", "name"),
@@ -1591,13 +1618,24 @@ def by_name(name: str) -> RecordType:
 
 def _writer(record_type: RecordType) -> str:
     if record_type.loader == "every":
-        return "Owned by Record and written by every loader."
+        return "Owned by the `record` module and written by every loader."
     asked = (
         ""
         if record_type.exported
         else (f" `cm record export` writes it only where `--type {record_type.name}` names it.")
     )
-    return f"Owned by {record_type.module} and written by the {record_type.loader} loader.{asked}"
+    return (
+        f"Owned by the `{record_type.module}` module and written by the {record_type.loader}"
+        f" loader.{asked}"
+    )
+
+
+KINDS = {
+    "fact": "a fact, read from a system or made by the kit's own runs",
+    "decision": "a decision, a record a person makes",
+    "copy": "a copy of a record the CMDB keeps, from the CMDB module's exchange sheets",
+    "bookkeeping": "the kit's own bookkeeping, or rows worked out from other rows",
+}
 
 
 def _title(name: str) -> str:
@@ -1621,6 +1659,7 @@ def markdown() -> str:
             f"## {_title(record_type.name)}",
             "",
             f"Table `{record_type.name}`. {record_type.description} {_writer(record_type)}"
+            f" It is {KINDS[record_type.kind]}."
             f" Its key is {key}.",
             "",
             "| Field | Type | Description |",

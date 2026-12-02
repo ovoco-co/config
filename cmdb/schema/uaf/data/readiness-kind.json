@@ -2,19 +2,34 @@
   {
     "Name": "InService",
     "description": "In service Active: Operating In Service: Current and under control.",
-    "obsolete": false
+    "obsolete": false,
+    "next": [
+      "Deployed",
+      "OutOfService",
+      "NoLongerUsed"
+    ]
   },
   {
     "Name": "Deployed",
-    "description": "Deployed, and not yet in service Standing Up: Being established"
+    "description": "Deployed, and not yet in service Standing Up: Being established",
+    "next": [
+      "InService",
+      "OutOfService",
+      "NoLongerUsed"
+    ]
   },
   {
     "Name": "OutOfService",
-    "description": "Out of service, and kept Maintenance: Temporarily out of service"
+    "description": "Out of service, and kept Maintenance: Temporarily out of service",
+    "next": [
+      "InService",
+      "NoLongerUsed"
+    ]
   },
   {
     "Name": "NoLongerUsed",
     "description": "No longer used Closed: No longer operating Superseded: Replaced by another configuration item, and kept for history. Retired: Withdrawn. The record and its number stay, and the number is never reissued.",
-    "obsolete": false
+    "obsolete": false,
+    "terminal": true
   }
 ]

@@ -12,10 +12,6 @@
     "description": "Software the team's services run on"
   },
   {
-    "Name": "CSCI",
-    "description": "Computer software configuration item"
-  },
-  {
     "Name": "Database",
     "description": "A managed data store"
   },
@@ -30,37 +26,5 @@
   {
     "Name": "Extension",
     "description": "An add-in that runs inside another application"
-  },
-  {
-    "Name": "Container Image",
-    "description": "A built image delivered as a runtime unit"
-  },
-  {
-    "Name": "CSC",
-    "description": "Computer software component, a component of a computer software configuration item. The EXP Project Plan revision D states the term and states Workflow Control, Route Builder, and Common Runtime each as a EXP CSC."
-  },
-  {
-    "Name": "Software Unit",
-    "description": "A unit of a computer software component, one level below CSC, which the SDD states as a paragraph with a unit identifier such as PLN.DM.Types. The project plan names the levels above it and not this one, so the name is the kit's."
-  },
-  {
-    "Name": "Docker",
-    "description": "Containers started from an image by the Docker engine, one compose file to a service."
-  },
-  {
-    "Name": "Linux container",
-    "description": "A Linux environment on Windows, which holds the tooling and reaches the server over TCP."
-  },
-  {
-    "Name": "Application image",
-    "description": "An image that runs a service when started."
-  },
-  {
-    "Name": "Build image",
-    "description": "An image that runs a build and exits."
-  },
-  {
-    "Name": "Reference image",
-    "description": "An image run to read a product rather than to serve anyone."
   }
 ]

@@ -26,5 +26,9 @@
   {
     "Name": "Crossing Number",
     "description": "A number both sides know a crossing thing by"
+  },
+  {
+    "Name": "Former Name",
+    "description": "A Name the record had before it was renamed, kept so an older document still finds it"
   }
 ]

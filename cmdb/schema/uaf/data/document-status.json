@@ -1,22 +1,37 @@
 [
   {
     "Name": "Working",
-    "description": "In creation, review, or modification, under the control of the originating team and outside the release approval workflow."
+    "description": "In creation, review, or modification, under the control of the originating team and outside the release approval workflow.",
+    "next": [
+      "In Review"
+    ]
   },
   {
     "Name": "In Review",
-    "description": "Under CM control through review and internal approval, up to but not including the final release approval."
+    "description": "Under CM control through review and internal approval, up to but not including the final release approval.",
+    "next": [
+      "Working",
+      "Released"
+    ]
   },
   {
     "Name": "Released",
-    "description": "Reviewed, approved, and authorized for use by the documented approval authority, and available beyond the originating organization."
+    "description": "Reviewed, approved, and authorized for use by the documented approval authority, and available beyond the originating organization.",
+    "next": [
+      "Superseded",
+      "Archived"
+    ]
   },
   {
     "Name": "Superseded",
-    "description": "Replaced by a later revision. Kept, because a delivered build still cites the revision it was built against."
+    "description": "Replaced by a later revision. Kept, because a delivered build still cites the revision it was built against.",
+    "next": [
+      "Archived"
+    ]
   },
   {
     "Name": "Archived",
-    "description": "Retained for the period the statute or the company requires, and retrievable rather than in current use."
+    "description": "Retained for the period the statute or the company requires, and retrievable rather than in current use.",
+    "terminal": true
   }
 ]

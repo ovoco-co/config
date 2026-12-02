@@ -597,6 +597,55 @@ atc-lab -c atc_config.yaml -p 1 adapt -t test_procedures
 
 The command exits 0, and its output has the line `All Test Procedures were validated successfully!!`. Above it is a line such as `Extracted 1 test procedures from 1 source files`, which counts the test files with a procedure in them. For procedures in files of their own the line reads `Extracted 1 test procedures from 1 .tpw.json files`. A count that leaves your file out means ATC does not read the folder the file is in.
 
+### Test Done By Hand
+
+A test a person does, with no automated test to run it, traces through a manual verification. It records that the requirement was verified by demonstration, inspection, or analysis, with the steps and the result. It needs no test code and no trace comment.
+
+Write the manual verification in a file in the folder for manual verifications, such as `manual_verifications/CR1001.ver.md`. Name the requirement after `Requirement`, and write the steps you did and the result after `Pass / Fail`.
+
+```markdown
+# CR1001 Manual Verifications
+
+## Verification (CR1001-VER-1)
+
+- `Name` Route filter demonstration
+- `Verification Method` Demonstration
+- `Purpose` Demonstrate the filter on the planning workstation.
+- `Relations`
+  - `Requirement` CR1001-HLR-1
+- `Environment`
+  - Planning workstation with the release candidate installed.
+- `Acceptance Criteria` A route above the selected level is not offered.
+- `Pass / Fail` PASS
+- `Step Performed`
+  - Load a route above the selected level.
+  - Open the route list.
+  - Confirm the route is not listed.
+- `Verification Date` 09/23/2026
+```
+
+`Verification Method` is `Demonstration`, `Inspection`, or `Analysis`. [ATC Artifacts](../../Reference/ATC-Artifacts.md) gives the file's rules under Manual Verifications.
+
+A test case your team keeps in a Word document traces only once it is in a test case file. Write a test case for it with the requirement, the purpose, and the pass and fail criteria from the document. See Test Case. Then record each run of it by hand in a manual verification.
+
+Check the manual verifications.
+
+PowerShell:
+
+```powershell
+atc-lab -c atc_config.yaml -p 1 adapt -t manual_verifications
+```
+
+Git Bash:
+
+```bash
+atc-lab -c atc_config.yaml -p 1 adapt -t manual_verifications
+```
+
+The command exits 0.
+
+The configuration management lead's test trace shows `yes` under `By hand` for the requirement. Its state still comes from its automated tests alone: `unverified` where no test case names it, and `failing` where a test case names it and no build has run a test for it. See Test Trace on [Reports](../../Reference/Reports.md).
+
 ### Commit
 
 Stage the files and commit. The folder names here are the ones this page uses, so type your repository's own folders in their place. Where you made `.pre-commit-config.yaml` or changed `.gitignore` during the setup, name those files in the first command too, as in `git add .gitignore .pre-commit-config.yaml low_level_requirements source_code test_cases tests`.

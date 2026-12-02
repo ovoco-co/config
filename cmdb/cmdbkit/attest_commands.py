@@ -34,17 +34,24 @@ def list_due(
             if d.last
             else "never attested"
         )
-        + f"; cycle {d.cycle} days"
+        + f"; cycle {d.cycle} days; "
+        + (f"owner {d.owner}" if d.owner else f"no owner, to {d.team}")
         for d in due
     ]
     held = sum(len(records.get(t, [])) for t in types)
-    lines.append(f"{label}: {plural(len(due), 'record')} of {held} due for attestation")
+    unowned = sum(1 for d in due if not d.owner)
+    lines.append(
+        f"{label}: {plural(len(due), 'record')} of {held} due for attestation, "
+        f"{unowned} with no owner"
+    )
     result = [
         {
             "type": d.type,
             "name": d.name,
             "cycle": d.cycle,
             "last": d.last.__dict__ if d.last else None,
+            "owner": d.owner,
+            "team": d.team,
         }
         for d in due
     ]

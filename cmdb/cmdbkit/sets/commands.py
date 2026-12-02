@@ -10,7 +10,7 @@ from cmdbkit.names import name_of, quote
 from cmdbkit.records import commands as records
 from cmdbkit.records import held, load
 from cmdbkit.report import FOUND, OK, show
-from cmdbkit.sets import export, guard, manifest, rebuild, reconcile, remove
+from cmdbkit.sets import approved, export, guard, manifest, rebuild, reconcile, remove
 from cmdbkit.tables import compare, listing, plan
 
 
@@ -74,6 +74,11 @@ def amend(
             guard.times(connection, prepared.plan, found.database),
             changing,
             backup_check,
+        )
+        refused = refused or approved.refusal(
+            approved.changed(
+                export.records_of(found_model, prepared.held.rows), found_records.records
+            )
         )
         if refused:
             raise settings.Refused(refused)

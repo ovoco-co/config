@@ -1,6 +1,6 @@
 # Maintenance
 
-The CMDB module is kept running from cm-kit's manual, with cm-kit and ATC, and cm-kit's manual has the steps. The CM Lead does the work, with the database designer for the database.
+The CMDB module is kept running from cm-kit's manual, with cm-kit and ATC, and cm-kit's manual has the steps. The configuration management lead does the work, with the database designer for the database.
 
 The table names the page of cm-kit's manual for each piece of that work, in its Maintenance part.
 

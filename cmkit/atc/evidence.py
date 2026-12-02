@@ -68,7 +68,8 @@ TABLES = {
     "measures": "atc_measure",
 }
 Records = list[dict[str, Any]]
-Row = tuple[Any, ...]
+# a row of a run's evidence, keyed by its table's column names
+Row = dict[str, Any]
 
 
 class Refused(Failure):
@@ -255,20 +256,20 @@ def _verification(found: Evidence, records: Records) -> None:
         else:
             counts["records with no requirement and no test"] += 1
         found.verification.append(
-            (
-                position,
-                requirement,
-                test_case,
-                procedure,
-                _text(record.get("sub_case_id")),
-                1 if record.get("manual_verification") else 0,
-                _text(ran.get("result")),
-                _text(ran.get("status")),
-                _text(ran.get("test_type")),
-                _text(ran.get("environment")),
-                _text(ran.get("timestamp")),
-                _text(record.get("requirement_type")),
-            )
+            {
+                "position": position,
+                "requirement": requirement,
+                "test_case": test_case,
+                "procedure": procedure,
+                "sub_case": _text(record.get("sub_case_id")),
+                "by_hand": 1 if record.get("manual_verification") else 0,
+                "result": _text(ran.get("result")),
+                "status": _text(ran.get("status")),
+                "test_type": _text(ran.get("test_type")),
+                "environment": _text(ran.get("environment")),
+                "result_time": _text(ran.get("timestamp")),
+                "requirement_type": _text(record.get("requirement_type")),
+            }
         )
     found.verified = counts
 
@@ -279,7 +280,14 @@ def _design(found: Evidence, records: Records) -> None:
         requirement = _text(record.get("requirement_id"))
         reads = relation(requirement, _text(record.get("status")))
         counts[reads] += 1
-        found.design.append((position, requirement, _text(record.get("design_element_id")), reads))
+        found.design.append(
+            {
+                "position": position,
+                "requirement": requirement,
+                "design_element": _text(record.get("design_element_id")),
+                "relation": reads,
+            }
+        )
     found.designed = counts
 
 
@@ -288,15 +296,15 @@ def _totals(found: Evidence, records: Records) -> None:
     for record in records:
         test_type = _text(record.get("test_type")) or "UNSPECIFIED"
         name = _text(record.get("name")) or test_type
-        kept[(test_type, name)] = (
-            test_type,
-            name,
-            _whole(record.get("test_count")),
-            _whole(record.get("passes")),
-            _whole(record.get("failures")),
-            _whole(record.get("disabled")),
-            _text(record.get("test_time_elapsed_sec")),
-        )
+        kept[(test_type, name)] = {
+            "test_type": test_type,
+            "name": name,
+            "tests": _whole(record.get("test_count")),
+            "passes": _whole(record.get("passes")),
+            "failures": _whole(record.get("failures")),
+            "disabled": _whole(record.get("disabled")),
+            "seconds": _text(record.get("test_time_elapsed_sec")),
+        }
     found.totals += [kept[key] for key in sorted(kept)]
 
 
@@ -344,37 +352,41 @@ def _implementation(found: Evidence, records: Records, commit: str, folders: lis
         file, shortened = relative(path, folders)
         found.not_relative += 0 if shortened else 1
         found.traces.append(
-            (
-                position,
-                requirement,
-                element,
-                file,
-                _text(record.get("source_function")),
-                _whole(record.get("implementation_start_line")),
-                _whole(record.get("implementation_stop_line")),
-                _text(record.get("status")),
-                _text(record.get("commit_hash")) or commit,
-            )
+            {
+                "position": position,
+                "requirement": requirement,
+                "design_element": element,
+                "file": file,
+                "function": _text(record.get("source_function")),
+                "start_line": _whole(record.get("implementation_start_line")),
+                "stop_line": _whole(record.get("implementation_stop_line")),
+                "status": _text(record.get("status")),
+                "commit_hash": _text(record.get("commit_hash")) or commit,
+            }
         )
     coded = {key for key, state in states.items() if state[1] == "implemented"}
     for key, (name, _, reason) in states.items():
         implemented = key in coded or bool(_beneath(key, children) & coded)
         found.implementations.append(
-            (name, "implemented", "") if implemented else (name, "unimplemented", reason)
+            {
+                "requirement": name,
+                "state": "implemented" if implemented else "unimplemented",
+                "reason": "" if implemented else reason,
+            }
         )
 
 
 def _authorship(found: Evidence, records: Records, commit: str) -> None:
     for position, record in enumerate(records, start=1):
         found.authorship.append(
-            (
-                position,
-                _text(record.get("artifact_id")),
-                _text(record.get("artifact_type")),
-                _text(record.get("author_name")),
-                _text(record.get("commit_timestamp")),
-                _text(record.get("commit_hash")) or commit,
-            )
+            {
+                "position": position,
+                "artifact": _text(record.get("artifact_id")),
+                "kind": _text(record.get("artifact_type")),
+                "author": _text(record.get("author_name")),
+                "authored_at": _text(record.get("commit_timestamp")),
+                "commit_hash": _text(record.get("commit_hash")) or commit,
+            }
         )
 
 
@@ -390,17 +402,17 @@ def _parents(found: Evidence, records: Records, specifications: dict[str, list[s
             belongs = specification(parent, specifications) if parent else ""
             kept.setdefault(
                 (sheet.key(requirement), sheet.key(parent)),
-                (
-                    requirement,
-                    parent,
-                    _text(record.get("requirement_type")),
-                    _text(record.get("verification_method")),
-                    belongs,
-                ),
+                {
+                    "requirement": requirement,
+                    "parent": parent,
+                    "level": _text(record.get("requirement_type")),
+                    "verification_method": _text(record.get("verification_method")),
+                    "specification": belongs,
+                },
             )
     found.parents += list(kept.values())
-    found.outside = sum(1 for row in found.parents if row[1] and not row[4])
-    found.no_parent = sum(1 for row in found.parents if not row[1])
+    found.outside = sum(1 for row in found.parents if row["parent"] and not row["specification"])
+    found.no_parent = sum(1 for row in found.parents if not row["parent"])
 
 
 def read(
@@ -475,8 +487,11 @@ def measures(gathered: dict[str, Records]) -> list[Row]:
             named = _text(record.get("name") or record.get("test_type"))
             part = "" if named in ("", "ALL", _text(record.get("project"))) else named
             kept = {k: v for k, v in record.items() if k not in NOT_MEASURES}
-            found += [(kind_, part, measure, value) for measure, value in _numbers(kept, "")]
-    return sorted(found)
+            found += [
+                {"kind": kind_, "part": part, "measure": measure, "value": value}
+                for measure, value in _numbers(kept, "")
+            ]
+    return sorted(found, key=lambda row: (row["kind"], row["part"], row["measure"], row["value"]))
 
 
 def commit_ids(db: Any) -> set[str]:
@@ -486,7 +501,9 @@ def commit_ids(db: Any) -> set[str]:
 
 def lacking_commit(known: set[str], found: Evidence) -> int:
     """Return the count of a run's rows that name a commit not among the store's commits."""
-    return sum(1 for row in [*found.traces, *found.authorship] if str(row[-1]) not in known)
+    return sum(
+        1 for row in [*found.traces, *found.authorship] if str(row["commit_hash"]) not in known
+    )
 
 
 def clear(db: Any, where: str) -> None:
@@ -496,11 +513,21 @@ def clear(db: Any, where: str) -> None:
 
 
 def write(db: Any, where: str, found: Evidence, at: str) -> None:
-    """Write a run's evidence rows, each with the run's folder, and mark the run as loaded."""
+    """Write a run's evidence rows, each with the run's folder, and mark the run as loaded.
+
+    Outcomes: each row's values go into the columns its keys name; refused for a kind whose
+    rows have different keys.
+    """
     for name, rows in found.by_kind().items():
-        if rows:
-            marks = ",".join("?" * (len(rows[0]) + 1))
-            db.executemany(
-                f"INSERT INTO {TABLES[name]} VALUES ({marks})", [(where, *row) for row in rows]
-            )
+        if not rows:
+            continue
+        columns = list(rows[0])
+        if any(list(row) != columns for row in rows):
+            raise Refused(f"the {name} rows do not all name the same columns")
+        named = ", ".join(["folder", *columns])
+        marks = ",".join("?" * (len(columns) + 1))
+        db.executemany(
+            f"INSERT INTO {TABLES[name]} ({named}) VALUES ({marks})",
+            [(where, *row.values()) for row in rows],
+        )
     db.execute("INSERT INTO atc_evidence VALUES (?,?)", (where, at))

@@ -7,8 +7,6 @@
     "versionNumber": "6.0.0",
     "buildNumber": "1305",
     "releaseDate": "2026-07-30",
-    "checksum": "sha256:1f4d9c02a7be5138e6a0c4718d3b62f905ae7c31d84b06925fe3a1c7d0b8e246",
-    "dmlPath": "dml/pln/8.0.0/process-control-1305.tar.gz",
     "origin": "Built Here"
   },
   {
@@ -19,8 +17,6 @@
     "versionNumber": "6.0.0",
     "buildNumber": "1305",
     "releaseDate": "2026-07-30",
-    "checksum": "sha256:83c5be107f2a94d6018e7b35cd4290fa6e17b8d5309c2fa47be015d938c7a061",
-    "dmlPath": "dml/pln/8.0.0/data-management-1305.tar.gz",
     "origin": "Built Here"
   },
   {
@@ -31,8 +27,6 @@
     "versionNumber": "6.0.0",
     "buildNumber": "1305",
     "releaseDate": "2026-07-30",
-    "checksum": "sha256:2b70e9146ac835df0e51728b6c94a3f10de85b27946cf0138ae62d5b7c904f13",
-    "dmlPath": "dml/pln/8.0.0/sae-1305.tar.gz",
     "origin": "Built Here"
   },
   {
@@ -43,8 +37,6 @@
     "versionNumber": "6.0.0",
     "buildNumber": "1305",
     "releaseDate": "2026-07-30",
-    "checksum": "sha256:9e0a63c5741bd28f03ac95e6108b74d2fa3c801579be642d0a7f18c39b5e0d84",
-    "dmlPath": "dml/pln/8.0.0/mission-route-planning-1305.tar.gz",
     "origin": "Built Here"
   },
   {
@@ -55,8 +47,6 @@
     "versionNumber": "5.0.5",
     "buildNumber": "1201",
     "releaseDate": "2026-02-11",
-    "checksum": "sha256:4a17c8de905b3f2617ad0e94c5b8317f062da9e4718c03b5d9f2a640e7c81b53",
-    "dmlPath": "dml/pln/7.0.5/process-control-1201.tar.gz",
     "origin": "Built Here"
   },
   {
@@ -67,8 +57,6 @@
     "versionNumber": "5.0.5",
     "buildNumber": "1204",
     "releaseDate": "2026-02-11",
-    "checksum": "sha256:6d3b0942ae715cf8203e4b6910d7a5c84fe2039b71dc5a86049e3f7b2c108da5",
-    "dmlPath": "dml/lum/7.0.5/web-services-1204.tar.gz",
     "origin": "Built Here"
   },
   {

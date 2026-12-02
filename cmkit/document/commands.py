@@ -8,17 +8,6 @@ NAME = "document"
 HELP = "controlled documents and their deliveries"
 CM_KIT = f"=={__version__}"
 LAYER = 4
-COMMANDS = [
-    ("document register <sheet>", "register approved revisions with a checksum of each file"),
-    ("document verify", "check each registered file against its checksum"),
-    ("document reviews <sheet>", "load the reviews of document revisions"),
-    ("document list", "list the revisions with the state of their reviews"),
-    ("document cdrls <sheet>", "load the CDRL list the CMDB module's exchange writes"),
-    ("document submissions <sheet>", "load the sheet of deliverable submissions"),
-    ("document deliveries", "report the status of each deliverable"),
-    ("document bundle <tag>", "build a Git bundle of a release tag for delivery"),
-    ("document bundles", "list the bundles and check each file"),
-]
 
 
 def add_verbs(verbs: Any) -> dict[str, str]:
@@ -34,20 +23,20 @@ def add_verbs(verbs: Any) -> dict[str, str]:
         sheeted.add_argument(
             "--dry-run", action="store_true", help="print the report, write nothing"
         )
-    verbs.add_parser("verify", help="check the registered files")
-    documents = verbs.add_parser("list", help="list the revisions")
+    verbs.add_parser("verify", help="check each registered file against its checksum")
+    documents = verbs.add_parser("list", help="list the revisions with the state of their reviews")
     documents.add_argument(
         "--latest", action="store_true", help="list each document's latest revision"
     )
-    delivered = verbs.add_parser("deliveries", help="report the delivery status")
+    delivered = verbs.add_parser("deliveries", help="report the status of each deliverable")
     delivered.add_argument(
         "--contract", help="list this contract's deliverables, or all; default the settings file's"
     )
-    bundling = verbs.add_parser("bundle", help="build a Git bundle of a release tag")
+    bundling = verbs.add_parser("bundle", help="build a Git bundle of a release tag for delivery")
     bundling.add_argument("tag", help="the release's tag")
     bundling.add_argument("--repository", required=True, help="the folder of a clone with the tag")
     bundling.add_argument("--dry-run", action="store_true", help="check, write nothing")
-    verbs.add_parser("bundles", help="list the bundles")
+    verbs.add_parser("bundles", help="list the bundles and check each file")
     return {
         "register": "cmkit.document.handlers:register",
         "reviews": "cmkit.document.handlers:reviews",

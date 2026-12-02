@@ -1,32 +1,35 @@
 # First Run
 
-Take the kit from its repository to a checked branch of one repository, on this one page. The configuration management lead does this on one computer, against an Azure DevOps Server project they can read. The pages of [Installation](../Installation.md) set up the whole system, with each repository, the workspace, and the build agent. The run reads the server and leaves its work items, branches, and pull requests as they are. The pages for the single tasks, listed on [User Guide](../User-Guide.md), explain the same steps in more depth.
+Take the kit from its repository to the status of each commit on one repository's integration branch, on this one page. The configuration management lead does this on one computer, against an Azure DevOps Server project they can read. The pages of [Installation](../Installation.md) set up the whole system, with each repository, the workspace, and the build agent. The run reads the server and leaves its work items, branches, and pull requests as they are. The pages for the single tasks, listed on [User Guide](../User-Guide.md), explain the same steps in more depth.
 
 ## Before You Begin
 
 - A copy of the kit's repository on the computer.
-- Python 3.12 or later on the computer.
-- A way for the wheel build to get `setuptools`, which is an internet connection or a package index of your own. For such an index, add `--index-url` and its address to the build command. See [Kits](../Installation/Kits.md).
+- Python 3.12 or later on the computer. `py --version` shows the version.
+- A way for the wheel build to get `setuptools`, which is an internet connection or a package index of your own. For such an index, see Package Index under Kit Install.
 - A project on Azure DevOps Server with a Feature or a Bug in it, and a repository with a branch that pull requests complete into. This manual calls that branch the integration branch.
 - A personal access token for the server with the scopes Work Items (Read) and Code (Read). You make a token on the server, under your user settings, on the Personal access tokens page.
 - A note of the values you type, so you can use them again in later commands.
 
 ## Values
 
-A value in angle brackets stands for a value of your own. Type your value in place of the placeholder, brackets included.
+A value in angle brackets stands for a value of your own. Replace the placeholder and its angle brackets with your value.
 
 | Placeholder | Value to type |
 | --- | --- |
 | `<kit-repository>` | The folder your copy of the kit's repository is in |
-| `<kit-env>` | A folder for the kit's install to be made in, such as `kit-env` in your home folder |
-| `<workspace-folder>` | A folder for the kit's files to be made in, such as `cm-workspace` in your home folder |
+| `<kit-env>` | The full path of a new folder for the kit's install, such as a folder `kit-env` in your home folder |
+| `<workspace-folder>` | The full path of a new folder for the kit's files, such as a folder `cm-workspace` in your home folder |
 | `<collection>` | The address of the collection on the server, such as `https://<server>/DefaultCollection` |
 | `<project>` | The name of the project |
 | `<repository>` | The name of the repository |
 | `<integration-branch>` | The name of the integration branch |
 | `<token>` | The text of your personal access token |
+| `<index-url>` | The address of your own package index, where the computer has no internet connection |
 
 ## Kit Install
+
+### Wheels
 
 Go to the kit's repository.
 
@@ -54,11 +57,31 @@ py -m pip wheel .\core --no-deps --wheel-dir dist
 Git Bash:
 
 ```bash
-python3 -m pip wheel . --no-deps --wheel-dir dist
-python3 -m pip wheel ./core --no-deps --wheel-dir dist
+py -m pip wheel . --no-deps --wheel-dir dist
+py -m pip wheel ./core --no-deps --wheel-dir dist
 ```
 
 The output has the lines `Successfully built cm-kit` and `Successfully built kit-core`.
+
+### Package Index
+
+Add `--index-url <index-url>` to each `pip` command on this page when you use a package index of your own. Leave it out when the computer has an internet connection. The build commands then read like this.
+
+PowerShell:
+
+```powershell
+py -m pip wheel . --no-deps --wheel-dir dist --index-url <index-url>
+py -m pip wheel .\core --no-deps --wheel-dir dist --index-url <index-url>
+```
+
+Git Bash:
+
+```bash
+py -m pip wheel . --no-deps --wheel-dir dist --index-url <index-url>
+py -m pip wheel ./core --no-deps --wheel-dir dist --index-url <index-url>
+```
+
+### Environment
 
 Make a virtual environment for the kit. This is a folder with its own copy of Python.
 
@@ -74,23 +97,25 @@ Git Bash:
 py -m venv <kit-env>
 ```
 
-Install the wheel into the environment.
+Install the wheel into the environment. Add `--index-url <index-url>` here too when you use your own package index.
 
 PowerShell:
 
 ```powershell
-<kit-env>\Scripts\pip install --no-index --find-links dist cm-kit
+<kit-env>\Scripts\pip install --find-links dist cm-kit
 ```
 
 Git Bash:
 
 ```bash
-<kit-env>/Scripts/pip install --no-index --find-links dist cm-kit
+<kit-env>/Scripts/pip install --find-links dist cm-kit
 ```
 
-The output has the line `Successfully installed cm-kit-` followed by the version, at or near its end.
+Pip takes the kit's two wheels from `dist`, and the SQL Server drivers they need from the package index. The output has the line `Successfully installed cm-kit-` followed by the version, at or near its end.
 
-Give this terminal the `cm` command, which runs the kit from its environment by its full path. To have it in each window you open, put the line in your profile. See Kit Commands on [Kits](../Installation/Kits.md).
+### Command
+
+Give this terminal the `cm` command, which runs the kit from its environment by its full path. To have `cm` in each PowerShell window you open, add the `function` line to the file `$PROFILE` names. In Git Bash, add the `cm()` line to `~/.bashrc`. See Kit Commands on [Kits](../Installation/Kits.md).
 
 PowerShell:
 
@@ -110,21 +135,21 @@ cm --version
 
 ## Workspace
 
-Make the workspace folder, write the settings file in it, and create the store, which is the database the kit keeps what it reads in. Replace the values in angle brackets. `<workspace-name>` and `<network>` are the team's workspace name and network, or any names for a trial. See [Workspaces](../Installation/Workspaces.md). Where this folder is to become the team's workspace, add `--token-variable <token-variable>` where your token is in a variable other than `CM_TOKEN`. That page's command then finds the folder started and leaves each file as it is.
+Make the workspace folder, write the settings file in it, and create the store, which is the database the kit keeps what it reads in. Replace the values in angle brackets. The workspace takes the folder's name and the network `local`, and its token's name is `CM_TOKEN`, which this page uses. A team's workspace gives its own name, network, and token name. See [Workspaces](../Installation/Workspaces.md).
 
 PowerShell:
 
 ```powershell
-cm --workspace <workspace-folder> record start --name <workspace-name> --network <network> --collection <collection> --project <project> --repository <repository> --integration-branch <integration-branch>
+cm --workspace <workspace-folder> record start --collection <collection> --project <project> --repository <repository> --integration-branch <integration-branch>
 ```
 
 Git Bash:
 
 ```bash
-cm --workspace <workspace-folder> record start --name <workspace-name> --network <network> --collection <collection> --project <project> --repository <repository> --integration-branch <integration-branch>
+cm --workspace <workspace-folder> record start --collection <collection> --project <project> --repository <repository> --integration-branch <integration-branch>
 ```
 
-The kit shows `Made` and the folder, then `Wrote settings.toml` with each line it wrote and where its value came from. Then it shows `Created record.db` and the command that fills the manual. It also writes `workspace.toml`, the workspace's pin. See Workspace Pin on [Workspaces](../Installation/Workspaces.md).
+The kit shows `Made` and the folder, then `Wrote settings.toml` with each line it wrote and where its value came from. Then it shows `Created record.db` and the command that fills the manual, which this page does not need. It also writes `workspace.toml`, the workspace's pin. See Workspace Pin on [Workspaces](../Installation/Workspaces.md).
 
 Go into the workspace folder.
 
@@ -140,19 +165,21 @@ Git Bash:
 cd <workspace-folder>
 ```
 
-Keep your token in Credential Manager, where the kit reads it. `<token-variable>` is the name the settings file's `token_variable` line gives, which is `CM_TOKEN` unless the line names another. The command asks for the token: paste it and press Enter.
+Keep your token in Credential Manager, where the kit reads it, under the name `CM_TOKEN`. The command asks for the token: paste it and press Enter.
 
 PowerShell:
 
 ```powershell
-cmdkey /generic:cm-kit/<token-variable> /user:<token-variable> /pass
+cmdkey /generic:cm-kit/CM_TOKEN /user:CM_TOKEN /pass
 ```
 
 Git Bash:
 
 ```bash
-MSYS_NO_PATHCONV=1 cmdkey /generic:cm-kit/<token-variable> /user:<token-variable> /pass
+MSYS_NO_PATHCONV=1 cmdkey /generic:cm-kit/CM_TOKEN /user:CM_TOKEN /pass
 ```
+
+It shows `CMDKEY: Credential added successfully.`
 
 ## Loads
 
@@ -194,7 +221,15 @@ Git Bash:
 cm record load code
 ```
 
-The kit shows a report whose `Read` line counts the commits and the pull requests.
+The kit shows a report like this one. The `Read` line counts the commits on the integration branch and the pull requests completed into it. The `New` line counts the rows written, such as the links from pull requests to work items and to commits.
+
+```text
+Load code, 2026-10-11T17:08:02Z to 2026-10-11T17:08:05Z
+Read: commit 14, pull_request 5
+New: commit 14, pull_request 5, pull_request_work_item 5, pull_request_vote 5, pull_request_commit 13
+Parents absent from the store: none
+Absent from the server: none
+```
 
 ## Branch List
 
@@ -212,7 +247,7 @@ Git Bash:
 cm change list
 ```
 
-The kit shows a table with one row for a commit, newest first.
+The kit shows a table with one row for each commit, newest first.
 
 The branch list has these columns. A wide table wraps in a narrow terminal, so widen the terminal or add `--json` after `cm`.
 
@@ -226,7 +261,7 @@ The branch list has these columns. A wide table wraps in a narrow terminal, so w
 
 A commit reads `authorized` when a completed pull request brought it and that pull request is linked to a Feature or Bug that was moved into the `Approved` state. The approval stands after the change moves on to a later state. The other statuses say what is missing, and Branch List on [Change Control](../User-Guide/cm-kit/Change-Control.md) explains each with its fix. The command exits 1 while a row needs a person, which is usual on a first run, since the commit that started the repository reads `unauthorized`.
 
-A project whose work items use another state name for approval shows `unapproved` on its rows. Name that state on an `approved_state` line, and run `cm change list` again. See [Settings File](../Reference/Settings-File.md).
+A project whose work items use another state name for approval shows `unapproved` on its rows. Name that state on an `approved_state` line in the `[work_tracking]` section of `settings.toml` in the workspace folder, such as `approved_state = "Accepted"`, and run `cm change list` again. See Work Tracking Section on [Settings File](../Reference/Settings-File.md).
 
 ## Next Tasks
 

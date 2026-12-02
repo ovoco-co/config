@@ -9,6 +9,26 @@ The configuration management system is cm-kit, with its modules, and the additio
 
 To check one repository's branch, from the kit's install, follow [First Run](First-Run.md).
 
+## Path Of A Change
+
+The kit makes sure that only approved changes get into a build, that every approved change is in it, and that every change is reviewed and tested. A change moves through it in this order.
+
+1. A customer's change request, or a problem the team finds, becomes a change on the server: a Feature, or a Bug at the top of its work item tree.
+2. The product owner moves the change to its approved state.
+3. A developer's pull request completes into the integration branch, linked to the change. Its build runs ATC, which traces the requirements, code, and tests.
+4. The kit's loads read the work items, pull requests, and commits from the server into the store. Each commit gets its status from its change's approval.
+5. The gate in each build stops a build whose commit, or a commit of its branch beneath it, has a status that does not pass.
+6. A release is a tag. Its audit lists each change it adds, and each commit that does not pass.
+
+The kit keeps to these rules.
+
+- It reads the server, the clones, and ATC's evidence. A command that writes to the server, such as Intake's, which makes Features and branches, says so on its page.
+- A decision a person makes is recorded with who made it and when, and a later one replaces it.
+- A check that cannot decide stops, with the reason, rather than passing.
+- Each report comes from the store, so it is as current as the last load.
+
+The kit fails most easily where the server's record is short: a change approved outside its approved state, a pull request with no link to its change, or loads that stop running, so the store falls behind the server. [Limits](Limits.md) gives each place the record can mislead.
+
 ## Users
 
 The configuration management lead and the analysts run cm-kit's commands from a terminal, and the lead keeps the CM database with `cm cmdb`. Other roles run the commands of their own work, such as the requirements developer, who converts each change request export, and the requester, who records a move of files. The other roles work on the server and in the repository, and the kit reads what their work leaves there. [Roles](Roles.md) gives each role's starting point and its work, and the Roles section of [Glossary](../Reference/Glossary.md) names each role.

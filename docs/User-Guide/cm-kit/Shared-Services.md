@@ -346,7 +346,7 @@ The list also had each of the project's own Bugs with a tag, such as `demo`, as 
 | `Unknown dependencies: Wiki needs Mail` | A row depends on a service that is missing from the sheet's rows | Add a row for that service, or correct the spelling |
 | Rows of work items that are other work than service work, each `unknown service` | The settings file names a request or change type the team also uses for other work, such as `Bug`, and those work items have a value in the service field, such as a tag | Name a type the team keeps for service work alone, or a field that service work alone fills |
 | `No services load has run; run cm service register <file>` | The register has not been loaded | Load the sheet |
-| `Settings file names no service.request_type`, or another `service` line | The settings file lacks that line | Add the `service` section. See [Settings File](../../Reference/Settings-File.md). |
+| `Settings file names no service.request_type`, or another `service` line | The settings file lacks that line | Add the `service` section. See Service Section on [Settings File](../../Reference/Settings-File.md). |
 | `No work-items load has run; run cm record load work-items` | The work item load has not run | Run the load |
 | `Service <service> is not in the register` | The name is misspelled, or the service's row is missing from the register | Check the name with `cm service list` |
 | The change's `Decided by` is blank after approval | The work items were loaded before the approval | Run the work item load again |

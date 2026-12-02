@@ -4,7 +4,7 @@ This page gives the layout of each file the kit writes for a person or for anoth
 
 ## Workbook Files
 
-`cm cmdb workbooks write` writes a workbook for a team or for the types the CM Lead names, in the layout below, and the team fills it in by the rules below. See Team Workbook and First Workbook on [Workbooks](../User-Guide/Workbooks.md) for the CM Lead's steps.
+`cm cmdb workbooks write` writes a workbook for a team or for the types the configuration management lead names, in the layout below, and the team fills it in by the rules below. See Team Workbook and First Workbook on [Workbooks](../User-Guide/Workbooks.md) for the configuration management lead's steps.
 
 ### Sheets
 
@@ -20,7 +20,7 @@ Row 1, row 2, and the Name column stay in place while you scroll. A list of refe
 
 ### Grades
 
-`Grade` says how far the row's Source can be trusted. The read keeps it beside the Source, and the CM Lead's workbook shows it again.
+`Grade` says how far the row's Source can be trusted. The read keeps it beside the Source, and the configuration management lead's workbook shows it again.
 
 | Grade | Source |
 | --- | --- |
@@ -39,7 +39,7 @@ Where a row gives a value that differs from the recorded one, the grades decide.
 | --- | --- |
 | The incoming grade is higher | Writes the incoming value, with its row's Source and grade as the value's own, and prints `replaced` with both values and grades |
 | The incoming grade is lower | Keeps the recorded value, and prints `kept` and `left out` with both |
-| The same grade, or either lacks a grade | Keeps the recorded value, and prints a mark for the CM Lead to decide |
+| The same grade, or either lacks a grade | Keeps the recorded value, and prints a mark for the configuration management lead to decide |
 
 A cleared cell is always a mark. `cm cmdb trial rows` decides the same way, with each layout's grade as the incoming grade, and `cm cmdb trial take` with grade D, so a draft leaves each graded value as it is.
 
@@ -71,7 +71,7 @@ Give the team these rules with the workbook.
 
 - Fill a blank cell.
 - Add a record as a row of its own, with a Name the sheet does not use.
-- Leave a value the sheet already has as it is. Where it looks wrong, write why in `Note to CM`, or type the value you think is right. The CM Lead decides it.
+- Leave a value the sheet already has as it is. Where it looks wrong, write why in `Note to CM`, or type the value you think is right. The configuration management lead decides it.
 - Paste values only, so a cell keeps the text format.
 - Answer each question on the Questions sheet you can, with its source, your name, and the day. Write `not known` where your team does not know it.
 - Give each row you add or change its `Source` and `Grade`. Where one value has a source of its own, add a row on the Evidence sheet.

@@ -151,22 +151,6 @@ git commit --no-verify -m "Work in progress on CR1001"
 
 Git records the commit and skips the check lines. The pull request build still reads each file. A fault you committed this way stops the build at `pre_build`, and the build fails until a commit corrects it. See [Build Checks](#build-checks). You learn of it after a push and a build, in place of at the commit.
 
-To take the check out of a clone, uninstall it. Your commits then go straight in until you install it again.
-
-PowerShell:
-
-```powershell
-pre-commit uninstall
-```
-
-Git Bash:
-
-```bash
-pre-commit uninstall
-```
-
-It shows `pre-commit uninstalled`. `pre-commit install` puts the check back.
-
 ### Result
 
 `pre-commit run --all-files` shows `Passed` on each line and exits 0, and your commit is in `git log`. In PowerShell, `$LASTEXITCODE` has the exit code after a command. In Bash, `echo $?` shows it.

@@ -1,0 +1,26 @@
+[
+  {
+    "Name": "Container Image",
+    "description": "A built image delivered as a runtime unit"
+  },
+  {
+    "Name": "Docker",
+    "description": "Containers started from an image by the Docker engine, one compose file to a service."
+  },
+  {
+    "Name": "Linux container",
+    "description": "A Linux environment on Windows, which holds the tooling and reaches the server over TCP."
+  },
+  {
+    "Name": "Application image",
+    "description": "An image that runs a service when started."
+  },
+  {
+    "Name": "Build image",
+    "description": "An image that runs a build and exits."
+  },
+  {
+    "Name": "Reference image",
+    "description": "An image run to read a product rather than to serve anyone."
+  }
+]

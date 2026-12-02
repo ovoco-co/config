@@ -1,6 +1,6 @@
 # Records
 
-This chapter keeps the records in the data files and loads them into the CM tables. The CM Lead checks the data files and loads them each time they change, until the cutover. It also enters the decisions people record with cm-kit, from their decision files. The chapter also has the records of a contract and of the library, and the draft records the kit makes from the tables in your documents.
+This chapter keeps the records in the data files and loads them into the CM tables. The configuration management lead checks the data files and loads them each time they change, until the cutover. It also enters the decisions people record with cm-kit, from their decision files. The chapter also has the records of a contract and of the library, and the draft records the kit makes from the tables in your documents.
 
 ## Before You Begin
 
@@ -13,7 +13,7 @@ The records are JSON data files in the workspace, and the CM database has a tabl
 
 ### Data Files
 
-Records checks the records in the data files against the model and loads them into the CM tables. The CM Lead runs it after the tables exist, each time the data files change, until the cutover.
+Records checks the records in the data files against the model and loads them into the CM tables. The configuration management lead runs it after the tables exist, each time the data files change, until the cutover.
 
 The data files are one JSON file per record type, in the data folder. A record names another record by its Name.
 
@@ -105,7 +105,7 @@ The steps are under CM Tables on CM Tables, in the Configuration part of cm-kit'
 
 ## Load
 
-Check the records in the data files and load them into the CM tables. The CM Lead does this each time the data files change, until the cutover. Data Files under Record Files describes the module.
+Check the records in the data files and load them into the CM tables. The configuration management lead does this each time the data files change, until the cutover. Data Files under Record Files describes the module.
 
 This section also needs a database that has not passed its cutover. Working Sets on [Round Trip](Round-Trip.md) says why under Master Record.
 
@@ -179,7 +179,7 @@ A row the files lack is named with `not in the files` and stays in the database.
 
 ## Decision Files
 
-Enter a person's decisions from their decision files. cm-kit writes each decision to a file in a repository's `cm-decisions` folder, and a reviewed pull request merges it. The pipeline after the merge runs the add on its checkout's folder. The CM Lead runs it on a clone's folder or a transfer's. The add only adds records, and keeps each record that exists as it is.
+Enter a person's decisions from their decision files. cm-kit writes each decision to a file in a repository's `cm-decisions` folder, and a reviewed pull request merges it. The pipeline after the merge runs the add on its checkout's folder. The configuration management lead runs it on a clone's folder or a transfer's. The add only adds records, and keeps each record that exists as it is.
 
 Before the cutover, the add writes the data files, and the load brings them into the CM tables. After the cutover, the add puts the rows into the CM database itself, and first checks that the database has a full backup since its last write. Where it has no such backup, the add refuses and adds nothing: back the database up with `cm cmdb backup`, or give `--no-backup-check`. Cutover on [Round Trip](Round-Trip.md) explains the cutover. Decision Files on [File Layouts](../Reference/File-Layouts.md) gives the file's fields.
 
@@ -252,7 +252,7 @@ The last line shows `added 0` and `refused 0`, and each file's line shows `uncha
 
 ## Contract
 
-Record a follow-on contract beside the contracts the records already have, and close the contract it replaces. The CM Lead does this when work starts under a follow-on contract. The replaced contract's records stay as history, and each CDRL keeps the contract it was delivered under.
+Record a follow-on contract beside the contracts the records already have, and close the contract it replaces. The configuration management lead does this when work starts under a follow-on contract. The replaced contract's records stay as history, and each CDRL keeps the contract it was delivered under.
 
 This section also needs these.
 
@@ -384,7 +384,7 @@ The command prints `ready`. `cdrls.csv` has a row for the follow-on contract's A
 
 ## Library
 
-Record what goes into the definitive media library, the DML, so the records say where each controlled copy is, what its checks found, and who accepted it. The CM Lead does this when a release's media is recorded, when software arrives from another organization, and when an item moves, goes out, or is retired. cm-kit records the files and their hashes, and these records name each file's place and say who accepted it.
+Record what goes into the definitive media library, the DML, so the records say where each controlled copy is, what its checks found, and who accepted it. The configuration management lead does this when a release's media is recorded, when software arrives from another organization, and when an item moves, goes out, or is retired. cm-kit records the files and their hashes, and these records name each file's place and say who accepted it.
 
 This section also needs these.
 
@@ -407,7 +407,7 @@ The library's records are filed under Actual Resources. A record names another b
 
 A Library Item's kind comes from the Library Item Type list. A release's folder is a `Product Suite`. It contains a `Product Media` item for `build`, a `Source Package` item for the bundle, and a `Documentation Suite` item for the documents the release delivers. A document revision is a `Document`.
 
-A place in the DML, in a Library Item's `libraryLocation` and a Version's `dmlPath`, is written from the folder of the DML, with forward slashes, such as `pln/scm-master-library/Release-6.0.0-FR-B1/`. A folder's place ends with a slash, and a `Document` item's place is the path of its file. The `library` line of the `cmdb` section names the folder of the DML, so the exchange can give cm-kit the whole path of a document's file. See CMDB Section on [Settings File](../Reference/Settings-File.md).
+A place in the DML, in a Library Item's `libraryLocation`, is written from the folder of the DML, with forward slashes, such as `pln/scm-master-library/Release-6.0.0-FR-B1/`. A folder's place ends with a slash, and a `Document` item's place is the path of its file. The `library` line of the `cmdb` section names the folder of the DML, so the exchange can give cm-kit the whole path of a document's file. See CMDB Section on [Settings File](../Reference/Settings-File.md).
 
 A Library Item's distribution status comes from the Distribution Status list. It reads `Held` while the item waits for a check, such as the verification of a release's media, `Releasable` once the item may go out, `Distributed` once a copy has gone, and `Withdrawn` when the release is retired. An item is accepted into the library, with `acceptedBy` and `acceptedDate`, once it passes its intake checks, and may still be `Held`.
 
@@ -510,7 +510,7 @@ Then fill in `library-item.json` the values the command cannot know. Write the r
 ]
 ```
 
-A release delivered with its source has a `Source Package` item for its bundle too, with the bundle's checksum, which cm-kit's `cm document bundles` prints. In `version.json`, set the release's version's `dmlPath` to the release's folder. A version has one `dmlPath`, so where a rebuild of the version has a folder too, it names the folder of the release that ships.
+A release delivered with its source has a `Source Package` item for its bundle too, with the bundle's checksum, which cm-kit's `cm document bundles` prints. The `Product Suite` item's `libraryLocation` is the release's folder. Where a rebuild of the version has a folder too, the suite of the release that ships names its folder.
 
 The system verification test team installs the recorded media on the test suite and verifies it. See Media on Release Delivery, in the User Guide of cm-kit's manual. Once the team reports the verification, write what it found in the media item's `knownIssues`, or `None found`, and set each of the release's items to `Releasable`. The items stay `Held` until the report comes.
 
@@ -666,7 +666,7 @@ Once the copy has gone, set each of the release's items to `Distributed`.
 
 ### Moved Document
 
-A document revision that moves, from a category's `current` folder to its `archive` folder or to long-term storage, takes the path of the place its file moves to in its `Document` item's `libraryLocation`, and in its Information record's `dmlPath`. The `Document` item names its document in `document`, and the Information record needs its `revision` and its `publishDate` for the exchange to write it. The exchange takes the revision's approver from the document's Author, an Actual Responsibility with `responsibility` `Author` whose `scopeOf` names the document, and cm-kit skips a revision whose document lacks an Author. Then write the exchange. See Exchange Write on [Exchange](Exchange.md). `document-revisions.csv` gives the revision the place of its own `Document` item, before the place of a suite that lists it, with the settings file's library folder in front. cm-kit's `cm document register` takes the new path once it finds the file is the one registered.
+A document revision that moves, from a category's `current` folder to its `archive` folder or to long-term storage, takes the path of the place its file moves to in its `Document` item's `libraryLocation`. The `Document` item names its document in `document`, and the Information record needs its `revision` and its `publishDate` for the exchange to write it. The exchange takes the revision's approver from the document's Author, an Actual Responsibility with `responsibility` `Author` whose `scopeOf` names the document, and cm-kit skips a revision whose document lacks an Author. Then write the exchange. See Exchange Write on [Exchange](Exchange.md). `document-revisions.csv` gives the revision the place of its own `Document` item, before the place of a suite that lists it, with the settings file's library folder in front. cm-kit's `cm document register` takes the new path once it finds the file is the one registered.
 
 ### Withdrawn Release
 
@@ -690,7 +690,7 @@ The command prints the count of records and `no finding` when each record names 
 
 ### Result
 
-The release's suite, media, and documentation suite items name the release's version, and the version's `dmlPath` names the release's folder. Each received item has a receipt. Each promotion names the two libraries and the item. `document-revisions.csv` gives a moved revision the path of its file's place after the move.
+The release's suite, media, and documentation suite items name the release's version, and the suite's `libraryLocation` names the release's folder. Each received item has a receipt. Each promotion names the two libraries and the item. `document-revisions.csv` gives a moved revision the path of its file's place after the move.
 
 ### Exit Codes
 
@@ -738,7 +738,7 @@ A second list follows the first, under `Versions a baseline lists with no approv
 
 ## Tables From Documents
 
-Make draft records from the tables in your files, with the kit doing the reading. The CM Lead does this before any drafting with Codex. Registers, lists, logs, and forms such as change requests hold most of a program's records in tables. The kit finds every table, sorts the tables by their columns, and you say once for each kind of table which column goes to which attribute. The kit then writes a record for each row into the trial folder, notes the line each record came from, and checks every value against that line. A draft record reaches the CM database only when you take it in.
+Make draft records from the tables in your files, with the kit doing the reading. The configuration management lead does this before any drafting with Codex. Registers, lists, logs, and forms such as change requests hold most of a program's records in tables. The kit finds every table, sorts the tables by their columns, and you say once for each kind of table which column goes to which attribute. The kit then writes a record for each row into the trial folder, notes the line each record came from, and checks every value against that line. A draft record reaches the CM database only when you take it in.
 
 This section also needs these.
 

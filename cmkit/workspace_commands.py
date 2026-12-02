@@ -8,13 +8,6 @@ NAME = "workspace"
 HELP = "the workspace folder and its upgrade"
 CM_KIT = f"=={__version__}"
 LAYER = 0
-COMMANDS = [
-    (
-        "workspace upgrade [--kit <version>] [--dry-run]",
-        "back up, move the store to the latest format, and pin the kit",
-    ),
-    ("workspace environment", "build the environment of the kit the workspace pins"),
-]
 
 
 def add_verbs(verbs: Any) -> dict[str, str]:

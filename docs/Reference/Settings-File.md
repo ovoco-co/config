@@ -272,6 +272,19 @@ The section name is `code`. The table says which commands need it.
 
 The server names a group of a project in the form `[<project>]\Team Leads`. A `team_lead_group` or `project_lead_group` line matches that whole name, or the part after the backslash, ignoring capitals. So `Team Leads` matches `[<project>]\Team Leads`.
 
+### One-Repository Form
+
+A settings file written before the `code.repositories` tables names its one repository on lines of the `code` section itself. The kit still reads that form. A file that has a table under `code.repositories` refuses these lines, and says to give each in its repository's table. Write a new file with the tables. See Code Repositories Section.
+
+| Line | Value | Default |
+| --- | --- | --- |
+| `repository` | The repository's name, as Repos on the server shows it | Required in this form |
+| `integration_branch` | The branch pull requests complete into | Required in this form |
+| `release_branch` | The repository's release branch | The integration branch alone |
+| `clone` | The folder of the repository's clone | No clone |
+
+In this form, the `policies` section names the repository's pipeline on its `build` line. See Policies Section.
+
 ## Code Repositories Section
 
 The section name is `code.repositories`, in a settings file that leaves out the `repositories` section. With the split layout, the app's file refuses it, and each line goes where Settings File Tables on [Repositories](../Configuration/Repositories.md) puts it: the clone in `cm-local.toml`, and the pipeline, release branch, approvers, and area in the repository's `cm-repository.toml`. The section lists each of the team's repositories in a table of its own, with the same lines for each. The table's name is the repository's name, in quotation marks, as Repos on the server shows it. The section is required for the commands the Code Section table names.
@@ -436,6 +449,7 @@ The kit relies on a minimum number of reviewers, on linked work items, on the bu
 | `allow_no_fast_forward` | Whether a merge that keeps the branch's commits is allowed, `true` or `false` | Not checked |
 | `allow_rebase` | Whether a rebase with a fast forward is allowed, `true` or `false` | Not checked |
 | `allow_rebase_merge` | Whether a rebase with a merge commit is allowed, `true` or `false` | Not checked |
+| `build` | In the One-Repository Form of the Code Section alone, the name of the pipeline that validates the repository's pull requests. A file with tables under `code.repositories` refuses it | Not checked |
 
 The check reads the policy Work items linked to each pull request whenever the section is there, from the section alone.
 

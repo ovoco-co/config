@@ -8,20 +8,13 @@ NAME = "transfer"
 HELP = "transfers between the networks"
 CM_KIT = f"=={__version__}"
 LAYER = 3
-COMMANDS = [
-    ("transfer request <folder>", "list a folder's files with their hashes and ask to move them"),
-    ("transfer approve <reference>", "approve a requested transfer's batch"),
-    ("transfer receive <manifest> <folder>", "check the arrived items against the manifest"),
-    ("transfer list", "list the transfers"),
-    ("transfer receipt <folder>", "record software received from another organization"),
-    ("transfer receipts", "list the receipts"),
-    ("transfer show <reference>", "show a transfer's items with their hashes"),
-]
 
 
 def add_verbs(verbs: Any) -> dict[str, str]:
     """Add the transfer verbs, and return each verb's handler by name."""
-    asked = verbs.add_parser("request", help="request a transfer of a folder's files")
+    asked = verbs.add_parser(
+        "request", help="list a folder's files with their hashes and ask to move them"
+    )
     asked.add_argument("folder", help="the folder with the items to move")
     for option, text in (
         ("--direction", "the direction of the move, in your own words"),
@@ -32,17 +25,17 @@ def add_verbs(verbs: Any) -> dict[str, str]:
     ):
         asked.add_argument(option, required=True, help=text)
     asked.add_argument("--dry-run", action="store_true", help="print the items, write nothing")
-    approved = verbs.add_parser("approve", help="approve a requested transfer")
+    approved = verbs.add_parser("approve", help="approve a requested transfer's batch")
     approved.add_argument("reference", help="the transfer's reference")
     approved.add_argument("--agent", required=True, help="the data transfer agent")
     approved.add_argument("--dry-run", action="store_true", help="check, write nothing")
-    arrived = verbs.add_parser("receive", help="check the items on arrival")
+    arrived = verbs.add_parser("receive", help="check the arrived items against the manifest")
     arrived.add_argument("manifest", help="the manifest file that came with the items")
     arrived.add_argument("folder", help="the folder the items arrived in")
     arrived.add_argument("--received-by", required=True, help="who checked the items")
     arrived.add_argument("--dry-run", action="store_true", help="print the check, write nothing")
     verbs.add_parser("list", help="list the transfers")
-    taken = verbs.add_parser("receipt", help="record a receipt of software")
+    taken = verbs.add_parser("receipt", help="record software received from another organization")
     taken.add_argument("folder", help="the folder with the received files")
     taken.add_argument("--sender", required=True, help="who sent the software")
     taken.add_argument("--received-by", required=True, help="who received it")
@@ -53,7 +46,7 @@ def add_verbs(verbs: Any) -> dict[str, str]:
     taken.add_argument("--dry-run", action="store_true", help="print the items, write nothing")
     receipted = verbs.add_parser("receipts", help="list the receipts")
     receipted.add_argument("--reference", help="list one receipt's files")
-    transferred = verbs.add_parser("show", help="show one transfer")
+    transferred = verbs.add_parser("show", help="show a transfer's items with their hashes")
     transferred.add_argument("reference", help="the transfer's reference")
     return {
         "request": "cmkit.transfer.handlers:request",

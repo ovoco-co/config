@@ -2,6 +2,8 @@
 
 This page says what each `cm cmdb` command prints, for the person who runs it and reads its lines. The sections follow the modules of [Commands](Commands.md), which gives the exit codes.
 
+Reporting Schedule, on the Reports page in cm-kit's own manual, names the command or the records behind each status report a program's CM plan lists.
+
 With `--json` before the module, a command prints the same result as JSON for a script. Some output stays as text. A dry run of `cm cmdb tables apply` prints its script as text. The round trip prints its step names as text, and a workbook read its faults. A message that stops a command goes to the error stream.
 
 ## Tables
@@ -16,7 +18,7 @@ With `--json` before the module, a command prints the same result as JSON for a 
 
 ## Records
 
-`cm cmdb records check` prints a line for each record that breaks a rule. The line opens with the record's type and Name, then gives the rule it breaks and the attribute. A configuration item whose CI Number alias is unfilled gives the rule `no CI number` and the sentence `a component of the product has no CI Number alias` in place of an attribute. With `--grades`, it then prints a line for each type with records, its lists left out. That line has the type, then each grade with its count of records, and `none` with the count of records still ungraded. The last line gives the records read and the findings, or `no finding`.
+`cm cmdb records check` prints a line for each record that breaks a rule. The line opens with the record's type and Name, then gives the rule it breaks and the attribute. A configuration item whose CI Number alias is unfilled gives the rule `no CI number` and the sentence `a configuration item has no CI Number alias` in place of an attribute. With `--grades`, it then prints a line for each type with records, its lists left out. That line has the type, then each grade with its count of records, and `none` with the count of records still ungraded. The last line gives the records read and the findings, or `no finding`.
 
 `cm cmdb records measures` prints a line for each team that keeps a type. The line gives the team's records and how many are attested within their cycle. Then it gives the team's values, and the percent of them with a source. It ends with the count of records at each grade after `grades`, and the count of open questions.
 
@@ -110,7 +112,7 @@ With `--missing`, a second list follows. Each row of it names a version that a p
 
 ## Attestation
 
-`cm cmdb attest list` prints a line for each record due, as its type and Name, then its last attestation, then its cycle in days. The last attestation is its action, its day, and the person, or `never attested`. The last line gives the team or the types, the count due, and the count of their records.
+`cm cmdb attest list` prints a line for each record due, as its type and Name, then its last attestation, then its cycle in days, then who attests it. The last attestation is its action, its day, and the person, or `never attested`. Who attests it is `owner` and the record's owner, or `no owner, to` and its team. The last line gives the team or the types, and the count due of all their records. It ends with how many of those due have no owner.
 
 ## Waves
 
@@ -137,7 +139,7 @@ With `--missing`, a second list follows. Each row of it names a version that a p
 | A mark | The record's type and Name. A changed value then gives the attribute with the recorded value and the returned one. A note gives the note after `note:`. An added row whose identifying values are those of several records gives `the same as` and their Names |
 | `Attested` | Where the workbook has the attest columns: the count attested and, after `rejected`, the count rejected. A `Rejected:` line follows for each record rejected |
 | `Questions:` | Where the workbook has any: the count of questions answered, closed, and left open |
-| `Wrote`, or on a dry run `Would write` | The count of data files, the folder, and the count of marks for the CM Lead where there are any |
+| `Wrote`, or on a dry run `Would write` | The count of data files, the folder, and the count of marks for the configuration management lead where there are any |
 
 A fault in a row is printed before those lines, at its sheet, its row, and its column, with what is wrong in words. The error stream then has the count of faults and `No file written`, and the read stops there. Into a trial folder, the read prints the faults and writes the records. When the read made marks, the error stream ends with the count of marks to decide.
 

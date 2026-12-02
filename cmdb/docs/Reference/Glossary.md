@@ -11,9 +11,8 @@ The manual uses the words below in its own sense.
 | CI number | The identifier the kit issues to a configuration item when a workbook is taken in, `CI-` and five digits, kept as an Alias |
 | CLIN | A contract line item: one priced part of a contract or of an order under it |
 | CM database | The SQL Server database that keeps the configuration items, in the schema `cm` |
-| CM Lead | The configuration management lead, who plans the collection, takes each workbook in, decides each mark, and loads the CM database |
-| Codex | The coding assistant the CM Lead runs in the workspace to draft records from documents. It reads the rules in `AGENTS.md` there, and writes only in the trial folder |
-| Configuration item | A thing the program controls by its version, which gets a record. Where the kit checks or issues a CI number, it is a Software record that fills a Component role in a System and is not retired |
+| Codex | The coding assistant the configuration management lead runs in the workspace to draft records from documents. It reads the rules in `AGENTS.md` there, and writes only in the trial folder |
+| Configuration item | A thing the program controls by its version, which gets a record. Where the kit checks or issues a CI number, it is a product, a System that is not retired, or a part the program manages on its own, a Software whose `breakdownLevel` is `CSCI` |
 | Contract | An agreement the work is done under, prime or subcontract, with its number, customer, and period of performance |
 | Cutover | The day the CM database becomes the master record in place of the data files |
 | Cycle | The count of days within which a team attests a record again. The model's `attestation-cycles.json` gives the days for a type, else for its team, else the default |
@@ -29,7 +28,7 @@ The manual uses the words below in its own sense.
 | Layout | The tables in a trial's files that have the same headings, or the forms that have mostly the same fields. You map a layout once, and the kit makes records from all its tables |
 | Link table | A table that keeps an attribute naming several records, one row per record named |
 | List | A lookup type, such as Deployment Status, whose records are the values an attribute of another record chooses from |
-| Mark | A value a team changed or cleared in its workbook where the grades do not decide, or a note, which the CM Lead decides |
+| Mark | A value a team changed or cleared in its workbook where the grades do not decide, or a note, which the configuration management lead decides |
 | Master record | The copy you trust when two copies differ |
 | Model | The record types and their attributes, in the model folder |
 | Name | The record's name, which a reference to it uses |
@@ -40,6 +39,6 @@ The manual uses the words below in its own sense.
 | Trial | The folder `trial` in the workspace, with the source files, their text, and the draft records made from them. A draft record reaches the data files only through a workbook |
 | UAF | The Unified Architecture Framework 1.3, whose domain metamodel gives the model its record types |
 | Warehouse | The tables the dashboards read, in the schema `wh`, which cm-kit builds from the CM tables |
-| Wave | One step of record collection: a group of record types the teams fill in together, from their workbooks, and the CM Lead checks together by a sample against the sources. Each wave's records name only records of the same wave or of an earlier one. Plan on Record Collection lists the types of each wave |
+| Wave | One step of record collection: a group of record types the teams fill in together, from their workbooks, and the configuration management lead checks together by a sample against the sources. Each wave's records name only records of the same wave or of an earlier one. Plan on Record Collection lists the types of each wave |
 | Working set | A folder of data files exported from the CM database, with a manifest |
 | Workspace | The folder with the settings file, where the command runs |

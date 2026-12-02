@@ -1,6 +1,6 @@
 # Commands
 
-The module's commands, each with its options and exit codes. Each command also takes the options `cm` takes before a module, such as `--workspace` and `--json`. Each reads the platform's Baselines from the CM database, which the `warehouse` section of the settings names.
+The module's commands, each with its options and exit codes. Each command also takes the options `cm` takes before a module, such as `--workspace` and `--json`. `cm platform list` and `cm platform show` read the platform's Baselines from the CM database, which the `warehouse` section of the settings names. `cm platform read` reads a workbook, and writes what it read into a folder.
 
 ## Module Commands
 
@@ -76,7 +76,7 @@ Options:
 Exit codes:
 
 - 0: the files are written.
-- 2: the workbook is missing, it has no sheet whose name ends `COTS-GOTS List`, its heading row lacks a column the kit reads, the folder has a file in it, `--dated` is not a date, or the settings file lacks the Platform Section.
+- 2: the workbook is missing, it has no sheet whose name ends `COTS-GOTS List`, its heading row lacks a column the kit reads, the folder has a file in it, `--dated` is left out or is not a date, a sheet has no row that starts `Line #`, or the settings file lacks the Platform Section.
 
 ### `cm platform read media-log <workbook>`
 

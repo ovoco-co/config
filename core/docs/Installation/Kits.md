@@ -16,9 +16,15 @@ On Alpha you build each wheel folder from the clones, ATC's wheel among them fro
 | `<additions-package>` | The name of the package of your additions, as the name of its wheel in ATC's wheel folder gives it, up to its first `-` |
 | `<arrival-folder>` | On Bravo, the folder the receiver copied the first transfer's files into |
 
+`py` alone runs the computer's default Python, the version `py --list` marks with `*`. `py -<python-version>` runs the version you type. cm-kit's commands use `py`, since cm-kit's own wheels install with any Python version. ATC's commands use `py -<python-version>`, since ATC's wheel folder is made for that version.
+
+Where the kits run under a service account, such as for the scheduled checks, make the environments from a Python installed for all users. Use the commands under Service Account Environments in place of the installs under cm-kit and ATC.
+
 ## cm-kit Wheel Folder
 
 Do this on Alpha.
+
+### Kit Wheels
 
 Build cm-kit's wheel, the wheel of `kit-core`, and the wheel of the CMDB module, `cmdb-kit`, from cm-kit's clone, and put them in cm-kit's wheel folder with the wheels of the packages they install with. `kit-core` is the core the kits share, built from the clone's `core` folder. The CMDB module is built from the clone's `cmdb` folder, and its wheel contains its model, so its workspace reads the model from the wheel. `python-tds` is the client the kits reach SQL Server with. `pyOpenSSL` encrypts that connection where the settings file names a certificate, and brings three packages of its own. The build fetches `setuptools`, the tool that makes the wheel, from a package index. An Alpha that reaches its own index, and not the internet, needs `--index-url <index-address>` on the build command and the download command. The `Remove-Item` and `rm` lines delete the files the last build left in the clone. Windows refuses to let a build write over them.
 
@@ -50,7 +56,51 @@ cp -f dist/cm_kit-*.whl dist/kit_core-*.whl dist/cmdb_kit-*.whl <wheel-folder>/
 py -m pip download python-tds pyOpenSSL --only-binary=:all: --dest <wheel-folder>
 ```
 
-The builds end with `Successfully built cm-kit`, `Successfully built kit-core`, and `Successfully built cmdb-kit`, and the download with a line that starts `Successfully downloaded python-tds pyOpenSSL`. `pip` adds lines that start `[notice]` after its result when the index has a higher `pip` than the installed one, on this page's other commands too. Leave `pip` as it is. The folder then has `cm_kit-<version>-py3-none-any.whl`, `kit_core-<version>-py3-none-any.whl`, `cmdb_kit-<version>-py3-none-any.whl`, and the wheels of `python-tds`, of `pyOpenSSL`, and of the packages `pyOpenSSL` brings, `cryptography`, `cffi`, and `pycparser` among them. A name that ends in `none-any.whl` installs with any Python version. The `cffi` wheel has the Python version in its name, such as `cp314` for Python 3.14, and installs with that version alone. So a computer that installs from the folder has this computer's Python version, or the folder gets the download again for the other version. The files gathered for Bravo get that download. See Kit Wheel Folders And Manuals on [Closed Network](Closed-Network.md). Where the platform team installs from the folder, build the platform module's wheel into it now, with the commands under Platform Module, so the folder has it when its files are gathered for Bravo.
+The builds end with `Successfully built cm-kit`, `Successfully built kit-core`, and `Successfully built cmdb-kit`, and the download with a line that starts `Successfully downloaded python-tds pyOpenSSL`. `pip` adds lines that start `[notice]` after its result when the index has a higher `pip` than the installed one, on this page's other commands too. Leave `pip` as it is. The folder then has `cm_kit-<version>-py3-none-any.whl`, `kit_core-<version>-py3-none-any.whl`, `cmdb_kit-<version>-py3-none-any.whl`, and the wheels of `python-tds`, of `pyOpenSSL`, and of the packages `pyOpenSSL` brings, `cryptography`, `cffi`, and `pycparser` among them.
+
+### Another Python Version
+
+A name that ends in `none-any.whl` installs with any Python version. The `cffi` wheel has the Python version in its name, such as `cp314` for Python 3.14, and installs with that version alone. Where a computer with another Python version installs from the folder, download the packages again for its version. Type that computer's version in place of `<python-version>`, such as `3.12`. The files gathered for Bravo get this download for Bravo's version. See Kit Wheel Folders And Manuals on [Closed Network](Closed-Network.md).
+
+PowerShell:
+
+```powershell
+py -m pip download -d <wheel-folder> --platform win_amd64 --python-version <python-version> --implementation cp --only-binary=:all: python-tds pyOpenSSL
+```
+
+Git Bash:
+
+```bash
+py -m pip download -d <wheel-folder> --platform win_amd64 --python-version <python-version> --implementation cp --only-binary=:all: python-tds pyOpenSSL
+```
+
+The last line starts with `Successfully downloaded`. The folder then has a second `cffi` wheel, with that version in its name. `pip` shows `File was already downloaded` for each wheel the folder had.
+
+### Platform Module Wheel
+
+Where the platform team installs from the folder, build the platform module's wheel into it now. The folder then has the wheel when its files are gathered for Bravo. The module is the package `cm-kit-platform`, built from the `platform` folder of cm-kit's clone.
+
+PowerShell:
+
+```powershell
+cd <kit-repository>
+Remove-Item -Recurse -Force platform\build, platform\cm_kit_platform.egg-info -ErrorAction SilentlyContinue
+py -m pip wheel .\platform --no-deps --wheel-dir <wheel-folder>
+```
+
+Git Bash:
+
+```bash
+cd <kit-repository>
+rm -rf platform/build platform/cm_kit_platform.egg-info
+py -m pip wheel ./platform --no-deps --wheel-dir <wheel-folder>
+```
+
+The build ends with `Successfully built cm-kit-platform`. You install it after cm-kit, under Platform Module.
+
+### Folder Check
+
+Check that the folder installs cm-kit with the packages it needs, from the folder alone. See Folder Check on [Package Source](Package-Source.md). The check's last line starts `Would install`. Check the folder again for each other Python version you downloaded for. See Other Python Version on [Package Source](Package-Source.md).
 
 ## ATC Wheel Folder
 
@@ -66,17 +116,25 @@ ATC goes onto a computer in three parts.
 
 Your build's wheel lists the packages ATC needs. The additions go into the same environment, since they run the ATC they find there. The rest of this section makes ATC's wheel folder, the folder pip reads each package from when a computer installs ATC.
 
+Both builds read the additions' clone, and stop where it has a change of its own or its branch is behind the remote's. Commit or put away each change in `<additions-clone>`, and pull, before you start.
+
+### Release Alone
+
+A team that runs ATC's release as its maker ships it skips ATC Build Wheel. Copy the release's wheel, `atc-<atc-release>-py3-none-any.whl`, as ATC's makers publish it, into ATC's wheel folder. Then type `<atc-release>` in place of `<atc-build>` in the rest of this page's commands. `atc-lab version` then reads `ATC Version:` and `<atc-release>`. The release keeps ATC's defects that a build fixes, which the README of your additions lists. With an empty `patches` folder, the build under ATC Build Wheel shows `patches/ is empty: the build is the release, so take atc-<atc-release>-py3-none-any.whl as it is`, and writes no wheel.
+
 ### ATC Build Wheel
 
-Build the wheel of your ATC build from your clone of ATC and the program's patches. Your fixes change ATC's own code, so they are patch files, kept in a repository of their own, `atc-patches`, apart from the additions. `<atc-source>` is your clone of ATC from ATC's GitLab, and `<patches-address>` is the address of the patches' repository.
+Build the wheel of your ATC build from your clone of ATC and the program's patches. Your fixes change ATC's own code, so they are patch files, kept in a repository of their own, `atc-patches`, apart from the additions. `<atc-source>` is your clone of ATC from ATC's GitLab, made under Clones on [Computer](Computer.md). `<patches-address>` is the address of the patches' repository.
 
 #### Build Environment
 
-Make the Python environment the build runs in, in the additions' clone. The build writes ATC's schema files with a Python that has the packages ATC needs. These commands read the names of those packages from ATC's `pyproject.toml` and install them in `.venv`. Do this once for the clone, and again after `.venv` was deleted or ATC's release changed.
+Check your clone of ATC out at the release tag, then make the Python environment the build runs in, in the additions' clone. The environment then has the packages of that release. The build writes ATC's schema files with a Python that has the packages ATC needs. These commands read the names of those packages from ATC's `pyproject.toml` and install them in `.venv`. Do this once for the clone, and again after `.venv` was deleted or ATC's release changed.
 
 PowerShell:
 
 ```powershell
+git -C <atc-source> fetch --tags
+git -C <atc-source> checkout v<atc-release>
 cd <additions-clone>
 py -<python-version> -m venv .venv
 .venv\Scripts\python -c "import tomllib, pathlib; source = pathlib.Path(r'<atc-source>'); pathlib.Path('.venv/atc-requirements.txt').write_text(chr(10).join(tomllib.loads((source / 'pyproject.toml').read_text())['project']['dependencies']))"
@@ -86,6 +144,8 @@ py -<python-version> -m venv .venv
 Git Bash:
 
 ```bash
+git -C <atc-source> fetch --tags
+git -C <atc-source> checkout v<atc-release>
 cd <additions-clone>
 py -<python-version> -m venv .venv
 .venv/Scripts/python -c "import tomllib, pathlib; source = pathlib.Path(r'<atc-source>'); pathlib.Path('.venv/atc-requirements.txt').write_text(chr(10).join(tomllib.loads((source / 'pyproject.toml').read_text())['project']['dependencies']))"
@@ -114,13 +174,11 @@ Git shows `Cloning into` and the folder. Where the folder is there already, pull
 
 #### Build
 
-Check your clone of ATC out at the release tag, then build. The build takes the clone's files at that tag into a folder of its own, applies each patch in the order the patches' `series` file gives, and writes the wheel into ATC's wheel folder. Your clone of ATC stays as it was.
+Build from your clone of ATC, which Build Environment checked out at the release tag. The build takes the clone's files at that tag into a folder of its own, applies each patch in the order the patches' `series` file gives, and writes the wheel into ATC's wheel folder. Your clone of ATC stays as it was.
 
 PowerShell:
 
 ```powershell
-git -C <atc-source> fetch --tags
-git -C <atc-source> checkout v<atc-release>
 cd <additions-clone>
 New-Item -ItemType Directory -Force <atc-wheel-folder>
 .venv\Scripts\python -m lab.assemble.build_atc --source <atc-source> --output <atc-wheel-folder>
@@ -129,8 +187,6 @@ New-Item -ItemType Directory -Force <atc-wheel-folder>
 Git Bash:
 
 ```bash
-git -C <atc-source> fetch --tags
-git -C <atc-source> checkout v<atc-release>
 cd <additions-clone>
 mkdir -p <atc-wheel-folder>
 .venv/Scripts/python -m lab.assemble.build_atc --source <atc-source> --output <atc-wheel-folder>
@@ -202,12 +258,13 @@ The last line starts with `Would install`, and names ATC, your additions, and `p
 
 Do this on Bravo.
 
-Copy the wheel folders and the manual's folders from the arrival folder of the first transfer to the folders of the layout. The receiver checked the manifest's hash already. See Media on [Closed Network](Closed-Network.md). Each folder goes where it is in cm-kit's clone on Alpha, so the folder placeholders fill the same on both domains. Where Bravo keeps another layout, type your own folder in place of `C:\cm\kits`.
+Copy the wheel folders and the manual's folders from the arrival folder of the first transfer to the folders of the layout. The receiver checked the manifest's hash already. See Media on [Closed Network](Closed-Network.md). Each wheel folder goes to its folder of the layout, and each manual's folder goes where it is in cm-kit's clone on Alpha. The folder placeholders then fill the same on both domains.
 
 PowerShell:
 
 ```powershell
-Copy-Item -Recurse -Force <arrival-folder>\cm-wheels, <arrival-folder>\atc-wheels C:\cm\kits\
+Copy-Item -Recurse -Force <arrival-folder>\cm-wheels <wheel-folder>
+Copy-Item -Recurse -Force <arrival-folder>\atc-wheels <atc-wheel-folder>
 New-Item -ItemType Directory -Force <kit-repository>\core, <kit-repository>\platform, <kit-repository>\cmdb
 Copy-Item -Recurse -Force <arrival-folder>\cm-kit-docs <kit-repository>\docs
 Copy-Item -Recurse -Force <arrival-folder>\cm-kit-core-docs <kit-repository>\core\docs
@@ -218,7 +275,8 @@ Copy-Item -Recurse -Force <arrival-folder>\cm-kit-cmdb-docs <kit-repository>\cmd
 Git Bash:
 
 ```bash
-cp -r <arrival-folder>/cm-wheels <arrival-folder>/atc-wheels /c/cm/kits/
+cp -r <arrival-folder>/cm-wheels <wheel-folder>
+cp -r <arrival-folder>/atc-wheels <atc-wheel-folder>
 mkdir -p <kit-repository>/core <kit-repository>/platform <kit-repository>/cmdb
 cp -r <arrival-folder>/cm-kit-docs <kit-repository>/docs
 cp -r <arrival-folder>/cm-kit-core-docs <kit-repository>/core/docs
@@ -226,7 +284,7 @@ cp -r <arrival-folder>/cm-kit-platform-docs <kit-repository>/platform/docs
 cp -r <arrival-folder>/cm-kit-cmdb-docs <kit-repository>/cmdb/docs
 ```
 
-`C:\cm\kits` then has the two wheel folders. `<kit-repository>\core\docs` and `<kit-repository>\cmdb\docs` each have `Manual.md` at their top, and `<kit-repository>\docs` has cm-kit's own pages.
+`<wheel-folder>` and `<atc-wheel-folder>` then have the wheels of the transfer. `<kit-repository>\core\docs` and `<kit-repository>\cmdb\docs` each have `Manual.md` at their top, and `<kit-repository>\docs` has cm-kit's own pages.
 
 ## cm-kit
 
@@ -288,7 +346,7 @@ Git Bash:
 
 ### First Filled Manual
 
-Write your copy of this manual, so the setup pages show their commands with your folders. The workspace folder gets its settings file on [Workspaces](Workspaces.md). The kit fills each folder from the default folder layout, and the environment from its own. See [Folder Layout](../Reference/Folder-Layout.md). Where your folders are not the default ones, this first copy names the default ones. The copy names yours once the `manual` section has them. See Missing Values on [Filled Manuals](Filled-Manuals.md).
+Write your copy of this manual, so the setup pages show their commands with your folders. The workspace folder gets its settings file on [Workspaces](Workspaces.md). The kit fills each folder from the default folder layout, and the environment from its own. See [Folder Layout](../Reference/Folder-Layout.md). Where your folders are not the default ones, this first copy names the default ones. Type your own folders in their place until the workspace is started. Your folders go in the `manual` section of the settings file that [Workspaces](Workspaces.md) makes. See Missing Values on [Filled Manuals](Filled-Manuals.md).
 
 `<workspace-folder>` is the folder you plan for cm-kit's workspace. The kit makes the folder where it is absent. Give the command by its full path, since the terminal has the kits' commands only after Kit Commands.
 
@@ -304,7 +362,7 @@ Git Bash:
 <kit-env>/Scripts/cm --workspace <workspace-folder> record manual <kit-repository>/docs
 ```
 
-The kit shows `No settings file in`, the folder, and `filled from the default folder layout`. It then shows the count of pages and blocks it filled, and the folder it wrote, `output\manual` in the workspace folder. Open `Manual.md` there, and read the setup pages from that copy.
+The kit shows `No settings file in`, the folder, and `filled from the default folder layout`. It then shows the count of pages and blocks it filled, and the folder it wrote, `output\manual` in the workspace folder. Open this page in the copy, `Installation\Kits.md` there, and go on from ATC.
 
 Fill the manual again once the workspace is started, so the copy has the settings file's values. See [Filled Manuals](Filled-Manuals.md).
 
@@ -340,14 +398,11 @@ The first install ends with `Successfully installed` and names `atc-<atc-build>`
 
 ## Platform Module
 
-Do this on the computers of the platform team alone, after cm-kit. The platform module adds the commands `cm platform list` and `cm platform show`, which read the platform's baselines. It is the package `cm-kit-platform`, built from the `platform` folder of cm-kit's clone. Its wheel goes into cm-kit's wheel folder on Alpha before that folder's files are gathered for Bravo, so build it with cm-kit's wheels under cm-kit Wheel Folder. Then install it into cm-kit's environment. On Bravo the wheel arrives in `cm-wheels`, so leave out the build.
+Do this on the computers of the platform team alone, after cm-kit. The platform module adds the commands `cm platform list` and `cm platform show`, which read the platform's baselines. Install the package `cm-kit-platform` into cm-kit's environment from cm-kit's wheel folder. Its wheel went into that folder under Platform Module Wheel on Alpha, and arrives in it on Bravo.
 
 PowerShell:
 
 ```powershell
-cd <kit-repository>
-Remove-Item -Recurse -Force platform\build, platform\cm_kit_platform.egg-info -ErrorAction SilentlyContinue
-py -m pip wheel .\platform --no-deps --wheel-dir <wheel-folder>
 <kit-env>\Scripts\pip install --no-index --find-links <wheel-folder> cm-kit-platform
 <kit-env>\Scripts\cm --help
 ```
@@ -355,18 +410,15 @@ py -m pip wheel .\platform --no-deps --wheel-dir <wheel-folder>
 Git Bash:
 
 ```bash
-cd <kit-repository>
-rm -rf platform/build platform/cm_kit_platform.egg-info
-py -m pip wheel ./platform --no-deps --wheel-dir <wheel-folder>
 <kit-env>/Scripts/pip install --no-index --find-links <wheel-folder> cm-kit-platform
 <kit-env>/Scripts/cm --help
 ```
 
-The build ends with `Successfully built cm-kit-platform`. The install ends with `Successfully installed`, and names `cm-kit-platform` and `cmdb-kit`, each with its version, since the platform module requires the CMDB module of its release. `cm --help` lists the module `platform` with `cm-kit-platform` and its version, and lists `cm platform list` and `cm platform show` among the commands. A workspace pins the module with the kit once you upgrade it. See Workspace Upgrade on [Upgrades](../Maintenance/Upgrades.md). The module's settings are on [Platform](../Configuration/Platform.md).
+The install ends with `Successfully installed`, and names `cm-kit-platform` and `cmdb-kit`, each with its version, since the platform module requires the CMDB module of its release. `cm --help` lists the module `platform` with `cm-kit-platform` and its version, and lists `cm platform list` and `cm platform show` among the commands. A workspace pins the module with the kit once you upgrade it. See Workspace Upgrade on [Upgrades](../Maintenance/Upgrades.md). The module's settings are on [Platform](../Configuration/Platform.md).
 
 ## Service Account Environments
 
-Where the kits run under a service account, such as for the scheduled checks, make the two environments from a Python installed for all users. An environment runs the Python it was made from. An environment made with `py` from a Python installed for your account alone runs a Python under your account's folder, which the service account cannot open. A scheduled run then ends with result 2, and the reports folder keeps the files it had. See Installers on [Computer](Computer.md) for the install for all users.
+Where the kits run under a service account, such as for the scheduled checks, make cm-kit's and ATC's environments from a Python installed for all users. Do this in place of the installs under cm-kit and ATC. An environment runs the Python it was made from. An environment made with `py` from a Python installed for your account alone runs a Python under your account's folder, which the service account cannot open. A scheduled run then ends with result 2, and the reports folder keeps the files it had. See Installers on [Computer](Computer.md) for the install for all users.
 
 `<all-users-python>` is the `python.exe` of the install for all users, such as `C:\Python314\python.exe`. In Git Bash, write it with forward slashes, such as `/c/Python314/python.exe`. `--clear` deletes what the environment had, so each install starts from a fresh environment.
 
@@ -390,7 +442,23 @@ Git Bash:
 <atc-env>/Scripts/python -m pip install --no-index --find-links <atc-wheel-folder> <additions-package> pre-commit
 ```
 
-Close each window that runs a kit before you start, since a running kit keeps its environment's `python.exe` in use. Each install ends with `Successfully installed` and names its kit, as under cm-kit and ATC. Then check the Python an environment runs.
+Close each window that runs a kit before you start, since a running kit keeps its environment's `python.exe` in use. Each install ends with `Successfully installed` and names its kit, as under cm-kit and ATC.
+
+`--clear` also deletes the platform module from cm-kit's environment. On the computers of the platform team, install it again.
+
+PowerShell:
+
+```powershell
+<kit-env>\Scripts\python -m pip install --no-index --find-links <wheel-folder> cm-kit-platform
+```
+
+Git Bash:
+
+```bash
+<kit-env>/Scripts/python -m pip install --no-index --find-links <wheel-folder> cm-kit-platform
+```
+
+The install ends with `Successfully installed` and names `cm-kit-platform`. Then check the Python an environment runs.
 
 PowerShell:
 
@@ -440,11 +508,11 @@ atc-lab() { "<atc-env>/Scripts/atc-lab.exe" "$@"; }
 
 Git Bash reads `~/.bash_profile` when a window opens. Where that file is missing, make it with the line `if [ -f ~/.bashrc ]; then . ~/.bashrc; fi`, so it reads `~/.bashrc`.
 
-A window opened afterward shows the version for `cm --version`. In the window you are in, load the profile with `. $PROFILE.CurrentUserAllHosts` in PowerShell, or `. ~/.bashrc` in Git Bash. Git runs ATC's check at each commit, also from a program that reads no profile, such as an editor, so ATC's environment also goes on your account's path. See Account Path on ATC, in the Configuration part.
+A window opened afterward shows the version for `cm --version`. In the window you are in, load the profile with `. $PROFILE.CurrentUserAllHosts` in PowerShell, or `. ~/.bashrc` in Git Bash. Git runs ATC's check at each commit, also from a program that reads no profile, such as an editor. So put ATC's environment on your account's path too, on each computer you commit from, before the first commit to a repository ATC checks. See Account Path on [ATC](../Configuration/ATC.md).
 
 ### Window For Each Kit
 
-Each kit's commands run in their own folder. `cm` runs in cm-kit's workspace folder, where its settings file is, and `cm cmdb` runs there too. `atc` and `atc-lab` run in the additions' clone. cm-kit's clone, `<kit-repository>`, has the source and the manual, and the kits' commands run in the folders above. A window for each kit keeps each in its folder. Where your profile has the kits' commands, each window has them. ATC reads its files as UTF-8 only where `PYTHONUTF8` is set to 1, so set it in ATC's window.
+Each kit's commands run in their own folder. `cm` runs in cm-kit's workspace folder, and `cm cmdb` runs there too. The workspace's settings file goes in that folder on [Workspaces](Workspaces.md). `atc` and `atc-lab` run in the additions' clone. cm-kit's clone, `<kit-repository>`, has the source and the manual, and the kits' commands run in the folders above. A window for each kit keeps each in its folder. Where your profile has the kits' commands, each window has them. ATC reads its files as UTF-8 only where `PYTHONUTF8` is set to 1, so set it in ATC's window.
 
 In the first window, go to cm-kit's workspace.
 
@@ -477,10 +545,6 @@ cd <additions-clone>
 ```
 
 The next prompt appears when each command ends. Where the build agent runs by hand, not as a service, start it in a window of its own and leave the window open while builds run. See [Build Agent](../Configuration/Build-Agent.md).
-
-## Release Alone
-
-A team that runs ATC's release as its maker ships it makes ATC's wheel folder with the release's wheel alone. With an empty patches folder, the build under ATC Build Wheel shows `patches/ is empty` and builds zero wheels, and the release's wheel, `atc-<atc-release>-py3-none-any.whl`, as ATC's makers publish it, goes into ATC's wheel folder in place of your build's. Install it in place of your build's under ATC. `atc-lab version` then reads `ATC Version:` and `<atc-release>`. The release keeps ATC's defects that a build fixes, which the README of your additions lists.
 
 ## Examples
 
@@ -530,9 +594,9 @@ Each of the wheel's files matched, byte for byte, those of the `atc-6.14.0+local
 Unable to copy 'C:\\Users\\<windows-account>\\AppData\\Local\\Python\\pythoncore-3.14-64\\Lib\\venv\\scripts\\nt\\venvlauncher.exe' to 'C:\\cm\\env\\kit-env\\Scripts\\python.exe'
 ```
 
-Wheel Folders On Bravo ran with `C:\cm\transfer\bravo\first` as the arrival folder and `C:\cm\transfer\bravo\kits` in place of `C:\cm\kits`. Each manual's folder then had `Manual.md` at its top.
+Wheel Folders On Bravo ran with `C:\cm\transfer\bravo\first` as the arrival folder, and with the wheel folders under `C:\cm\transfer\bravo\kits`. Each manual's folder then had `Manual.md` at its top.
 
-The scheduled checks run under a service account. Their first run ended with result 2, and the reports folder kept the files it had, since the environments under `C:\cm\env` were made from the Python of the signed-in account. Service Account Environments made the three again from `C:\Python314\python.exe` and installed them from the wheel folders. They then had cm-kit 0.4.0, the CMDB module 0.3.0, ATC 6.13.0+local.2, and the additions 0.2.10, and the next run wrote its reports. cm-kit's environment then read as follows.
+The scheduled checks run under a service account. Their first run ended with result 2, and the reports folder kept the files it had, since the environments under `C:\cm\env` were made from the Python of the signed-in account. Service Account Environments made the environments again from `C:\Python314\python.exe` and installed them from the wheel folders. They then had cm-kit 0.4.0, the CMDB module 0.3.0, ATC 6.13.0+local.2, and the additions 0.2.10, and the next run wrote its reports. cm-kit's environment then read as follows.
 
 ```text
 home = C:\Python314
@@ -556,25 +620,45 @@ Each exited 0. The copy's Workspaces page still showed `<workspace-folder>` and 
 
 ## Check
 
-In each window, check its kit.
+### cm-kit's Window
+
+Clear `CM_WORKSPACE` in the window, then check cm-kit and the CMDB module. Where the variable names a workspace that pins another cm-kit version, `cm` hands `cm cmdb` to that version.
 
 PowerShell:
 
 ```powershell
+$env:CM_WORKSPACE = $null
 cm --version
 cm cmdb --version
+```
+
+Git Bash:
+
+```bash
+unset CM_WORKSPACE
+cm --version
+cm cmdb --version
+```
+
+`cm --version` shows `cm` and the kit's version. `cm cmdb --version` shows `cmdb` and the kit's version.
+
+### ATC's Window
+
+Check ATC and your additions.
+
+PowerShell:
+
+```powershell
 atc-lab version
 ```
 
 Git Bash:
 
 ```bash
-cm --version
-cm cmdb --version
 atc-lab version
 ```
 
-`cm --version` shows `cm` and the kit's version. `cm cmdb --version` shows `cmdb` and the kit's version. `atc-lab version` shows `atc-additions` and your additions' version, `commit` and the commit the wheel was built from, and `ATC` and your `<atc-build>`. It then runs ATC's own `atc version`, which ends with `ATC Version:` and your `<atc-build>`. Build the wheel folders again when a clone changes. See [Upgrades](../Maintenance/Upgrades.md). A wheel built before a module was added installs the commands of that build, and `cm --help` lists the modules of that build alone.
+`atc-lab version` shows `atc-additions` and your additions' version, `commit` and the commit the wheel was built from, and `ATC` and your `<atc-build>`. It then runs ATC's own `atc version`, which ends with `ATC Version:` and your `<atc-build>`. Build the wheel folders again when a clone changes. See [Upgrades](../Maintenance/Upgrades.md). A wheel built before a module was added installs the commands of that build, and `cm --help` lists the modules of that build alone.
 
 ## Troubleshooting
 
@@ -600,6 +684,8 @@ atc-lab version
 | `No matching distribution found for cmdb-kit` | The CMDB module's wheel is missing from `<wheel-folder>` | Build the wheels into the folder again under cm-kit Wheel Folder |
 | `No matching distribution found for python-tds`, or for `pyOpenSSL`, `cryptography`, or `cffi` | A kit's wheel folder lacks the wheel of that package, or has it for another Python version | Download the packages into that folder, on a computer with the same Python version. See cm-kit Wheel Folder. |
 | `atc-lab version` shows `ATC Version:` and `<atc-release>`, ending at the release number, such as `6.14.0` | ATC's release wheel went into the environment in place of your build's | Do ATC again from its first line, with your build's wheel in the first install command |
+| `cm cmdb --version` shows another version than `cm --version` | `CM_WORKSPACE` names a workspace that pins another cm-kit version, and `cm` ran that version | Clear `CM_WORKSPACE` in the window, and check again. See Check |
+| `runs cm-kit`, a version, and `whose environment is not built. Run cm workspace environment`, after `cm cmdb --version` | `CM_WORKSPACE` names a workspace that pins another cm-kit version, whose environment is not built | Clear `CM_WORKSPACE` in the window, and check again. See Check |
 | `cm` not found, or `The term 'cm' is not recognized` | The window has no profile functions, or was open before you added them | Load the profile, or open another window. See Kit Commands. |
 | `No suitable Python runtime found`, after `py` | The versions `py --list` shows leave out the one asked for | Install the Python version ATC's wheel folder was made for |
 | `ERROR: Could not find a version that satisfies the requirement`, then `<additions-package>` and `(from versions: none)` | The additions' name typed is not the one in the folder, such as `atc_additions` for a folder with `atc_program_additions` | Type the name. See ATC. |

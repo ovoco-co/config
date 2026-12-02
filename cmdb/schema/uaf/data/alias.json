@@ -1,8 +1,8 @@
 [
   {
     "Name": "CI-00001",
-    "description": "Issued to Workflow Control.",
-    "of": "Workflow Control",
+    "description": "Issued to CCS.",
+    "of": "CCS",
     "issuedDate": "2026-08-19",
     "reissuable": false,
     "aliasKind": "CI Number",
@@ -10,8 +10,8 @@
   },
   {
     "Name": "CI-00002",
-    "description": "Issued to Data Management.",
-    "of": "Data Management",
+    "description": "Issued to CMDBKIT.",
+    "of": "CMDBKIT",
     "issuedDate": "2026-08-19",
     "reissuable": false,
     "aliasKind": "CI Number",
@@ -19,8 +19,8 @@
   },
   {
     "Name": "CI-00003",
-    "description": "Issued to Common Runtime.",
-    "of": "Common Runtime",
+    "description": "Issued to COMMS.",
+    "of": "COMMS",
     "issuedDate": "2026-08-19",
     "reissuable": false,
     "aliasKind": "CI Number",
@@ -28,8 +28,8 @@
   },
   {
     "Name": "CI-00004",
-    "description": "Issued to Route Builder.",
-    "of": "Route Builder",
+    "description": "Issued to DSS.",
+    "of": "DSS",
     "issuedDate": "2026-08-19",
     "reissuable": false,
     "aliasKind": "CI Number",
@@ -37,8 +37,8 @@
   },
   {
     "Name": "CI-00005",
-    "description": "Issued to LUM Web Services.",
-    "of": "LUM Web Services",
+    "description": "Issued to EDM.",
+    "of": "EDM",
     "issuedDate": "2026-08-19",
     "reissuable": false,
     "aliasKind": "CI Number",
@@ -46,8 +46,8 @@
   },
   {
     "Name": "CI-00006",
-    "description": "Issued to LUM Database.",
-    "of": "LUM Database",
+    "description": "Issued to EEI.",
+    "of": "EEI",
     "issuedDate": "2026-08-19",
     "reissuable": false,
     "aliasKind": "CI Number",
@@ -55,8 +55,8 @@
   },
   {
     "Name": "CI-00007",
-    "description": "Issued to TRK Core.",
-    "of": "TRK Core",
+    "description": "Issued to EXPC.",
+    "of": "System: EXPC",
     "issuedDate": "2026-08-19",
     "reissuable": false,
     "aliasKind": "CI Number",
@@ -64,8 +64,8 @@
   },
   {
     "Name": "CI-00008",
-    "description": "Issued to TRK Adaption Plugins.",
-    "of": "TRK Adaption Plugins",
+    "description": "Issued to GIS.",
+    "of": "GIS",
     "issuedDate": "2026-08-19",
     "reissuable": false,
     "aliasKind": "CI Number",
@@ -73,8 +73,8 @@
   },
   {
     "Name": "CI-00009",
-    "description": "Issued to TRK Generic Plugins.",
-    "of": "TRK Generic Plugins",
+    "description": "Issued to LUM.",
+    "of": "LUM",
     "issuedDate": "2026-08-19",
     "reissuable": false,
     "aliasKind": "CI Number",
@@ -82,8 +82,8 @@
   },
   {
     "Name": "CI-00010",
-    "description": "Issued to TRK Report Engine.",
-    "of": "TRK Report Engine",
+    "description": "Issued to NTS.",
+    "of": "NTS",
     "issuedDate": "2026-08-19",
     "reissuable": false,
     "aliasKind": "CI Number",
@@ -91,8 +91,8 @@
   },
   {
     "Name": "CI-00011",
-    "description": "Issued to TRK Extension.",
-    "of": "TRK Extension",
+    "description": "Issued to PLN.",
+    "of": "PLN",
     "issuedDate": "2026-08-19",
     "reissuable": false,
     "aliasKind": "CI Number",
@@ -100,8 +100,8 @@
   },
   {
     "Name": "CI-00012",
-    "description": "Issued to TRK Container.",
-    "of": "TRK Container",
+    "description": "Issued to PWS.",
+    "of": "PWS",
     "issuedDate": "2026-08-19",
     "reissuable": false,
     "aliasKind": "CI Number",
@@ -109,8 +109,8 @@
   },
   {
     "Name": "CI-00013",
-    "description": "Issued to TRK Unique ID Service.",
-    "of": "TRK Unique ID Service",
+    "description": "Issued to SAT.",
+    "of": "SAT",
     "issuedDate": "2026-08-19",
     "reissuable": false,
     "aliasKind": "CI Number",
@@ -118,111 +118,48 @@
   },
   {
     "Name": "CI-00014",
-    "description": "Issued to PLN Installation, the component the delivered file trace states as PLN.Install.",
-    "of": "PLN Installation",
-    "issuedDate": "2026-09-12",
+    "description": "Issued to SCCM site.",
+    "of": "SCCM site",
+    "issuedDate": "2026-08-19",
     "reissuable": false,
     "aliasKind": "CI Number",
     "recordName": "CI-00014"
   },
   {
     "Name": "CI-00015",
-    "description": "Issued to LUM Common Support, the component the delivered file trace states as LUM.Common.",
-    "of": "LUM Common Support",
-    "issuedDate": "2026-09-12",
+    "description": "Issued to TKS.",
+    "of": "TKS",
+    "issuedDate": "2026-08-19",
     "reissuable": false,
     "aliasKind": "CI Number",
     "recordName": "CI-00015"
   },
   {
     "Name": "CI-00016",
-    "description": "Issued to LUM ORB, the component the delivered file trace states as LUM.ORB.",
-    "of": "LUM ORB",
-    "issuedDate": "2026-09-12",
+    "description": "Issued to TKT.",
+    "of": "TKT",
+    "issuedDate": "2026-08-19",
     "reissuable": false,
     "aliasKind": "CI Number",
     "recordName": "CI-00016"
   },
   {
     "Name": "CI-00017",
-    "description": "Issued to LUM ORB Distributable, the component the delivered file trace states as LUM.NOB_Distributable.",
-    "of": "LUM ORB Distributable",
-    "issuedDate": "2026-09-12",
+    "description": "Issued to TRK.",
+    "of": "TRK",
+    "issuedDate": "2026-08-19",
     "reissuable": false,
     "aliasKind": "CI Number",
     "recordName": "CI-00017"
   },
   {
     "Name": "CI-00018",
-    "description": "Issued to LUM DTED, the component the delivered file trace states as LUM.DTED.",
-    "of": "LUM DTED",
-    "issuedDate": "2026-09-12",
+    "description": "Issued to XGUARD.",
+    "of": "XGUARD",
+    "issuedDate": "2026-08-19",
     "reissuable": false,
     "aliasKind": "CI Number",
     "recordName": "CI-00018"
-  },
-  {
-    "Name": "CI-00019",
-    "description": "Issued to LUM RPF, the component the delivered file trace states as LUM.RPF.",
-    "of": "LUM RPF",
-    "issuedDate": "2026-09-12",
-    "reissuable": false,
-    "aliasKind": "CI Number",
-    "recordName": "CI-00019"
-  },
-  {
-    "Name": "CI-00020",
-    "description": "Issued to LUM VO, the component the delivered file trace states as LUM.VO.",
-    "of": "LUM VO",
-    "issuedDate": "2026-09-12",
-    "reissuable": false,
-    "aliasKind": "CI Number",
-    "recordName": "CI-00020"
-  },
-  {
-    "Name": "CI-00021",
-    "description": "Issued to LUM EQP, the component the delivered file trace states as LUM.EQP.",
-    "of": "LUM EQP",
-    "issuedDate": "2026-09-12",
-    "reissuable": false,
-    "aliasKind": "CI Number",
-    "recordName": "CI-00021"
-  },
-  {
-    "Name": "CI-00022",
-    "description": "Issued to LUM Country, the component the delivered file trace states as LUM.Country.",
-    "of": "LUM Country",
-    "issuedDate": "2026-09-12",
-    "reissuable": false,
-    "aliasKind": "CI Number",
-    "recordName": "CI-00022"
-  },
-  {
-    "Name": "CI-00023",
-    "description": "Issued to LUM CRD, the component the delivered file trace states as LUM.CRD.",
-    "of": "LUM CRD",
-    "issuedDate": "2026-09-12",
-    "reissuable": false,
-    "aliasKind": "CI Number",
-    "recordName": "CI-00023"
-  },
-  {
-    "Name": "CI-00024",
-    "description": "Issued to LUM MPM, the component the delivered file trace states as LUM.MPM.",
-    "of": "LUM MPM",
-    "issuedDate": "2026-09-12",
-    "reissuable": false,
-    "aliasKind": "CI Number",
-    "recordName": "CI-00024"
-  },
-  {
-    "Name": "CI-00025",
-    "description": "Issued to LUM Defense, the component the delivered file trace states as LUM.Defense.",
-    "of": "LUM Defense",
-    "issuedDate": "2026-09-12",
-    "reissuable": false,
-    "aliasKind": "CI Number",
-    "recordName": "CI-00025"
   },
   {
     "Name": "PLN-1001",
@@ -578,5 +515,11 @@
     "issuedDate": "2026-08-11",
     "reissuable": false,
     "aliasKind": "Crossing Number"
+  },
+  {
+    "Name": "Example Planner",
+    "description": "The product's Name before its renaming.",
+    "of": "PLN",
+    "aliasKind": "Former Name"
   }
 ]

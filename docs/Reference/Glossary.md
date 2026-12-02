@@ -2,6 +2,17 @@
 
 The manual uses some words in its own sense, and names roles. A word that belongs to Azure DevOps Server, such as Feature or pull request, has the meaning the server gives it.
 
+## Core
+
+These words name what the kit is for: only approved changes get into a build, every approved change is in it, and every change is reviewed and tested. They are in bold under Words.
+
+- Change: what the product owner approves.
+- Approved state: the approval.
+- Integration branch: the branch each change's pull request completes into, and the one builds are made from.
+- Status: the rule's verdict on each commit, from its change's approval.
+- Gate: the build step that stops a commit whose status does not pass.
+- Release: a build you ship, and what the kit audits.
+
 ## Words
 
 | Word | Meaning |
@@ -9,7 +20,7 @@ The manual uses some words in its own sense, and names roles. A word that belong
 | Acceptance | A record that a flagged commit or a run of them, or a report period, departs from the rule with the chief engineer's approval. It has an identifier, `A-` and a number, a classification, a cause, and a corrective action. It is the team's own disposition on its development line |
 | Accepted commit | A flagged commit on the integration branch that an approved or closed acceptance covers. It reads `accepted` and passes |
 | Alpha | The network the configuration management lead's computer is on, which reaches a package index. The kit's wheels are built there, and the files Bravo installs from are gathered there |
-| Approved state | The work item state that means the product owner approved a change. The settings file names it. An approval stands from the move into it until the change is sent back to the state it started in or moved to a withdrawn state. Change Rule on [Concepts](../User-Guide/cm-kit/Concepts.md) says more |
+| **Approved state** | The work item state that means the product owner approved a change. The settings file names it. An approval stands from the move into it until the change is sent back to the state it started in or moved to a withdrawn state. Change Rule on [Concepts](../User-Guide/cm-kit/Concepts.md) says more |
 | As of | The time of the oldest of the latest runs of the loads a status report reads. The report describes the store as of that time. The kit shows a time in UTC, marked with a `Z`, and counts a day on the computer's own clock. Late in the evening the showed day can be the day after the computer's own |
 | ATC | The traceability tool your builds run. ATC Runs on [Change Control](../User-Guide/cm-kit/Change-Control.md) says more |
 | ATC export | A file ATC writes in a run with what it found of one kind, such as the verification of each requirement. The collect reads the exports of a run into the store |
@@ -24,7 +35,7 @@ The manual uses some words in its own sense, and names roles. A word that belong
 | Bundle | One file with a repository's source and history as of a tag, which Git writes and can clone from |
 | Bundle file | The file ATC's store step writes beside a run's exports. It names each export file of the run. Its name ends `warehouse-export-bundle.export.json` |
 | Capability | A thing the kit is able to do, in the kit's model, which a module serves |
-| Change | A Feature, or a Bug at the top of its work item tree. Change Rule on [Concepts](../User-Guide/cm-kit/Concepts.md) says more |
+| **Change** | A Feature, or a Bug at the top of its work item tree. Change Rule on [Concepts](../User-Guide/cm-kit/Concepts.md) says more |
 | Change request | A customer's request for a change, as the customer's tracker exports it. Intake turns it into a Feature |
 | Checksum | A short value worked out from a file's contents. A changed file gives another value. The kit uses SHA-256 |
 | Closed release | A release whose audit is decided, closed as the team's internal baseline. The commits its commit reaches read `closed` where their own status does not pass, and the gate judges only the commits after it |
@@ -60,13 +71,13 @@ The manual uses some words in its own sense, and names roles. A word that belong
 | Feature branch | The branch Intake makes for a Feature, named by the Feature's id |
 | Finding | A commit that a release audit flags, or a difference the database design audit or the design comparison found. A finding gets an owner and a due date, and ends when its cause is fixed, when it is accepted for the release, or when its commit is accepted on the branch. In a scan, a finding is a fault the scan tool reported. In other reports, the `Finding` column names what a person has to look at in that row |
 | Framework view | A view of the Unified Architecture Framework, which the kit's model names for each module |
-| Gate | The pipeline step that judges the commit a build is made from and the commits of the branch beneath it, and exits 1 to stop the build |
+| **Gate** | The pipeline step that judges the commit a build is made from and the commits of the branch beneath it, and exits 1 to stop the build |
 | Group | A security group of the project, such as Contributors. A group's members take the group's permissions |
 | Hash | A SHA-256 checksum of a file, as the Transfer module names it |
 | HLR | A high level requirement, in ATC's words. The trace reports show it in a requirement's `Type` column |
 | Inherited process | A copy of a system process that you can change |
 | Intake check | A check you require of software received from outside, such as a virus scan |
-| Integration branch | The branch pull requests complete into, and the one builds are made from. Each repository has one, and the settings file names it |
+| **Integration branch** | The branch pull requests complete into, and the one builds are made from. Each repository has one, and the settings file names it |
 | Interface | A named connection between two components, as the architecture model names it |
 | Library | The folders where you keep your controlled files, such as the approved document revisions. The configuration management lead names them. Its two upper tiers, the SCM Baseline Library and the SCM Master Library, with a document library beside them, are the definitive media library |
 | Link step | The pipeline step that links a pull request to the change its source branch names |
@@ -83,7 +94,7 @@ The manual uses some words in its own sense, and names roles. A word that belong
 | Parentless Bug | A Bug at the top of its work item tree. It is a change in its own right |
 | Peer review report | The list of completed pull requests with whether another person approved each |
 | Personal access token | A secret text Azure DevOps Server issues to a person, which a program sends in place of a password. Its scopes limit what the program can do |
-| Pin | The cm-kit version a workspace runs, named in `workspace.toml` in the workspace folder. In the settings repository it is also the version the builds install |
+| Pin | The cm-kit version a workspace runs, named in `workspace.toml` in the workspace folder. In the settings repository it is also the version the builds install. Pinning a workspace or the settings repository to another version is Pin Commit on [Upgrades](../Maintenance/Upgrades.md) |
 | Plugin | ATC's word for a part of ATC that reads one format of file or writes one report. The repository's `atc_config.yaml` lists the plugins the repository uses, each on a `plugin_id` line, and ATC's messages name them, as in `no plugins configured`. [ATC Configuration](ATC-Configuration.md) lists them |
 | Pointer file | The few lines of text Git Large File Storage leaves in a folder in place of a large file. [Server Connection](../Troubleshooting/Server-Connection.md) says more under Large Files |
 | Process | The set of work item types, states, and fields a project uses. Several projects can share one, and a change to it reaches them all |
@@ -95,7 +106,7 @@ The manual uses some words in its own sense, and names roles. A word that belong
 | Record type | A kind of record in the store, with a table of its own. [Records](Records.md) lists them |
 | Reference name | The name the server uses for a field in its interface for programs, such as `Custom.FormalNumber` |
 | Register | To write an approved document revision, or a shared service, into the store from its sheet |
-| Release | A build you ship, marked by a tag in the repository. Release Kinds on [Concepts](../User-Guide/cm-kit/Concepts.md) says more |
+| **Release** | A build you ship, marked by a tag in the repository. Release Kinds on [Concepts](../User-Guide/cm-kit/Concepts.md) says more |
 | Release audit | The check of each commit a release adds against the rule, which `cm release audit` runs |
 | Release type | The kind of a release, read from its tag's name by the forms the settings file states |
 | Report file | A file a command writes under `output/reports`. A report you hand on is a CSV file with the table the command showed, and a load's report is a JSON file |
@@ -115,7 +126,7 @@ The manual uses some words in its own sense, and names roles. A word that belong
 | Site comparison | The list of site systems whose latest install differs from what they should run |
 | Site system | One system at one site. The Install module records what it should run and what it runs |
 | Software Level | A field of a requirement in ATC's files. ATC accepts a letter from `A` to `E` and ranks `A` highest. A requirement's level is its parent's or higher. [ATC Artifacts](ATC-Artifacts.md) shows the field |
-| Status | The rule's verdict on a commit. [Reports](Reports.md) lists the values |
+| **Status** | The rule's verdict on a commit. [Reports](Reports.md) lists the values |
 | Store | `record.db`, the kit's database in the workspace folder |
 | Store format | The number of the last migration the store had. A kit reads a store whose format number is its own or lower, and refuses a store with a higher number |
 | Sub-case | One row of the sub-cases table in a test case's file, with one set of input values. Its identifier is the test case's with an ending of its own, as in `CR1001-TC-1-SC1`. The test trace and the matrix name the sub-case a test result is for |
@@ -146,7 +157,7 @@ The manual uses some words in its own sense, and names roles. A word that belong
 
 | Role | Part in the work |
 | --- | --- |
-| Configuration management lead | Sets up the kits, runs the loads, checks the branch, and keeps the CM database with the CMDB module |
+| Configuration management lead | Also called the CM lead. Sets up the kits, runs the loads, checks the branch, and keeps the CM database with the CMDB module |
 | Analyst | Runs the loads and the checks with the lead, shows the status reports, and gives the lead each result |
 | Project manager | Reads the monthly status report, which has the change status report in it |
 | Requirements developer | Takes the export from the customer's tracker, runs the intake commands, and reads the parents report of a release |

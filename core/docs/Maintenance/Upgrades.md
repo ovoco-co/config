@@ -2,7 +2,7 @@
 
 Move the system to cm-kit `<target-version>`: your computer, each workspace, the pipelines on the server, and Bravo. A release of cm-kit includes the CMDB module, `kit-core`, and the platform module, so they move together. The configuration management lead does the upgrade, with the team for the pipelines, and with the pipeline engineer for ATC's part.
 
-`<current-version>` is the release your workspaces run, such as `0.19.1`. `<target-version>` is the release you move to, such as `0.22.0`. Filled Manuals, under Kit Install, puts both into your filled copy of this page.
+`<current-version>` is the release your workspaces run, such as `0.19.1`. `<target-version>` is the release you move to, such as `0.22.0`. Filled Manuals, under Kit Install, puts both into your filled copy of this page. Until then, your copy shows the last upgrade's numbers: read `<target-version>` as the version in `VERSION` at the top of the kit's repository, after the pull under Wheels, and `<current-version>` as the version `cm --version` shows.
 
 The upgrade comes in passes, which Order lists. Everything keeps working between passes, so you can stop after any one. ATC's additions have releases of their own, and ATC, near the end of the page, upgrades them.
 
@@ -16,7 +16,7 @@ For every pass:
 
 For the Builds pass, and for ATC:
 
-- A Feature for the upgrade, approved by a product owner. `<id>` is its id. See Feature Branch on [Pipelines](../Configuration/Pipelines.md).
+- A Feature for the upgrade, approved by a product owner. `<work-item-id>` is its id. Pin Commit makes one where there is none. See Feature Branch on [Pipelines](../Configuration/Pipelines.md).
 - A second account to approve each Feature and each pull request the upgrade opens. The product owner approves the Feature from an account other than the one that made it. A member of each required reviewer group other than you approves each pull request. The server counts the votes of reviewers other than the pull request's author.
 - The last build of each repository's integration branch passed. See Integration Branch Check on [Development](../User-Guide/cm-kit/Development.md).
 
@@ -33,7 +33,7 @@ The configuration management lead does this pass alone, on the computer the lead
 - Wheel Folders.
 - Kit Install, then Filled Manuals.
 - Workspace Upgrade, in each workspace folder: cm-kit's, and each other one its `cm-local.toml` names.
-- CMDB Model, then CM Tables, where the computer keeps the CM database. CMDB Model starts with the check that tells you whether to skip CMDB Model and CM Tables.
+- CMDB Model, then CM Tables, in cm-kit's workspace. CMDB Model starts with the check that tells you whether to skip CMDB Model and CM Tables.
 
 Stop point: `cm --version` shows `<target-version>`, and the lead's commands run it. The pipelines on the server install the version `workspace.toml` pins on `<settings-branch>` until Pin Commit, and keep working as they did.
 
@@ -41,21 +41,21 @@ Stop point: `cm --version` shows `<target-version>`, and the lead's commands run
 
 The lead does this pass with the team, since the pull request needs a product owner's approval of the Feature and a reviewer's approval of the pull request. Do Settings Branch: Pin Commit, then Build Check.
 
-Stop point: each build installs `<target-version>`, and Build Check's builds pass.
+Stop point: each build installs `<target-version>`, and Build Check's builds pass. Where the system has no Bravo, close the upgrade's Feature. See Build Check.
 
 ### Bravo
 
-After Build Check. Do the sections of Bravo: Unused Wheels, Transfer, and Arrival. Then do Lead's Computer on Bravo, from Kit Install on.
+After Build Check. Do the sections of Bravo: Unused Wheels, Transfer, and Arrival. Then, on Bravo, do Lead's Computer from Kit Install on, then Builds, then Unused Wheels. Bravo's Builds use a Feature of their own, on Bravo's server.
 
 Stop point: Bravo's commands and builds run `<target-version>`.
 
 ### ATC
 
-ATC's own upgrade, at the end of the page, where ATC's build or the additions changed. The pipeline engineer does it with you. It has an order of its own, since each pipeline names the additions version it installs.
+ATC's own upgrade, at the end of the page, where ATC's build or the additions changed. The pipeline engineer does it with you. It has an order of its own, since each pipeline names the additions version it installs. Where it comes with an upgrade of cm-kit, do ATC on Alpha before Bravo's Transfer, so the transfer takes the `<target-additions>` wheel. Then do ATC on Bravo after Arrival.
 
 ### Going Back
 
-Kit Rollback, at the end of the page, undoes Lead's Computer where a workspace upgrade went wrong.
+Kit Rollback, at the end of the page, takes a workspace back to `<current-version>` where its upgrade went wrong. Its last section takes back your environment, the CMDB model, and the CM database.
 
 ## Terminal
 
@@ -89,11 +89,12 @@ Do this on Alpha. An Alpha that reaches its own package index, and not the inter
 
 Build the release's wheels from cm-kit's clone: cm-kit, `kit-core`, the platform module, and the CMDB module.
 
-1. Bring the clone to `<target-version>`, and see its version.
+1. Bring the clone's `main` branch to `<target-version>`, and see its version.
 
    PowerShell:
 
    ```powershell
+   git -C <kit-repository> switch main
    git -C <kit-repository> pull --ff-only
    Get-Content <kit-repository>\VERSION
    ```
@@ -101,11 +102,14 @@ Build the release's wheels from cm-kit's clone: cm-kit, `kit-core`, the platform
    Git Bash:
 
    ```bash
+   git -C <kit-repository> switch main
    git -C <kit-repository> pull --ff-only
    cat <kit-repository>/VERSION
    ```
 
-   Git shows the files it changed, or `Already up to date.` The second line shows `<target-version>`. Where it shows a lower version, the release is not on the clone's server yet: stop, and pull again once it is.
+   Git shows `Already on 'main'` or `Switched to branch 'main'`, then the files it changed, or `Already up to date.` The last line shows `<target-version>`.
+
+   Where it shows a lower version, the release is not on the clone's server yet. Stop, and pull again once it is. Where it shows a higher version, the server has a release past the one you planned. Upgrade to the version it shows, and type it as `<target-version>` from here on.
 
 2. Go to the clone, and delete what the last build left. Windows refuses to let a build write over those files.
 
@@ -245,21 +249,21 @@ Install cm-kit `<target-version>` in your own environment, `<kit-env>`, which ru
 
 ### cm-kit Install
 
-1. Put the three `<target-version>` packages in place of the `<current-version>` ones, in one install, so none is left at the other version.
+1. Put the four `<target-version>` packages in place of the `<current-version>` ones, in one install, so none is left at the other version. cm-kit needs `kit-core` at its own version.
 
    PowerShell:
 
    ```powershell
-   <kit-env>\Scripts\pip install --no-index --find-links <wheel-folder> --force-reinstall --no-deps cm-kit cmdb-kit cm-kit-platform
+   <kit-env>\Scripts\pip install --no-index --find-links <wheel-folder> --force-reinstall --no-deps cm-kit kit-core cmdb-kit cm-kit-platform
    ```
 
    Git Bash:
 
    ```bash
-   <kit-env>/Scripts/pip install --no-index --find-links <wheel-folder> --force-reinstall --no-deps cm-kit cmdb-kit cm-kit-platform
+   <kit-env>/Scripts/pip install --no-index --find-links <wheel-folder> --force-reinstall --no-deps cm-kit kit-core cmdb-kit cm-kit-platform
    ```
 
-   The install ends with `Successfully installed`, and `cm-kit`, `cmdb-kit`, and `cm-kit-platform` with `<target-version>`.
+   The install ends with `Successfully installed`, and `cm-kit`, `kit-core`, `cmdb-kit`, and `cm-kit-platform` with `<target-version>`.
 
 2. Add each package the release needs and the environment lacks.
 
@@ -294,6 +298,22 @@ cm cmdb --version
 ```
 
 The kit shows `cm <target-version>` and `cmdb <target-version>`. A line above them that names a module and another version, such as `cm-kit-platform 0.19.1 works with cm-kit ==0.19.1`, means that module stayed at `<current-version>`. Do step 1 again with that package's name.
+
+Check that `kit-core` is at cm-kit's version.
+
+PowerShell:
+
+```powershell
+<kit-env>\Scripts\pip check
+```
+
+Git Bash:
+
+```bash
+<kit-env>/Scripts/pip check
+```
+
+pip shows `No broken requirements found.` Where it names `kit-core` and another version, do step 1 again.
 
 ### Filled Manuals
 
@@ -339,11 +359,27 @@ Fill the manual from the `<target-version>` pages, with this upgrade's versions,
    cm --workspace <workspace-folder> record manual <kit-repository>/docs
    ```
 
-   The kit shows `Manual filled:` and the count of pages and blocks, then what it left unfilled.
+   The kit shows `Manual filled:` and the count of pages and blocks, then what it left unfilled. The workspace still pins `<current-version>`, so that kit fills the `<target-version>` pages. Workspace Upgrade fills them again with `<target-version>`.
 
 4. Open the filled copy of this page again, `<workspace-folder>\output\manual\Maintenance\Upgrades.md`, and go on at Workspace Upgrade. The fill replaced the copy you had open.
 
-cm-kit `<target-version>` can read settings lines `<current-version>` did not. Read [Settings File](../Reference/Settings-File.md) in the filled copy, and add each line your work needs.
+### Settings Lines
+
+cm-kit `<target-version>` can read settings lines `<current-version>` did not. List the changes to the settings page between the two releases.
+
+PowerShell:
+
+```powershell
+git -C <kit-repository> diff Release-cm-kit-<current-version>-ER-B1 HEAD -- docs/Reference/Settings-File.md
+```
+
+Git Bash:
+
+```bash
+git -C <kit-repository> diff Release-cm-kit-<current-version>-ER-B1 HEAD -- docs/Reference/Settings-File.md
+```
+
+Git shows the page's changes. A line starting `+` is in the `<target-version>` page alone. Where `<current-version>` is 0.18.0 or lower, its tag is `v<current-version>`. Add each line your work needs. See [Settings File](../Reference/Settings-File.md) in the filled copy. On Bravo, add the lines you added on Alpha.
 
 ## Workspace Upgrade
 
@@ -379,7 +415,7 @@ Upgrade each workspace on this computer: cm-kit's, `<workspace-folder>`, and eac
    cm --workspace <workspace-folder> workspace upgrade --kit <target-version>
    ```
 
-   The kit shows `Built` and the environment's folder, `envs\cm-kit-<target-version>`, then `Backed up to` and the backup's folder, such as `<workspace-folder>\backups\20261116-192757`. Note that folder's name: Kit Rollback puts it back. The last line is `Pinned cm-kit <target-version> in workspace.toml`.
+   The kit shows `Built` and the environment's folder, `envs\cm-kit-<target-version>`, then `Backed up to` and the backup's folder, such as `<workspace-folder>\backups\20261116-192757`. Note that folder as `<upgrade-backup>`. CMDB Model copies the model into it, and Kit Rollback puts it back. The last line is `Pinned cm-kit <target-version> in workspace.toml`.
 
 3. Read its status.
 
@@ -433,7 +469,9 @@ cm --workspace <workspace-folder> workspace environment
 cm --workspace <other-workspace-folder> workspace environment
 ```
 
-Each shows its `envs\cm-kit-<target-version>` folder and `is built with cm-kit <target-version>`.
+Each shows its `envs\cm-kit-<target-version>` folder and `is built with cm-kit <target-version>`, then `Each installed wheel matches its copy in` and `<wheel-folder>`.
+
+Fill the manual again, so the `<target-version>` kit fills it. Run step 3 of Filled Manuals.
 
 cm-kit's workspace folder is a clone of the settings repository, so step 2 changed the `workspace.toml` the pipelines read. Pin Commit, under Settings Branch, takes that change to the server.
 
@@ -457,7 +495,25 @@ Bring the CMDB module's model in cm-kit's workspace to `<target-version>`. The u
 
    The kit shows `Would add:`, a line for each type, attribute, and list value it adds, and a line ending `replaced` for each model file the kit changed, such as `uaf-names.json: replaced`. The last line gives the counts. Where it is `types 0, attributes 0, values 0, files 0`, the model matches the kit's: skip the rest of this section and CM Tables.
 
-2. Upgrade the model.
+   Where the kit shows the model folder, then `has what the kit's model lacks, which an upgrade would lose`, and the names, the model stays as it was. Skip the rest of this section and CM Tables. The other sections work with the model at `<current-version>`. Bring each name into cm-kit's model by a change to cm-kit, then do this section again with the release that has it.
+
+2. Copy the model folder into the upgrade's backup, so Kit Rollback can put it back. The folder is `<workspace-folder>\cmdb\model`, unless the `model` line of the `cmdb` section names another.
+
+   PowerShell:
+
+   ```powershell
+   Copy-Item -Recurse <workspace-folder>\cmdb\model <upgrade-backup>\model
+   ```
+
+   Git Bash:
+
+   ```bash
+   cp -r <workspace-folder>/cmdb/model <upgrade-backup>/model
+   ```
+
+   The next prompt follows.
+
+3. Upgrade the model.
 
    PowerShell:
 
@@ -471,7 +527,7 @@ Bring the CMDB module's model in cm-kit's workspace to `<target-version>`. The u
    cm --workspace <workspace-folder> cmdb model upgrade
    ```
 
-   The kit shows the same lines and counts. Where it names a type or an attribute the workspace's model has and the kit's lacks, it changes nothing. Decide whether the kit's model should have it before you go on.
+   The kit shows the same lines and counts.
 
 Check the model.
 
@@ -491,9 +547,9 @@ The first line starts `UAF names read from`, and the last line is `no fault`.
 
 ## CM Tables
 
-Do this where CMDB Model's dry run named a type or an attribute. The commands sign in to the CM database with the passwords in Credential Manager: `CMDB_PASSWORD`, and `CMDB_REBUILD_PASSWORD` for the backup. See CMDB Password on [Tokens](../Installation/Tokens.md).
+Do this where CMDB Model's dry run named a type or an attribute. The lead runs it on the lead's computer, in cm-kit's workspace. The commands reach the CM database over the network, at the server the `cmdb` section names. They sign in to the CM database with the passwords in Credential Manager: `CMDB_PASSWORD`, and `CMDB_REBUILD_PASSWORD` for the backup. See CMDB Password on [Tokens](../Installation/Tokens.md).
 
-1. Back up the CM database, so a change that goes wrong can be undone from the copy. After the cutover, the apply refuses without this backup.
+1. Back up the CM database, so a change that goes wrong can be undone from the copy. The cutover is the day the CM database becomes the master record in place of the CMDB module's data files. After it, the apply refuses without this backup.
 
    PowerShell:
 
@@ -555,7 +611,7 @@ Do this where CMDB Model's dry run named a type or an attribute. The commands si
    cm --workspace <workspace-folder> cmdb tables apply
    ```
 
-   The kit shows `ran` and the count of statements. A required column on a table with rows comes in allowing empty values, and shows `required, not yet enforced`. Model Change After Cutover, on Round Trip in the CMDB module's manual, gives its second step.
+   The kit shows `ran` and the count of statements. A required column on a table with rows comes in allowing empty values, and shows `required, not yet enforced`. A later apply makes it required once each row has its value. See Model Change After Cutover on Round Trip, in the CMDB module's User Guide.
 
 Check the tables.
 
@@ -607,7 +663,7 @@ Before you start, you need these.
    git status --short
    ```
 
-   Git shows ` M workspace.toml`.
+   Git shows ` M workspace.toml`. In a settings repository whose `.gitignore` leaves `workspace.toml` out, Git lists no file here, and step 3 brings the file in.
 
 2. Make a branch named for the Feature, from `<settings-branch>` as the server has it.
 
@@ -625,7 +681,25 @@ Before you start, you need these.
    git checkout --no-track -b <work-item-id> origin/<settings-branch>
    ```
 
-   Git shows `Switched to a new branch` and `<work-item-id>`. The changed `workspace.toml` comes onto the branch with you. Where Git refuses with `Your local changes to the following files would be overwritten`, another pull request changed `workspace.toml` on `<settings-branch>` since your last pull. Stop, and find its author on the branch's Commits page on the server.
+   Git shows `Switched to a new branch` and `<work-item-id>`. The changed `workspace.toml` comes onto the branch with you. Where Git refuses with `Your local changes to the following files would be overwritten`, another pull request changed `workspace.toml` on `<settings-branch>` since your last pull. Find its author on the branch's Commits page on the server, and agree that your pin follows their change. Then take the server's file, make the branch, and pin again.
+
+   PowerShell:
+
+   ```powershell
+   git checkout -- workspace.toml
+   git checkout --no-track -b <work-item-id> origin/<settings-branch>
+   cm --workspace <workspace-folder> workspace upgrade --kit <target-version>
+   ```
+
+   Git Bash:
+
+   ```bash
+   git checkout -- workspace.toml
+   git checkout --no-track -b <work-item-id> origin/<settings-branch>
+   cm --workspace <workspace-folder> workspace upgrade --kit <target-version>
+   ```
+
+   The last line is `Pinned cm-kit <target-version> in workspace.toml`. Where the kit shows `is earlier than the pin`, the other change pins a version past `<target-version>`. Stop, and upgrade to that version.
 
 3. Make sure `workspace.toml` goes into the commit. In a settings repository made before the kit wrote that file, the `.gitignore` file tells Git to leave it out of commits. The command adds the line `!/workspace.toml` to `.gitignore`, which tells Git to put it in. Where the line is there already, the command changes nothing.
 
@@ -687,7 +761,7 @@ Before you start, you need these.
    git push -u origin <work-item-id>
    ```
 
-   The merge shows `Already up to date.`, or the files it brought. The check shows its table of faults. Stop at a fault in the settings files, and fix it before you push. Git shows `* [new branch]` and `<work-item-id>`.
+   The merge shows `Already up to date.`, or the files it brought. The check shows `No fault`, or its table of faults. Fix a `Bad pin` row before you push. Build Check deals with the other rows. Git shows `* [new branch]` and `<work-item-id>`.
 
 7. Open the pull request. On the server, open the `<settings-repository>` repository's project, then select Repos, then Pull requests, then New pull request. In the first box, choose `<work-item-id>`. In the box after `into`, choose `<settings-branch>`. In Title, type `The kit pinned at <target-version> (<work-item-id>)`. In Work items to link, type `<work-item-id>`, and select the Feature. Select Create.
 
@@ -741,13 +815,29 @@ Git shows the merge, with `The kit pinned at <target-version>`. From the merge o
 
 See that each pipeline installs cm-kit `<target-version>` from the pin, then mark the settings release with a tag. The audit reads the server with your token, `cm-kit/CM_TOKEN` in Credential Manager. See Scopes on [Tokens](../Installation/Tokens.md).
 
-1. Run one build of each product repository's integration branch. On the server, open the repository's project, select Pipelines, then the repository's pipeline, then Run pipeline. In Branch/tag, choose the integration branch, since the box can show a feature branch. Select Run.
+1. List the product repositories and their pipelines.
+
+   PowerShell:
+
+   ```powershell
+   cm --workspace <workspace-folder> pipeline policies
+   ```
+
+   Git Bash:
+
+   ```bash
+   cm --workspace <workspace-folder> pipeline policies
+   ```
+
+   The `Repository` column names each repository the settings list. A product repository's `Build` row names its pipeline. The settings repository has no `Build` row.
+
+2. Run one build of each product repository's integration branch. On the server, open the repository's project, select Pipelines, then the repository's pipeline, then Run pipeline. In Branch/tag, choose the integration branch, since the box can show a feature branch. Select Run.
 
    ![The Run pipeline panel of Mission-Planning pull request build, with DevMaster, the integration branch, in Branch/tag, and Run at the bottom](../../src/setup/examples/screenshots/run-pipeline-panel.png)
 
    In the run, the step `Install the kit from the wheel folder` shows `Looking in links:` with `<wheel-folder>`, and the `<target-version>` wheel, such as `cm_kit-<target-version>-py3-none-any.whl`. The build passes. To make the integration branch the box's choice, see Default Branch on [Pipelines](../Configuration/Pipelines.md).
 
-2. Run the settings audit.
+3. Run the settings audit.
 
    PowerShell:
 
@@ -761,9 +851,14 @@ See that each pipeline installs cm-kit `<target-version>` from the pin, then mar
    cm --workspace <workspace-folder> settings check
    ```
 
-   The audit shows no `Other settings ref` row. It can show other faults. See Settings Audit on [Monitoring](Monitoring.md).
+   The audit shows `No fault`, or its table of faults. These rows stop the upgrade until you fix them. See Settings Audit on [Monitoring](Monitoring.md) for each fix.
 
-3. Bring the settings branch up to date in your clone.
+   - An `Other settings ref` row means the repository's pipeline file reads the settings at a tag or another branch, so its builds skip the pin. Change its `ref:` line to `refs/heads/<settings-branch>`. See Pipeline Files under Settings Branch Setup on [Workspaces](../Installation/Workspaces.md).
+   - A `No environment`, `Changed wheel`, or `Not in wheel folder` row means a workspace's environment does not match `<wheel-folder>`.
+
+   The other rows came before the upgrade, and the upgrade goes on with them. A `Changed pipeline` row after the pin is the pin's change, and Pin Commit's pull request approved it. Run the audit again after each fix.
+
+4. Bring the settings branch up to date in your clone.
 
    PowerShell:
 
@@ -783,7 +878,7 @@ See that each pipeline installs cm-kit `<target-version>` from the pin, then mar
 
    Git shows `Switched to branch` and `<settings-branch>`, then the files it brought, or `Already up to date.`
 
-4. Find the pin's commit. It can be older than the branch's newest commit.
+5. Find the pin's commit. It can be older than the branch's newest commit.
 
    PowerShell:
 
@@ -797,38 +892,38 @@ See that each pipeline installs cm-kit `<target-version>` from the pin, then mar
    git log -1 --oneline -- workspace.toml
    ```
 
-   Git shows the commit's id, then `The kit pinned at <target-version>`. That id is `<pin-commit>`. Where the line names another change, a later pull request changed `workspace.toml`. Stop, and find its author on the server.
+   Git shows the commit's id, then `The kit pinned at <target-version>`. That id is `<pin-commit>`. Where the line names another change, a later pull request changed `workspace.toml`. Open the file. Where it still pins cm-kit `<target-version>`, that line's id is `<pin-commit>`. Where it pins another version, ask the change's author why, on the branch's Commits page on the server, and do Pin Commit again.
 
-5. List the settings tags made at `<target-version>`.
+6. List the settings tags made at `<target-version>`. A settings tag takes the form of the products' tags. `ER` marks an engineering release, and `B` and a number mark its build. In place of a product's name, the tag has the settings repository's name.
 
    PowerShell:
 
    ```powershell
-   git tag --list "Release-CM-Settings-<target-version>-*"
+   git tag --list "Release-<settings-repository>-<target-version>-*"
    ```
 
    Git Bash:
 
    ```bash
-   git tag --list "Release-CM-Settings-<target-version>-*"
+   git tag --list "Release-<settings-repository>-<target-version>-*"
    ```
 
    Git lists each one, or nothing. `<settings-build>` is `1` where it lists nothing, and otherwise one more than the highest build number it lists.
 
-6. Tag the pin's commit, and push the tag.
+7. Tag the pin's commit, and push the tag.
 
    PowerShell:
 
    ```powershell
-   git tag -a Release-CM-Settings-<target-version>-ER-B<settings-build> <pin-commit> -m "The kit pinned at <target-version>"
-   git push origin Release-CM-Settings-<target-version>-ER-B<settings-build>
+   git tag -a Release-<settings-repository>-<target-version>-ER-B<settings-build> <pin-commit> -m "The kit pinned at <target-version>"
+   git push origin Release-<settings-repository>-<target-version>-ER-B<settings-build>
    ```
 
    Git Bash:
 
    ```bash
-   git tag -a Release-CM-Settings-<target-version>-ER-B<settings-build> <pin-commit> -m "The kit pinned at <target-version>"
-   git push origin Release-CM-Settings-<target-version>-ER-B<settings-build>
+   git tag -a Release-<settings-repository>-<target-version>-ER-B<settings-build> <pin-commit> -m "The kit pinned at <target-version>"
+   git push origin Release-<settings-repository>-<target-version>-ER-B<settings-build>
    ```
 
    Git shows `* [new tag]` and the tag's name.
@@ -838,16 +933,18 @@ Check the tag on the server.
 PowerShell:
 
 ```powershell
-git ls-remote --tags origin "Release-CM-Settings-<target-version>-*"
+git ls-remote --tags origin "Release-<settings-repository>-<target-version>-*"
 ```
 
 Git Bash:
 
 ```bash
-git ls-remote --tags origin "Release-CM-Settings-<target-version>-*"
+git ls-remote --tags origin "Release-<settings-repository>-<target-version>-*"
 ```
 
 Git shows the tag's name. The settings repository's Tags page on the server lists it too. See Settings Releases on [Concepts](../User-Guide/cm-kit/Concepts.md).
+
+Where the system has no Bravo, close the upgrade's Feature now. Open it, set State to Closed, and select Save. With Bravo, Transfer closes it.
 
 ![The Tags page of CM-Settings, listing the settings tags with the commit each one marks](../../src/setup/examples/screenshots/settings-repository-tags.png)
 
@@ -893,13 +990,13 @@ Delete the wheels out of use, so the transfer has only the wheels in use. A whee
 
 ### Transfer
 
-1. Make the transfer's folder of files: `cm-wheels`, with `atc-wheels` where ATC changed, and the manual's folders, `cm-kit-docs`, `cm-kit-core-docs`, `cm-kit-platform-docs`, and `cm-kit-cmdb-docs`. See Files Folder on [Closed Network](../Installation/Closed-Network.md).
+1. Make the transfer's folder of files: `cm-wheels`, with `atc-wheels` where ATC on Alpha built the `<target-additions>` wheel, and the manual's folders, `cm-kit-docs`, `cm-kit-core-docs`, `cm-kit-platform-docs`, and `cm-kit-cmdb-docs`. See Files Folder on [Closed Network](../Installation/Closed-Network.md).
 2. Send the transfer. See Transfer on [Transfers](../User-Guide/cm-kit/Transfers.md).
 3. On Bravo, receive it.
 
    `cm transfer receive` shows `Result: intact`.
 
-4. Close the upgrade's Feature on Alpha's server. Open it, set State to Closed, and select Save. Bravo's upgrade has a Feature of its own, on Bravo's server.
+4. Close the upgrade's Feature on Alpha's server. Open it, set State to Closed, and select Save. Bravo's upgrade has a Feature of its own, on Bravo's server. Close it after Bravo's Build Check.
 
 ### Arrival
 
@@ -945,7 +1042,7 @@ Do this on Bravo. Bravo's wheel folders are in `C:\cm\kits`. Where Bravo keeps a
 
    The next prompt follows. The arrival folder keeps its copy.
 
-3. Do Kit Install through Settings Branch on Bravo, with Bravo's folders and repositories, then Unused Wheels.
+3. On Bravo, do Lead's Computer from Kit Install on, then Builds, then Unused Wheels, with Bravo's folders and repositories. See Order.
 
 Check the wheels and the manual on Bravo.
 
@@ -1055,6 +1152,46 @@ To take the pipelines back too, revert the pin. On the server, open Pin Commit's
 
    The install ends with `Successfully installed` and `cm-kit-<current-version>`.
 
+### Parts Outside The Workspace
+
+The steps above take back a workspace's store and pin. Take back the other parts the upgrade changed, each where its section ran.
+
+1. Where Kit Install ran, put the `<current-version>` packages back in your own environment. On a computer with cm-kit alone, leave out `cmdb-kit` and `cm-kit-platform`.
+
+   PowerShell:
+
+   ```powershell
+   <kit-env>\Scripts\pip install --no-index --find-links <wheel-folder> --force-reinstall --no-deps cm-kit==<current-version> kit-core==<current-version> cmdb-kit==<current-version> cm-kit-platform==<current-version>
+   ```
+
+   Git Bash:
+
+   ```bash
+   <kit-env>/Scripts/pip install --no-index --find-links <wheel-folder> --force-reinstall --no-deps cm-kit==<current-version> kit-core==<current-version> cmdb-kit==<current-version> cm-kit-platform==<current-version>
+   ```
+
+   The install ends with `Successfully installed`, and each package with `<current-version>`.
+
+2. Where CMDB Model ran, put back the model folder its step 2 copied.
+
+   PowerShell:
+
+   ```powershell
+   Remove-Item -Recurse -Force <workspace-folder>\cmdb\model
+   Copy-Item -Recurse <upgrade-backup>\model <workspace-folder>\cmdb\model
+   ```
+
+   Git Bash:
+
+   ```bash
+   rm -rf <workspace-folder>/cmdb/model
+   cp -r <upgrade-backup>/model <workspace-folder>/cmdb/model
+   ```
+
+   The next prompt follows.
+
+3. Where CM Tables ran, have the DBA group restore the CM database from the backup its step 1 made. See Database Restore on [Restores](Restores.md).
+
 ## ATC
 
 Do this where ATC's build or the additions changed. The pipeline engineer does it with you. `<current-additions>` is the additions version the pipelines install, such as `0.2.12`, and `<target-additions>` is the version you move them to, such as `0.2.13`. Each pipeline names the additions version it installs, so `<atc-wheel-folder>` can hold both wheels together. A pipeline that extends the compliance stage installs the version the stage's `atcAdditions` parameter names, unless its file passes its own. A pipeline with its own full definition installs the version its `atcAdditions` variable names.
@@ -1063,7 +1200,7 @@ Do the sections in this order: Upgrade Feature, Pipeline Listing, then Repositor
 
 ### Upgrade Feature
 
-1. Make one Feature for the upgrade in the `<settings-repository>` repository's project. A product owner approves it. See Feature Branch on [Pipelines](../Configuration/Pipelines.md).
+1. Make one Feature for ATC's upgrade in the `<settings-repository>` repository's project. A product owner approves it. Its id is the `<work-item-id>` of Step Template, and Definition's check closes it. See Feature Branch on [Pipelines](../Configuration/Pipelines.md).
 2. Under it, make a User Story for each product repository whose pipeline file changes. Each Story links that repository's pull request. See Change In Several Repositories on [Development](../User-Guide/cm-kit/Development.md).
 
 ### Pipeline Listing
@@ -1158,7 +1295,7 @@ The steps for a change to a product repository's pipeline file, which Repository
 
    The pull request's build starts.
 
-5. Wait for the build to pass, and for a member of the repository's reviewer groups other than you to approve.
+5. Wait for the build to pass, and for a member of the repository's reviewer groups other than you to approve. Where the build waits and its page says the pipeline needs permission to access a resource, select View, then Permit, then Permit again. The build then runs.
 6. Complete the pull request: choose Squash commit, check Delete `<work-item-id>` after merging, and select Complete merge.
 
    The pull request shows Completed.
@@ -1202,8 +1339,7 @@ Do this for each row of Pipeline Listing whose `Pin` reads `highest`. Its file h
    | `steps` | `[]` | The repository has its own test step. Copy the step under `steps`, with four more spaces of indent |
 
 
-3. Finish Pipeline File Change, steps 3 to 6, with the message `The ATC build extends the compliance stage`.
-4. Allow the pipeline to read the settings repository. Its first build waits, and its page says the pipeline needs permission to access a resource. Select View, then Permit, then Permit again.
+3. Finish Pipeline File Change, steps 3 to 6, with the message `The ATC build extends the compliance stage`. The first build waits for permission to read the settings repository, and step 5 gives it.
 
    The build shows the stage's steps, with the repository's test step after `Adapt artifacts`.
 
@@ -1295,6 +1431,8 @@ The build writes the commit it was built from into the wheel. It needs the clone
 
 ### Additions Install
 
+Where ATC's build changed, install ATC again in `<atc-env>` first. See ATC on [Kits](../Installation/Kits.md). On Bravo, install the additions from the arrival folder's `atc-wheels` in place of `<additions-clone>\dist`.
+
 1. Install the `<target-additions>` additions in your ATC environment. The command names that environment's Python, since `python` alone is your own.
 
    PowerShell:
@@ -1327,7 +1465,7 @@ The build writes the commit it was built from into the wheel. It needs the clone
    echo "$lab"
    ```
 
-   The second line shows the folder. Its `pipeline` folder has the `<target-additions>` step template and pipeline definition. In another terminal, run both lines again.
+   The second line shows the folder. Its `pipeline` folder has the `<target-additions>` step template and pipeline definition. Step Template and Definition need `$lab` set. Where you open a new terminal before them, run both lines in it first.
 
 ### ATC Folder
 
@@ -1344,6 +1482,7 @@ Do this once each row of Pipeline Listing names a version or reads `stage defaul
    Git Bash:
 
    ```bash
+   mkdir -p <wheel-backup-folder>
    cp -r <atc-wheel-folder>/. <wheel-backup-folder>/
    diff -r <atc-wheel-folder> <wheel-backup-folder>
    ```
@@ -1364,15 +1503,15 @@ Do this once each row of Pipeline Listing names a version or reads `stage defaul
    cp <additions-clone>/dist/atc_additions-<target-additions>-py3-none-any.whl <atc-wheel-folder>/
    ```
 
-   The next prompt follows. Where ATC's build changed, install ATC again in `<atc-env>`. See ATC on [Kits](../Installation/Kits.md).
+   The next prompt follows.
 
-Check that the pipelines install the version they did before the copy: run one build of a pipeline that extends the stage, as Build Check's step 1 does.
+Check that the pipelines install the version they did before the copy: run one build of a pipeline that extends the stage, as Build Check's step 2 does.
 
 The build's step `Install ATC and the additions package` names the `<current-additions>` wheel, such as `additions package: atc_additions-0.2.12-py3-none-any.whl`, and the build passes.
 
 ### Step Template
 
-Move the stage's additions version and its step template together, by one pull request into `<settings-branch>`. You need the upgrade's Feature id as `<work-item-id>`, and a member of the configuration management group other than you to approve.
+Move the stage's additions version and its step template together, by one pull request into `<settings-branch>`. You need the id of ATC's Feature, from Upgrade Feature, as `<work-item-id>`, and a member of the configuration management group other than you to approve.
 
 1. Make a branch in your clone of the settings repository, from `<settings-branch>` as the server has it.
 
@@ -1459,7 +1598,7 @@ Move the stage's additions version and its step template together, by one pull r
 
    Git shows `Fast-forward`, `compliance/pipeline.yml`, and the step template.
 
-Check a pipeline that extends the stage: run one build of it, as Build Check's step 1 does. Its step `Install ATC and the additions package` names the `<target-additions>` wheel, such as `additions package: atc_additions-0.2.13-py3-none-any.whl`, and its step `Store the evidence in a directory` shows `address:` and `files stored:`.
+Check a pipeline that extends the stage: run one build of it, as Build Check's step 2 does. Its step `Install ATC and the additions package` names the `<target-additions>` wheel, such as `additions package: atc_additions-0.2.13-py3-none-any.whl`, and its step `Store the evidence in a directory` shows `address:` and `files stored:`.
 
 A pull request whose build ran before this change completed needs its build queued again. Open the pull request, find the build in the checks list at the top of Overview, select the three dots beside it, then Queue build again. The check reads `Build in progress`, then `Build succeeded` or `Build failed`.
 
@@ -1510,7 +1649,7 @@ Do this for each repository whose row in Pipeline Listing reads a version and `n
 
    The pull request's build installs the `<target-additions>` wheel. Its step `Install ATC and the additions package` names the wheel, and a line ends with `ATC Version:` and your build's version.
 
-Check the pipelines: run Pipeline Listing's step 1 again. Each row reads `<target-additions>` or `stage default`.
+Check the pipelines: run Pipeline Listing's step 1 again. Each row reads `<target-additions>` or `stage default`. Then close ATC's Feature. Open it, set State to Closed, and select Save.
 
 ## Examples
 
@@ -1542,7 +1681,7 @@ CM-Settings       Required reviewers Configuration Management     added
 CM-Settings       Required template                               added    compliance/pipeline.yml at refs/heads/release/1
 ```
 
-`cm settings check` showed Data-Viewer and Route-Planner on `refs/tags/settings-10`. Pull requests 1991 and 1992 changed each one's `ref:` line to `refs/heads/release/1`, and both builds passed. Data-Viewer's build read the pin on the line and installed the pinned kit.
+`cm settings check` showed Data-Viewer and Route-Planner on `refs/tags/settings-10`, a settings tag made before the settings branch. Pull requests 1991 and 1992 changed each one's `ref:` line to `refs/heads/release/1`, and both builds passed. Data-Viewer's build read the pin on the line and installed the pinned kit.
 
 ```text
 Successfully installed cffi-2.1.1 cm-kit-0.13.0 cm-kit-platform-0.2.0 cryptography-50.0.2 kit-core-0.5.0 pyOpenSSL-26.4.0 pycparser-3.12 python-tds-1.17.1
@@ -1574,7 +1713,7 @@ Would delete 2 wheels. Run with --delete to delete them
 
 ## Check
 
-`cm --version` and `cm cmdb --version` show `<target-version>`. Each workspace folder's `workspace.toml` names `<target-version>`, and `cm workspace environment` shows `Each installed wheel matches its copy`. `cmdkey /list` names each of the kit's secrets as `cm-kit/` and its name. See Stored Token on [Tokens](../Installation/Tokens.md). The `Other settings ref` rows are gone from `cm settings check`, and one build of each product repository installed the `<target-version>` wheels and passed. `cm workspace wheels` shows `Would delete 0 wheels`. After an ATC upgrade, the settings repository's step template and each product repository's own ATC pipeline file are those of `<target-additions>`. On Bravo, the transfer shows `intact`, and the same checks pass.
+`cm --version` and `cm cmdb --version` show `<target-version>`. Each workspace folder's `workspace.toml` names `<target-version>`, and `cm workspace environment` shows `Each installed wheel matches its copy`. `pip check` in `<kit-env>` shows `No broken requirements found.` The `Other settings ref` rows are gone from `cm settings check`, and one build of each product repository installed the `<target-version>` wheels and passed. `cm workspace wheels` shows `Would delete 0 wheels`. After an ATC upgrade, the settings repository's step template and each product repository's own ATC pipeline file are those of `<target-additions>`. On Bravo, the transfer shows `intact`, and the same checks pass.
 
 ## Troubleshooting
 

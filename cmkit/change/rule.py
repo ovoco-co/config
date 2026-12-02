@@ -2,6 +2,7 @@
 
 from collections.abc import Sequence
 from dataclasses import dataclass, field
+from enum import StrEnum
 
 Items = dict[int, tuple[str, int | None, str]]
 Approvals = dict[int, tuple[str, str]]
@@ -21,11 +22,21 @@ class PullRequest:
     links: list[int] = field(default_factory=list)
 
 
+class Status(StrEnum):
+    """The statuses the rule gives a commit; each is equal to its text."""
+
+    UNAUTHORIZED = "unauthorized"
+    AUTHORIZED = "authorized"
+    BYPASSED = "bypassed"
+    UNAPPROVED = "unapproved"
+    UNLINKED = "unlinked"
+
+
 @dataclass
 class Result:
     """What the rule says of one commit."""
 
-    status: str
+    status: Status
     pull_request: int | None = None
     change: int | None = None
 
@@ -82,19 +93,19 @@ def status(
     """Return a commit's status: unauthorized, authorized, bypassed, unapproved, or unlinked."""
     completed = [pr for pr in prs if pr.status == "completed"]
     if not completed:
-        return Result("unauthorized")
+        return Result(Status.UNAUTHORIZED)
     found: list[tuple[PullRequest, int]] = []
     for pr in completed:
         for change in changes_of(pr, items, kinds):
             found.append((pr, change))
     for pr, change in found:
         if change in approvals:
-            return Result("authorized", pr.id, change)
+            return Result(Status.AUTHORIZED, pr.id, change)
     for pr in completed:
         if pr.bypass_policy:
             first = next((c for p, c in found if p.id == pr.id), None)
-            return Result("bypassed", pr.id, first)
+            return Result(Status.BYPASSED, pr.id, first)
     if found:
         pr, change = found[0]
-        return Result("unapproved", pr.id, change)
-    return Result("unlinked", completed[0].id, None)
+        return Result(Status.UNAPPROVED, pr.id, change)
+    return Result(Status.UNLINKED, completed[0].id, None)

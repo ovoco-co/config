@@ -1,6 +1,6 @@
 # Installation
 
-The CMDB module is installed with cm-kit and ATC, from cm-kit's manual, which has the steps. Open the Installation part of cm-kit's manual, and follow its pages in order. The CM Lead does this work, or the person who sets the system up for the CM Lead.
+The CMDB module is installed with cm-kit and ATC, from cm-kit's manual, which has the steps. Open the Installation part of cm-kit's manual, and follow its pages in order. The configuration management lead does this work, or the person who sets the system up for the configuration management lead.
 
 The table names the page of cm-kit's manual that does each part of the CMDB module's installation.
 

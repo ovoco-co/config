@@ -1,6 +1,6 @@
 # Workbooks
 
-This chapter hands each team its records in a workbook and takes the workbook back. The CM Lead writes a workbook for a team, the team fills it in, and the CM Lead reads it into the data files or into a working set. The chapter also has the first workbook of a workspace, and the cycle on which each team confirms its records.
+This chapter hands each team its records in a workbook and takes the workbook back. The configuration management lead writes a workbook for a team, the team fills it in, and the configuration management lead reads it into the data files or into a working set. The chapter also has the first workbook of a workspace, and the cycle on which each team confirms its records.
 
 ## Before You Begin
 
@@ -8,7 +8,7 @@ This chapter hands each team its records in a workbook and takes the workbook ba
 
 ## Team Workbooks
 
-Workbooks hands each team a workbook of the record types it keeps, and takes the returned workbook in. The CM Lead runs it when the teams review their records.
+Workbooks hands each team a workbook of the record types it keeps, and takes the returned workbook in. The configuration management lead runs it when the teams review their records.
 
 ### Behavior
 
@@ -40,7 +40,7 @@ The steps are under Team Workbook under Workbook Round. See Workbook Files on [F
 
 ### Team Workbook
 
-Hand a team a workbook of the records it keeps, and take the returned workbook in. The CM Lead does this when a team reviews its records. See Workbook Files on [File Layouts](../Reference/File-Layouts.md) for the layout and the rules the team follows.
+Hand a team a workbook of the records it keeps, and take the returned workbook in. The configuration management lead does this when a team reviews its records. See Workbook Files on [File Layouts](../Reference/File-Layouts.md) for the layout and the rules the team follows.
 
 This section also needs these.
 
@@ -134,7 +134,7 @@ The last line reads `no finding`.
 
 ### First Workbook
 
-Fill a workbook with the records from your files, and take it in. The CM Lead does this before the first load, and again for each set of types added later. The model comes with its lists, such as the statuses and the document types. Every other type fills from the workbook. [Everyday Records](../Introduction/Everyday-Records.md) shows the records each everyday job makes, with an example of each.
+Fill a workbook with the records from your files, and take it in. The configuration management lead does this before the first load, and again for each set of types added later. The model comes with its lists, such as the statuses and the document types. Every other type fills from the workbook. [Everyday Records](../Introduction/Everyday-Records.md) shows the records each everyday job makes, with an example of each.
 
 This section also needs these.
 
@@ -181,7 +181,7 @@ Start with these types, which the other records name. Fill the rest of the model
 | Actual Resource Role | A build installed on a system at a site, naming the Fielded Capability in `whole`, the build in `version`, and `startDate` and `installedBy` | The monthly status report's install entries |
 | Baseline | An approved set of configuration items | The baseline list in the CM plan |
 
-A part's place in its product is a Resource Role. Once that role is taken in, the kit issues the part its CI number, an Alias. See CI Number on [Everyday Records](../Introduction/Everyday-Records.md). What a site should run is a Capability Configuration, naming the site in `location`, the Version, and its `deploymentStatus`. Each of these comes in another workbook, after the records they name are taken in. Each type you added in Schema Fit on [Record Collection](Record-Collection.md) comes in another workbook too.
+Once a System is taken in, the kit issues the product its CI number, an Alias. A part's place in its product is a Resource Role, and a part gets no number unless its `breakdownLevel` is `CSCI`. See CI Number on [Everyday Records](../Introduction/Everyday-Records.md). What a site should run is a Capability Configuration, naming the site in `location`, the Version, and its `deploymentStatus`. Each of these comes in another workbook, after the records they name are taken in. Each type you added in Schema Fit on [Record Collection](Record-Collection.md) comes in another workbook too.
 
 #### Workbook
 
@@ -289,7 +289,7 @@ The last line reads `<count> records, no finding`.
 
 ## Attestation
 
-Have each team confirm, on a cycle, that the records it keeps are still true. The CM Lead runs the cycle, and each team's lead attests its rows in its workbook. An attestation is a Record Edit with the action `Attested` or `Rejected`, the person, and the time, so the records show who last confirmed each one and when. A record is due when its last attestation is older than its cycle, or when it awaits its first.
+Have each team confirm, on a cycle, that the records it keeps are still true. The configuration management lead runs the cycle, and each team's lead attests its rows in its workbook. An attestation is a Record Edit with the action `Attested` or `Rejected`, the person, and the time, so the records show who last confirmed each one and when. A record is due when its last attestation is older than its cycle, or when it awaits its first.
 
 This section also needs the team's records taken in. See Team Workbook under Workbook Round.
 

@@ -1,6 +1,6 @@
 # Exchange
 
-This chapter writes the files cm-kit reads from the records, and reads the accounts cm-kit exports. The CM Lead writes the files after the records change, reviews them, and loads them into cm-kit. The CM Lead also proposes person records from cm-kit's accounts, and reviews them in a workbook. The chapter also writes cm-kit's reviews sheet as review reports.
+This chapter writes the files cm-kit reads from the records, and reads the accounts cm-kit exports. The configuration management lead writes the files after the records change, reviews them, and loads them into cm-kit. The configuration management lead also proposes person records from cm-kit's accounts, and reviews them in a workbook. The chapter also writes cm-kit's reviews sheet as review reports.
 
 ## Before You Begin
 
@@ -8,7 +8,7 @@ This chapter writes the files cm-kit reads from the records, and reads the accou
 
 ## Exchange Files
 
-Exchange writes the sheets cm-kit loads, from the records. The CMDB module keeps the configuration items, and cm-kit reads the ones it needs from these files. The CM Lead writes them when the records cm-kit reads change.
+Exchange writes the sheets cm-kit loads, from the records. The CMDB module keeps the configuration items, and cm-kit reads the ones it needs from these files. The configuration management lead writes them when the records cm-kit reads change.
 
 ### Behavior
 
@@ -37,7 +37,7 @@ The steps are under Exchange Write and cm-kit Accounts. Exchange Files on [File 
 
 ## Exchange Write
 
-Write the sheets cm-kit loads from the records, and hand each to the person who loads it into cm-kit. The CM Lead writes the sheets when the records cm-kit reads change. Exchange Files on [File Layouts](../Reference/File-Layouts.md) says where each value comes from.
+Write the sheets cm-kit loads from the records, and hand each to the person who loads it into cm-kit. The configuration management lead writes the sheets when the records cm-kit reads change. Exchange Files on [File Layouts](../Reference/File-Layouts.md) says where each value comes from.
 
 This section also needs these.
 
@@ -68,14 +68,14 @@ Each sheet is loaded by the person whose work in cm-kit reads it, in cm-kit's wo
 
 | Sheet | Loaded by | cm-kit command |
 | --- | --- | --- |
-| `install-expected.csv` | The CM Lead | `cm install expect` |
-| `services.csv` | The CM Lead | `cm service register` |
+| `install-expected.csv` | The configuration management lead | `cm install expect` |
+| `services.csv` | The configuration management lead | `cm service register` |
 | `interfaces.csv` | The database designer | `cm excerpt interfaces` |
 | `document-revisions.csv` | The records owner | `cm document register` |
 | `cdrls.csv` | The data manager | `cm document cdrls` |
-| `release-values.csv` | The CM Lead | `cm release values` |
+| `release-values.csv` | The configuration management lead | `cm release values` |
 
-The CM Lead loads three of them: the expected installs, the services, and the release values.
+The configuration management lead loads three of them: the expected installs, the services, and the release values.
 
 PowerShell:
 
@@ -105,7 +105,7 @@ Each cm-kit load prints `Skipped: none`.
 
 ## cm-kit Accounts
 
-Propose person records from the accounts cm-kit read from Azure DevOps Server. The CM Lead does this after cm-kit's people load names an account under `Added` or `No longer on the server`. See People Sync, in the Maintenance part of cm-kit's manual.
+Propose person records from the accounts cm-kit read from Azure DevOps Server. The configuration management lead does this after cm-kit's people load names an account under `Added` or `No longer on the server`. See People Sync, in the Maintenance part of cm-kit's manual.
 
 The command writes a workbook alone. You review the workbook, and the records stay as they were until `cm cmdb workbooks read` takes it in.
 
@@ -226,7 +226,7 @@ Run the command again, with another `<workbook-file>`. It prints `Actual Person 
 
 ## cm-kit Reviews
 
-Write the reviews of document revisions as review reports. The team fills a reviews sheet, and cm-kit's `cm document reviews` loads it. The CM Lead gives the same sheet to the CMDB module after cm-kit loads it. See Reviews Sheet on Document Files, in the Reference part of cm-kit's manual.
+Write the reviews of document revisions as review reports. The team fills a reviews sheet, and cm-kit's `cm document reviews` loads it. The configuration management lead gives the same sheet to the CMDB module after cm-kit loads it. See Reviews Sheet on Document Files, in the Reference part of cm-kit's manual.
 
 The sheet has one row for each reviewer of a revision. The command writes one Document Review Report for each document and revision. The report names the revision's Information record and the reviewers. It also gives the last day of review, the comments, and the comments still open.
 

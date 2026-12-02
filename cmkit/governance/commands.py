@@ -18,53 +18,15 @@ APPROVAL_KINDS = (
     "acceptance",
     "baseline confirmed",
 )
-COMMANDS = [
-    ("governance findings <tag>", "list a release's findings and whether it may ship"),
-    ("governance assign <tag> <commit>", "record a finding's owner and due date"),
-    ("governance accept <tag> <commit>", "record a person's acceptance of a finding"),
-    ("governance approvals", "list the approvals the record has"),
-    (
-        "governance control [--repository <repository>]",
-        "record or print the day the rule governs a repository's integration branch from",
-    ),
-    (
-        "governance settle <commit> [--repository <repository>]",
-        "propose an acceptance of a flagged commit on a repository's integration branch",
-    ),
-    (
-        "governance settle --from <from-commit> --through <through-commit>",
-        "propose an acceptance of the flagged commits of a run",
-    ),
-    (
-        "governance settle <acceptance-id> --approve",
-        "record an acceptance's disposition, its new due day, or its withdrawal",
-    ),
-    (
-        "governance settled [--repository <repository>]",
-        "list the acceptances on a repository's integration branch",
-    ),
-    (
-        "governance measures <tag> [--trend]",
-        "print a release's governance measures, or each release's flagged commits and findings",
-    ),
-    (
-        "governance close <tag> [--repository <repository>]",
-        "close an audited release, so the gate judges only the commits after it",
-    ),
-    (
-        "governance decisions [--repository <repository>]",
-        "write the decisions of a repository's integration branch to the file a build reads",
-    ),
-]
 
 
 def add_verbs(verbs: Any) -> dict[str, str]:
     """Add the governance verbs, and return each verb's handler by name."""
-    found = verbs.add_parser("findings", help="list a release's findings")
+    found = verbs.add_parser("findings", help="list a release's findings and whether it may ship")
     found.add_argument("tag", help="the release's tag")
     found.add_argument("--since", help="the base release's tag")
     owned = verbs.add_parser("assign", help="give a finding an owner and a due date")
-    accepted = verbs.add_parser("accept", help="record the acceptance of a finding")
+    accepted = verbs.add_parser("accept", help="record a person's acceptance of a finding")
     for decided in (owned, accepted):
         decided.add_argument("tag", help="the release's tag")
         decided.add_argument("commit", help="the commit, as the audit prints it")
@@ -77,7 +39,7 @@ def add_verbs(verbs: Any) -> dict[str, str]:
     accepted.add_argument("--withdraw", action="store_true", help="remove the acceptance")
     ruled = verbs.add_parser(
         "control",
-        help="record or print the control change of a repository's integration branch",
+        help="record or print the day the rule governs a repository's integration branch from",
     )
     ruled.add_argument("day", nargs="?", help="the first day the rule governs, as year-month-day")
     ruled.add_argument("--commit", help="the converted branch's control commit, in place of a day")
@@ -131,14 +93,17 @@ def add_verbs(verbs: Any) -> dict[str, str]:
         "settled", help="list the accepted commits on a repository's integration branch"
     )
     measured = verbs.add_parser(
-        "measures", help="print a release's governance measures, or their trend"
+        "measures",
+        help=(
+            "print a release's governance measures, or each release's flagged commits and findings"
+        ),
     )
     measured.add_argument("tag", nargs="?", help="the release's tag")
     measured.add_argument(
         "--trend", action="store_true", help="each release's flagged commits and findings"
     )
     closing = verbs.add_parser(
-        "close", help="close an audited release as the team's internal baseline"
+        "close", help="close an audited release, so the gate judges only the commits after it"
     )
     closing.add_argument("tag", help="the release's tag")
     closing.add_argument("--by", help="who decides the close")

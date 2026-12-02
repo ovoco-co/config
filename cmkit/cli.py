@@ -97,10 +97,23 @@ def _add_packages(parser: argparse.ArgumentParser, nouns: Any, typed: str | None
         helps = {action.dest: action.help or "" for action in verbs._choices_actions}
         for verb, handler in handlers.items():
             verbs.choices[verb].set_defaults(handler=extensions.handler(handler))
-        given = list(getattr(module.found, "COMMANDS", []))
-        listed[module.name] = given or [(f"{module.name} {v}", helps.get(v, "")) for v in handlers]
+        listed[module.name] = [
+            (_command_words(module.name, v, verbs.choices[v]), helps.get(v, "")) for v in handlers
+        ]
     _in_order(nouns)
     parser.epilog = _commands_text(list(nouns.choices), listed)
+
+
+def _command_words(noun: str, verb: str, parser: argparse.ArgumentParser) -> str:
+    """Return the command as cm --help lists it: the noun, the verb, and each argument's name."""
+    words = [noun, verb]
+    for action in parser._actions:
+        if action.option_strings or isinstance(action, argparse._SubParsersAction):
+            continue
+        name = action.metavar if isinstance(action.metavar, str) else action.dest
+        name = name if name.startswith("<") else f"<{name.replace('_', '-')}>"
+        words.append(f"[{name}]" if action.nargs in ("?", "*") else name)
+    return " ".join(words)
 
 
 def _loaded() -> set[str]:

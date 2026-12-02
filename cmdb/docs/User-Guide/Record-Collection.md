@@ -1,6 +1,6 @@
 # Record Collection
 
-This chapter brings the program's records into the CMDB module, with the teams that keep them. The CM Lead plans the collection and finds the sources. The CM Lead fits the schema to one site, has Codex draft records from the program's documents, and brings the records in a wave at a time. Each keeping team has a section of its own under Team Records, with its part in each wave. After this chapter, each type of record is in the data files, checked against its sources, and each team keeps its own.
+This chapter brings the program's records into the CMDB module, with the teams that keep them. The configuration management lead plans the collection and finds the sources. The configuration management lead fits the schema to one site, has Codex draft records from the program's documents, and brings the records in a wave at a time. Each keeping team has a section of its own under Team Records, with its part in each wave. After this chapter, each type of record is in the data files, checked against its sources, and each team keeps its own.
 
 The sections run in the order the work goes. Find where you are in the table, and start at the first section that is not done.
 
@@ -20,7 +20,7 @@ The sections run in the order the work goes. Find where you are in the table, an
 
 ## Plan
 
-Plan how the program's records get found and entered before a keeping team or Codex drafts one. The CM Lead writes the plan with the lead of each keeping team. A keeping team is the team that answers for a group of record types. It confirms their values, and it approves a change to them. The plan decides what gets a record, which team keeps each type, and the waves the records come in.
+Plan how the program's records get found and entered before a keeping team or Codex drafts one. The configuration management lead writes the plan with the lead of each keeping team. A keeping team is the team that answers for a group of record types. It confirms their values, and it approves a change to them. The plan decides what gets a record, which team keeps each type, and the waves the records come in.
 
 ### Configuration Items
 
@@ -53,7 +53,7 @@ The command shows each team with its count of types, and the types under it. Eac
 
 ### Wave Order
 
-A wave is one step of the collection. It is a group of record types that the teams fill in during the same weeks, each team in its own workbook. The CM Lead then checks the wave's records together, by one sample against their sources. A wave is small enough for the teams to fill in by a confirm-by day, and for one sample to check.
+A wave is one step of the collection. It is a group of record types that the teams fill in during the same weeks, each team in its own workbook. The configuration management lead then checks the wave's records together, by one sample against their sources. A wave is small enough for the teams to fill in by a confirm-by day, and for one sample to check.
 
 The waves run in a fixed order, because a record names other records. A Fills Post names an Actual Person and an Actual Post, for example. `cm cmdb records check` reports `no-such-record` where a record names one the data files lack. So a wave's records name only records of the same wave or of a wave before it, and each wave's check can pass.
 
@@ -233,7 +233,6 @@ The requirements, and the records of each change, from a board's decision to a r
 ##### Configuration Management
 
 - Alias.
-- Baseline Member.
 - Baseline.
 - Board Decision.
 - Acceptance.
@@ -246,6 +245,7 @@ The requirements, and the records of each change, from a board's decision to a r
 - Baseline Check.
 - Release.
 - Release State History.
+- State Change.
 - Document Review Comment.
 - Configuration Audit.
 - Audit Action Item.
@@ -292,7 +292,7 @@ Settle each difference before the team starts. Either the team takes the type's 
 
 ### Sample Size
 
-Before a wave counts as done, the CM Lead checks a random sample of its records against their sources. See Sample Check under Waves. A wave passes where each value of the sample matches its source, and otherwise goes back to its team with the wrong values named. For a limit of 5 percent wrong values, checked with 90 percent confidence, the sample size is in this table. Plan the CM Lead's time for each wave from it.
+Before a wave counts as done, the configuration management lead checks a random sample of its records against their sources. See Sample Check under Waves. A wave passes where each value of the sample matches its source, and otherwise goes back to its team with the wrong values named. For a limit of 5 percent wrong values, checked with 90 percent confidence, the sample size is in this table. Plan the configuration management lead's time for each wave from it.
 
 | Records in the wave | Records to check |
 | --- | --- |
@@ -311,7 +311,7 @@ Run `cm cmdb records measures` after each wave. See Measures under Sample Check 
 
 ## Sources
 
-Find where each wave's records are, and choose how each value gets found. The CM Lead does this with each team's lead, after the plan and before the first wave.
+Find where each wave's records are, and choose how each value gets found. The configuration management lead does this with each team's lead, after the plan and before the first wave.
 
 ### Source Inventory
 
@@ -330,7 +330,7 @@ Take a value from the strongest source that gives it. A system that keeps the re
 
 ### Discovery Methods
 
-Choose how each value gets found. The CM Lead picks the method for each source in the Source Inventory. The methods below are in order of trust. A value found by a method higher on the list needs less checking than one found lower down.
+Choose how each value gets found. The configuration management lead picks the method for each source in the Source Inventory. The methods below are in order of trust. A value found by a method higher on the list needs less checking than one found lower down.
 
 #### System Of Record
 
@@ -346,7 +346,7 @@ Where the values are in the text of documents, outside their tables, have Codex 
 
 #### Team's Workbook
 
-Where only people know the values, the team fills them in its workbook, with what the system and the drafts found already in it. The team types the right value over what is wrong, for the CM Lead to decide, fills each blank cell, and names its source in the `Source` column. See Filling In under Workbook Files on [File Layouts](../Reference/File-Layouts.md) for the rules.
+Where only people know the values, the team fills them in its workbook, with what the system and the drafts found already in it. The team types the right value over what is wrong, for the configuration management lead to decide, fills each blank cell, and names its source in the `Source` column. See Filling In under Workbook Files on [File Layouts](../Reference/File-Layouts.md) for the rules.
 
 #### Walk-Through
 
@@ -358,7 +358,7 @@ A value the sources leave out stays a blank cell, and the reason goes into `Note
 
 ### Sources By Area
 
-Find where each area's records usually are. The CM Lead uses this list to start the Source Inventory, and checks each source against what the program has. Within an area, the sources are in order of trust: take a value from the first source that has it.
+Find where each area's records usually are. The configuration management lead uses this list to start the Source Inventory, and checks each source against what the program has. Within an area, the sources are in order of trust: take a value from the first source that has it.
 
 #### Directory
 
@@ -392,7 +392,7 @@ Software, systems, versions, and components.
 
 Where a product is used, and what is installed there.
 
-- The sheet of what each site system should run, which the CM Lead keeps.
+- The sheet of what each site system should run, which the configuration management lead keeps.
 - The monthly install tables the field service representatives send.
 - Each site's support book and logbook, which stay at the site and which a field service representative reads there.
 - Each site's authorization package, for the enclave it runs in.
@@ -451,7 +451,7 @@ The services the program uses and provides.
 
 ## Schema Fit
 
-Use one real site's paperwork to find where the kit's site records differ from how you keep them, and change the schema in your workspace to match. The CM Lead does this before filling the site records. The Field Service Lead supplies the site's paperwork, so you work from that paperwork alone. You write the trial records by hand in a workbook, or have Codex write them.
+Use one real site's paperwork to find where the kit's site records differ from how you keep them, and change the schema in your workspace to match. The configuration management lead does this before filling the site records. The Field Service Lead supplies the site's paperwork, so you work from that paperwork alone. You write the trial records by hand in a workbook, or have Codex write them.
 
 This section also needs these.
 
@@ -684,7 +684,7 @@ The first shows `no fault`, and the second's last line ends `no finding`. These 
 
 Have Codex read the developer documentation and write an outline of the software it describes. The outline puts each thing the documentation names into a table of its kind. Systems and products come first, then the components each product is made of, then the programs each component builds. The tables after them list the tools the developers use but the team does not deliver. Others list the servers and databases the software runs on. The last ones list the controlled documents and the data the team delivers, and the questions Codex could not settle.
 
-A second prompt finds where each program installs. The CM Lead does this before drafting the component records. Codex writes the outline and the answers into the trial folder and stops. You read them against the documentation and correct them. Codex drafts the records after that, sorted by your corrected outline.
+A second prompt finds where each program installs. The configuration management lead does this before drafting the component records. Codex writes the outline and the answers into the trial folder and stops. You read them against the documentation and correct them. Codex drafts the records after that, sorted by your corrected outline.
 
 This section also needs these.
 
@@ -746,7 +746,7 @@ Where the command wrote the page, open `cmdb\trial\types.md` and check that each
 | Type | Attributes the prompts name |
 | --- | --- |
 | System | `productType`, `developedBy` |
-| Software | `softwareKind`, `vendor`, `componentIdentifier`, `repository`, `buildOutputName`, `developedBy` |
+| Software | `softwareKind`, `breakdownLevel`, `packaging`, `vendor`, `componentIdentifier`, `repository`, `buildOutputName`, `developedBy` |
 | Resource Role | `whole`, `roleName`, `filledBy`, `roleKind` |
 | Version | `of`, `versionNumber` |
 | Actual Resource | `resourceType`, `version`, `environment`, `enclave` |
@@ -930,14 +930,14 @@ Part 3: Components
 Each component of a product: each computer software component, and each component inside
 one. The records drafted from these rows are Software, each placed in its whole by a
 Resource Role with roleKind Component.
-| Name | whole | softwareKind | componentIdentifier | developedBy | description | Source |
+| Name | whole | breakdownLevel | softwareKind | packaging | componentIdentifier | developedBy | description | Source |
 whole is the Name of the product in Part 2 the component is part of. For a component inside
 another component, whole is the Name of that component in this part.
-softwareKind is one of: CSC, Software Unit, Database, Web Service, Guard, Extension,
-Container Image. A CSC is a computer software component. A Software Unit is a unit inside a
-CSC. A Guard is a cross domain transfer component. An Extension is an add-in that runs inside
-another application. A Container Image is a built image delivered as a runtime unit. A product
-itself is never a row here: it is in Part 2.
+breakdownLevel is CSC, a computer software component, or Software Unit, a unit inside a CSC.
+softwareKind, where the files say, is one of: Database, Web Service, Guard, Extension. A Guard
+is a cross domain transfer component. An Extension is an add-in that runs inside another
+application. packaging, where the files say, is Container Image, a built image delivered as a
+runtime unit. A product itself is never a row here: it is in Part 2.
 componentIdentifier is the dotted identifier the files give, such as ABC.DM for a
 component DM of a product ABC, or not stated.
 
@@ -1026,7 +1026,7 @@ When you have written all ten parts, check each of these, and correct what you f
 - Every whole in Part 4 is a Name in Part 3 or in Part 2.
 - Every product in Part 8 is a Name in Part 2 or reads not stated.
 - Every server in Part 7 is a Name in Part 6 or reads not stated.
-- Every softwareKind, environment, level, documentType, and libraryItemType is a value its
+- Every softwareKind, breakdownLevel, packaging, environment, level, documentType, and libraryItemType is a value its
   part lists.
 - No row is a change request, a defect report, an anomaly report, a review, a test plan, a
   sprint, or a meeting.
@@ -1137,7 +1137,7 @@ Next, have Codex draft the component records from the outline, with `--types` na
 
 ### Record Drafts
 
-Have Codex read your files and write a draft of the records into the trial folder. The CM Lead does this for a site trial or for records to keep. Give Codex one document at a time. The kit writes a short prompt for the document, with its lines outside the mapped tables and the types to draft. Codex writes its answer, and the kit takes the answer in and checks each value against its line. To draft a whole folder at once, such as one site's paperwork, Codex works in two passes instead. First it sorts the files into the types and stops, and you correct the sorting. Then it writes the records. Codex writes only into the trial folder. You write the workbook, take it in, and run each command that reaches the database, so a record reaches the CM database only when you load it.
+Have Codex read your files and write a draft of the records into the trial folder. The configuration management lead does this for a site trial or for records to keep. Give Codex one document at a time. The kit writes a short prompt for the document, with its lines outside the mapped tables and the types to draft. Codex writes its answer, and the kit takes the answer in and checks each value against its line. To draft a whole folder at once, such as one site's paperwork, Codex works in two passes instead. First it sorts the files into the types and stops, and you correct the sorting. Then it writes the records. Codex writes only into the trial folder. You write the workbook, take it in, and run each command that reaches the database, so a record reaches the CM database only when you load it.
 
 Where your files have tables, have the kit make their records first. See Tables From Documents on [Records](Records.md). The kit reads each cell of a table as it is written, and Codex can misread one. Codex then drafts only what the tables do not give, such as the facts in a plan's paragraphs, and leaves the kit's records as they are. Every value Codex writes names the line it came from, and `cm cmdb trial check` lists each value that is not on its line, for Codex to correct and for you to read.
 
@@ -1563,7 +1563,7 @@ Next, for a site trial, go on with Trial Check in Schema Fit. For records to kee
 
 ## Waves
 
-Bring the records in, one wave at a time, in the order of Wave Plan under Plan. The CM Lead does this for each wave. For a wave, you write the wave's files, then run Wave, then Sample Check. Then you start the next wave.
+Bring the records in, one wave at a time, in the order of Wave Plan under Plan. The configuration management lead does this for each wave. For a wave, you write the wave's files, then run Wave, then Sample Check. Then you start the next wave.
 
 ### Wave Files
 
@@ -1687,7 +1687,7 @@ Start the next wave with its files. Once each wave is in and passed its sample c
 
 ### Sample Check
 
-Check a random sample of a wave's records against their sources, and record whether the wave passes. The CM Lead does this for each wave but the Lists wave, after the wave's workbooks are taken in and its records check ends with `no finding`. The kit works out the number of records to check, draws them at random, and writes them as a workbook. You check each value against its source and mark the wrong ones, and the kit records the result as an Assessment.
+Check a random sample of a wave's records against their sources, and record whether the wave passes. The configuration management lead does this for each wave but the Lists wave, after the wave's workbooks are taken in and its records check ends with `no finding`. The kit works out the number of records to check, draws them at random, and writes them as a workbook. You check each value against its source and mark the wrong ones, and the kit records the result as an Assessment.
 
 This section also needs these.
 
@@ -1774,24 +1774,24 @@ The command shows a line for each keeping team. The line gives the team's record
 
 ### Configuration Management
 
-Configuration Management keeps the records of what the program builds, releases, and installs, and most of the lists the other types choose from. The CM Lead leads it. This section is for the team's lead and its members. It gives the team's part in each wave of the collection, and the place in the manual for each job.
+Configuration Management keeps the records of what the program builds, releases, and installs, and most of the lists the other types choose from. The configuration management lead leads it. This section is for the team's lead and its members. It gives the team's part in each wave of the collection, and the place in the manual for each job.
 
 #### Workflow
 
 The team takes part in each wave that has its types. Wave Plan under Plan lists the team's types in each wave.
 
-- The team agrees with the CM Lead what each of its types means, in a short session before it collects.
+- The team agrees with the configuration management lead what each of its types means, in a short session before it collects.
 - The lead receives the team's workbook, with what the systems and the drafts found already in it.
-- The team types the right value over each wrong one, for the CM Lead to decide, fills each blank cell whose value it knows, adds each missing record as a row, and names its source in the `Source` column.
+- The team types the right value over each wrong one, for the configuration management lead to decide, fills each blank cell whose value it knows, adds each missing record as a row, and names its source in the `Source` column.
 - The team writes in `Note to CM` why a value looks wrong, or why a cell stays blank.
 - The lead returns the workbook by the wave's confirm-by day.
-- The team answers the CM Lead about each value the sample check found wrong.
+- The team answers the configuration management lead about each value the sample check found wrong.
 
 After the database becomes the master record, the team asks for each change through its workbook.
 
 #### Workbook Request
 
-Ask the CM Lead for the team's workbook and the wave's confirm-by day. Read the rules for the workbook, which are on [File Layouts](../Reference/File-Layouts.md), in Workbook Files under Filling In. Then read the first line of each type below on [Record Types](../Reference/Record-Types.md).
+Ask the configuration management lead for the team's workbook and the wave's confirm-by day. Read the rules for the workbook, which are on [File Layouts](../Reference/File-Layouts.md), in Workbook Files under Filling In. Then read the first line of each type below on [Record Types](../Reference/Record-Types.md).
 
 #### Types
 
@@ -1821,7 +1821,6 @@ Ask the CM Lead for the team's workbook and the wave's confirm-by day. Read the 
 - Resource Interface.
 - Alias.
 - Whole Life Configuration.
-- Baseline Member.
 - Information.
 - Baseline.
 - Board Decision.
@@ -1844,6 +1843,7 @@ Ask the CM Lead for the team's workbook and the wave's confirm-by day. Read the 
 - Baseline Check.
 - Release.
 - Release State History.
+- State Change.
 - Document Review Comment.
 - Library Receipt.
 - Library Receipt Document.
@@ -1867,8 +1867,9 @@ The team also keeps these lists, which other types choose a value from.
 - Role Kind.
 - Criticality.
 - Software Kind.
+- Breakdown Level.
+- Software Packaging.
 - Relationship Kind.
-- Document State.
 - Measurement Kind.
 - Project Kind.
 - Rule Kind.
@@ -1891,7 +1892,6 @@ The team also keeps these lists, which other types choose a value from.
 - Facility Access Type.
 - Facility Access Status.
 - Document Type.
-- Store Kind.
 - Product Status.
 - Version Status.
 - Deployment Status.
@@ -1912,7 +1912,6 @@ The team also keeps these lists, which other types choose a value from.
 - Transfer State.
 - Decision Origin.
 - Baseline Milestone.
-- Delivery Method.
 - Management Baseline Type.
 - Library Tier.
 - Library Transaction Type.
@@ -1929,7 +1928,6 @@ The team also keeps these lists, which other types choose a value from.
 - Library Item Type.
 - Distribution Status.
 - Review Status.
-- ERB Status.
 - Release Designation.
 - Authorization Path.
 - Baseline Finding Type.
@@ -1943,17 +1941,8 @@ The team also keeps these lists, which other types choose a value from.
 - Action Item Status.
 - Planned Set Basis.
 - Phase.
-- Commit Source.
-- Report Scope.
 - Country Tag.
 - FMS Build Option.
-- Classification Domain.
-- CR Type.
-- Feature State.
-- Bug State.
-- Feature Field.
-- Bug Field.
-- Relation.
 - Record Edit Action.
 - Alias Kind.
 - Platform Role.
@@ -1980,7 +1969,7 @@ The values are usually in these, in order of trust. Take a value from the first 
 | Find what a type means | [Record Types](../Reference/Record-Types.md) |
 | Find where a value usually is | Sources By Area under Sources |
 | Choose how to find a value | Discovery Methods under Sources |
-| See how the CM Lead takes the workbook back | Wave under Waves |
+| See how the configuration management lead takes the workbook back | Wave under Waves |
 | Ask for a change after the database is the master record | Team Workbook on [Workbooks](Workbooks.md) |
 
 ### Project Management
@@ -1991,18 +1980,18 @@ Project Management keeps the records of the contracts and their deliverables, of
 
 The team takes part in each wave that has its types. Wave Plan under Plan lists the team's types in each wave.
 
-- The team agrees with the CM Lead what each of its types means, in a short session before it collects.
+- The team agrees with the configuration management lead what each of its types means, in a short session before it collects.
 - The lead receives the team's workbook, with what the systems and the drafts found already in it.
-- The team types the right value over each wrong one, for the CM Lead to decide, fills each blank cell whose value it knows, adds each missing record as a row, and names its source in the `Source` column.
+- The team types the right value over each wrong one, for the configuration management lead to decide, fills each blank cell whose value it knows, adds each missing record as a row, and names its source in the `Source` column.
 - The team writes in `Note to CM` why a value looks wrong, or why a cell stays blank.
 - The lead returns the workbook by the wave's confirm-by day.
-- The team answers the CM Lead about each value the sample check found wrong.
+- The team answers the configuration management lead about each value the sample check found wrong.
 
 After the database becomes the master record, the team asks for each change through its workbook.
 
 #### Workbook Request
 
-Ask the CM Lead for the team's workbook and the wave's confirm-by day. Read the rules for the workbook, which are on [File Layouts](../Reference/File-Layouts.md), in Workbook Files under Filling In. Then read the first line of each type below on [Record Types](../Reference/Record-Types.md).
+Ask the configuration management lead for the team's workbook and the wave's confirm-by day. Read the rules for the workbook, which are on [File Layouts](../Reference/File-Layouts.md), in Workbook Files under Filling In. Then read the first line of each type below on [Record Types](../Reference/Record-Types.md).
 
 #### Types
 
@@ -2066,7 +2055,7 @@ The values are usually in these, in order of trust. Take a value from the first 
 | Find what a type means | [Record Types](../Reference/Record-Types.md) |
 | Find where a value usually is | Sources By Area under Sources |
 | Choose how to find a value | Discovery Methods under Sources |
-| See how the CM Lead takes the workbook back | Wave under Waves |
+| See how the configuration management lead takes the workbook back | Wave under Waves |
 | Ask for a change after the database is the master record | Team Workbook on [Workbooks](Workbooks.md) |
 
 ### Systems Engineering
@@ -2077,18 +2066,18 @@ Systems Engineering keeps the records of what the program's products are for and
 
 The team takes part in each wave that has its types. Wave Plan under Plan lists the team's types in each wave.
 
-- The team agrees with the CM Lead what each of its types means, in a short session before it collects.
+- The team agrees with the configuration management lead what each of its types means, in a short session before it collects.
 - The lead receives the team's workbook, with what the systems and the drafts found already in it.
-- The team types the right value over each wrong one, for the CM Lead to decide, fills each blank cell whose value it knows, adds each missing record as a row, and names its source in the `Source` column.
+- The team types the right value over each wrong one, for the configuration management lead to decide, fills each blank cell whose value it knows, adds each missing record as a row, and names its source in the `Source` column.
 - The team writes in `Note to CM` why a value looks wrong, or why a cell stays blank.
 - The lead returns the workbook by the wave's confirm-by day.
-- The team answers the CM Lead about each value the sample check found wrong.
+- The team answers the configuration management lead about each value the sample check found wrong.
 
 After the database becomes the master record, the team asks for each change through its workbook.
 
 #### Workbook Request
 
-Ask the CM Lead for the team's workbook and the wave's confirm-by day. Read the rules for the workbook, which are on [File Layouts](../Reference/File-Layouts.md), in Workbook Files under Filling In. Then read the first line of each type below on [Record Types](../Reference/Record-Types.md).
+Ask the configuration management lead for the team's workbook and the wave's confirm-by day. Read the rules for the workbook, which are on [File Layouts](../Reference/File-Layouts.md), in Workbook Files under Filling In. Then read the first line of each type below on [Record Types](../Reference/Record-Types.md).
 
 #### Types
 
@@ -2141,7 +2130,7 @@ The values are usually in these, in order of trust. Take a value from the first 
 | Find what a type means | [Record Types](../Reference/Record-Types.md) |
 | Find where a value usually is | Sources By Area under Sources |
 | Choose how to find a value | Discovery Methods under Sources |
-| See how the CM Lead takes the workbook back | Wave under Waves |
+| See how the configuration management lead takes the workbook back | Wave under Waves |
 | Ask for a change after the database is the master record | Team Workbook on [Workbooks](Workbooks.md) |
 
 ### Field Service
@@ -2152,18 +2141,18 @@ Field Service keeps the records of where the products are used: the sites, and t
 
 The team takes part in each wave that has its types. Wave Plan under Plan lists the team's types in each wave.
 
-- The team agrees with the CM Lead what each of its types means, in a short session before it collects.
+- The team agrees with the configuration management lead what each of its types means, in a short session before it collects.
 - The lead receives the team's workbook, with what the systems and the drafts found already in it.
-- The team types the right value over each wrong one, for the CM Lead to decide, fills each blank cell whose value it knows, adds each missing record as a row, and names its source in the `Source` column.
+- The team types the right value over each wrong one, for the configuration management lead to decide, fills each blank cell whose value it knows, adds each missing record as a row, and names its source in the `Source` column.
 - The team writes in `Note to CM` why a value looks wrong, or why a cell stays blank.
 - The lead returns the workbook by the wave's confirm-by day.
-- The team answers the CM Lead about each value the sample check found wrong.
+- The team answers the configuration management lead about each value the sample check found wrong.
 
 After the database becomes the master record, the team asks for each change through its workbook.
 
 #### Workbook Request
 
-Ask the CM Lead for the team's workbook and the wave's confirm-by day. Read the rules for the workbook, which are on [File Layouts](../Reference/File-Layouts.md), in Workbook Files under Filling In. Then read the first line of each type below on [Record Types](../Reference/Record-Types.md).
+Ask the configuration management lead for the team's workbook and the wave's confirm-by day. Read the rules for the workbook, which are on [File Layouts](../Reference/File-Layouts.md), in Workbook Files under Filling In. Then read the first line of each type below on [Record Types](../Reference/Record-Types.md).
 
 #### Types
 
@@ -2183,7 +2172,7 @@ The team also keeps these lists, which other types choose a value from.
 
 The values are usually in these, in order of trust. Take a value from the first that has it.
 
-- The sheet of what each site system should run, which the CM Lead keeps.
+- The sheet of what each site system should run, which the configuration management lead keeps.
 - The monthly install tables the field service representatives send.
 - Each site's support book and logbook, which stay at the site, read by a field service representative there.
 - Each site's authorization package, for the enclave its systems run in.
@@ -2198,7 +2187,7 @@ The values are usually in these, in order of trust. Take a value from the first 
 | Find what a type means | [Record Types](../Reference/Record-Types.md) |
 | Find where a value usually is | Sources By Area under Sources |
 | Choose how to find a value | Discovery Methods under Sources |
-| See how the CM Lead takes the workbook back | Wave under Waves |
+| See how the configuration management lead takes the workbook back | Wave under Waves |
 | Ask for a change after the database is the master record | Team Workbook on [Workbooks](Workbooks.md) |
 
 ### Security
@@ -2209,18 +2198,18 @@ Security keeps the records of what protects the program's systems and data, and 
 
 The team takes part in each wave that has its types. Wave Plan under Plan lists the team's types in each wave.
 
-- The team agrees with the CM Lead what each of its types means, in a short session before it collects.
+- The team agrees with the configuration management lead what each of its types means, in a short session before it collects.
 - The lead receives the team's workbook, with what the systems and the drafts found already in it.
-- The team types the right value over each wrong one, for the CM Lead to decide, fills each blank cell whose value it knows, adds each missing record as a row, and names its source in the `Source` column.
+- The team types the right value over each wrong one, for the configuration management lead to decide, fills each blank cell whose value it knows, adds each missing record as a row, and names its source in the `Source` column.
 - The team writes in `Note to CM` why a value looks wrong, or why a cell stays blank.
 - The lead returns the workbook by the wave's confirm-by day.
-- The team answers the CM Lead about each value the sample check found wrong.
+- The team answers the configuration management lead about each value the sample check found wrong.
 
 After the database becomes the master record, the team asks for each change through its workbook.
 
 #### Workbook Request
 
-Ask the CM Lead for the team's workbook and the wave's confirm-by day. Read the rules for the workbook, which are on [File Layouts](../Reference/File-Layouts.md), in Workbook Files under Filling In. Then read the first line of each type below on [Record Types](../Reference/Record-Types.md).
+Ask the configuration management lead for the team's workbook and the wave's confirm-by day. Read the rules for the workbook, which are on [File Layouts](../Reference/File-Layouts.md), in Workbook Files under Filling In. Then read the first line of each type below on [Record Types](../Reference/Record-Types.md).
 
 #### Types
 
@@ -2264,7 +2253,7 @@ The values are usually in these, in order of trust. Take a value from the first 
 | Find what a type means | [Record Types](../Reference/Record-Types.md) |
 | Find where a value usually is | Sources By Area under Sources |
 | Choose how to find a value | Discovery Methods under Sources |
-| See how the CM Lead takes the workbook back | Wave under Waves |
+| See how the configuration management lead takes the workbook back | Wave under Waves |
 | Ask for a change after the database is the master record | Team Workbook on [Workbooks](Workbooks.md) |
 
 ### Infrastructure
@@ -2275,18 +2264,18 @@ Infrastructure keeps the records of the hardware and the networks the program ru
 
 The team takes part in each wave that has its types. Wave Plan under Plan lists the team's types in each wave.
 
-- The team agrees with the CM Lead what each of its types means, in a short session before it collects.
+- The team agrees with the configuration management lead what each of its types means, in a short session before it collects.
 - The lead receives the team's workbook, with what the systems and the drafts found already in it.
-- The team types the right value over each wrong one, for the CM Lead to decide, fills each blank cell whose value it knows, adds each missing record as a row, and names its source in the `Source` column.
+- The team types the right value over each wrong one, for the configuration management lead to decide, fills each blank cell whose value it knows, adds each missing record as a row, and names its source in the `Source` column.
 - The team writes in `Note to CM` why a value looks wrong, or why a cell stays blank.
 - The lead returns the workbook by the wave's confirm-by day.
-- The team answers the CM Lead about each value the sample check found wrong.
+- The team answers the configuration management lead about each value the sample check found wrong.
 
 After the database becomes the master record, the team asks for each change through its workbook.
 
 #### Workbook Request
 
-Ask the CM Lead for the team's workbook and the wave's confirm-by day. Read the rules for the workbook, which are on [File Layouts](../Reference/File-Layouts.md), in Workbook Files under Filling In. Then read the first line of each type below on [Record Types](../Reference/Record-Types.md).
+Ask the configuration management lead for the team's workbook and the wave's confirm-by day. Read the rules for the workbook, which are on [File Layouts](../Reference/File-Layouts.md), in Workbook Files under Filling In. Then read the first line of each type below on [Record Types](../Reference/Record-Types.md).
 
 #### Types
 
@@ -2319,7 +2308,7 @@ The values are usually in these, in order of trust. Take a value from the first 
 | Find what a type means | [Record Types](../Reference/Record-Types.md) |
 | Find where a value usually is | Sources By Area under Sources |
 | Choose how to find a value | Discovery Methods under Sources |
-| See how the CM Lead takes the workbook back | Wave under Waves |
+| See how the configuration management lead takes the workbook back | Wave under Waves |
 | Ask for a change after the database is the master record | Team Workbook on [Workbooks](Workbooks.md) |
 
 ### DevSecOps
@@ -2330,18 +2319,18 @@ DevSecOps keeps the records of where the code is kept and how it is built. This 
 
 The team takes part in each wave that has its types. Wave Plan under Plan lists the team's types in each wave.
 
-- The team agrees with the CM Lead what each of its types means, in a short session before it collects.
+- The team agrees with the configuration management lead what each of its types means, in a short session before it collects.
 - The lead receives the team's workbook, with what the systems and the drafts found already in it.
-- The team types the right value over each wrong one, for the CM Lead to decide, fills each blank cell whose value it knows, adds each missing record as a row, and names its source in the `Source` column.
+- The team types the right value over each wrong one, for the configuration management lead to decide, fills each blank cell whose value it knows, adds each missing record as a row, and names its source in the `Source` column.
 - The team writes in `Note to CM` why a value looks wrong, or why a cell stays blank.
 - The lead returns the workbook by the wave's confirm-by day.
-- The team answers the CM Lead about each value the sample check found wrong.
+- The team answers the configuration management lead about each value the sample check found wrong.
 
 After the database becomes the master record, the team asks for each change through its workbook.
 
 #### Workbook Request
 
-Ask the CM Lead for the team's workbook and the wave's confirm-by day. Read the rules for the workbook, which are on [File Layouts](../Reference/File-Layouts.md), in Workbook Files under Filling In. Then read the first line of each type below on [Record Types](../Reference/Record-Types.md).
+Ask the configuration management lead for the team's workbook and the wave's confirm-by day. Read the rules for the workbook, which are on [File Layouts](../Reference/File-Layouts.md), in Workbook Files under Filling In. Then read the first line of each type below on [Record Types](../Reference/Record-Types.md).
 
 #### Types
 
@@ -2379,7 +2368,7 @@ The values are usually in these, in order of trust. Take a value from the first 
 | Find what a type means | [Record Types](../Reference/Record-Types.md) |
 | Find where a value usually is | Sources By Area under Sources |
 | Choose how to find a value | Discovery Methods under Sources |
-| See how the CM Lead takes the workbook back | Wave under Waves |
+| See how the configuration management lead takes the workbook back | Wave under Waves |
 | Ask for a change after the database is the master record | Team Workbook on [Workbooks](Workbooks.md) |
 
 ### Software Development
@@ -2390,18 +2379,18 @@ Software Development keeps the records of the software, how it is reviewed, and 
 
 The team takes part in each wave that has its types. Wave Plan under Plan lists the team's types in each wave.
 
-- The team agrees with the CM Lead what each of its types means, in a short session before it collects.
+- The team agrees with the configuration management lead what each of its types means, in a short session before it collects.
 - The lead receives the team's workbook, with what the systems and the drafts found already in it.
-- The team types the right value over each wrong one, for the CM Lead to decide, fills each blank cell whose value it knows, adds each missing record as a row, and names its source in the `Source` column.
+- The team types the right value over each wrong one, for the configuration management lead to decide, fills each blank cell whose value it knows, adds each missing record as a row, and names its source in the `Source` column.
 - The team writes in `Note to CM` why a value looks wrong, or why a cell stays blank.
 - The lead returns the workbook by the wave's confirm-by day.
-- The team answers the CM Lead about each value the sample check found wrong.
+- The team answers the configuration management lead about each value the sample check found wrong.
 
 After the database becomes the master record, the team asks for each change through its workbook.
 
 #### Workbook Request
 
-Ask the CM Lead for the team's workbook and the wave's confirm-by day. Read the rules for the workbook, which are on [File Layouts](../Reference/File-Layouts.md), in Workbook Files under Filling In. Then read the first line of each type below on [Record Types](../Reference/Record-Types.md).
+Ask the configuration management lead for the team's workbook and the wave's confirm-by day. Read the rules for the workbook, which are on [File Layouts](../Reference/File-Layouts.md), in Workbook Files under Filling In. Then read the first line of each type below on [Record Types](../Reference/Record-Types.md).
 
 #### Types
 
@@ -2412,11 +2401,8 @@ Ask the CM Lead for the team's workbook and the wave's confirm-by day. Read the 
 The team also keeps these lists, which other types choose a value from.
 
 - Peer Review Type.
-- Peer Review Role.
 - Defect Category.
 - Defect Type.
-- Problem Cause.
-- Lifecycle Phase.
 
 #### Sources
 
@@ -2436,7 +2422,7 @@ The values are usually in these, in order of trust. Take a value from the first 
 | Find what a type means | [Record Types](../Reference/Record-Types.md) |
 | Find where a value usually is | Sources By Area under Sources |
 | Choose how to find a value | Discovery Methods under Sources |
-| See how the CM Lead takes the workbook back | Wave under Waves |
+| See how the configuration management lead takes the workbook back | Wave under Waves |
 | Ask for a change after the database is the master record | Team Workbook on [Workbooks](Workbooks.md) |
 
 ### Test And Evaluation
@@ -2447,18 +2433,18 @@ Test And Evaluation keeps the records of how the products are verified. This sec
 
 The team takes part in each wave that has its types. Wave Plan under Plan lists the team's types in each wave.
 
-- The team agrees with the CM Lead what each of its types means, in a short session before it collects.
+- The team agrees with the configuration management lead what each of its types means, in a short session before it collects.
 - The lead receives the team's workbook, with what the systems and the drafts found already in it.
-- The team types the right value over each wrong one, for the CM Lead to decide, fills each blank cell whose value it knows, adds each missing record as a row, and names its source in the `Source` column.
+- The team types the right value over each wrong one, for the configuration management lead to decide, fills each blank cell whose value it knows, adds each missing record as a row, and names its source in the `Source` column.
 - The team writes in `Note to CM` why a value looks wrong, or why a cell stays blank.
 - The lead returns the workbook by the wave's confirm-by day.
-- The team answers the CM Lead about each value the sample check found wrong.
+- The team answers the configuration management lead about each value the sample check found wrong.
 
 After the database becomes the master record, the team asks for each change through its workbook.
 
 #### Workbook Request
 
-Ask the CM Lead for the team's workbook and the wave's confirm-by day. Read the rules for the workbook, which are on [File Layouts](../Reference/File-Layouts.md), in Workbook Files under Filling In. Then read the first line of each type below on [Record Types](../Reference/Record-Types.md).
+Ask the configuration management lead for the team's workbook and the wave's confirm-by day. Read the rules for the workbook, which are on [File Layouts](../Reference/File-Layouts.md), in Workbook Files under Filling In. Then read the first line of each type below on [Record Types](../Reference/Record-Types.md).
 
 #### Types
 
@@ -2488,7 +2474,7 @@ The values are usually in these, in order of trust. Take a value from the first 
 | Find what a type means | [Record Types](../Reference/Record-Types.md) |
 | Find where a value usually is | Sources By Area under Sources |
 | Choose how to find a value | Discovery Methods under Sources |
-| See how the CM Lead takes the workbook back | Wave under Waves |
+| See how the configuration management lead takes the workbook back | Wave under Waves |
 | Ask for a change after the database is the master record | Team Workbook on [Workbooks](Workbooks.md) |
 
 ### Product Security
@@ -2499,18 +2485,18 @@ Product Security keeps the records of the products' security scans and their wai
 
 The team takes part in each wave that has its types. Wave Plan under Plan lists the team's types in each wave.
 
-- The team agrees with the CM Lead what each of its types means, in a short session before it collects.
+- The team agrees with the configuration management lead what each of its types means, in a short session before it collects.
 - The lead receives the team's workbook, with what the systems and the drafts found already in it.
-- The team types the right value over each wrong one, for the CM Lead to decide, fills each blank cell whose value it knows, adds each missing record as a row, and names its source in the `Source` column.
+- The team types the right value over each wrong one, for the configuration management lead to decide, fills each blank cell whose value it knows, adds each missing record as a row, and names its source in the `Source` column.
 - The team writes in `Note to CM` why a value looks wrong, or why a cell stays blank.
 - The lead returns the workbook by the wave's confirm-by day.
-- The team answers the CM Lead about each value the sample check found wrong.
+- The team answers the configuration management lead about each value the sample check found wrong.
 
 After the database becomes the master record, the team asks for each change through its workbook.
 
 #### Workbook Request
 
-Ask the CM Lead for the team's workbook and the wave's confirm-by day. Read the rules for the workbook, which are on [File Layouts](../Reference/File-Layouts.md), in Workbook Files under Filling In. Then read the first line of each type below on [Record Types](../Reference/Record-Types.md).
+Ask the configuration management lead for the team's workbook and the wave's confirm-by day. Read the rules for the workbook, which are on [File Layouts](../Reference/File-Layouts.md), in Workbook Files under Filling In. Then read the first line of each type below on [Record Types](../Reference/Record-Types.md).
 
 #### Types
 
@@ -2520,7 +2506,6 @@ Ask the CM Lead for the team's workbook and the wave's confirm-by day. Read the 
 
 The team also keeps these lists, which other types choose a value from.
 
-- Scan Finding Category.
 
 #### Sources
 
@@ -2539,7 +2524,7 @@ The values are usually in these, in order of trust. Take a value from the first 
 | Find what a type means | [Record Types](../Reference/Record-Types.md) |
 | Find where a value usually is | Sources By Area under Sources |
 | Choose how to find a value | Discovery Methods under Sources |
-| See how the CM Lead takes the workbook back | Wave under Waves |
+| See how the configuration management lead takes the workbook back | Wave under Waves |
 | Ask for a change after the database is the master record | Team Workbook on [Workbooks](Workbooks.md) |
 
 ### Training
@@ -2550,18 +2535,18 @@ Training keeps the records of what each course teaches, and the skill levels. Th
 
 The team takes part in each wave that has its types. Wave Plan under Plan lists the team's types in each wave.
 
-- The team agrees with the CM Lead what each of its types means, in a short session before it collects.
+- The team agrees with the configuration management lead what each of its types means, in a short session before it collects.
 - The lead receives the team's workbook, with what the systems and the drafts found already in it.
-- The team types the right value over each wrong one, for the CM Lead to decide, fills each blank cell whose value it knows, adds each missing record as a row, and names its source in the `Source` column.
+- The team types the right value over each wrong one, for the configuration management lead to decide, fills each blank cell whose value it knows, adds each missing record as a row, and names its source in the `Source` column.
 - The team writes in `Note to CM` why a value looks wrong, or why a cell stays blank.
 - The lead returns the workbook by the wave's confirm-by day.
-- The team answers the CM Lead about each value the sample check found wrong.
+- The team answers the configuration management lead about each value the sample check found wrong.
 
 After the database becomes the master record, the team asks for each change through its workbook.
 
 #### Workbook Request
 
-Ask the CM Lead for the team's workbook and the wave's confirm-by day. Read the rules for the workbook, which are on [File Layouts](../Reference/File-Layouts.md), in Workbook Files under Filling In. Then read the first line of each type below on [Record Types](../Reference/Record-Types.md).
+Ask the configuration management lead for the team's workbook and the wave's confirm-by day. Read the rules for the workbook, which are on [File Layouts](../Reference/File-Layouts.md), in Workbook Files under Filling In. Then read the first line of each type below on [Record Types](../Reference/Record-Types.md).
 
 #### Types
 
@@ -2590,7 +2575,7 @@ The values are usually in these, in order of trust. Take a value from the first 
 | Find what a type means | [Record Types](../Reference/Record-Types.md) |
 | Find where a value usually is | Sources By Area under Sources |
 | Choose how to find a value | Discovery Methods under Sources |
-| See how the CM Lead takes the workbook back | Wave under Waves |
+| See how the configuration management lead takes the workbook back | Wave under Waves |
 | Ask for a change after the database is the master record | Team Workbook on [Workbooks](Workbooks.md) |
 
 ## Troubleshooting

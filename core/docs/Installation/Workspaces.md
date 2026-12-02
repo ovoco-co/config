@@ -1,12 +1,38 @@
 # Workspaces
 
-Make cm-kit's workspace folder and write its settings file, add the CMDB module's section to it, then open a terminal for the work. A workspace folder is the folder cm-kit and its modules read their settings from and write their records in. One workspace serves the whole system on this network, each repository in any project on the server, so make one. See One Workspace For The System on [Concepts](../User-Guide/cm-kit/Concepts.md), and Several Projects below for a repository in another project. It has cm-kit's settings file, its store, `record.db`, and the CMDB module's folder, `cmdb`, with the module's copy of the model and the data files. The configuration management lead does this once on each computer that runs the kits, after [Kits](Kits.md), in a terminal with the commands on the path. After this page, cm-kit and the CMDB module find the workspace folder and its settings. The path, the token, and the password last as long as the terminal window, so do New Terminal in each terminal you open.
+Open a terminal with the kits' commands, make cm-kit's workspace folder and write its settings file, then add the CMDB module's section to it. A workspace folder is the folder cm-kit and its modules read their settings from and write their records in. One workspace serves the whole system on this network, each repository in any project on the server, so make one. See One Workspace For The System on [Concepts](../User-Guide/cm-kit/Concepts.md), and Several Projects below for a repository in another project. It has cm-kit's settings file, its store, `record.db`, and the CMDB module's folder, `cmdb`, with the module's copy of the model and the data files. The configuration management lead does this once on each computer that runs the kits, after [Kits](Kits.md). After this page, cm-kit and the CMDB module find the workspace folder and its settings. The token and the passwords stay in Credential Manager.
+
+Settings Repository, Configuration Change, and Several Projects need the work of later pages, so skip them on the first pass. Do them after [Tokens](Tokens.md), [ATC](../Configuration/ATC.md), and [Pipelines](../Configuration/Pipelines.md). On a computer added once the settings repository exists, clone it in place of cm-kit Workspace. See Second Computer.
+
+## New Terminal
+
+A window you open has the kits' commands from your profile. See Kit Commands on [Kits](Kits.md). In a window that was open before you added them, load the profile.
+
+PowerShell:
+
+```powershell
+. $PROFILE.CurrentUserAllHosts
+cm --version
+```
+
+Git Bash:
+
+```bash
+. ~/.bashrc
+cm --version
+```
+
+`cm --version` shows the version installed.
+
+The kits read the token and the passwords from Credential Manager, in each terminal you open. See Stored Token and CMDB Password on [Tokens](Tokens.md). For work that needs a wider token, such as Server Project, set the token in that terminal alone. See Stored Token on [Tokens](Tokens.md).
+
+Once the workspace folder is a clone of the settings repository, bring the clone up to date before the first command. See Current Clone. Skip this step until you have done Settings Repository.
 
 ## Values
 
 | Placeholder | Value |
 | --- | --- |
-| `<network>` | A short name for the domain, `alpha` or `bravo`. The kits write it in their evidence files and reports, and cm-kit starts each transfer's reference with it, so each domain's folders take their own |
+| `<network>` | A short name you choose for the domain, such as `alpha` or `bravo`. The examples on this page use `north`, and `local`, the name the kit gives where you leave `--network` out. The kits write it in their evidence files and reports, and cm-kit starts each transfer's reference with it, so each domain's folders take their own |
 | `<sql-server>` | The SQL Server that has the CM database. On Alpha it is the shared SQL Server service, and on Bravo the lab's SQL Server |
 | `<cm-database>` | The CM database on that server |
 | `<sql-user>` | On Bravo, the SQL login the CMDB module signs in with, where Bravo's SQL Server takes a SQL login |
@@ -18,6 +44,8 @@ Make cm-kit's workspace folder and write its settings file, add the CMDB module'
 Write cm-kit's settings file and create its store with one command. Give `--clone` once for each of the team's repositories, with the folder of its clone. The kit reads the collection and the project from the clones, and each repository's name and integration branch from its clone's remote and default branch. The kit makes the workspace folder where it is absent.
 
 Name the default repository's clone first. The default repository is the one a command reads when you leave out `--repository`, such as the one most of the work is in. `<default-repository>` is its name. Each clone is in the same project.
+
+A repository's integration branch is the branch its pull requests complete into, such as `develop`. `<integration-branch>` is its name. To learn it, open the repository on the server, select Pull requests, then Completed, and read the branch after `into`. Or ask the repository's team.
 
 PowerShell:
 
@@ -31,13 +59,13 @@ Git Bash:
 cm --workspace <workspace-folder> record start --network <network> --clone <projects-folder>/<default-repository>
 ```
 
-Add `--clone <projects-folder>\<repository>` to the line for each other repository, with its name in place of `<repository>`. Add `--repository <repository>=<integration-branch>` for each clone whose default branch differs from its repository's integration branch. An integration branch is seldom the branch a clone starts on, so expect to give the option for each repository. The command stops at a clone whose default branch is unrecorded, as with a repository first pushed from it rather than cloned. A team with four repositories, `App`, `Tools`, `Docs`, and `Data`, with `App` the default and `App`'s clone on `main` while its integration branch is `develop`, gives this.
+Add `--clone <projects-folder>\<repository>` in PowerShell, or `--clone <projects-folder>/<repository>` in Git Bash, to the line for each other repository, with its name in place of `<repository>`. Add `--repository <repository>=<integration-branch>` for each clone whose default branch differs from its repository's integration branch. An integration branch is seldom the branch a clone starts on, so expect to give the option for each repository. The command stops at a clone whose default branch is unrecorded, as with a repository first pushed from it rather than cloned. A team with four repositories, `App`, `Tools`, `Docs`, and `Data`, with `App` the default and `App`'s clone on `main` while its integration branch is `develop`, gives this.
 
 ```text
 cm --workspace C:\cm\projects\cm-workspace record start --network bravo --clone C:\cm\projects\App --clone C:\cm\projects\Tools --clone C:\cm\projects\Docs --clone C:\cm\projects\Data --repository App=develop
 ```
 
-Where the kit made the workspace folder, it shows `Made` and the folder. The folder is there already where First Filled Manual on [Kits](Kits.md) wrote your copy into it. The kit then shows `Wrote settings.toml`, with a line under it for each value it wrote and where the value came from. A line `repository:` follows for each repository after the default, with its integration branch. Lines that start `manual.` follow, which are the folders the kit knows for the manual. Then come `Created record.db with` and the count of record types, and last the command that fills the manual. See [Filled Manuals](Filled-Manuals.md).
+Where the kit made the workspace folder, it shows `Made` and the folder. The folder is there already where First Filled Manual on [Kits](Kits.md) wrote your copy into it. The kit then shows `Wrote settings.toml`, with a line under it for each value it wrote and where the value came from. A line `repository:` follows for each repository after the default, with its integration branch. Lines that start `manual.` follow, which are the folders the kit knows for the manual. Then come `Created record.db with` and the count of record types, and last the command that fills the manual. See [Filled Manuals](Filled-Manuals.md). The kit also writes `workspace.toml` in the folder, though the list of lines leaves it out. See Workspace Pin.
 
 ### Workspace Pin
 
@@ -68,7 +96,7 @@ wheels = "<wheel-folder>"
 
 Write each folder with forward slashes, such as `C:/cm/kits/cm-wheels`. Git leaves `cm-local.toml` out of the settings repository, so it stays on this computer. Each computer that runs the kits has its own, with its own folders.
 
-Then build the workspace's environment from the wheel folder alone, where pip finds each package the environment needs.
+Build the workspace's environment where the pin names another version than the `cm` you type. On a first setup the two match, so skip the build. A command shows `<workspace-folder> runs cm-kit <version>, whose environment is not built. Run cm workspace environment` when you need it. The build reads the wheel folder alone, where pip finds each package the environment needs.
 
 PowerShell:
 
@@ -110,19 +138,18 @@ Give a value yourself where the one the kit reads is not the one you want. A val
 | Option | Give it where |
 | --- | --- |
 | `--name "<workspace-name>"` | The workspace's name differs from the folder's. The kit writes the name in each evidence file and in the decisions file. Keep the quotation marks where the name has a space |
-| `--repository <repository>=<integration-branch>` beside that repository's `--clone` | The clone's default branch differs from the integration branch, or its default branch is unrecorded, as with a repository first pushed rather than cloned. The value gives that repository's integration branch. Check each line `integration_branch:` and `repository:` the command shows |
+| `--repository <repository>=<integration-branch>`, where a `--clone` is a clone of `<repository>` | The clone's default branch differs from the integration branch, or its default branch is unrecorded, as with a repository first pushed rather than cloned. The value gives that clone's integration branch. Check each line `integration_branch:` and `repository:` the command shows |
+| `--repository <repository>=<integration-branch>`, where no `--clone` is a clone of `<repository>` | A repository is yet to be cloned on this computer, and the others have clones. The kit adds it after the clones' repositories, so the first clone stays the default |
 | `--collection <collection> --project <project> --repository <repository>=<integration-branch>` | The repositories are yet to be cloned on this computer. Give `--repository` once for each repository, each with its integration branch after `=`, the default first, in place of `--clone` |
-| `--repository <repository>=<integration-branch>` beside `--clone` | A repository is yet to be cloned on this computer. The clones' repositories come first, so the first clone stays the default |
+| `--collection <collection> --project <project> --repository <repository> --integration-branch <integration-branch>` | One repository, with no clone, or a clone whose `origin` is on another kind of server. These are the four server values. Give them in place of `--clone` |
 | `--token-variable <token-variable>` | The token is to be in a variable other than `CM_TOKEN` |
 | `--dry-run` | You want to see what the command would write. Each line then starts with `Would`, and the last line is `Dry run: nothing written` |
 
-### Added Repository
-
-A repository the team adds after the start gets its lines in the settings files. With the split layout, list it under `repositories` in the app's `settings.toml` by a pull request into the settings repository, add its clone under `clones` in `cm-local.toml`, and give it its own `cm-repository.toml`. With one settings file, add its table under `code.repositories` at the end of `settings.toml`. Settings File Tables on [Repositories](../Configuration/Repositories.md) shows the lines. Then fill the manual again. See [Filled Manuals](Filled-Manuals.md). Then set up its pipeline. See [Pipelines](../Configuration/Pipelines.md).
-
 The name and the network go into filenames, so neither can have a slash, a colon, or another character a filename cannot have. The kit checks each value before it writes, and on a refused value it stops and leaves the folder as it was.
 
-Some folders leave the server's values out.
+### Folder Kinds
+
+Some folders leave the server's values out. The four server values are `--collection`, `--project`, `--repository`, and `--integration-branch`, under Values You Give.
 
 | Folder | Values it takes |
 | --- | --- |
@@ -132,6 +159,10 @@ Some folders leave the server's values out.
 | A folder for a trial | The server's values where the trial reads the server |
 
 These lines are enough to load the work items and the code, and to check a branch. A later page that needs another section of the settings file says so under its prerequisites, or where it first uses the section, such as the `intake` section for converting an export and the `atc` section for ATC. [Settings File](../Reference/Settings-File.md) lists the sections with their lines.
+
+### Store Check
+
+Count the rows of the store.
 
 PowerShell:
 
@@ -149,9 +180,13 @@ The kit shows a table with the columns `Record type` and `Rows`, one row for eac
 
 At the end of Installation each row reads `0`. Later the rows count what the loads and the records brought in.
 
+### Added Repository
+
+A repository the team adds after the start gets its lines in the settings files. With one settings file, add its table under `code.repositories` at the end of `settings.toml`. With the split layout, list it under `repositories` in the app's `settings.toml` by a pull request into the settings repository. Then add its clone under `clones` in `cm-local.toml`, and give it its own `cm-repository.toml`. See Settings Repository for the two layouts, and Settings File Tables on [Repositories](../Configuration/Repositories.md) for the lines. Then fill the manual again. See [Filled Manuals](Filled-Manuals.md). Then set up its pipeline. See [Pipelines](../Configuration/Pipelines.md).
+
 ## CMDB Section
 
-Add the CMDB module to cm-kit's workspace, for the network's CM database. `cm cmdb start` writes the module's `cmdb` section into `cm-local.toml`, or into `settings.toml` in a workspace with a single settings file, and copies the kit's model into the workspace's `cmdb` folder. The module then works in cm-kit's workspace, from the same terminal. The wheel contains the kit's model, so leave `--model` out.
+Add the CMDB module to cm-kit's workspace, for the network's CM database. `cm cmdb start` writes the module's `cmdb` section into `cm-local.toml` where the workspace folder has one, so into the file Workspace Pin had you write. In a folder with `settings.toml` alone, it writes the section there. It also copies the kit's model into the workspace's `cmdb` folder. The module then works in cm-kit's workspace, from the same terminal. The wheel contains the kit's model, so leave `--model` out.
 
 Choose the sign-in the network's SQL Server takes, and do that subsection: Windows Sign-In, where the kits sign in with the Windows account they run as, or SQL Login, where the server takes a login and its password. The defaults are a SQL Server on this computer and the database `CM`. Give the server and the database where the network's differ.
 
@@ -229,11 +264,11 @@ Git Bash:
 cm cmdb tables plan
 ```
 
-The command shows the database's name with the count of its tables and link tables in `cm`, and exits 0.
+The command shows the database's name with the count of its tables and link tables in the schema `cm`, and exits 0.
 
 ### Tables Check
 
-With the password stored where the module signs in with a SQL login, read whether the CM database's tables are ready.
+Read whether the CM database's tables are ready. Do this after [Accounts](Accounts.md) gives you a login in the CM database, and, with a SQL login, after CMDB Password on [Tokens](Tokens.md).
 
 PowerShell:
 
@@ -247,35 +282,15 @@ Git Bash:
 cm cmdb tables check
 ```
 
-The command shows the database's name and `ready` once [CM Tables](../Configuration/CM-Tables.md) has built the tables, and otherwise what the database lacks.
-
-## New Terminal
-
-A window you open has the kits' commands from your profile. See Kit Commands on [Kits](Kits.md). In a window that was open before you added them, load the profile.
-
-PowerShell:
-
-```powershell
-. $PROFILE.CurrentUserAllHosts
-cm --version
-```
-
-Git Bash:
-
-```bash
-. ~/.bashrc
-cm --version
-```
-
-`cm --version` shows the version installed.
-
-Bring the settings repository's clone up to date in the app's workspace. See Current Clone.
-
-The kits read the token and the passwords from Credential Manager, in each terminal you open. See Stored Token and CMDB Password on [Tokens](Tokens.md). For work that needs a wider token, such as Server Project, set the token in this terminal alone. See Stored Token.
+The command shows `<cm-database>: ready` and exits 0 once [CM Tables](../Configuration/CM-Tables.md) has built the tables. During Installation the tables are yet to be built. The command then shows `<cm-database>:` with a line `lacks:` for each table, and exits 1, as expected.
 
 ## Settings Repository
 
-Keep the app's settings in the settings repository, a repository of the project that the configuration management group owns. The workspace folder is then a clone of it, and each repository keeps its own lines in its own `cm-repository.toml`. The lead does this once, after the settings file is written. See Settings Files on [Settings File](../Reference/Settings-File.md).
+Do this section after [Tokens](Tokens.md), [ATC](../Configuration/ATC.md), and [Pipelines](../Configuration/Pipelines.md). Its steps need a stored token for the branch policies, your additions to ATC, and the product pipelines. The configuration management group also needs a second member, since your own approval does not count on the settings repository's integration branch. Each change also needs a Feature. See Feature Branch on [Pipelines](../Configuration/Pipelines.md).
+
+Keep the app's settings in the settings repository, a repository of the project that the configuration management group owns. `<settings-project>` is that project's name on the server, most often the project of your clones. The workspace folder is then a clone of it, and each repository keeps its own lines in its own `cm-repository.toml`. The lead does this once. See Settings Files on [Settings File](../Reference/Settings-File.md).
+
+The settings file `cm record start` writes is the single layout: one `settings.toml` with each line. Settings Split makes the split layout, which `cm settings show` calls `joined`. In it, the kit joins the app's `settings.toml`, your `cm-local.toml`, and each repository's `cm-repository.toml`.
 
 ### Settings Split
 
@@ -299,13 +314,46 @@ Then move each line to the file of the person who owns it. Settings Files on [Se
 
 - Write `<workspace-folder>\cm-local.toml` with the lines true on your computer alone. Local File on Settings File lists them, with an example of the file.
 - Write each repository's `cm-repository.toml`, in a clone of that repository, with the repository's own lines and a policy for each kind of branch. See Repository File and Branch Policies on Settings File. The repository's team brings it to its integration branch by a pull request. See Repository File on [Repositories](../Configuration/Repositories.md).
-- In `settings.toml`, give the line `format = 2`, and a `repositories` section that lists each repository with its project and its integration branch. Take out each line you moved.
+- In `settings.toml`, give the line `format = 2`, and a `repositories` section that lists each repository with its project and its integration branch. Add a `settings` section with the line `repository = "<settings-repository>"`, the settings repository's name. See Settings Section on Settings File. Take out each line you moved.
+
+A repository's table in the single file shows how the lines move.
+
+```toml
+[code.repositories."<repository>"]
+integration_branch = "<integration-branch>"
+clone = "<clone-folder>"
+release_branch = "<release-branch>"
+```
+
+After the split, the app's `settings.toml` lists the repository.
+
+```toml
+[repositories."<repository>"]
+project = "<project>"
+integration_branch = "<integration-branch>"
+```
+
+The clone goes in `cm-local.toml`, since the folder is true on your computer alone.
+
+```toml
+[clones]
+"<repository>" = "<clone-folder>"
+```
+
+The release branch goes in the repository's `cm-repository.toml`, under its `repository` section.
+
+```toml
+format = 1
+
+[repository]
+release_branch = "<release-branch>"
+```
 
 Run `cm settings check`. It names each line that is in the wrong file, with the file the line belongs in. See Line Placement on Settings File. Move each line it names, and run it again until each line is in its own file.
 
 ### Workspace Clone
 
-Make the settings repository on the server. Go to Repos, open the list of repositories, and choose New repository. Give it the name `<settings-repository>`. Then make the workspace folder a clone of it, with the app's file and an ignore file that leaves each other file of the workspace out.
+Make the settings repository on the server. In `<settings-project>`, go to Repos, open the list of repositories, and choose New repository. Give it the name `<settings-repository>`, and clear Add a README, so the repository starts empty and the first push goes in. Then make the workspace folder a clone of it, with the app's file and an ignore file that leaves each other file of the workspace out.
 
 PowerShell:
 
@@ -313,7 +361,7 @@ PowerShell:
 cd <workspace-folder>
 Set-Content -Path .gitignore -Encoding ascii -Value "/*`n!/settings.toml`n!/workspace.toml`n!/.gitignore"
 git init -b main
-git remote add origin <collection>/<project>/_git/<settings-repository>
+git remote add origin <collection>/<settings-project>/_git/<settings-repository>
 git add settings.toml workspace.toml .gitignore
 git commit -m "The app settings of the project's repositories"
 git push -u origin main
@@ -327,7 +375,7 @@ Git Bash:
 cd <workspace-folder>
 printf '/*\n!/settings.toml\n!/workspace.toml\n!/.gitignore\n' > .gitignore
 git init -b main
-git remote add origin <collection>/<project>/_git/<settings-repository>
+git remote add origin <collection>/<settings-project>/_git/<settings-repository>
 git add settings.toml workspace.toml .gitignore
 git commit -m "The app settings of the project's repositories"
 git push -u origin main
@@ -339,7 +387,7 @@ Git shows `* [new branch] main -> main`, then `* [new tag] settings-1 -> setting
 
 ### Settings Reviewer
 
-Make the configuration management group the required reviewer of the settings repository's `main` branch. The command reads your token from Credential Manager. See Stored Token on [Tokens](Tokens.md).
+Make the configuration management group the required reviewer of the settings repository's `main` branch. Run the command now, on `main`. The `settings` section has no `branch` line yet, so the kit sets the policy on `main`. Branch Protection, under Settings Branch Setup, runs it again for the settings branch. The command reads your token from Credential Manager. See Stored Token on [Tokens](Tokens.md).
 
 PowerShell:
 
@@ -431,7 +479,7 @@ Git shows `* [new branch]` and `<branch-to-make>`.
 Name the branch in the app's settings, by a Configuration Change, with `<branch-to-make>` as `<target-branch>`.
 
 1. Open the app's `settings.toml` in a text editor.
-2. Under `[settings]`, set the `branch` line to `branch = "<branch-to-make>"`. Add the line where it is missing.
+2. Under `[settings]`, set the `branch` line to `branch = "<branch-to-make>"`. Add the line where it is missing. Where the file lacks the `[settings]` section, add it at the end, with the `repository` line too. See Settings Split.
 3. Where the file has a table for the settings repository under `repositories`, such as `[repositories."CM-Settings"]`, set its `integration_branch` line to `"<branch-to-make>"` too. The settings load refuses a `branch` line and an `integration_branch` line that differ.
 
 `<files>` is `settings.toml`, and `<message>` is `The builds read <branch-to-make>`. A member of the configuration management group approves the pull request. From the merge on, the fill gives the new name as `<settings-branch>`. See Settings Section on [Settings File](../Reference/Settings-File.md).
@@ -456,7 +504,7 @@ The settings repository's rows name `<branch-to-make>`. Its required reviewer ro
 
 #### Pipeline Files
 
-Change each product repository's pipeline file once, so its builds read `<branch-to-make>`. Until then they read `<branch-to-retire>`, the branch they read before, such as `release/1`. Merge no other change into the settings repository until the last of these pull requests is completed.
+Change each product repository's pipeline file once, so its builds read `<branch-to-make>`. Until then they read `<branch-to-retire>`, the branch they read before, such as `release/1`. Where the settings repository had no settings branch yet, `<branch-to-retire>` is `main`. Merge no other change into the settings repository until the last of these pull requests is completed.
 
 For each product repository, make a Configuration Change in `<repository-clone>`, with its `<integration-branch>` as `<target-branch>` and the Feature's id as `<work-item-id>`.
 
@@ -466,6 +514,8 @@ For each product repository, make a Configuration Change in `<repository-clone>`
 `<files>` is `<pipeline-file>`, and `<message>` is `The pipeline reads the settings branch <branch-to-make>`. Complete the pull request after its build passes and a reviewer approves. `cm settings check` shows `Other settings ref` for each pipeline file not yet changed, and none once all are.
 
 #### Retired Branch
+
+Skip this where `<branch-to-retire>` is `main`. Keep `main` on the server, since it is the repository's default branch.
 
 Leave `<branch-to-retire>` on the server until `cm settings check` shows no `Other settings ref` row. Before you delete it, check that it has no commit `<branch-to-make>` lacks. In `<workspace-folder>`:
 
@@ -490,7 +540,7 @@ The next prompt follows the command at once when every commit of `<branch-to-ret
 List the settings repository in the app's settings, and give its tags a release type of their own. The loads then read its commits, pull requests, and tags, and the audits check its commits against approved Features. You do this once. See Settings Releases on [Concepts](../User-Guide/cm-kit/Concepts.md).
 
 1. Open the app's `settings.toml` in a text editor.
-2. Under `[release.types]`, add this line above the `Engineering` line. The kit takes the first line a tag fits, and a settings tag fits the `Engineering` pattern too.
+2. Under `[release.types]`, add this line as the first line, above the `Engineering` line. The kit takes the first line a tag fits, and a settings tag fits the `Engineering` pattern too. Where the file lacks the section, add `[release.types]` at the end of the file, with this line under it.
 
    ```toml
    "Settings" = "Release-<settings-repository>-.*|settings-[0-9]+"
@@ -529,7 +579,7 @@ List the settings repository in the app's settings, and give its tags a release 
 
 ### Joined Settings Check
 
-Show the settings a repository's commands read, with the file each line came from. The kit reads each repository's file from the server, so set the token first. See New Terminal.
+Show the settings a repository's commands read, with the file each line came from. The kit reads each repository's file from the server, with the token from Credential Manager. See Stored Token on [Tokens](Tokens.md).
 
 PowerShell:
 
@@ -567,7 +617,29 @@ git pull --ff-only
 
 Git shows `Fast-forward` and the files the pull request changed, or `Already up to date.` A file you changed and did not commit stays as you left it. Git stops on a file the pull request changed too. See Troubleshooting.
 
+### Second Computer
+
+Clone the settings repository into the workspace folder on a second computer that runs the kits, in place of `cm record start`. A second start would write a single settings file that differs from the settings repository. Do [Kits](Kits.md), and Stored Token on [Tokens](Tokens.md), on that computer first.
+
+PowerShell:
+
+```powershell
+git clone -b <settings-branch> <collection>/<settings-project>/_git/<settings-repository> <workspace-folder>
+cm --workspace <workspace-folder> record create
+```
+
+Git Bash:
+
+```bash
+git clone -b <settings-branch> <collection>/<settings-project>/_git/<settings-repository> <workspace-folder>
+cm --workspace <workspace-folder> record create
+```
+
+Git shows `Cloning into` and the folder. The kit shows `Created record.db with` and the count of record types. That store is the computer's own, and its loads fill it. Then write that computer's `cm-local.toml`, with its own folders. See Workspace Pin and Local File on [Settings File](../Reference/Settings-File.md). Then add its CMDB section. See CMDB Section.
+
 ## Configuration Change
+
+Do this section after Settings Repository. Each change needs a Feature, or a User Story under it. See Feature Branch on [Pipelines](../Configuration/Pipelines.md).
 
 Commit a change to the settings repository, or to a product repository's pipeline file or `cm-repository.toml`, by a pull request. The configuration management team works the way the developers do: a branch for each change, named by its work item, made from the branch the change goes into, and brought in by a pull request. Each section of the manual that changes a configuration file gives what to change, and sends you here to commit it.
 
@@ -621,7 +693,7 @@ Git shows `Switched to a new branch` and the work item's id. Then make the chang
 
 ### Commit
 
-Commit the change, take what the target branch gained since you made the branch, and push the branch. The merge brings the target branch down into yours. Never rebase the branch, since a rebase rewrites commits others may have. For the settings repository, run `cm settings check` in `<workspace-folder>` before the last line, the push. It lists each fault of the settings, those from before your change too, so correct each fault your change brought and leave the others. See Settings Audit on [Monitoring](../Maintenance/Monitoring.md).
+Commit the change, take what the target branch gained since you made the branch, and push the branch. The merge brings the target branch down into yours. Merge rather than rebase, since a rebase rewrites commits others may have. For the settings repository, run `cm settings check` in `<workspace-folder>` before the last line, the push. It lists each fault of the settings, those from before your change too, so correct each fault your change brought and leave the others. See Settings Audit on [Monitoring](../Maintenance/Monitoring.md).
 
 PowerShell:
 
@@ -940,7 +1012,7 @@ In Git Bash, in a second folder made for the run, the command with those two opt
 
 ## Check
 
-Run each start command again. cm-kit shows the folder and `is already started; nothing changed`. The CMDB module shows `<workspace-folder>\cmdb is already started; nothing changed`, and exits 0. Each leaves its files as they were. The workspace folder has `settings.toml`, `record.db`, and the `cmdb` folder, with `model` and `AGENTS.md`, and the `cmdb` section is in `cm-local.toml`, or in `settings.toml` in a workspace with a single settings file.
+Run each start command again. cm-kit shows the folder and `is already started; nothing changed`. The CMDB module shows `<workspace-folder>\cmdb is already started; nothing changed`, and exits 0. Each leaves its files as they were. The workspace folder has `settings.toml`, `record.db`, and the `cmdb` folder, with `model` and `AGENTS.md`, and the `cmdb` section is in `cm-local.toml`, or in `settings.toml` in a folder without `cm-local.toml`.
 
 `cm record status` shows its table, and `cm cmdb tables plan` shows the database's name.
 

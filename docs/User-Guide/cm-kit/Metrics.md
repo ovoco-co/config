@@ -528,7 +528,7 @@ Produce the problem status and the Pareto of causes from the warehouse, and get 
 
 This section needs the following.
 
-- The Bug's and the Feature's fields for a problem's Cause, Board Priority, and Found In Release. The kit reads them from `Custom.Cause`, `Custom.BoardPriority`, and `Custom.FoundInRelease`. Where your process names them another way, add the `cause_field`, `board_priority_field`, and `found_in_release_field` lines to the settings file's `work_tracking` section with their reference names. See [Settings File](../../Reference/Settings-File.md). `cm record fields Bug` lists the Bug's fields with their reference names.
+- The Bug's and the Feature's fields for a problem's Cause, Board Priority, and Found In Release. The kit reads them from `Custom.Cause`, `Custom.BoardPriority`, and `Custom.FoundInRelease`. Where your process names them another way, add the `cause_field`, `board_priority_field`, and `found_in_release_field` lines to the settings file's `work_tracking` section with their reference names. See Work Tracking Section on [Settings File](../../Reference/Settings-File.md). `cm record fields Bug` lists the Bug's fields with their reference names.
 - For a Feature of category DR, the settings file's `intake.categories` section. See Increment Reports.
 
 ### Warehouse Update

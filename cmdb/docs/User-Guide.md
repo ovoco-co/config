@@ -1,6 +1,6 @@
 # User Guide
 
-Each chapter of this part is one module of the work on the records. A chapter says what the module does and who does the work, then has a section for each task. The CM Lead does most of this work, and each keeping team fills in its workbook.
+Each chapter of this part is one module of the work on the records. A chapter says what the module does and who does the work, then has a section for each task. The configuration management lead does most of this work, and each keeping team fills in its workbook.
 
 | Page | Subject |
 | --- | --- |
@@ -16,13 +16,13 @@ Do these once the workspace is started, in this order.
 
 | Section | Task | Done by |
 | --- | --- | --- |
-| Schema Fit on [Record Collection](User-Guide/Record-Collection.md) | Find where the site records differ from the site's paperwork, and change the schema to match. | CM Lead |
-| Tables From Documents on [Records](User-Guide/Records.md) | Have the kit make draft records from the tables in your files, and check each value against its line. | CM Lead |
-| Codex Drafts on [Record Collection](User-Guide/Record-Collection.md), under Component Outline | Have Codex outline the products, components, and programs the developer documentation describes, and find where each program installs. | CM Lead |
-| Codex Drafts on [Record Collection](User-Guide/Record-Collection.md), under Record Drafts | Have Codex draft records from your files for the workbook. | CM Lead |
-| Workbook Round on [Workbooks](User-Guide/Workbooks.md), under First Workbook | Fill the records in a workbook, and load them into the CM database. | CM Lead |
+| Schema Fit on [Record Collection](User-Guide/Record-Collection.md) | Find where the site records differ from the site's paperwork, and change the schema to match. | The configuration management lead |
+| Tables From Documents on [Records](User-Guide/Records.md) | Have the kit make draft records from the tables in your files, and check each value against its line. | The configuration management lead |
+| Codex Drafts on [Record Collection](User-Guide/Record-Collection.md), under Component Outline | Have Codex outline the products, components, and programs the developer documentation describes, and find where each program installs. | The configuration management lead |
+| Codex Drafts on [Record Collection](User-Guide/Record-Collection.md), under Record Drafts | Have Codex draft records from your files for the workbook. | The configuration management lead |
+| Workbook Round on [Workbooks](User-Guide/Workbooks.md), under First Workbook | Fill the records in a workbook, and load them into the CM database. | The configuration management lead |
 
-After these, the CM Lead loads the records until the cutover. See Load on [Records](User-Guide/Records.md). After the cutover each change goes through a working set. See Amendment on [Round Trip](User-Guide/Round-Trip.md).
+After these, the configuration management lead loads the records until the cutover. See Load on [Records](User-Guide/Records.md). After the cutover each change goes through a working set. See Amendment on [Round Trip](User-Guide/Round-Trip.md).
 
 ## Second Runs
 

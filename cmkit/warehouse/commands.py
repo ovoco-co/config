@@ -8,16 +8,6 @@ NAME = "warehouse"
 HELP = "the warehouse's tables, dimensions, and facts"
 CM_KIT = f"=={__version__}"
 LAYER = 5
-COMMANDS = [
-    ("warehouse tables plan", "print the warehouse's tables, planned from the CM tables"),
-    ("warehouse tables script", "write the script the warehouse database lacks"),
-    ("warehouse tables check", "report what the warehouse database lacks or states otherwise"),
-    ("warehouse tables apply", "create what the warehouse database lacks"),
-    ("warehouse dimensions", "bring the dimensions to the CM tables, keeping their history"),
-    ("warehouse facts --from <folder>", "load the changes and the installs from the record export"),
-    ("warehouse control", "print each loader's last run in the warehouse"),
-    ("warehouse settings --server <server> --cm-database <database>", "add the warehouse section"),
-]
 
 
 def add_verbs(verbs: Any) -> dict[str, str]:
@@ -37,9 +27,13 @@ def add_verbs(verbs: Any) -> dict[str, str]:
         "--confirm", required=True, help="the warehouse database's name, typed back"
     )
     emptied.add_argument("--dry-run", action="store_true", help="print the script, run none")
-    dimensioned = verbs.add_parser("dimensions", help="bring the dimensions to the CM tables")
+    dimensioned = verbs.add_parser(
+        "dimensions", help="bring the dimensions to the CM tables, keeping their history"
+    )
     dimensioned.add_argument("--dry-run", action="store_true", help="print the changes, make none")
-    facted = verbs.add_parser("facts", help="load the facts from the record export")
+    facted = verbs.add_parser(
+        "facts", help="load the changes and the installs from the record export"
+    )
     facted.add_argument("--from", dest="source", required=True, help="the export's folder")
     facted.add_argument("--dry-run", action="store_true", help="print the changes, make none")
     verbs.add_parser("control", help="print each loader's last run in the warehouse")

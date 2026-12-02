@@ -747,7 +747,7 @@ The baseline is not confirmed; the release may not ship
 Evidence: C:\cm\projects\proto-workspace\output\evidence\release-check-Release-8.1.0-ER-B14-20261114-162503-4.json
 ```
 
-A first pull request build was brought into `legacy-converted`, a repository of the `Proto` project whose pipelines were still to make, from the workspace `C:\cm\projects\proto-workspace`. That settings file names one repository on the `code` section's lines, so the repository went in on a line under `code.repositories`, with its integration branch `master`, and its pipeline on a line under `policies.builds`. See [Settings File](../Reference/Settings-File.md).
+A first pull request build was brought into `legacy-converted`, a repository of the `Proto` project whose pipelines were still to make, from the workspace `C:\cm\projects\proto-workspace`. That settings file names one repository on the `code` section's lines, so the repository went in on a line under `code.repositories`, with its integration branch `master`, and its pipeline on a line under `policies.builds`. See One-Repository Form on [Settings File](../Reference/Settings-File.md).
 
 Feature 3859 had the title and the description of Feature Branch, and the branch `3859` came from `origin/master`. Repository's Own Files listed `README.txt`, `Planner`, `atc_config.yaml`, and the ATC folders, and `git show` stopped with `fatal: path 'settings.toml' does not exist in 'origin/master'`. `cm pipeline template --agent windows --repository legacy-converted` wrote the same lines in Windows PowerShell and in Git Bash. The settings file has `token_variable = "ADO_PAT"`, so `ADO_PAT` took the place of `CM_TOKEN`.
 

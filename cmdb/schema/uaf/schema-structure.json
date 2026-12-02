@@ -312,17 +312,22 @@
   {
     "name": "Software Kind",
     "parent": "Lookup Types",
-    "description": "What a piece of software is to the team. This list extends UAF: the values of Software's `softwareKind`."
+    "description": "What a piece of software does for the team: its role, such as an application, a tool, or a guard. This list extends UAF: the values of Software's `softwareKind`."
+  },
+  {
+    "name": "Breakdown Level",
+    "parent": "Lookup Types",
+    "description": "Where a piece of software sits in the product's breakdown: a configuration item of its own, a component, or a unit. This list extends UAF: the values of Software's `breakdownLevel`."
+  },
+  {
+    "name": "Software Packaging",
+    "parent": "Lookup Types",
+    "description": "How a piece of software is packaged to run: an image or a container. This list extends UAF: the values of Software's `packaging`."
   },
   {
     "name": "Relationship Kind",
     "parent": "Lookup Types",
     "description": "A kind of relationship between real things. This list extends UAF: the values of Actual Resource Relationship's `relationshipKind`."
-  },
-  {
-    "name": "Document State",
-    "parent": "Lookup Types",
-    "description": "Where a document stands. This list extends UAF, and no attribute of the model uses it."
   },
   {
     "name": "Measurement Kind",
@@ -525,11 +530,6 @@
     "description": "What a kind of system at a site is assembled from: the version and components it should run. UAF element: CapabilityConfiguration (Resources, Taxonomy)."
   },
   {
-    "name": "Baseline Member",
-    "parent": "Resources",
-    "description": "One member of a baseline: a component build, a requirement version, or a document. It extends UAF, whose VersionOfConfiguration ties a version to its product line and takes no document or requirement."
-  },
-  {
     "name": "Information",
     "parent": "Standards",
     "description": "A controlled document, such as a CDRL deliverable, a plan, or a configuration identification document, with its markings. UAF element: Information, with ClassificationAttributes measures (Architecture Management, Information)."
@@ -563,11 +563,6 @@
     "name": "Skill Level",
     "parent": "Lookup Types",
     "description": "The level a person reached in a discipline, from entry to subject matter expert. This list extends UAF: the values of Provides Competence's `skillLevel`."
-  },
-  {
-    "name": "Store Kind",
-    "parent": "Lookup Types",
-    "description": "The kind of store a copy of a report is kept in. This list extends UAF, and no attribute of the model uses it."
   },
   {
     "name": "Baseline",
@@ -655,11 +650,6 @@
     "description": "The review a baseline corresponds to This list extends UAF: the values of Baseline's `milestone`."
   },
   {
-    "name": "Delivery Method",
-    "parent": "Lookup Types",
-    "description": "How a delivery reached a site This list extends UAF, and no attribute of the model uses it."
-  },
-  {
     "name": "Control Change",
     "parent": "Projects",
     "description": "The dated decision that put a product line under control in Git under Azure DevOps. Keyed on the line because the decision applies to PLN 6.x as a whole rather than to one release of it. A correction is a later record, so the earlier one stays readable. A kind of ActualProjectMilestone."
@@ -723,11 +713,6 @@
     "name": "Security Waiver",
     "parent": "Security",
     "description": "A recorded exception to a security control, with who authorized it and the condition that would close it. A kind of SecurityConstraint."
-  },
-  {
-    "name": "Scan Finding Category",
-    "parent": "Lookup Types",
-    "description": "A severity category a scan reports, and whether an open finding in it blocks clearance. This list extends UAF, and no attribute of the model uses it."
   },
   {
     "name": "Refresh Run",
@@ -911,19 +896,9 @@
     "description": "State of a document review This list extends UAF: the values of Document Review Report's `reviewStatus`."
   },
   {
-    "name": "ERB Status",
-    "parent": "Lookup Types",
-    "description": "A status the engineering review board uses, and whether it counts as open or closed. This list extends UAF, and no attribute of the model uses it."
-  },
-  {
     "name": "Peer Review Type",
     "parent": "Lookup Types",
     "description": "The kind of peer review, with the roles each requires at the table and the roles announced to. From the peer review invitation guidelines. This list extends UAF: the values of Document Review Report's `reviewType`."
-  },
-  {
-    "name": "Peer Review Role",
-    "parent": "Lookup Types",
-    "description": "A role at a peer review, from the defect and issue report form. This list extends UAF, and no attribute of the model uses it."
   },
   {
     "name": "Defect Category",
@@ -934,16 +909,6 @@
     "name": "Defect Type",
     "parent": "Lookup Types",
     "description": "The type of a peer review defect, with the two-letter code the form uses. This list extends UAF: the values of Document Review Comment's `defectType`."
-  },
-  {
-    "name": "Problem Cause",
-    "parent": "Lookup Types",
-    "description": "A preventable cause of a problem, from the list the plan defines. This list extends UAF, and no attribute of the model uses it."
-  },
-  {
-    "name": "Lifecycle Phase",
-    "parent": "Lookup Types",
-    "description": "A phase of the software lifecycle, used to record where a defect was introduced and where it was found. This list extends UAF, and no attribute of the model uses it."
   },
   {
     "name": "Baseline Manifest Row",
@@ -964,6 +929,11 @@
     "name": "Release State History",
     "parent": "Projects",
     "description": "One recorded transition of a release between states. Append only. A kind of ActualProjectMilestone."
+  },
+  {
+    "name": "State Change",
+    "parent": "Projects",
+    "description": "One move of a record from one state to another, for each type with a state that is not a release: which record, which attribute, the states before and after, the date, who moved it, and why. A release's moves are Release State History records. This type extends UAF."
   },
   {
     "name": "Release Designation",
@@ -1233,16 +1203,6 @@
     "description": "One move of a component from one parent to another, with the date, who made it, and the decision behind it. The CI number does not change. It extends UAF, which has no element for it."
   },
   {
-    "name": "Commit Source",
-    "parent": "Lookup Types",
-    "description": "Where the commit on a produced report was read from: the report itself where it states one, and the run that produced it otherwise, with the row saying which. This list extends UAF, and no attribute of the model uses it."
-  },
-  {
-    "name": "Report Scope",
-    "parent": "Lookup Types",
-    "description": "What a produced report is about. A row states the scope, so a report naming no release is read as one about every release rather than as one whose release the person recording it left out. This list extends UAF, and no attribute of the model uses it."
-  },
-  {
     "name": "Controlled Branch",
     "parent": "Actual Resources",
     "description": "A branch the team names as controlled for a product line, with the policies in force on it. A branch is controlled because this record names it, whatever the branch is called. A kind of ActualResource. Each policy in force on the branch is a Resource Constraint record."
@@ -1291,41 +1251,6 @@
     "name": "FMS Build Option",
     "parent": "Lookup Types",
     "description": "How an FMS partner's code reaches its build: a common build, removed at build time, shipped switched off, or a mix. This list extends UAF: the values of Partner Configuration's `buildOption`."
-  },
-  {
-    "name": "Classification Domain",
-    "parent": "Lookup Types",
-    "description": "One classification domain the team or a party it works with operates in. The model takes any number of domains rather than assuming two, and the lookup is where they are named once so every record that names a side references it rather than spelling it. This list extends UAF, and no attribute of the model uses it."
-  },
-  {
-    "name": "CR Type",
-    "parent": "Lookup Types",
-    "description": "The customer's kind of change as the tracker records it, stated on the Feature a customer change request is This list extends UAF, and no attribute of the model uses it."
-  },
-  {
-    "name": "Feature State",
-    "parent": "Lookup Types",
-    "description": "A state a Feature may stand in, with the front category it stands under This list extends UAF, and no attribute of the model uses it."
-  },
-  {
-    "name": "Bug State",
-    "parent": "Lookup Types",
-    "description": "A state a Bug may stand in, with the front category it stands under This list extends UAF, and no attribute of the model uses it."
-  },
-  {
-    "name": "Feature Field",
-    "parent": "Lookup Types",
-    "description": "A field the Feature states on the front beyond the ones its type gives it, with its kind of value, its list, and when it is required This list extends UAF, and no attribute of the model uses it."
-  },
-  {
-    "name": "Bug Field",
-    "parent": "Lookup Types",
-    "description": "A field the Bug states on the front beyond the ones its type gives it, with its kind of value, its list, and when it is required This list extends UAF, and no attribute of the model uses it."
-  },
-  {
-    "name": "Relation",
-    "parent": "Lookup Types",
-    "description": "Which reference attribute on which type is a dependency, and which way it is followed This list extends UAF, and no attribute of the model uses it."
   },
   {
     "name": "DevOps Project",

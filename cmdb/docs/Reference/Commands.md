@@ -352,7 +352,7 @@ Options:
 Exit codes:
 
 - 0: the database matches the working set.
-- 2: the amend refuses, and the database is as it was. The check finds a fault, the database lacks part of the plan, or the working set lacks its manifest or came from another database. Past the cutover, the amend leaves out the working set, or the working set was taken before the cutover or before a later write to the database. The database's last full backup is older than its last write. See Amendment on [Round Trip](../User-Guide/Round-Trip.md).
+- 2: the amend refuses, and the database is as it was. The check finds a fault, the database lacks part of the plan, or the working set lacks its manifest or came from another database. Past the cutover, the amend leaves out the working set, or the working set was taken before the cutover or before a later write to the database. The database's last full backup is older than its last write. The working set changes the members of a baseline whose `status` in the database is `Approved`, or removes one. See Amendment on [Round Trip](../User-Guide/Round-Trip.md).
 
 ### `cm cmdb sets reconcile`
 
@@ -862,7 +862,7 @@ Exit codes:
 
 ### `cm cmdb attest list`
 
-Lists each record of a team or of the types named whose last attestation is older than its cycle, or whose attestation is missing, with the last person and date. After the CM database's cutover, without `--from`, it reads the data files and shows a warning that names the cutover and `cm cmdb sets export`.
+Lists each record of a team or of the types named whose last attestation is older than its cycle, or whose attestation is missing, with the last person and date, and who attests it: the record's owner, the person a current Actual Responsibility of the kind `ResponsibleOwner` names, or its team where it has no owner. The last line counts the records due and those with no owner. After the CM database's cutover, without `--from`, it reads the data files and shows a warning that names the cutover and `cm cmdb sets export`.
 
 PowerShell:
 
@@ -894,7 +894,7 @@ Exit codes:
 
 ### `cm cmdb wave sample`
 
-Draws a wave's sample: the fewest records that finds a wrong one, where the limit's share of the wave is wrong, with the confidence given. It writes them as a workbook, a row for each value, for the CM Lead to check against the sources. After the CM database's cutover, without `--from`, it refuses and writes nothing, since the team would confirm the data files' last state. Export a working set with `cm cmdb sets export` and give its folder with `--from`.
+Draws a wave's sample: the fewest records that finds a wrong one, where the limit's share of the wave is wrong, with the confidence given. It writes them as a workbook, a row for each value, for the configuration management lead to check against the sources. After the CM database's cutover, without `--from`, it refuses and writes nothing, since the team would confirm the data files' last state. Export a working set with `cm cmdb sets export` and give its folder with `--from`.
 
 PowerShell:
 

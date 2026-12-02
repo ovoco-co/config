@@ -29,7 +29,7 @@
   },
   {
     "Name": "PLN 6.0.0 Allocated Baseline",
-    "description": "Requirements allocated to the four CSCIs for the modernization",
+    "description": "Requirements allocated to the four components for the modernization",
     "baselineType": "Allocated",
     "product": "PLN",
     "version": "PLN 6.0.0",

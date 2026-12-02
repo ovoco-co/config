@@ -4,7 +4,7 @@ A record type has a table of its own, and one module owns it, which means that m
 
 ## Work Item
 
-Table `work_item`. One revision of a work item on the work tracking server, as the server records it. Owned by Record and written by the work-items loader. Its key is `id` with `rev`.
+Table `work_item`. One revision of a work item on the work tracking server, as the server records it. Owned by the `record` module and written by the work-items loader. It is a fact, read from a system or made by the kit's own runs. Its key is `id` with `rev`.
 
 | Field | Type | Description |
 | --- | --- | --- |
@@ -30,7 +30,7 @@ Table `work_item`. One revision of a work item on the work tracking server, as t
 
 ## Work Item State
 
-Table `work_item_state`. One change of a work item's state, with who made it and when. The approval of a change is one of these. Owned by Record and written by the work-items loader. Its key is `work_item_id` with `rev`.
+Table `work_item_state`. One change of a work item's state, with who made it and when. The approval of a change is one of these. Owned by the `record` module and written by the work-items loader. It is a fact, read from a system or made by the kit's own runs. Its key is `work_item_id` with `rev`.
 
 | Field | Type | Description |
 | --- | --- | --- |
@@ -42,7 +42,7 @@ Table `work_item_state`. One change of a work item's state, with who made it and
 
 ## Change Request
 
-Table `change_request`. One customer change request, keyed by its number. Owned by Intake and written by the intake loader. Its key is `number`.
+Table `change_request`. One customer change request, keyed by its number. Owned by the `intake` module and written by the intake loader. It is a fact, read from a system or made by the kit's own runs. Its key is `number`.
 
 | Field | Type | Description |
 | --- | --- | --- |
@@ -61,7 +61,7 @@ Table `change_request`. One customer change request, keyed by its number. Owned 
 
 ## Commit
 
-Table `commit`. One commit on a repository's integration branch, as the version control system records it. Owned by Record and written by the code loader. Its key is `repository` with `id`.
+Table `commit`. One commit on a repository's integration branch, as the version control system records it. Owned by the `record` module and written by the code loader. It is a fact, read from a system or made by the kit's own runs. Its key is `repository` with `id`.
 
 | Field | Type | Description |
 | --- | --- | --- |
@@ -77,7 +77,7 @@ Table `commit`. One commit on a repository's integration branch, as the version 
 
 ## Managed Repository
 
-Table `managed_repository`. A repository the app's settings list, with its project and integration branch, as the newest code load read them. A report reads a record's project through it. Owned by Record and written by the code loader. Its key is `name`.
+Table `managed_repository`. A repository the app's settings list, with its project and integration branch, as the newest code load read them. A report reads a record's project through it. Owned by the `record` module and written by the code loader. It is a fact, read from a system or made by the kit's own runs. Its key is `name`.
 
 | Field | Type | Description |
 | --- | --- | --- |
@@ -88,7 +88,7 @@ Table `managed_repository`. A repository the app's settings list, with its proje
 
 ## Pull Request
 
-Table `pull_request`. One pull request into a repository's integration branch, one of its release branches, or, with the protected load, one of its protected branches, with its status and completion. Owned by Record and written by the code loader. Its key is `id`.
+Table `pull_request`. One pull request into a repository's integration branch, one of its release branches, or, with the protected load, one of its protected branches, with its status and completion. Owned by the `record` module and written by the code loader. It is a fact, read from a system or made by the kit's own runs. Its key is `id`.
 
 | Field | Type | Description |
 | --- | --- | --- |
@@ -113,7 +113,7 @@ Table `pull_request`. One pull request into a repository's integration branch, o
 
 ## Pull Request Work Item
 
-Table `pull_request_work_item`. One link from a pull request to a work item. Owned by Record and written by the code loader. Its key is `pull_request_id` with `work_item_id`.
+Table `pull_request_work_item`. One link from a pull request to a work item. Owned by the `record` module and written by the code loader. It is a fact, read from a system or made by the kit's own runs. Its key is `pull_request_id` with `work_item_id`.
 
 | Field | Type | Description |
 | --- | --- | --- |
@@ -122,7 +122,7 @@ Table `pull_request_work_item`. One link from a pull request to a work item. Own
 
 ## Pull Request Vote
 
-Table `pull_request_vote`. One reviewer's vote on a pull request. Owned by Record and written by the code loader. Its key is `pull_request_id` with `reviewer`.
+Table `pull_request_vote`. One reviewer's vote on a pull request. Owned by the `record` module and written by the code loader. It is a fact, read from a system or made by the kit's own runs. Its key is `pull_request_id` with `reviewer`.
 
 | Field | Type | Description |
 | --- | --- | --- |
@@ -135,7 +135,7 @@ Table `pull_request_vote`. One reviewer's vote on a pull request. Owned by Recor
 
 ## Pull Request Commit
 
-Table `pull_request_commit`. One commit a pull request brought. Owned by Record and written by the code loader. Its key is `pull_request_id` with `commit_id`.
+Table `pull_request_commit`. One commit a pull request brought. Owned by the `record` module and written by the code loader. It is a fact, read from a system or made by the kit's own runs. Its key is `pull_request_id` with `commit_id`.
 
 | Field | Type | Description |
 | --- | --- | --- |
@@ -144,7 +144,7 @@ Table `pull_request_commit`. One commit a pull request brought. Owned by Record 
 
 ## Gate Run
 
-Table `gate_run`. One run of the gate on the commit a build is made from, and when. Owned by Pipeline and written by the pipeline loader. Its key is `id`.
+Table `gate_run`. One run of the gate on the commit a build is made from, and when. Owned by the `pipeline` module and written by the pipeline loader. It is a fact, read from a system or made by the kit's own runs. Its key is `id`.
 
 | Field | Type | Description |
 | --- | --- | --- |
@@ -159,7 +159,7 @@ Table `gate_run`. One run of the gate on the commit a build is made from, and wh
 
 ## Tag
 
-Table `tag`. One tag the tag load read from a repository, with the commit it marks. A release is a tag. Owned by Record and written by the tags loader. Its key is `name`.
+Table `tag`. One tag the tag load read from a repository, with the commit it marks. A release is a tag. Owned by the `record` module and written by the tags loader. It is a fact, read from a system or made by the kit's own runs. Its key is `name`.
 
 | Field | Type | Description |
 | --- | --- | --- |
@@ -174,7 +174,7 @@ Table `tag`. One tag the tag load read from a repository, with the commit it mar
 
 ## Tag Commit
 
-Table `tag_commit`. One commit a tag reaches. It is the tagged commit, or a commit before it in history. Owned by Record and written by the tags loader. Its key is `tag` with `commit_id`.
+Table `tag_commit`. One commit a tag reaches. It is the tagged commit, or a commit before it in history. Owned by the `record` module and written by the tags loader. It is a fact, read from a system or made by the kit's own runs. Its key is `tag` with `commit_id`.
 
 | Field | Type | Description |
 | --- | --- | --- |
@@ -183,7 +183,7 @@ Table `tag_commit`. One commit a tag reaches. It is the tagged commit, or a comm
 
 ## Release Audit
 
-Table `release_audit`. One audit of a release from its tag, with its result and when it ran. Owned by Release and written by the release loader. Its key is `id`.
+Table `release_audit`. One audit of a release from its tag, with its result and when it ran. Owned by the `release` module and written by the release loader. It is a fact, read from a system or made by the kit's own runs. Its key is `id`.
 
 | Field | Type | Description |
 | --- | --- | --- |
@@ -200,7 +200,7 @@ Table `release_audit`. One audit of a release from its tag, with its result and 
 
 ## Site Expected
 
-Table `site_expected`. What one site system should run. It names the release and the updates. Owned by Install and written by the install loader. Its key is `site_key` with `system_key`.
+Table `site_expected`. What one site system should run. It names the release and the updates. Owned by the `install` module and written by the install loader. It is a copy of a record the CMDB keeps, from the CMDB module's exchange sheets. Its key is `site_key` with `system_key`.
 
 | Field | Type | Description |
 | --- | --- | --- |
@@ -214,7 +214,7 @@ Table `site_expected`. What one site system should run. It names the release and
 
 ## Install
 
-Table `install`. One install at a site system, as the install report states it. Owned by Install and written by the install loader. Its key is `id`.
+Table `install`. One install at a site system, as the install report states it. Owned by the `install` module and written by the install loader. It is a fact, read from a system or made by the kit's own runs. Its key is `id`.
 
 | Field | Type | Description |
 | --- | --- | --- |
@@ -233,7 +233,7 @@ Table `install`. One install at a site system, as the install report states it. 
 
 ## Document Revision
 
-Table `document_revision`. One approved revision of a controlled document, with a checksum of its file. Owned by Document and written by the document loader. Its key is `document_key` with `revision`.
+Table `document_revision`. One approved revision of a controlled document, with a checksum of its file. Owned by the `document` module and written by the document loader. It is a copy of a record the CMDB keeps, from the CMDB module's exchange sheets. Its key is `document_key` with `revision`.
 
 | Field | Type | Description |
 | --- | --- | --- |
@@ -249,7 +249,7 @@ Table `document_revision`. One approved revision of a controlled document, with 
 
 ## Document Review
 
-Table `document_review`. One review of a document revision by one reviewer, with its comment counts. Owned by Document and written by the document loader. Its key is `id`.
+Table `document_review`. One review of a document revision by one reviewer, with its comment counts. Owned by the `document` module and written by the document loader. It is a fact, read from a system or made by the kit's own runs. Its key is `id`.
 
 | Field | Type | Description |
 | --- | --- | --- |
@@ -265,7 +265,7 @@ Table `document_review`. One review of a document revision by one reviewer, with
 
 ## Submission
 
-Table `submission`. One deliverable due, with the document revision delivered and its submission. Owned by Document and written by the document loader. Its key is `contract_key` with `delivery_order_key` with `deliverable_key` with `due`.
+Table `submission`. One deliverable due, with the document revision delivered and its submission. Owned by the `document` module and written by the document loader. It is a fact, read from a system or made by the kit's own runs. Its key is `contract_key` with `delivery_order_key` with `deliverable_key` with `due`.
 
 | Field | Type | Description |
 | --- | --- | --- |
@@ -289,7 +289,7 @@ Table `submission`. One deliverable due, with the document revision delivered an
 
 ## Contract Deliverable
 
-Table `contract_deliverable`. One item of the contract data requirements list, from the CMDB module's exchange. Owned by Document and written by the document loader. Its key is `contract_key` with `delivery_order_key` with `cdrl_key`.
+Table `contract_deliverable`. One item of the contract data requirements list, from the CMDB module's exchange. Owned by the `document` module and written by the document loader. It is a copy of a record the CMDB keeps, from the CMDB module's exchange sheets. Its key is `contract_key` with `delivery_order_key` with `cdrl_key`.
 
 | Field | Type | Description |
 | --- | --- | --- |
@@ -309,7 +309,7 @@ Table `contract_deliverable`. One item of the contract data requirements list, f
 
 ## Transfer
 
-Table `transfer`. One transfer of a batch of items between networks, from request to arrival. Owned by Transfer and written by the transfer loader. Its key is `reference`.
+Table `transfer`. One transfer of a batch of items between networks, from request to arrival. Owned by the `transfer` module and written by the transfer loader. It is a decision, a record a person makes. Its key is `reference`.
 
 | Field | Type | Description |
 | --- | --- | --- |
@@ -331,7 +331,7 @@ Table `transfer`. One transfer of a batch of items between networks, from reques
 
 ## Transfer Item
 
-Table `transfer_item`. One item of a transfer, with its hash before and after it crossed. Owned by Transfer and written by the transfer loader. Its key is `reference` with `path`.
+Table `transfer_item`. One item of a transfer, with its hash before and after it crossed. Owned by the `transfer` module and written by the transfer loader. It is a decision, a record a person makes. Its key is `reference` with `path`.
 
 | Field | Type | Description |
 | --- | --- | --- |
@@ -344,7 +344,7 @@ Table `transfer_item`. One item of a transfer, with its hash before and after it
 
 ## Commit File
 
-Table `commit_file`. One file a commit changed, as the server lists the commit's changes. Owned by Record and written by the files loader. Its key is `commit_id` with `path`.
+Table `commit_file`. One file a commit changed, as the server lists the commit's changes. Owned by the `record` module and written by the files loader. It is a fact, read from a system or made by the kit's own runs. Its key is `commit_id` with `path`.
 
 | Field | Type | Description |
 | --- | --- | --- |
@@ -356,7 +356,7 @@ Table `commit_file`. One file a commit changed, as the server lists the commit's
 
 ## Commit Scan
 
-Table `commit_scan`. One commit whose changed files have been read from the server. Owned by Record and written by the files loader. Its key is `commit_id`.
+Table `commit_scan`. One commit whose changed files have been read from the server. Owned by the `record` module and written by the files loader. It is a fact, read from a system or made by the kit's own runs. Its key is `commit_id`.
 
 | Field | Type | Description |
 | --- | --- | --- |
@@ -367,7 +367,7 @@ Table `commit_scan`. One commit whose changed files have been read from the serv
 
 ## Component Map
 
-Table `component_map`. One line of the file to component map. It names a path pattern and its component. Owned by Excerpt and written by the excerpt loader. Its key is `position`.
+Table `component_map`. One line of the file to component map. It names a path pattern and its component. Owned by the `excerpt` module and written by the excerpt loader. It is a fact, read from a system or made by the kit's own runs. Its key is `position`.
 
 | Field | Type | Description |
 | --- | --- | --- |
@@ -378,7 +378,7 @@ Table `component_map`. One line of the file to component map. It names a path pa
 
 ## Interface
 
-Table `interface`. One interface of the product, with the component on each side. Owned by Excerpt and written by the excerpt loader. Its key is `name`.
+Table `interface`. One interface of the product, with the component on each side. Owned by the `excerpt` module and written by the excerpt loader. It is a copy of a record the CMDB keeps, from the CMDB module's exchange sheets. Its key is `name`.
 
 | Field | Type | Description |
 | --- | --- | --- |
@@ -388,7 +388,7 @@ Table `interface`. One interface of the product, with the component on each side
 
 ## Excerpt Mark
 
-Table `excerpt_mark`. One component marked as not affected by a change, with the reason. Owned by Excerpt and written by the excerpt loader. Its key is `change_id` with `component`.
+Table `excerpt_mark`. One component marked as not affected by a change, with the reason. Owned by the `excerpt` module and written by the excerpt loader. It is a decision, a record a person makes. Its key is `change_id` with `component`.
 
 | Field | Type | Description |
 | --- | --- | --- |
@@ -400,7 +400,7 @@ Table `excerpt_mark`. One component marked as not affected by a change, with the
 
 ## Excerpt
 
-Table `excerpt`. One component list produced for a change, with its counts and its file. Owned by Excerpt and written by the excerpt loader. Its key is `id`.
+Table `excerpt`. One component list produced for a change, with its counts and its file. Owned by the `excerpt` module and written by the excerpt loader. It is a fact, read from a system or made by the kit's own runs. Its key is `id`.
 
 | Field | Type | Description |
 | --- | --- | --- |
@@ -414,7 +414,7 @@ Table `excerpt`. One component list produced for a change, with its counts and i
 
 ## Work Item Field
 
-Table `work_item_field`. The current value of a field the settings file has the work item load read. Owned by Record and written by the work-items loader. Its key is `work_item_id` with `field`.
+Table `work_item_field`. The current value of a field the settings file has the work item load read. Owned by the `record` module and written by the work-items loader. It is a fact, read from a system or made by the kit's own runs. Its key is `work_item_id` with `field`.
 
 | Field | Type | Description |
 | --- | --- | --- |
@@ -425,7 +425,7 @@ Table `work_item_field`. The current value of a field the settings file has the 
 
 ## Service
 
-Table `service`. One shared service, with its owner, its support end, and what it depends on. Owned by Service and written by the service loader. Its key is `service_key`.
+Table `service`. One shared service, with its owner, its support end, and what it depends on. Owned by the `service` module and written by the service loader. It is a copy of a record the CMDB keeps, from the CMDB module's exchange sheets. Its key is `service_key`.
 
 | Field | Type | Description |
 | --- | --- | --- |
@@ -441,7 +441,7 @@ Table `service`. One shared service, with its owner, its support end, and what i
 
 ## Finding
 
-Table `finding`. What a person decided about one commit a release audit flags. Owned by Governance and written by the governance loader. Its key is `tag` with `commit_id`.
+Table `finding`. What a person decided about one commit a release audit flags. Owned by the `governance` module and written by the governance loader. It is a decision, a record a person makes. Its key is `tag` with `commit_id`.
 
 | Field | Type | Description |
 | --- | --- | --- |
@@ -456,7 +456,7 @@ Table `finding`. What a person decided about one commit a release audit flags. O
 
 ## Receipt
 
-Table `receipt`. One receipt of software from another organization into the library. Owned by Transfer and written by the transfer loader. Its key is `reference`.
+Table `receipt`. One receipt of software from another organization into the library. Owned by the `transfer` module and written by the transfer loader. It is a decision, a record a person makes. Its key is `reference`.
 
 | Field | Type | Description |
 | --- | --- | --- |
@@ -471,7 +471,7 @@ Table `receipt`. One receipt of software from another organization into the libr
 
 ## Receipt Item
 
-Table `receipt_item`. One file of a receipt, with its hash when it was received. Owned by Transfer and written by the transfer loader. Its key is `reference` with `path`.
+Table `receipt_item`. One file of a receipt, with its hash when it was received. Owned by the `transfer` module and written by the transfer loader. It is a decision, a record a person makes. Its key is `reference` with `path`.
 
 | Field | Type | Description |
 | --- | --- | --- |
@@ -482,7 +482,7 @@ Table `receipt_item`. One file of a receipt, with its hash when it was received.
 
 ## Release Media
 
-Table `release_media`. One file of a release's media, with its hash when the media was recorded. Owned by Release and written by the release loader. Its key is `tag` with `path`.
+Table `release_media`. One file of a release's media, with its hash when the media was recorded. Owned by the `release` module and written by the release loader. It is a fact, read from a system or made by the kit's own runs. Its key is `tag` with `path`.
 
 | Field | Type | Description |
 | --- | --- | --- |
@@ -494,7 +494,7 @@ Table `release_media`. One file of a release's media, with its hash when the med
 
 ## Release Scan
 
-Table `release_scan`. The count of findings one scan tool reported in one category for a release. Owned by Release and written by the release loader. Its key is `tag` with `tool` with `category`.
+Table `release_scan`. The count of findings one scan tool reported in one category for a release. Owned by the `release` module and written by the release loader. It is a fact, read from a system or made by the kit's own runs. Its key is `tag` with `tool` with `category`.
 
 | Field | Type | Description |
 | --- | --- | --- |
@@ -507,7 +507,7 @@ Table `release_scan`. The count of findings one scan tool reported in one catego
 
 ## Release Decision
 
-Table `release_decision`. One decision a named person made about a release. Owned by Release and written by the release loader. Its key is `tag` with `kind`.
+Table `release_decision`. One decision a named person made about a release. Owned by the `release` module and written by the release loader. It is a decision, a record a person makes. Its key is `tag` with `kind`.
 
 | Field | Type | Description |
 | --- | --- | --- |
@@ -520,7 +520,7 @@ Table `release_decision`. One decision a named person made about a release. Owne
 
 ## Design Object
 
-Table `design_object`. One object of a database's design, as a reading of the catalog found it. Owned by Release and written by the release loader. Its key is `database` with `side` with `release` with `object_type` with `parent_object` with `object_name`.
+Table `design_object`. One object of a database's design, as a reading of the catalog found it. Owned by the `release` module and written by the release loader. It is a fact, read from a system or made by the kit's own runs. Its key is `database` with `side` with `release` with `object_type` with `parent_object` with `object_name`.
 
 | Field | Type | Description |
 | --- | --- | --- |
@@ -535,7 +535,7 @@ Table `design_object`. One object of a database's design, as a reading of the ca
 
 ## Design Finding
 
-Table `design_finding`. One finding of a release's database design audit or design check. Owned by Release and written by the release loader. Its key is `tag` with `finding`.
+Table `design_finding`. One finding of a release's database design audit or design check. Owned by the `release` module and written by the release loader. It is a fact, read from a system or made by the kit's own runs. Its key is `tag` with `finding`.
 
 | Field | Type | Description |
 | --- | --- | --- |
@@ -549,7 +549,7 @@ Table `design_finding`. One finding of a release's database design audit or desi
 
 ## Control Change
 
-Table `control_change`. The day from which the rule governs a branch, and who decided it. Owned by Governance and written by the governance loader. Its key is `repository` with `branch`.
+Table `control_change`. The day from which the rule governs a branch, and who decided it. Owned by the `governance` module and written by the governance loader. It is a decision, a record a person makes. Its key is `repository` with `branch`.
 
 | Field | Type | Description |
 | --- | --- | --- |
@@ -563,7 +563,7 @@ Table `control_change`. The day from which the rule governs a branch, and who de
 
 ## Control Commit
 
-Table `control_commit`. The commit from which the rule governs the branch, and who decided it: a converted branch's, or the commit of a release audited before the kit. The commits it reaches are kept as the branch's converted commits. A branch has one that stands, and a withdrawn one stays as a row of its own. Owned by Governance and written by the governance loader. Its key is `repository` with `branch` with `recorded_at`.
+Table `control_commit`. The commit from which the rule governs the branch, and who decided it: a converted branch's, or the commit of a release audited before the kit. The commits it reaches are kept as the branch's converted commits. A branch has one that stands, and a withdrawn one stays as a row of its own. Owned by the `governance` module and written by the governance loader. It is a decision, a record a person makes. Its key is `repository` with `branch` with `recorded_at`.
 
 | Field | Type | Description |
 | --- | --- | --- |
@@ -583,7 +583,7 @@ Table `control_commit`. The commit from which the rule governs the branch, and w
 
 ## Converted Commit
 
-Table `converted_commit`. A commit the branch's control commit reaches, from the server's history of that commit. It reads converted in the branch list. Owned by Record and written by the code loader. Its key is `repository` with `branch` with `commit_id`.
+Table `converted_commit`. A commit the branch's control commit reaches, from the server's history of that commit. It reads converted in the branch list. Owned by the `record` module and written by the code loader. It is the kit's own bookkeeping, or rows worked out from other rows. Its key is `repository` with `branch` with `commit_id`.
 
 | Field | Type | Description |
 | --- | --- | --- |
@@ -593,7 +593,7 @@ Table `converted_commit`. A commit the branch's control commit reaches, from the
 
 ## Commit Acceptance
 
-Table `commit_acceptance`. A flagged commit on the integration branch that an acceptance covers, or that cm-kit 0.1.0 accepted on its own. Owned by Governance and written by the governance loader. Its key is `repository` with `branch` with `commit_id` with `acceptance_id`.
+Table `commit_acceptance`. A flagged commit on the integration branch that an acceptance covers, or that cm-kit 0.1.0 accepted on its own. Owned by the `governance` module and written by the governance loader. It is a decision, a record a person makes. Its key is `repository` with `branch` with `commit_id` with `acceptance_id`.
 
 | Field | Type | Description |
 | --- | --- | --- |
@@ -610,7 +610,7 @@ Table `commit_acceptance`. A flagged commit on the integration branch that an ac
 
 ## Closed Release
 
-Table `closed_release`. A release of the integration branch whose audit is decided, closed as the team's internal baseline, so the gate judges only the commits after it. Owned by Governance and written by the governance loader. Its key is `repository` with `branch` with `tag`.
+Table `closed_release`. A release of the integration branch whose audit is decided, closed as the team's internal baseline, so the gate judges only the commits after it. Owned by the `governance` module and written by the governance loader. It is a decision, a record a person makes. Its key is `repository` with `branch` with `tag`.
 
 | Field | Type | Description |
 | --- | --- | --- |
@@ -627,7 +627,7 @@ Table `closed_release`. A release of the integration branch whose audit is decid
 
 ## Closed Commit
 
-Table `closed_commit`. A commit the newest closed release's commit reaches, from the server's history of that commit. Where its own status does not pass, it reads closed in the branch list. Owned by Record and written by the code loader. Its key is `repository` with `branch` with `commit_id`.
+Table `closed_commit`. A commit the newest closed release's commit reaches, from the server's history of that commit. Where its own status does not pass, it reads closed in the branch list. Owned by the `record` module and written by the code loader. It is the kit's own bookkeeping, or rows worked out from other rows. Its key is `repository` with `branch` with `commit_id`.
 
 | Field | Type | Description |
 | --- | --- | --- |
@@ -637,7 +637,7 @@ Table `closed_commit`. A commit the newest closed release's commit reaches, from
 
 ## Commit Flag
 
-Table `commit_flag`. The first time the kit judged a commit of the integration branch flagged, and the first time after that it read the commit as passing. Owned by Governance and written by the governance loader. Its key is `repository` with `branch` with `commit_id`.
+Table `commit_flag`. The first time the kit judged a commit of the integration branch flagged, and the first time after that it read the commit as passing. Owned by the `governance` module and written by the governance loader. It is the kit's own bookkeeping, or rows worked out from other rows. Its key is `repository` with `branch` with `commit_id`.
 
 | Field | Type | Description |
 | --- | --- | --- |
@@ -651,7 +651,7 @@ Table `commit_flag`. The first time the kit judged a commit of the integration b
 
 ## Gate Step
 
-Table `gate_step`. The newest reading of the gate step in the pipeline a repository's Build policy names, on its integration branch. Owned by Pipeline and written by the pipeline loader. Its key is `repository`.
+Table `gate_step`. The newest reading of the gate step in the pipeline a repository's Build policy names, on its integration branch. Owned by the `pipeline` module and written by the pipeline loader. It is a fact, read from a system or made by the kit's own runs. Its key is `repository`.
 
 | Field | Type | Description |
 | --- | --- | --- |
@@ -662,7 +662,7 @@ Table `gate_step`. The newest reading of the gate step in the pipeline a reposit
 
 ## Acceptance
 
-Table `acceptance`. A person's acceptance of a departure from the rule on the integration branch: flagged commits, or a period in which the gate reports and does not stop. Owned by Governance and written by the governance loader. Its key is `repository` with `branch` with `acceptance_id`.
+Table `acceptance`. A person's acceptance of a departure from the rule on the integration branch: flagged commits, or a period in which the gate reports and does not stop. Owned by the `governance` module and written by the governance loader. It is a decision, a record a person makes. Its key is `repository` with `branch` with `acceptance_id`.
 
 | Field | Type | Description |
 | --- | --- | --- |
@@ -692,7 +692,7 @@ Table `acceptance`. A person's acceptance of a departure from the rule on the in
 
 ## ATC Run
 
-Table `atc_run`. One run of ATC, as its store step recorded it in the evidence store. Owned by Pipeline and written by the collect loader. Its key is `folder`.
+Table `atc_run`. One run of ATC, as its store step recorded it in the evidence store. Owned by the `pipeline` module and written by the collect loader. It is a fact, read from a system or made by the kit's own runs. Its key is `folder`.
 
 | Field | Type | Description |
 | --- | --- | --- |
@@ -712,7 +712,7 @@ Table `atc_run`. One run of ATC, as its store step recorded it in the evidence s
 
 ## ATC Evidence
 
-Table `atc_evidence`. One ATC run whose evidence the collect loaded into the store. Owned by Pipeline and written by the collect loader. Its key is `folder`.
+Table `atc_evidence`. One ATC run whose evidence the collect loaded into the store. Owned by the `pipeline` module and written by the collect loader. It is a fact, read from a system or made by the kit's own runs. Its key is `folder`.
 
 | Field | Type | Description |
 | --- | --- | --- |
@@ -721,7 +721,7 @@ Table `atc_evidence`. One ATC run whose evidence the collect loaded into the sto
 
 ## ATC Verification
 
-Table `atc_verification`. One record of a run's verification export. It ties a requirement to a test, with the result ATC read for it. Owned by Pipeline and written by the collect loader. Its key is `folder` with `position`.
+Table `atc_verification`. One record of a run's verification export. It ties a requirement to a test, with the result ATC read for it. Owned by the `pipeline` module and written by the collect loader. It is a fact, read from a system or made by the kit's own runs. Its key is `folder` with `position`.
 
 | Field | Type | Description |
 | --- | --- | --- |
@@ -741,7 +741,7 @@ Table `atc_verification`. One record of a run's verification export. It ties a r
 
 ## ATC Design
 
-Table `atc_design`. One record of a run's design trace. It ties a requirement to a design element. Owned by Pipeline and written by the collect loader. Its key is `folder` with `position`.
+Table `atc_design`. One record of a run's design trace. It ties a requirement to a design element. Owned by the `pipeline` module and written by the collect loader. It is a fact, read from a system or made by the kit's own runs. Its key is `folder` with `position`.
 
 | Field | Type | Description |
 | --- | --- | --- |
@@ -753,7 +753,7 @@ Table `atc_design`. One record of a run's design trace. It ties a requirement to
 
 ## ATC Test Total
 
-Table `atc_test_total`. The test counts of one test type in one run, from a test result summary. Owned by Pipeline and written by the collect loader. Its key is `folder` with `test_type` with `name`.
+Table `atc_test_total`. The test counts of one test type in one run, from a test result summary. Owned by the `pipeline` module and written by the collect loader. It is a fact, read from a system or made by the kit's own runs. Its key is `folder` with `test_type` with `name`.
 
 | Field | Type | Description |
 | --- | --- | --- |
@@ -768,7 +768,7 @@ Table `atc_test_total`. The test counts of one test type in one run, from a test
 
 ## ATC Source Trace
 
-Table `atc_source_trace`. One trace comment ATC found in a source file in one run. Owned by Pipeline and written by the collect loader. Its key is `folder` with `position`.
+Table `atc_source_trace`. One trace comment ATC found in a source file in one run. Owned by the `pipeline` module and written by the collect loader. It is a fact, read from a system or made by the kit's own runs. Its key is `folder` with `position`.
 
 | Field | Type | Description |
 | --- | --- | --- |
@@ -785,7 +785,7 @@ Table `atc_source_trace`. One trace comment ATC found in a source file in one ru
 
 ## ATC Implementation
 
-Table `atc_implementation`. Whether one requirement has code behind it in one run. Owned by Pipeline and written by the collect loader. Its key is `folder` with `requirement`.
+Table `atc_implementation`. Whether one requirement has code behind it in one run. Owned by the `pipeline` module and written by the collect loader. It is a fact, read from a system or made by the kit's own runs. Its key is `folder` with `requirement`.
 
 | Field | Type | Description |
 | --- | --- | --- |
@@ -796,7 +796,7 @@ Table `atc_implementation`. Whether one requirement has code behind it in one ru
 
 ## ATC Authorship
 
-Table `atc_authorship`. One author of one artifact, as a run's authorship export states it. Owned by Pipeline and written by the collect loader. Its key is `folder` with `position`.
+Table `atc_authorship`. One author of one artifact, as a run's authorship export states it. Owned by the `pipeline` module and written by the collect loader. It is a fact, read from a system or made by the kit's own runs. Its key is `folder` with `position`.
 
 | Field | Type | Description |
 | --- | --- | --- |
@@ -810,7 +810,7 @@ Table `atc_authorship`. One author of one artifact, as a run's authorship export
 
 ## ATC Requirement Parent
 
-Table `atc_requirement_parent`. One parent of one requirement in one run, with the parent's specification. Owned by Pipeline and written by the collect loader. Its key is `folder` with `requirement` with `parent`.
+Table `atc_requirement_parent`. One parent of one requirement in one run, with the parent's specification. Owned by the `pipeline` module and written by the collect loader. It is a fact, read from a system or made by the kit's own runs. Its key is `folder` with `requirement` with `parent`.
 
 | Field | Type | Description |
 | --- | --- | --- |
@@ -823,7 +823,7 @@ Table `atc_requirement_parent`. One parent of one requirement in one run, with t
 
 ## Delivery Bundle
 
-Table `delivery_bundle`. One Git bundle built from a release tag for delivery, with its checksum. Owned by Document and written by the document loader. Its key is `tag`.
+Table `delivery_bundle`. One Git bundle built from a release tag for delivery, with its checksum. Owned by the `document` module and written by the document loader. It is a fact, read from a system or made by the kit's own runs. Its key is `tag`.
 
 | Field | Type | Description |
 | --- | --- | --- |
@@ -835,7 +835,7 @@ Table `delivery_bundle`. One Git bundle built from a release tag for delivery, w
 
 ## Work Item State Category
 
-Table `work_item_state_category`. A state of a work item type, with the category the server gives it. Owned by Record and written by the work-items loader. Its key is `type` with `state`.
+Table `work_item_state_category`. A state of a work item type, with the category the server gives it. Owned by the `record` module and written by the work-items loader. It is a fact, read from a system or made by the kit's own runs. Its key is `type` with `state`.
 
 | Field | Type | Description |
 | --- | --- | --- |
@@ -845,7 +845,7 @@ Table `work_item_state_category`. A state of a work item type, with the category
 
 ## Iteration
 
-Table `iteration`. An iteration of the project, as the server lists it, with its days. Owned by Record and written by the work-items loader. Its key is `path`.
+Table `iteration`. An iteration of the project, as the server lists it, with its days. Owned by the `record` module and written by the work-items loader. It is a fact, read from a system or made by the kit's own runs. Its key is `path`.
 
 | Field | Type | Description |
 | --- | --- | --- |
@@ -855,7 +855,7 @@ Table `iteration`. An iteration of the project, as the server lists it, with its
 
 ## Load Run
 
-Table `load_run`. One run of a loader, with when it ran and what it counted. Owned by Record and written by every loader. Its key is `id`.
+Table `load_run`. One run of a loader, with when it ran and what it counted. Owned by the `record` module and written by every loader. It is the kit's own bookkeeping, or rows worked out from other rows. Its key is `id`.
 
 | Field | Type | Description |
 | --- | --- | --- |
@@ -868,7 +868,7 @@ Table `load_run`. One run of a loader, with when it ran and what it counted. Own
 
 ## Work Item Release
 
-Table `work_item_release`. The earliest release that delivers a work item: the tag that reaches one of the commits the work item's completed pull requests brought, and the fewest commits. Owned by Record and written by the tags loader. Its key is `work_item_id`.
+Table `work_item_release`. The earliest release that delivers a work item: the tag that reaches one of the commits the work item's completed pull requests brought, and the fewest commits. Owned by the `record` module and written by the tags loader. It is a fact, read from a system or made by the kit's own runs. Its key is `work_item_id`.
 
 | Field | Type | Description |
 | --- | --- | --- |
@@ -879,7 +879,7 @@ Table `work_item_release`. The earliest release that delivers a work item: the t
 
 ## Pi Objective
 
-Table `pi_objective`. One PI objective from the release train's sheet, as one load read it. Each load keeps its rows. Owned by Record and written by the objectives loader. Its key is `id`.
+Table `pi_objective`. One PI objective from the release train's sheet, as one load read it. Each load keeps its rows. Owned by the `record` module and written by the objectives loader. It is a fact, read from a system or made by the kit's own runs. Its key is `id`.
 
 | Field | Type | Description |
 | --- | --- | --- |
@@ -894,7 +894,7 @@ Table `pi_objective`. One PI objective from the release train's sheet, as one lo
 
 ## ATC Measure
 
-Table `atc_measure`. One measure of one ATC run: a numeric field of a summary export, such as the code coverage summary or the traceability summary, named by the export's kind and the field's path. Owned by Pipeline and written by the collect loader. Its key is `folder` with `kind` with `part` with `measure`.
+Table `atc_measure`. One measure of one ATC run: a numeric field of a summary export, such as the code coverage summary or the traceability summary, named by the export's kind and the field's path. Owned by the `pipeline` module and written by the collect loader. It is a fact, read from a system or made by the kit's own runs. Its key is `folder` with `kind` with `part` with `measure`.
 
 | Field | Type | Description |
 | --- | --- | --- |
@@ -906,7 +906,7 @@ Table `atc_measure`. One measure of one ATC run: a numeric field of a summary ex
 
 ## Problem Declaration
 
-Table `problem_declaration`. The problems a release declared it ships with: its day and the count. A declaration made again is a row of its own, and the row it replaces stays, marked withdrawn. Owned by Release and written by the release loader. Its key is `tag` with `number`.
+Table `problem_declaration`. The problems a release declared it ships with: its day and the count. A declaration made again is a row of its own, and the row it replaces stays, marked withdrawn. Owned by the `release` module and written by the release loader. It is a decision, a record a person makes. Its key is `tag` with `number`.
 
 | Field | Type | Description |
 | --- | --- | --- |
@@ -923,7 +923,7 @@ Table `problem_declaration`. The problems a release declared it ships with: its 
 
 ## Declared Problem
 
-Table `declared_problem`. One problem a release declared, with its state on the release's day. Owned by Release and written by the release loader. Its key is `tag` with `declaration` with `work_item_id`.
+Table `declared_problem`. One problem a release declared, with its state on the release's day. Owned by the `release` module and written by the release loader. It is the kit's own bookkeeping, or rows worked out from other rows. Its key is `tag` with `declaration` with `work_item_id`.
 
 | Field | Type | Description |
 | --- | --- | --- |
@@ -937,7 +937,7 @@ Table `declared_problem`. One problem a release declared, with its state on the 
 
 ## Release Value
 
-Table `release_value`. One value of a release's Software Version Description, from the CMDB. Owned by Release and written by the release loader. Its key is `tag` with `part` with `name`.
+Table `release_value`. One value of a release's Software Version Description, from the CMDB. Owned by the `release` module and written by the release loader. It is a copy of a record the CMDB keeps, from the CMDB module's exchange sheets. Its key is `tag` with `part` with `name`.
 
 | Field | Type | Description |
 | --- | --- | --- |
@@ -951,7 +951,7 @@ Table `release_value`. One value of a release's Software Version Description, fr
 
 ## Release SBOM
 
-Table `release_sbom`. A release's software bill of materials, as the pipeline wrote it. Owned by Release and written by the release loader. Its key is `tag`.
+Table `release_sbom`. A release's software bill of materials, as the pipeline wrote it. Owned by the `release` module and written by the release loader. It is a fact, read from a system or made by the kit's own runs. Its key is `tag`.
 
 | Field | Type | Description |
 | --- | --- | --- |
@@ -966,7 +966,7 @@ Table `release_sbom`. A release's software bill of materials, as the pipeline wr
 
 ## Release Package
 
-Table `release_package`. One package a release's bill of materials lists. Owned by Release and written by the release loader. Its key is `tag` with `name` with `version`.
+Table `release_package`. One package a release's bill of materials lists. Owned by the `release` module and written by the release loader. It is a fact, read from a system or made by the kit's own runs. Its key is `tag` with `name` with `version`.
 
 | Field | Type | Description |
 | --- | --- | --- |
@@ -980,7 +980,7 @@ Table `release_package`. One package a release's bill of materials lists. Owned 
 
 ## Release SBOM File
 
-Table `release_sbom_file`. One file a release's bill of materials lists, with its hash. Owned by Release and written by the release loader. Its key is `tag` with `path`.
+Table `release_sbom_file`. One file a release's bill of materials lists, with its hash. Owned by the `release` module and written by the release loader. It is a fact, read from a system or made by the kit's own runs. Its key is `tag` with `path`.
 
 | Field | Type | Description |
 | --- | --- | --- |
@@ -990,7 +990,7 @@ Table `release_sbom_file`. One file a release's bill of materials lists, with it
 
 ## Release Advisory
 
-Table `release_advisory`. One security advisory a release's bill of materials gives for a package. Owned by Release and written by the release loader. Its key is `tag` with `package` with `version` with `identifier`.
+Table `release_advisory`. One security advisory a release's bill of materials gives for a package. Owned by the `release` module and written by the release loader. It is a fact, read from a system or made by the kit's own runs. Its key is `tag` with `package` with `version` with `identifier`.
 
 | Field | Type | Description |
 | --- | --- | --- |
@@ -1003,7 +1003,7 @@ Table `release_advisory`. One security advisory a release's bill of materials gi
 
 ## Account
 
-Table `account`. One account that is a direct member of a group of the project on the work tracking server, as the latest people load read it. A build service's account is one too. Owned by Record and written by the people loader. `cm record export` writes it only where `--type account` names it. Its key is `unique_name`.
+Table `account`. One account that is a direct member of a group of the project on the work tracking server, as the latest people load read it. A build service's account is one too. Owned by the `record` module and written by the people loader. `cm record export` writes it only where `--type account` names it. It is a fact, read from a system or made by the kit's own runs. Its key is `unique_name`.
 
 | Field | Type | Description |
 | --- | --- | --- |
@@ -1012,7 +1012,7 @@ Table `account`. One account that is a direct member of a group of the project o
 
 ## Group Member
 
-Table `group_member`. One account's direct membership of one group of the project, as the latest people load read it. A team's group is one of the project's groups. Owned by Record and written by the people loader. `cm record export` writes it only where `--type group_member` names it. Its key is `group_name` with `unique_name`.
+Table `group_member`. One account's direct membership of one group of the project, as the latest people load read it. A team's group is one of the project's groups. Owned by the `record` module and written by the people loader. `cm record export` writes it only where `--type group_member` names it. It is a fact, read from a system or made by the kit's own runs. Its key is `group_name` with `unique_name`.
 
 | Field | Type | Description |
 | --- | --- | --- |

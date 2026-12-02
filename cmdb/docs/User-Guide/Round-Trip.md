@@ -1,6 +1,6 @@
 # Round Trip
 
-This chapter takes the CM database to files and back. Before the cutover the data files are the master record. After it the database is, and the CM Lead makes each change through a working set. The chapter has the backup, the round trip that shows the database and its files agree, the amendment, and the record of the cutover.
+This chapter takes the CM database to files and back. Before the cutover the data files are the master record. After it the database is, and the configuration management lead makes each change through a working set. The chapter has the backup, the round trip that shows the database and its files agree, the amendment, and the record of the cutover.
 
 ## Before You Begin
 
@@ -9,7 +9,7 @@ This chapter takes the CM database to files and back. Before the cutover the dat
 
 ## Working Sets
 
-Round Trip takes the CM database to a folder of files and back. The CM Lead runs it. The module also records the cutover, backs the database up, and rebuilds the database before its cutover.
+Round Trip takes the CM database to a folder of files and back. The configuration management lead runs it. The module also records the cutover, backs the database up, and rebuilds the database before its cutover.
 
 ### Behavior
 
@@ -53,7 +53,7 @@ The data files are the record. You change a record in its data file, check the f
 
 #### Cutover
 
-The cutover is the day the database becomes the record. The CM Lead records it with `cm cmdb cutover record` once the teams enter their changes in the database. The database keeps the day and the time in UTC, who recorded it, and a note.
+The cutover is the day the database becomes the record. The configuration management lead records it with `cm cmdb cutover record` once the teams enter their changes in the database. The database keeps the day and the time in UTC, who recorded it, and a note.
 
 #### After Cutover
 
@@ -95,7 +95,7 @@ The steps are in the sections of this chapter that follow.
 
 ## Backup
 
-Back up the CM database and verify the backup. The CM Lead does this before each amend that changes a row, which refuses until the database has a full backup since its last write. An amend is a write, so the next amend needs a backup of its own.
+Back up the CM database and verify the backup. The configuration management lead does this before each amend that changes a row, which refuses until the database has a full backup since its last write. An amend is a write, so the next amend needs a backup of its own.
 
 This section also needs a login allowed to back up the database and verify the backup. Verifying needs the right to create a database. Where the everyday login lacks it, the `cmdb` section's `rebuild_user` line names the login that has it. See CMDB Section on [Settings File](../Reference/Settings-File.md).
 
@@ -119,7 +119,7 @@ The printed path is a file on the server, under the backup folder.
 
 ## Round Trip
 
-Take the CM database to files and back in one command, to show the database and its files agree. The CM Lead runs it as a routine check and after a change to the kit.
+Take the CM database to files and back in one command, to show the database and its files agree. The configuration management lead runs it as a routine check and after a change to the kit.
 
 This section also needs these.
 
@@ -146,7 +146,7 @@ Under `Amend` the output reads `no change`, under `Reconcile` it reads that the 
 
 ## Amendment
 
-Change the CM database through a working set: export it, change records in its files, check it, and amend the database from it. The CM Lead does this for every change after the cutover. Before the cutover the data files are the record, and the next Load on [Records](Records.md) puts their values back over an amend, so change the data files instead. See Working Set under Working Sets.
+Change the CM database through a working set: export it, change records in its files, check it, and amend the database from it. The configuration management lead does this for every change after the cutover. Before the cutover the data files are the record, and the next Load on [Records](Records.md) puts their values back over an amend, so change the data files instead. See Working Set under Working Sets.
 
 This section also needs a folder for the working set, `<working-set-folder>`, outside the model folder and the data folder. The export makes it, or writes into it when it has zero files.
 
@@ -244,7 +244,7 @@ Export a new working set, and dry-run the amend from it. It shows `no change`. P
 
 ## Rebuild
 
-Drop the CM tables, build them from the model, and load the records from the data files. The CM Lead does this before the cutover, after a change to the model or to the data files, where the data files are the master record. See Before Cutover, under Master Record. After this section, the database has the tables of the model and the records of the data files.
+Drop the CM tables, build them from the model, and load the records from the data files. The configuration management lead does this before the cutover, after a change to the model or to the data files, where the data files are the master record. See Before Cutover, under Master Record. After this section, the database has the tables of the model and the records of the data files.
 
 This section needs the following.
 
@@ -273,7 +273,7 @@ The command shows the backup's path, the count of statements it dropped and buil
 
 ## Cutover
 
-Record the day the CM database becomes the master record. The CM Lead does this once, when the teams start to enter their changes in the database. See Master Record under Working Sets for what changes.
+Record the day the CM database becomes the master record. The configuration management lead does this once, when the teams start to enter their changes in the database. See Master Record under Working Sets for what changes.
 
 This section also needs the records loaded, and your decision to cut over.
 

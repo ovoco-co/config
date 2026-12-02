@@ -1,22 +1,38 @@
 [
   {
     "Name": "Draft",
-    "description": "Being assembled, contents still moving"
+    "description": "Being assembled, contents still moving",
+    "next": [
+      "Proposed",
+      "Archived"
+    ]
   },
   {
     "Name": "Proposed",
-    "description": "Submitted to a board, contents frozen pending the decision"
+    "description": "Submitted to a board, contents frozen pending the decision",
+    "next": [
+      "Approved",
+      "Draft",
+      "Archived"
+    ]
   },
   {
     "Name": "Approved",
-    "description": "Board approved, contents immutable"
+    "description": "Board approved, contents immutable",
+    "next": [
+      "Superseded"
+    ]
   },
   {
     "Name": "Superseded",
-    "description": "Replaced by a later baseline, and still readable"
+    "description": "Replaced by a later baseline, and still readable",
+    "next": [
+      "Archived"
+    ]
   },
   {
     "Name": "Archived",
-    "description": "Retired from use, retained for the record"
+    "description": "Retired from use, retained for the record",
+    "terminal": true
   }
 ]

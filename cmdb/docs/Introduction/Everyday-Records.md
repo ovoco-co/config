@@ -30,6 +30,7 @@ Where a record a reference needs is missing, add it first. A Post, the kind of j
 | Record a document's revision | Information |
 | Record a product baseline and its approval | Baseline, Board Decision |
 | Record a site's system | Fielded Capability, Capability Configuration |
+| Rename a record | The record and each reference to it, and an Alias of the kind Former Name |
 
 ## Team Member
 
@@ -96,7 +97,7 @@ The employer is an Actual Organization, and a client's office is one too.
 ]
 ```
 
-In the Actual Person sheet of the CM Lead's workbook, the person is this row.
+In the Actual Person sheet of the configuration management lead's workbook, the person is this row.
 
 | Name | `firstName` | `lastName` | `employerEmail` | `employer` | `startDate` |
 | --- | --- | --- | --- | --- | --- |
@@ -270,7 +271,7 @@ The server is an Actual Resource whose `resourceType` is its Hardware Model. A p
 
 An identifier, such as a CI number, a part number, or a serial number, is an Alias. Its Name is the number itself. Its `aliasKind` says which kind of identifier it is, and `of` names the thing it identifies.
 
-A configuration item is a Software record that fills a Component role in a System: a Resource Role whose `roleKind` is `Component` names it in `filledBy`. The kit gives each configuration item its CI number. When `cm cmdb workbooks read` takes in a configuration item whose CI number is blank, it adds an Alias with the next number, `CI-` and five digits, the day in `issuedDate`, and `reissuable` false, and its report names the number and the item. The next number is one after the highest `CI-` number the records have, a retired number included, so each number is issued once in the data files. The kit numbers the Software records that fill a Component role and are in service. A Software record outside a Component role, such as a tool the team uses, and a retired one, whose `retiredDate` is stated, stay unnumbered. An item whose number alone is retired, with its `retiredDate`, and that stays in service gets the next number at the next read. `cm cmdb records check` names a configuration item whose CI number is blank, such as one typed into a data file by hand, and exits 1 until the next workbook is taken in.
+A configuration item is a product, a System record. A baseline, a change request, and an audit each name the product, so the kit gives the product the number. Its parts are its components: each is a Software record that fills a Component role in the System, and it keeps its Name but gets no CI number. Where the program manages a part as a configuration item of its own, its `breakdownLevel` is `CSCI`, and it gets a number too. The kit gives each configuration item its CI number. When `cm cmdb workbooks read` takes in a configuration item whose CI number is blank, it adds an Alias with the next number, `CI-` and five digits, the day in `issuedDate`, and `reissuable` false, and its report names the number and the item. The next number is one after the highest `CI-` number the records have, a retired number included, so each number is issued once in the data files. The kit numbers each System whose `status` is not `Retired`, and each Software whose `breakdownLevel` is `CSCI` and whose `retiredDate` is blank. Every other Software, such as a component or a tool the team uses, stays unnumbered. An item whose number alone is retired, with its `retiredDate`, and that stays in service gets the next number at the next read. `cm cmdb records check` names a configuration item whose CI number is blank, such as one typed into a data file by hand, and exits 1 until the next workbook is taken in.
 
 A read into a trial folder or a working set issues numbers there, for the trial. The read into the data files issues them again, from the data files' own highest number.
 
@@ -281,13 +282,13 @@ An issued number's Source is blank, since the kit gave it. The kit alone issues 
 ```json
 [
   {
-    "Name": "CI-00001",
-    "description": "Issued to Workflow Control.",
-    "of": "Workflow Control",
+    "Name": "CI-00011",
+    "description": "Issued to PLN.",
+    "of": "System: PLN",
     "issuedDate": "2026-08-19",
     "reissuable": false,
     "aliasKind": "CI Number",
-    "recordName": "CI-00001"
+    "recordName": "CI-00011"
   }
 ]
 ```
@@ -326,11 +327,11 @@ A controlled document is an Information record. Its `revision` is the revision l
 
 ## Product Baseline
 
-A product baseline is the approved as-built set of one release. It is a Baseline whose `baselineType` is `Product`. Its `product` names the System, and its `version` the System's Version. `componentInstances` names each build in the set, as a Version. A build can be an image, a piece of software, or firmware, and each is a Version of its Software or Hardware Model. `documents` names each document of the set, such as its install procedure, as an Information record.
+A product baseline is the approved as-built set of one release. It is a Baseline whose `baselineType` is `Product`. Its `product` names the System, and its `version` the System's Version. `componentInstances` names each build in the set, as a Version. A build can be an image, a piece of software, or firmware, and each is a Version of its Software or Hardware Model. `documents` names each document of the set, such as its install procedure, as an Information record. `requirementVersions` names each requirement version in the set. These lists are the baseline's members, and no other record states them. An operational baseline, the configuration as a site installs and runs it, has the `baselineType` `Operational`.
 
 The board's approval is a Board Decision, which the Baseline names in `boardDecision`. Where the program approves a change by its number, give the number in `changeReference`, such as an ECP number. Give its class in `changeClass`, from the Change Class list. Set the Baseline's `status` to `Approved` once the board approves it, with `approvedBy` and `approvalDate`.
 
-An approved baseline's members do not change. A later change to it is a Baseline of its own, which names the one it replaces in `supersedes`. Set the replaced baseline's `status` to `Superseded`.
+An approved baseline's members do not change, and `cm cmdb sets amend` refuses a working set that changes them. A later change to it is a Baseline of its own, which names the one it replaces in `supersedes`. Set the replaced baseline's `status` to `Superseded`.
 
 Record each Version and each document first. See Version and Document Revision.
 
@@ -373,7 +374,7 @@ Record each Version and each document first. See Version and Document Revision.
 
 ## Site System
 
-The system at a site is a Fielded Capability, whose `location` is the site, an Actual Location, and whose `resourceType` is the System it is. What it should run is a Capability Configuration at the same location, naming the Version. Where a site runs more than one kind of system, give each configuration its `platformRole`, the kind of platform it is for, from the Platform Role list, and put the role in its Name. `deploymentStatus` says where the install stands, such as `Installed`, from the Deployment Status list.
+The system at a site is a Fielded Capability, whose `location` is the site, an Actual Location, and whose `resourceType` is the System it is. What it should run is a Capability Configuration at the same location, naming the Version. Where a site runs more than one kind of system, give each configuration its `platformRole`, the kind of platform it is for, from the Platform Role list, and put the role in its Name. `deploymentStatus` says where the install stands, such as `Installed`, from the Deployment Status list. A change to what a site runs names its authority: `authorizingDecision` the Board Decision, and `authorizingDocuments` each document that authorizes it, such as the installation notice and the Class II engineering change proposal, as Information records.
 
 The site is an Actual Location, and the platform role a value of the Platform Role list.
 
@@ -466,6 +467,47 @@ Some names belong to two kinds of record. Harbor Test Center is an organization,
     "responsibility": "Site Point Of Contact",
     "assignedTo": "Morgan Hale",
     "scopeOf": "Actual Location: Harbor Test Center"
+  }
+]
+```
+
+## Renamed Record
+
+A reference names a record by its Name, so a new Name means changing every reference too. Rename a record where its Name is wrong or the program renamed the thing, such as a product given a new name. Its CI number and its other identifiers stay as they were.
+
+Before the cutover, change the data files in `cmdb\data` in the workspace. After it, export a working set, change its files, and use its folder in place of `cmdb\data` below. See Amendment on [Round Trip](../User-Guide/Round-Trip.md).
+
+1. Find each file that names the record. `<old-name>` is the record's Name as it stands. The search finds a reference written alone and one written after its type, such as `System: <old-name>`.
+
+   PowerShell:
+
+   ```powershell
+   Select-String -Path cmdb\data\*.json -SimpleMatch -Pattern '<old-name>"'
+   ```
+
+   Git Bash:
+
+   ```bash
+   grep -n -F '<old-name>"' cmdb/data/*.json
+   ```
+
+2. Change the record's Name, then each reference the search found. Leave a line whose Name only ends in `<old-name>`, since it names another record. A reference in a list, such as a baseline's `components`, is one value of the list.
+3. Keep the old Name as an Alias of the kind `Former Name`, so a reader of an older document finds the record. Its Name is the old Name, and `of` names the record by its new Name. An Alias names a System, a Software, a Version, an Actual Resource, an Information, or a Baseline. For a record of another type, write the old Name in its `description`.
+4. Run `cm cmdb records check`. A reference the search missed is `no-such-record`, with its attribute and the old Name.
+
+An approved baseline's members stay as the board approved them. Where an approved baseline names the record, `cm cmdb sets amend` refuses the change and names the baseline. Record a new baseline that `supersedes` it, with the new Name, for the board to approve.
+
+At the amend, the dry run shows the record under its old Name as `removed`, and under its new Name as added. The database gives the record a new row, and the amend writes each reference to it again.
+
+`alias.json`:
+
+```json
+[
+  {
+    "Name": "Example Planner",
+    "description": "The product's Name before its renaming.",
+    "of": "System: PLN",
+    "aliasKind": "Former Name"
   }
 ]
 ```

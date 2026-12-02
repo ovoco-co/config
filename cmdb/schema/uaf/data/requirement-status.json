@@ -1,22 +1,37 @@
 [
   {
     "Name": "Draft",
-    "description": "Written but not committed"
+    "description": "Written but not committed",
+    "next": [
+      "Committed",
+      "Withdrawn"
+    ]
   },
   {
     "Name": "Committed",
-    "description": "Committed as a version, immutable from here"
+    "description": "Committed as a version, immutable from here",
+    "next": [
+      "Baselined",
+      "Superseded",
+      "Withdrawn"
+    ]
   },
   {
     "Name": "Baselined",
-    "description": "Held by a published baseline"
+    "description": "Held by a published baseline",
+    "next": [
+      "Superseded",
+      "Withdrawn"
+    ]
   },
   {
     "Name": "Superseded",
-    "description": "Replaced by a later version"
+    "description": "Replaced by a later version",
+    "terminal": true
   },
   {
     "Name": "Withdrawn",
-    "description": "Removed from scope, retained for history"
+    "description": "Removed from scope, retained for history",
+    "terminal": true
   }
 ]

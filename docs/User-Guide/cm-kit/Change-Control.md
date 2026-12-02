@@ -282,7 +282,7 @@ This section needs the following.
 
 - A personal access token with the scopes Work Items (Read) and Code (Read), kept in Credential Manager as `cm-kit/CM_TOKEN`, or as `cm-kit/` and the name the settings file's `token_variable` line gives, for the loads under Unit Test Audit. Work Item Load on [Records](Records.md) shows how to set the variable.
 - For the `ATC` column, the `atc` section in the settings file and ATC's runs collected into the store. ATC Runs gives the steps.
-- The team lead group and the project lead group as required reviewers on the integration branch, and the repository's pull request templates with their definition of done. See [Pipelines](../../Configuration/Pipelines.md). Where the groups have other names than `Team Leads` and `Project Leads`, the settings file's `code` section names them. See [Settings File](../../Reference/Settings-File.md).
+- The team lead group and the project lead group as required reviewers on the integration branch, and the repository's pull request templates with their definition of done. See [Pipelines](../../Configuration/Pipelines.md). Where the groups have other names than `Team Leads` and `Project Leads`, the settings file's `code` section names them. See Code Section on [Settings File](../../Reference/Settings-File.md).
 
 ### Loads
 

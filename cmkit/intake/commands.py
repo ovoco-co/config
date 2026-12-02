@@ -8,11 +8,6 @@ NAME = "intake"
 HELP = "change requests from the export to approved Features"
 CM_KIT = f"=={__version__}"
 LAYER = 3
-COMMANDS = [
-    ("intake convert <export>", "record the change requests of an export"),
-    ("intake create", "create a Feature and its branch for each change request"),
-    ("intake list", "list the change requests with their approval"),
-]
 
 
 def add_verbs(verbs: Any) -> dict[str, str]:
@@ -27,7 +22,9 @@ def add_verbs(verbs: Any) -> dict[str, str]:
         help="the repository the change requests are work on; default the one whose clone"
         " the export folder is in",
     )
-    create_parser = verbs.add_parser("create", help="create Features and branches")
+    create_parser = verbs.add_parser(
+        "create", help="create a Feature and its branch for each change request"
+    )
     create_parser.add_argument(
         "--dry-run", action="store_true", help="print the plan and send no create"
     )

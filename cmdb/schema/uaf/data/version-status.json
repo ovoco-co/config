@@ -1,18 +1,31 @@
 [
   {
     "Name": "Current",
-    "description": "The version fielded now"
+    "description": "The version fielded now",
+    "next": [
+      "Previous",
+      "Retired"
+    ]
   },
   {
     "Name": "In Test",
-    "description": "Under formal qualification test"
+    "description": "Under formal qualification test",
+    "next": [
+      "Current",
+      "Retired"
+    ]
   },
   {
     "Name": "Previous",
-    "description": "Superseded but still fielded somewhere"
+    "description": "Superseded but still fielded somewhere",
+    "next": [
+      "Current",
+      "Retired"
+    ]
   },
   {
     "Name": "Retired",
-    "description": "No longer fielded"
+    "description": "No longer fielded",
+    "terminal": true
   }
 ]

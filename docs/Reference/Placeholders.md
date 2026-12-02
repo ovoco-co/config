@@ -29,10 +29,10 @@ A value in angle brackets, such as `<project>`, stands for a value of your own. 
 | `<collection>` | The address of the collection on the server, such as `https://<server>/DefaultCollection` | The project administrator, and the lead writes it in the settings file |
 | `<project>` | The name of the project on the server | The project administrator, and the lead writes it in the settings file |
 | `<repository>` | The name of a repository the settings file names. In a command block, and in a TOML or YAML block such as a settings file example, `cm record manual` fills it with the default repository | The configuration management lead, from the settings file |
-| `<integration-branch>` | The name of the branch pull requests complete into | The configuration management lead, from the settings file |
+| `<integration-branch>` | The name of the branch pull requests complete into | The repository's team, and the lead writes it in the settings file |
 | `<default-repository>` | The repository a command reads when `--repository` is left out, which the settings file's `code` section names on its `default` line | The configuration management lead, from the settings file |
 | `<release-branch>` | The branch a repository's final and maintenance releases are tagged on, from the `release_branch` line of its table | The configuration management lead, from the settings file |
-| `<folder>` | A folder the settings file names, where a message of the kit names it | The command's output, or a message of the kit |
+| `<folder>` | A folder the settings file names, where a message of the kit names it, or an empty folder you give a command for its output | The command's output, a message of the kit, or you |
 | `<source-folder>` | A folder of the repository with the product's source in it, from the repository's top, such as `src` | The configuration management lead, from the settings file |
 | `<generated-pattern>` | The name pattern of a file a tool generates, such as `*.designer.cs` | The configuration management lead, from the settings file |
 | `<language>` | The name of a programming language, as the lines of code report gives it, such as `Python` | The command's output, or a message of the kit |
@@ -130,7 +130,7 @@ A value in angle brackets, such as `<project>`, stands for a value of your own. 
 | `<package>` | The name of a package that adds a module to `cm`, such as `cm-kit-platform`. In a message of `cm`, the package the message is about | The package's maintainer |
 | `<package-wheel-folder>` | The folder of a package's wheel | The package's maintainer |
 | `<platform-baseline>` | A platform baseline's Name | `cm platform list` |
-| `<workbook>` | The path of the platform team's software list | The platform maintainer |
+| `<workbook>` | The path of the platform team's software list or media log | The platform maintainer |
 | `<date>` | A date as YYYY-MM-DD. For `cm platform read software-list`, the software list's date | The software list's filename or cover |
 | `<fielded-system>` | The Name of the fielded platform's System record | The platform maintainer |
 | `<lab-system>` | The Name of the lab's System record | The platform maintainer |
@@ -203,6 +203,7 @@ A value in angle brackets, such as `<project>`, stands for a value of your own. 
 | `<atc-env>` | The folder of the virtual environment ATC is installed in | You |
 | `<service-account>` | The Windows account the kits sign in to the CM database as, and the build agent and the scheduled checks run as, written `domain\name` | The site's account administrators |
 | `<manifest-file-name>` | The filename of a transfer's manifest, `transfer-` and the transfer's reference, ending in `.json` | The kit, when it requests the transfer |
+| `<atc-address>` | The address of ATC's repository on ATC's GitLab | ATC's makers |
 | `<atc-source>` | The folder of your clone of ATC from ATC's GitLab | You |
 | `<patches-address>` | The address of the repository of the program's patches to ATC, `atc-patches` | The configuration management lead |
 | `<additions-clone>` | The folder of a clone of the repository of your additions to ATC | The pipeline engineer |
@@ -215,7 +216,7 @@ A value in angle brackets, such as `<project>`, stands for a value of your own. 
 | `<project-workspace>` | The folder of a workspace that served one project, with its `record.db` and its `settings.toml` | The configuration management lead |
 | `<settings-repository>` | The repository of the app's settings, which the lead's workspace folder is a clone of | The configuration management lead |
 | `<settings-branch>` | The settings repository's integration branch, the settings branch, which the builds read, such as `release/1`. The `branch` line of the app's `settings` section names it | The configuration management lead, from the settings file |
-| `<branch-to-retire>` | The settings branch the builds read before Settings Branch Setup made another, such as `release/1` | The configuration management lead |
+| `<branch-to-retire>` | The settings branch the builds read before Settings Branch Setup made another, such as `release/1`, or `main` where the settings repository had no settings branch | The configuration management lead |
 | `<pin-commit>` | The id of the commit that pinned the kit at a version on the settings branch, as `git log -1 --oneline -- workspace.toml` shows it | The configuration management lead |
 | `<settings-build>` | The build number of a settings release's tag: `1` for the first at a cm-kit version, and one more for each further settings release at that version | The configuration management lead |
 | `<branch-to-make>` | The name you give the settings branch Settings Branch Setup makes, on Workspaces, in the team's pattern, such as `CM-Settings-Dev`. After the merge that names it in the `branch` line, it is `<settings-branch>` | The configuration management lead |

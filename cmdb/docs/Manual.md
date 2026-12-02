@@ -24,8 +24,7 @@ Find your part in the work. The second column says what the command asks of you,
 | --- | --- | --- |
 | A person who wants to know what the command does | Reads before running it | [Overview](Introduction/Overview.md) |
 | Database designer | Builds the CM tables, or writes the script that builds them | [Configuration](Configuration.md), then CM Tables on [Records](User-Guide/Records.md) |
-| CM Lead | Loads the records, keeps the database after cutover, and collects the teams' workbooks | First Use on [User Guide](User-Guide.md) |
-| A team that keeps records | Fills in the workbook the CM Lead hands over | Its own section under Team Records on [Record Collection](User-Guide/Record-Collection.md) |
+| A team that keeps records | Fills in the workbook the configuration management lead hands over | Its own section under Team Records on [Record Collection](User-Guide/Record-Collection.md) |
 
 ## Your Values
 

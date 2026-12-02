@@ -1,18 +1,31 @@
 [
   {
     "Name": "Active",
-    "description": "Fielded and supported"
+    "description": "Fielded and supported",
+    "next": [
+      "Sustainment",
+      "Retired"
+    ]
   },
   {
     "Name": "In Development",
-    "description": "Being built, not yet fielded"
+    "description": "Being built, not yet fielded",
+    "next": [
+      "Active",
+      "Retired"
+    ]
   },
   {
     "Name": "Sustainment",
-    "description": "Fielded, corrective maintenance only"
+    "description": "Fielded, corrective maintenance only",
+    "next": [
+      "Active",
+      "Retired"
+    ]
   },
   {
     "Name": "Retired",
-    "description": "Withdrawn from service"
+    "description": "Withdrawn from service",
+    "terminal": true
   }
 ]

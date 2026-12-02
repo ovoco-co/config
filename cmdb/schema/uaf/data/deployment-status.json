@@ -1,18 +1,31 @@
 [
   {
     "Name": "Planned",
-    "description": "Scheduled, not yet delivered"
+    "description": "Scheduled, not yet delivered",
+    "next": [
+      "Shipped"
+    ]
   },
   {
     "Name": "Shipped",
-    "description": "Media dispatched to the site"
+    "description": "Media dispatched to the site",
+    "next": [
+      "Installed",
+      "Backed Out"
+    ]
   },
   {
     "Name": "Installed",
-    "description": "Installed and accepted at the site"
+    "description": "Installed and accepted at the site",
+    "next": [
+      "Backed Out"
+    ]
   },
   {
     "Name": "Backed Out",
-    "description": "Installed then reverted"
+    "description": "Installed then reverted",
+    "next": [
+      "Planned"
+    ]
   }
 ]

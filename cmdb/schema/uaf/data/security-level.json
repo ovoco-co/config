@@ -11,23 +11,28 @@
   },
   {
     "Name": "Confidential",
-    "description": "Confidential"
+    "description": "Confidential",
+    "sequence": 4
   },
   {
     "Name": "Secret",
-    "description": "Secret"
+    "description": "Secret",
+    "sequence": 5
   },
   {
     "Name": "TS",
-    "description": "Top Secret"
+    "description": "Top Secret",
+    "sequence": 6
   },
   {
     "Name": "TS/SCI",
-    "description": "Top Secret with sensitive compartmented information"
+    "description": "Top Secret with sensitive compartmented information",
+    "sequence": 7
   },
   {
     "Name": "SAP",
-    "description": "Special access, with safeguards and access rules beyond those of the level, granted by name"
+    "description": "Special access, with safeguards and access rules beyond those of the level, granted by name",
+    "sequence": 8
   },
   {
     "Name": "Classified",

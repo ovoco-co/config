@@ -25,6 +25,8 @@ serves, and the framework view each module creates.
 | 12 | Governance | Records an approval and an audit finding with its owner |
 | 13 | Warehouse | Builds the reporting warehouse in SQL Server and loads it from the CM tables and the record export |
 
+The decisions the rest of the kit rests on are in `DECISIONS.md`.
+
 The modules in the table are built. Each has a specification under `specs/`, and the decisions made in place
 of an answer from the configuration management lead are listed in `specs/standins.md`, each with
 where it is and how to change it.

@@ -1,6 +1,6 @@
 # Configuration
 
-The CM database is set up once, from cm-kit's manual. This manual leaves that work to cm-kit's manual. The database designer builds the CM tables, or writes the script that builds them, and the CM Lead checks them.
+The CM database is set up once, from cm-kit's manual. This manual leaves that work to cm-kit's manual. The database designer builds the CM tables, or writes the script that builds them, and the configuration management lead checks them.
 
 The table names the page of cm-kit's manual for each piece of that work, in its Configuration part.
 

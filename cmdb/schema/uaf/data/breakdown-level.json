@@ -1,0 +1,14 @@
+[
+  {
+    "Name": "CSCI",
+    "description": "Computer software configuration item: a part the program manages as a configuration item of its own, which gets its own CI number"
+  },
+  {
+    "Name": "CSC",
+    "description": "Computer software component, a component of a computer software configuration item. The EXP Project Plan revision D states the term and states Workflow Control, Route Builder, and Common Runtime each as a EXP CSC."
+  },
+  {
+    "Name": "Software Unit",
+    "description": "A unit of a computer software component, one level below CSC, which the SDD states as a paragraph with a unit identifier such as PLN.DM.Types. The project plan names the levels above it and not this one, so the name is the kit's."
+  }
+]

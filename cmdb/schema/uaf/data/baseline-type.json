@@ -10,5 +10,9 @@
   {
     "Name": "Product",
     "description": "The as-built set for a release"
+  },
+  {
+    "Name": "Operational",
+    "description": "The configuration as installed and run at a site, which the operational audit checks"
   }
 ]

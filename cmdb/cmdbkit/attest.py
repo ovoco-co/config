@@ -1,4 +1,4 @@
-"""Attestation: each record confirmed by its team within its cycle, as a Record Edit."""
+"""Attestation: each record confirmed by its owner, or its team, within its cycle."""
 
 import json
 from dataclasses import dataclass, field
@@ -9,11 +9,13 @@ from typing import Any
 from cmdbkit.model import Model
 from cmdbkit.records.files import Record
 from cmdbkit.settings import Refused
+from cmdbkit.tables.plan import typed_of
 from cmdbkit.workbooks import teams
 from cmdbkit.workbooks.intake import natural
 
 FILE = "attestation-cycles.json"
 RECORD_EDIT, ACTIONS_LIST = "Record Edit", "Record Edit Action"
+RESPONSIBILITY, OWNER = "Actual Responsibility", "ResponsibleOwner"
 ATTESTED, REJECTED = "Attested", "Rejected"
 ACTIONS = {
     ATTESTED: "The record's team confirmed the record is true.",
@@ -115,12 +117,38 @@ def day_of(at: str) -> date | None:
 
 @dataclass(frozen=True)
 class Due:
-    """A record whose attestation is due: its type, its Name, its cycle, and its last one."""
+    """A record whose attestation is due: its type, its Name, its cycle, its last one, and who
+    attests it: its owner, or its team where it has none."""
 
     type: str
     name: str
     cycle: int
     last: Last | None
+    owner: str = ""
+    team: str = ""
+
+
+def owners(
+    records: dict[str, list[Record]], today: date, targets: list[str]
+) -> dict[tuple[str, str], str]:
+    """Return each record's nominated owner, by its type and its Name as matched.
+
+    Outcomes: a ResponsibleOwner responsibility in effect on the day names the owner of the
+    record its `scopeOf` names, typed `<type>: <name>` or bare, a bare one under no type; one
+    begun after the day or ended by it names none.
+    """
+    day = today.isoformat()
+    found: dict[tuple[str, str], str] = {}
+    for duty in records.get(RESPONSIBILITY, []):
+        if duty.get("responsibleRoleKind") != OWNER or not duty.get("scopeOf"):
+            continue
+        if str(duty.get("startDate") or "") > day:
+            continue
+        if duty.get("endDate") and str(duty["endDate"]) <= day:
+            continue
+        type_name, name = typed_of(str(duty["scopeOf"]), targets)
+        found[(type_name or "", natural(name))] = str(duty.get("assignedTo") or "")
+    return found
 
 
 def due(
@@ -129,15 +157,19 @@ def due(
     """Return each record of the types whose last attestation is older than its cycle, or none."""
     found_teams = teams.load(model)
     last = lasts(records.get(RECORD_EDIT, []))
+    scope = model.attributes.get(RESPONSIBILITY, {}).get("scopeOf", {}).get("referenceType")
+    owned = owners(records, today, scope if isinstance(scope, list) else [])
     found = []
     for type_name in types:
-        cycle = cycles.of(type_name, found_teams.team_of(type_name))
+        team = found_teams.team_of(type_name)
+        cycle = cycles.of(type_name, team)
         for record in records.get(type_name, []):
             name = str(record.get("Name", ""))
             held = last.get((type_name, natural(name)))
             when = day_of(held.at) if held else None
             if when is None or today - when > timedelta(days=cycle):
-                found.append(Due(type_name, name, cycle, held))
+                owner = owned.get((type_name, natural(name))) or owned.get(("", natural(name)), "")
+                found.append(Due(type_name, name, cycle, held, owner, team))
     return found
 
 

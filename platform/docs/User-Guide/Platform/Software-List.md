@@ -112,6 +112,7 @@ Send `questions.csv` from the folder to the platform team. It has the columns of
 - A line whose version the kit cannot find.
 - A note that names no release of its column, such as a site or a hardware model.
 - A vendor cell that names several companies, a person, or a question.
+- A vendor the list gives more than one CAGE code.
 - A release that a note gives one version of a software, where another line gives it another version.
 
 The kit still writes each record it can. Enter an answer by a working set, or by the next edition of the list.

@@ -10,43 +10,60 @@ PREFIX = "CI-"
 DIGITS = 5
 KIND = "CI Number"
 SERIES = re.compile(rf"^{re.escape(PREFIX)}(\d+)$", re.IGNORECASE)
-ITEM_TYPE = "Software"
+PRODUCT = "System"
+PART = "Software"
+ITEM_TYPES = [PRODUCT, PART]
+RETIRED = "Retired"
+SEPARATE = "CSCI"
+
+Item = tuple[str, str]
 
 
 def _folded(value: object) -> str:
     return value.casefold() if isinstance(value, str) else ""
 
 
-def _item(value: object) -> str:
-    """Return the item a reference names, folded: its Name, bare or typed `Software: <name>`."""
-    if not isinstance(value, str):
-        return ""
-    _, name = typed_of(value, [ITEM_TYPE])
-    return name.casefold()
+def _item(value: object, products: set[str]) -> Item:
+    """Return the type and folded Name a reference names, bare or typed.
 
-
-def items(found: Found) -> list[str]:
-    """Return the configuration items, the Software that fill a Component role, by name.
-
-    Outcomes: a Software a Component role names, bare or as `Software: <name>`, matched ignoring
-    capitals, is an item; one that fills no role, or another kind of role, is not; a retired one
-    is not; a role that names another type's record is none.
+    A bare Name is the product's where a System has it, as the Alias's `of` lists System first.
     """
-    filled = {
-        _item(role.get("filledBy"))
-        for role in found.records.get("Resource Role", [])
-        if role.get("roleKind") == "Component"
-    }
-    return sorted(
-        str(record["Name"])
-        for record in found.records.get("Software", [])
-        if _folded(record.get("Name")) in filled and not record.get("retiredDate")
-    )
+    if not isinstance(value, str):
+        return "", ""
+    type_name, name = typed_of(value, ITEM_TYPES)
+    folded = name.casefold()
+    if type_name is None:
+        type_name = PRODUCT if folded in products else PART
+    return type_name, folded
+
+
+def _products(found: Found) -> set[str]:
+    return {_folded(r.get("Name")) for r in found.records.get(PRODUCT, [])}
+
+
+def items(found: Found) -> list[Item]:
+    """Return the configuration items, each as its type and Name.
+
+    Outcomes: each System is an item, the product, unless its `status` is Retired; a Software is
+    an item only where its `breakdownLevel` is CSCI, a part the program manages as a configuration
+    item of its own, and its `retiredDate` is blank; a component, of any other kind, is not.
+    """
+    products = [
+        (PRODUCT, str(r["Name"]))
+        for r in found.records.get(PRODUCT, [])
+        if r.get("status") != RETIRED
+    ]
+    parts = [
+        (PART, str(r["Name"]))
+        for r in found.records.get(PART, [])
+        if r.get("breakdownLevel") == SEPARATE and not r.get("retiredDate")
+    ]
+    return sorted(products) + sorted(parts)
 
 
 def item_of(alias: Record) -> str:
     """Return the name of the item a CI Number alias is issued to, without its type."""
-    return typed_of(str(alias.get("of", "")), [ITEM_TYPE])[1]
+    return typed_of(str(alias.get("of", "")), ITEM_TYPES)[1]
 
 
 def _numbers(found: Found) -> list[Record]:
@@ -59,25 +76,28 @@ def next_number(found: Found) -> int:
     return max(taken, default=0) + 1
 
 
-def _numbered(found: Found) -> set[str]:
+def _numbered(found: Found) -> set[Item]:
     """Return the items that hold a number now: a retired number numbers no item."""
-    return {_item(a.get("of")) for a in _numbers(found) if not a.get("retiredDate")}
+    products = _products(found)
+    return {_item(a.get("of"), products) for a in _numbers(found) if not a.get("retiredDate")}
+
+
+def _waiting(found: Found) -> list[Item]:
+    numbered = _numbered(found)
+    return [(t, n) for t, n in items(found) if (t, n.casefold()) not in numbered]
 
 
 def issue(found: Found, day: str) -> list[Record]:
-    """Return a new CI Number alias for each item with none, in the order of the items' names."""
-    numbered = _numbered(found)
+    """Return a new CI Number alias for each item with none: the products, then the parts."""
     issued: list[Record] = []
     following = next_number(found)
-    for item in items(found):
-        if item.casefold() in numbered:
-            continue
+    for type_name, item in _waiting(found):
         name = f"{PREFIX}{following:0{DIGITS}d}"
         issued.append(
             {
                 "Name": name,
                 "description": f"Issued to {item}.",
-                "of": f"{ITEM_TYPE}: {item}",
+                "of": f"{type_name}: {item}",
                 "issuedDate": day,
                 "reissuable": False,
                 "aliasKind": KIND,
@@ -90,11 +110,7 @@ def issue(found: Found, day: str) -> list[Record]:
 
 def missing(found: Found) -> list[Finding]:
     """Return a finding for each configuration item with no CI number."""
-    numbered = _numbered(found)
     return [
-        Finding(
-            "Software", item, "no CI number", "a component of the product has no CI Number alias"
-        )
-        for item in items(found)
-        if item.casefold() not in numbered
+        Finding(type_name, item, "no CI number", "a configuration item has no CI Number alias")
+        for type_name, item in _waiting(found)
     ]

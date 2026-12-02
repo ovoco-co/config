@@ -42,7 +42,6 @@ Kinds of systems, software, and hardware, the products among them, with their pa
 | Resource Interface | An interface between two kinds of software, so a change to either side names it | ResourceInterface |
 | Whole Life Configuration | A line of versions, such as Example Planner 7.x | WholeLifeConfiguration |
 | Capability Configuration | What a kind of system at a site is assembled from: the version and components it should run | CapabilityConfiguration |
-| Baseline Member | One member of a baseline: a component build, a requirement version, or a document | extends UAF |
 | Baseline | Approved configuration at a point in time: one version of a product line | a kind of VersionOfConfiguration |
 | Management Baseline | A baseline the team places under control, covering configuration, organization, cost, schedule, or technical performance, as one version of what it covers at a point in time | a kind of VersionOfConfiguration |
 | Dependency Mirror Package | One package in one mirror snapshot, with its version, and its hash | a kind of VersionOfConfiguration |
@@ -102,7 +101,7 @@ The people and organizations the team works with, the team itself, client contac
 | Type | One record is | UAF basis |
 | --- | --- | --- |
 | Post | A kind of job, such as Software Engineer Level 2 or ISSO Level 3 | Post |
-| Responsibility | A kind of duty, such as CM Lead for a product line or ISSO for an enclave | Responsibility |
+| Responsibility | A kind of duty, such as configuration management lead for a product line or ISSO for an enclave | Responsibility |
 | Competence | A set of abilities: a certification, a course, or a skill | Competence |
 | Actual Organization | One real organization: the company, a team, a vendor, a customer, a command, a partner, an agency, or a board | ActualOrganization |
 | Actual Person | One real person: a team member, a client contact, a commander, or a service member | ActualPerson |
@@ -131,6 +130,7 @@ Planned work and its milestones: changes, releases, board decisions, and the wor
 | Control Change | The dated decision that put a product line under control in Git under Azure DevOps. Keyed on the line because the decision applies to Example Planner 8.x as a whole rather than to one release of it. A correction is a record of its own, and the record it corrects stays readable | a kind of ActualProjectMilestone |
 | Release | What is delivered, against the baseline it delivers. A release is not a product version: a version is what a site runs | a kind of ActualProjectMilestone |
 | Release State History | One recorded transition of a release between states. Append only | a kind of ActualProjectMilestone |
+| State Change | One move of a record from one state to another, for a type with a state that is not a release: the record, the attribute, the states before and after, the date, who moved it, and why. A state list's `next` gives the moves it allows, and `terminal` marks a last state | extends UAF |
 
 ## Standards
 
@@ -161,9 +161,10 @@ Lookup and picklist values
 | Readiness Kind | Where a real thing stands in its life |
 | Role Kind | The kind of part one thing is in another |
 | Criticality | How much the team depends on a service or a resource |
-| Software Kind | What a piece of software is to the team |
+| Software Kind | What a piece of software does for the team: its role |
+| Breakdown Level | The level of a piece of software in the product's breakdown: CSCI, CSC, or Software Unit |
+| Software Packaging | How a piece of software is packaged to run, such as a container image |
 | Relationship Kind | A kind of relationship between real things |
-| Document State | Where a document stands |
 | Measurement Kind | Whether a value is actual, required or an estimate |
 | Project Kind | A kind of project |
 | Rule Kind | A kind of rule |
@@ -195,7 +196,6 @@ Lookup and picklist values
 | Authorization Status | Where an authorization stands |
 | Document Type | A kind of document |
 | Skill Level | The level a person reached in a discipline, from entry to subject matter expert |
-| Store Kind | The kind of store a copy of a report is kept in |
 | Product Status | Lifecycle status for products |
 | Version Status | Lifecycle status for product versions |
 | Deployment Status | Status of a deployment |
@@ -210,7 +210,6 @@ Lookup and picklist values
 | Board Decision Outcome | What a board decided |
 | Change Class | The class of a change a board decides: Class I, a major change the program office approves, or Class II, a minor change its chief engineer concurs with |
 | Baseline Milestone | The review a baseline corresponds to |
-| Delivery Method | How a delivery reached a site |
 | Management Baseline Type | Configuration, organization, cost, schedule, or technical performance |
 | Library Tier | Tier of the software library, and the level of control that tier applies |
 | Library Transaction Type | Check in, check out, promote, or release |
@@ -218,7 +217,6 @@ Lookup and picklist values
 | Interchangeability | Whether a part change preserved interchangeability |
 | Assessment Type | Types of assessments |
 | Assessment Status | Status of assessments |
-| Scan Finding Category | A severity category a scan reports, and whether an open finding in it blocks clearance |
 | Transfer Direction | Which way material moved. Up means toward the more restricted security domain and down means away from it |
 | Transfer Mechanism | How material crossed. Media or a network, and where it was a network, which one |
 | Transfer Outcome | How a transfer ended, including the ways it did not happen |
@@ -236,13 +234,9 @@ Lookup and picklist values
 | Library Item Type | Kind of artifact held in the library |
 | Distribution Status | Whether a library item may be distributed |
 | Review Status | State of a document review |
-| ERB Status | A status the engineering review board uses, and whether it counts as open or closed |
 | Peer Review Type | The kind of peer review, with the roles each requires at the table and the roles announced to. From the peer review invitation guidelines |
-| Peer Review Role | A role at a peer review, from the defect and issue report form |
 | Defect Category | Whether a peer review defect is operational or non-operational, and who audits it, from the defect and issue report form |
 | Defect Type | The type of a peer review defect, with the two-letter code the form uses |
-| Problem Cause | A preventable cause of a problem, from the list the plan defines |
-| Lifecycle Phase | A phase of the software lifecycle, used to record where a defect was introduced and where it was found |
 | Release Designation | Whether a release is a major, a planned minor, or an unplanned correction |
 | Authorization Path | Whether a release was authorized through the standard path or another one |
 | Baseline Finding Type | What a baseline check can find |
@@ -266,19 +260,10 @@ Lookup and picklist values
 | Planned Set Basis | What a planned set counts |
 | Phase | The phase a cadence belongs to |
 | Capability Status | Lifecycle status for capabilities |
-| Commit Source | Where the commit on a produced report was read from: the report itself where it states one, and the run that produced it otherwise, with the row saying which |
-| Report Scope | What a produced report is about. A row states the scope, so a report about all the work says so, and a reader tells it apart from a report whose release the person recording it left out |
 | Arrival Outcome | What a check found about one commit reaching a controlled branch. Four values, kept apart: an override and an unresolvable commit each have their own |
 | Release Marking | One term of the release marking vocabulary the security classification guide states. The vocabulary comes from the guide, so each value names the guide paragraph it was read from |
 | Country Tag | One partner's country tag for the trace tool, such as `partner_a`, with the case it marks and the label the site matrices use. The list every per-partner report filter of the trace tool is built from |
 | FMS Build Option | How a partner's code reaches its build: a common build, removed at build time, shipped switched off, or a mix |
-| Classification Domain | One classification domain the team or a party it works with operates in. The model takes any number of domains rather than assuming two, and the lookup is where they are named once so every record that names a side references it rather than spelling it |
-| CR Type | The customer's kind of change as the customer's tracker records it, stated on the Feature a customer change request is |
-| Feature State | A state a Feature may stand in, with the front category it stands under |
-| Bug State | A state a Bug may stand in, with the front category it stands under |
-| Feature Field | A field the Feature states on the front beyond the ones its type gives it, with its kind of value, its list, and when it is required |
-| Bug Field | A field the Bug states on the front beyond the ones its type gives it, with its kind of value, its list, and when it is required |
-| Relation | Which reference attribute on which type is a dependency, and which way it is followed |
 | Record Edit Action | What an edit did to its record: added it, changed it, removed it, attested it, or rejected it. An attestation is an edit too, with the action Attested or Rejected |
 | Alias Kind | What kind of identifier an Alias is |
 | Platform Role | The kind of platform a configuration is fielded on, such as a planning workstation |
@@ -382,7 +367,7 @@ The kit's own records of imports, reports, and edits. These types extend UAF.
 | Report Cadence | How often status is produced for a phase. It differs by phase, and one figure would make a slower phase look like a miss | extends UAF |
 | Standard Report | A defined output the team already produces, named so it is produced rather than assembled | extends UAF |
 | Report Dependency | One table, and where known one attribute, that a standard report reads. A text value cannot be checked against a schema change, and this can | extends UAF |
-| Record Edit | One edit a person made to a CM database record through the CM interface: who, when, which record, and each field's value before and after. The amend writes it with the edit, and it stays as the amend wrote it | extends UAF |
+| Record Edit | One edit a person made to a CM database record through the CM interface: who, when, which record, each field's value before and after, and the reason, the board decision that approved it, and the server's work item it came from. The amend writes it with the edit, and it stays as the amend wrote it | extends UAF |
 
 ## Check Rules
 
@@ -404,7 +389,11 @@ The kit's own records of imports, reports, and edits. These types extend UAF.
 | `same-identity` | Another record of its type has its identity |
 | `same-value` | Another record of its type has its value of a unique attribute |
 | `disagrees` | A record it names states an attribute the model lists under `agreesOn`, and names another record there than it does, as a CDRL whose order is on another contract |
-| `no CI number` | It is a configuration item, a Software that fills a Component role and is not retired, and it waits for a CI Number alias. `cm cmdb workbooks read` issues the number. See CI Number on [Everyday Records](../Introduction/Everyday-Records.md) |
+| `no CI number` | It is a configuration item, a System that is not retired or a Software whose `breakdownLevel` is `CSCI` and that is not retired, and it waits for a CI Number alias. `cm cmdb workbooks read` issues the number. See CI Number on [Everyday Records](../Introduction/Everyday-Records.md) |
+| `marked below a part` | It is a Version whose `classification` is below that of a part: a Software its `components` names, or an Information whose `version` names it. The detail names the part and both levels. Each Security Level's `sequence` gives the order |
+| `move not allowed` | It is a State Change whose `toState` is not among the values its `fromState` lists in `next`, on the state list of its type's attribute |
+| `move from a last state` | It is a State Change whose `fromState` is marked `terminal` on its state list |
+| `state and date disagree` | It is a Software whose `retiredDate` is stated while its `readiness` is not `NoLongerUsed`, or the reverse |
 | `software approval of no version` | It is an Authorization of the type `Software approval`, and its subject is a record of another type than Version |
 | `software approval with no` and a value | It is a software approval, and it leaves out a value the approval needs. The rule names the value: `issue date`, `expiration date`, `reference`, or `authorizing official` |
 
@@ -502,8 +491,9 @@ The place is the document and the page its footer prints, where the name's entry
 | Role Kind | Lookup Types | element | RoleKind | formal/25-10-03, page 112 |
 | Criticality | Lookup Types | element | Criticality, MotivationalMeasurements | Measurements Library, and formal/25-10-03, page 278 |
 | Software Kind | Lookup Types | extends |   |   |
+| Breakdown Level | Lookup Types | extends |   |   |
+| Software Packaging | Lookup Types | extends |   |   |
 | Relationship Kind | Lookup Types | a kind of |   |   |
-| Document State | Lookup Types | extends |   |   |
 | Measurement Kind | Lookup Types | element | ActualMeasurementKind | formal/25-10-03, page 168 |
 | Project Kind | Lookup Types | element | ProjectKind | formal/25-10-03, page 142 |
 | Rule Kind | Lookup Types | element | RuleKind | formal/25-10-03, page 19 |
@@ -542,10 +532,8 @@ The place is the document and the page its footer prints, where the name's entry
 | Whole Life Configuration | Resources | element | WholeLifeConfiguration | formal/25-10-01, page 209 |
 | Fielded Capability | Actual Resources | element | FieldedCapability, ActualResource | formal/25-10-01, page 234, and formal/25-10-01, page 232 |
 | Capability Configuration | Resources | element | CapabilityConfiguration | formal/25-10-01, page 192 |
-| Baseline Member | Resources | extends |   |   |
 | Information | Standards | element | Information, ClassificationAttributes | formal/25-10-01, page 128, and formal/25-10-03, page 276 |
 | Skill Level | Lookup Types | extends |   |   |
-| Store Kind | Lookup Types | extends |   |   |
 | Baseline | Resources | a kind of | VersionOfConfiguration | formal/25-10-01, page 208 |
 | Product Status | Lookup Types | extends |   |   |
 | Version Status | Lookup Types | extends |   |   |
@@ -563,7 +551,6 @@ The place is the document and the page its footer prints, where the name's entry
 | Board Decision Outcome | Lookup Types | extends |   |   |
 | Change Class | Lookup Types | extends |   |   |
 | Baseline Milestone | Lookup Types | extends |   |   |
-| Delivery Method | Lookup Types | extends |   |   |
 | Control Change | Projects | a kind of | ActualProjectMilestone | formal/25-10-01, page 227 |
 | Management Baseline | Resources | a kind of | VersionOfConfiguration | formal/25-10-01, page 208 |
 | Software Library | Actual Resources | a kind of | ActualResource | formal/25-10-01, page 232 |
@@ -577,7 +564,6 @@ The place is the document and the page its footer prints, where the name's entry
 | Assessment Type | Lookup Types | extends |   |   |
 | Assessment Status | Lookup Types | extends |   |   |
 | Security Waiver | Security | a kind of | SecurityConstraint | formal/25-10-01, page 220 |
-| Scan Finding Category | Lookup Types | extends |   |   |
 | Refresh Run | Status Accounting | extends |   |   |
 | Import Run | Status Accounting | extends |   |   |
 | Dependency Mirror | Actual Resources | a kind of | ActualResource | formal/25-10-01, page 232 |
@@ -614,17 +600,14 @@ The place is the document and the page its footer prints, where the name's entry
 | Library Item Type | Lookup Types | extends |   |   |
 | Distribution Status | Lookup Types | extends |   |   |
 | Review Status | Lookup Types | extends |   |   |
-| ERB Status | Lookup Types | extends |   |   |
 | Peer Review Type | Lookup Types | extends |   |   |
-| Peer Review Role | Lookup Types | extends |   |   |
 | Defect Category | Lookup Types | extends |   |   |
 | Defect Type | Lookup Types | extends |   |   |
-| Problem Cause | Lookup Types | extends |   |   |
-| Lifecycle Phase | Lookup Types | extends |   |   |
 | Baseline Manifest Row | Resources | extends |   |   |
 | Baseline Check | Audits And Reviews | extends |   |   |
 | Release | Projects | a kind of | ActualProjectMilestone | formal/25-10-01, page 227 |
 | Release State History | Projects | a kind of | ActualProjectMilestone | formal/25-10-01, page 227 |
+| State Change | Projects | extends |   |   |
 | Release Designation | Lookup Types | extends |   |   |
 | Authorization Path | Lookup Types | extends |   |   |
 | Baseline Finding Type | Lookup Types | extends |   |   |
@@ -678,8 +661,6 @@ The place is the document and the page its footer prints, where the name's entry
 | Capability Status | Lookup Types | extends |   |   |
 | Partner Configuration | Resources | a kind of | CapabilityConfiguration | formal/25-10-01, page 192 |
 | Component Parent Change | Change Records | extends |   |   |
-| Commit Source | Lookup Types | extends |   |   |
-| Report Scope | Lookup Types | extends |   |   |
 | Controlled Branch | Actual Resources | a kind of | ActualResource | formal/25-10-01, page 232 |
 | Change Arrival | Change Records | extends |   |   |
 | Accepted Commit | Change Records | extends |   |   |
@@ -690,13 +671,6 @@ The place is the document and the page its footer prints, where the name's entry
 | Release Marking | Lookup Types | element | DisseminationControls, ClassificationAttributes | Measurements Library, and formal/25-10-03, page 276 |
 | Country Tag | Lookup Types | extends |   |   |
 | FMS Build Option | Lookup Types | extends |   |   |
-| Classification Domain | Lookup Types | extends |   |   |
-| CR Type | Lookup Types | extends |   |   |
-| Feature State | Lookup Types | extends |   |   |
-| Bug State | Lookup Types | extends |   |   |
-| Feature Field | Lookup Types | extends |   |   |
-| Bug Field | Lookup Types | extends |   |   |
-| Relation | Lookup Types | extends |   |   |
 | DevOps Project | Actual Resources | a kind of | ActualResource | formal/25-10-01, page 232 |
 | Pipeline | Actual Resources | a kind of | ActualResource | formal/25-10-01, page 232 |
 | Record Edit Action | Lookup Types | extends |   |   |

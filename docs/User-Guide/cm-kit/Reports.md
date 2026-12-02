@@ -72,6 +72,23 @@ Print a status report from the store and get it as a file. The configuration man
 
 For the monthly status report, which the project manager reads, take the change status report from this page. Where you deliver documents under a contract, also take the list of deliverables from Deliverables on [Documents](Documents.md), which `cm document deliveries` shows.
 
+A program's CM plan lists the status reports it owes, with their readers and how often. The table names the command or the records behind each report such a plan lists. A report the kit has no command for is drawn from the CMDB module's records, in a workbook of the types named, which Team Workbook on the CMDB module's Workbooks page writes.
+
+| Report | Command or records |
+| --- | --- |
+| Problem report status, for the monthly status report | `cm status problems` |
+| Change request status, for the change board's agenda | `cm status changes`, and `cm status approved` for the approved changes that wait |
+| The current build list, the changes a release installs | `cm release contents <tag>` |
+| The change board's minutes | No command. The board's decisions are Board Decision records, and a baseline's approval names one |
+| Peer review status | `cm status reviews` |
+| Unit test status | `cm pipeline audit`. See Unit Test Audit on [Change Control](Change-Control.md) |
+| Files changed for each change request, for the baseline audit | `cm release contents <tag> --files`, with `cm release audit <tag>` |
+| Other configuration item status, such as a release's scans and media | `cm release status <tag>` |
+| The monthly configuration status report | `cm status changes` for the changes, and the System, Version, and Baseline records for the configuration items and their approved baselines |
+| The site configuration report | The Fielded Capability and Capability Configuration records: the system at each site, and the version it should run |
+| The system configuration report | The System, Software, Resource Role, and Baseline records: each product, its components, and its baselines |
+| The product configuration report | The Version, Information, and Library Item records: each release, its documents, and its controlled copies |
+
 This section needs the following.
 
 - A personal access token with the scopes Work Items (Read) and Code (Read), kept in Credential Manager as `cm-kit/CM_TOKEN`, or as `cm-kit/` and the name the settings file's `token_variable` line gives, for the work item load and the code load. See Loads. Work Item Load on [Records](Records.md) shows how to set the variable. The report commands themselves read the store. In the app's workspace, they need a token with Code (Read), to read the repositories' settings. With a single settings file, they read the store alone, so they run whether the token variable is set or unset.
@@ -166,7 +183,7 @@ The report reads the default repository. For another, add `--repository` with it
 
 ### Features With No Design Document
 
-Show the Features whose design document field is blank, for a project whose Features name their design documents. The settings file's `design_document_field` line names the field, and the work item load reads it. See [Settings File](../../Reference/Settings-File.md).
+Show the Features whose design document field is blank, for a project whose Features name their design documents. The settings file's `design_document_field` line names the field, and the work item load reads it. See Work Tracking Section on [Settings File](../../Reference/Settings-File.md).
 
 PowerShell:
 
@@ -549,7 +566,7 @@ facts       north    CM System   2026-11-14T16:08:37Z  2026-11-14T16:07:44Z  fac
 | `No work-items load has run; run cm record load work-items` | The store has zero work items, since the work items load has yet to run | Run the load, as in the steps |
 | `No code load has run; run cm record load code` | The peer review report needs the pull requests | Run the load, as in the steps |
 | `No work item is in the iteration <iteration-path>; give the path as the server shows it, the project's name then each level after a backslash` | The path after `--iteration` is misspelled, or it lacks the project's name | Copy the path from a work item's Iteration field on the server, and put it in single quotes |
-| `Settings file names no work_tracking.design_document_field` | The design documents report needs the line that names the field | Add the line, then run the work item load. See [Settings File](../../Reference/Settings-File.md). |
+| `Settings file names no work_tracking.design_document_field` | The design documents report needs the line that names the field | Add the line, then run the work item load. See Work Tracking Section on [Settings File](../../Reference/Settings-File.md). |
 | `The latest work-items load did not read <field>; run cm record load work-items` | The line was added after the last work item load | Run the work item load, then the report again |
 | The work item load stops with a message that names `TF51535` and the field | The collection lacks a field with the reference name the `design_document_field` line gives | Correct the line to the field's reference name, then run the load again. See Work Items on [Server Requirements](../../Reference/Server-Requirements.md). |
 | `Settings file names no tracked_files section` | The lines of code report needs the section | Add it. See Tracked Files Section on [Settings File](../../Reference/Settings-File.md). |
