@@ -74,7 +74,7 @@ Capital letters matter in a branch's name, as they do in Git.
 | Change | A Feature. A Bug whose Parent field is blank is a change too | `work_tracking.change_types`, for a project whose changes are another type | Work Items on [Server Requirements](Server-Requirements.md) |
 | Approved state | `Approved`, on the Feature and Bug types | `work_tracking.approved_state` | Approved State on [Server Requirements](Server-Requirements.md) |
 | States that end an approval | The state a change started in, and each state the line names | `work_tracking.withdrawn_states` | Approved State on [Server Requirements](Server-Requirements.md) |
-| Approver | A person's name as the server shows it | `work_tracking.approvers`, or `code.repositories.<repository>.approvers` for one repository | Approved State on [Server Requirements](Server-Requirements.md) |
+| Approver | A person's account, such as `SITE\pat.lee`, or the name the server shows | `work_tracking.approvers`, or `code.repositories.<repository>.approvers` for one repository | Approved State on [Server Requirements](Server-Requirements.md) |
 | Defect | A Bug | `work_tracking.defect_types` | Work Tracking Section on [Settings File](Settings-File.md) |
 | Type a change request becomes | A Feature | `intake.feature_type` | Change Request Export on [Change Requests](../User-Guide/cm-kit/Change-Requests.md) |
 | Field added to a type | The reference name `Custom.`, then the field's name with its words run together, such as `Custom.FoundInRelease` | The project's process on the server | Work Items on [Server Requirements](Server-Requirements.md) |

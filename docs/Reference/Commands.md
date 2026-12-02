@@ -141,7 +141,7 @@ It returns these exit codes.
 
 ### `cm record load work-items`
 
-It loads the project's work items and their state history, each revision with its iteration path, area path, story points, severity, and state category, the states of each work item type with their categories, and the project's iterations with their days. With `--dry-run` it shows the report and leaves the store unchanged. With `--reload` it reads the revisions of each work item again, including those the store has, and fills each value that differs on a revision the store has, as a store loaded before the kit kept a value needs. Its report counts the revisions it filled as `filled`. It reads each repository, so it refuses `--repository`, which is for the files load.
+It loads the project's work items and their state history, each revision with its iteration path, area path, story points, severity, and state category, the states of each work item type with their categories, and the project's iterations with their days. With `--dry-run` it shows the report and leaves the store unchanged. With `--reload` it reads the revisions of each work item again, including those the store has, and fills each value that differs on a revision the store has, as a store loaded before the kit kept a value needs. It also fills the account of each change of state the store has with a blank account. Its report counts the revisions it filled as `filled`, and the accounts as `accounts_filled`. It reads each repository, so it refuses `--repository`, which is for the files load.
 
 It returns these exit codes.
 

@@ -68,6 +68,18 @@ def _name(value: Any) -> str | None:
     return str(value) if value is not None else None
 
 
+def _account(value: Any) -> str | None:
+    """Return the account the identity names, its uniqueName, else None.
+
+    Outcomes: the uniqueName of an identity the server gives as an object; None for a value
+    given as a name alone, or an identity without one.
+    """
+    if isinstance(value, dict):
+        account = value.get("uniqueName")
+        return str(account) if account else None
+    return None
+
+
 PARENT_LINK = "System.LinkTypes.Hierarchy-Reverse"
 DUPLICATE_OF = "System.LinkTypes.Duplicate-Reverse"
 
@@ -122,6 +134,19 @@ def categories(
 
 
 VALUES = slice(9, 19)
+STATE_INSERT = (
+    "INSERT OR IGNORE INTO work_item_state"
+    " (work_item_id, rev, state, changed_by, changed_at, changed_account) VALUES (?,?,?,?,?,?)"
+)
+
+
+def account_fills(rows: list[tuple[Any, ...]]) -> list[tuple[Any, ...]]:
+    """Return the update that gives each held state row with no account the account it has.
+
+    Outcomes: a row with an account gives its update, which changes a held row whose account is
+    blank and no other; a row without one gives none.
+    """
+    return [(row[5], row[0], row[1]) for row in rows if row[5]]
 
 
 def fills(
@@ -147,6 +172,8 @@ def _rows(
     category: Categories,
 ) -> tuple[list[tuple[Any, ...]], list[tuple[Any, ...]]]:
     """Return the item's work_item rows and its state rows.
+
+    Each state row has who moved the item, by the name the server gave then and by account.
 
     Each work_item row has its revision's parent, iteration path, area path, points, severity,
     its state's category, its increment, its change request type, its cause, board priority, and
@@ -191,6 +218,7 @@ def _rows(
                     state,
                     _name(fields.get("System.ChangedBy")),
                     fields.get("System.ChangedDate"),
+                    _account(fields.get("System.ChangedBy")),
                 )
             )
         previous_state = state
@@ -220,7 +248,8 @@ def load(
 ) -> report.Report:
     """Read the project's work items and revisions and write the store once per revision.
 
-    With reload, read every item's revisions and fill the values of the revisions the store has.
+    With reload, read every item's revisions and fill the values of the revisions the store has,
+    and the account of each state change the store has without one.
     """
     _, project = settings.require_work_tracking()
     started = _now()
@@ -292,6 +321,13 @@ def load(
                 )
             }
             updates = fills(item_rows, stored_values)
+            before_accounts = db.total_changes
+            db.executemany(
+                "UPDATE work_item_state SET changed_account = ? WHERE work_item_id = ?"
+                " AND rev = ? AND COALESCE(changed_account, '') = ''",
+                account_fills(state_rows),
+            )
+            accounts_filled = db.total_changes - before_accounts
             db.executemany(
                 "UPDATE work_item SET area_path = ?, story_points = ?, severity = ?,"
                 " state_category = ?, planned_increment = ?, change_type = ?, cause = ?,"
@@ -318,7 +354,7 @@ def load(
                 if i["fields"].get("System.IterationPath") not in (None, "")
             ],
         )
-        db.executemany("INSERT OR IGNORE INTO work_item_state VALUES (?,?,?,?,?)", state_rows)
+        db.executemany(STATE_INSERT, state_rows)
         field_rows = [
             (int(i["id"]), name, str(i["fields"][name]), int(i["rev"]))
             for name in extra
@@ -341,6 +377,7 @@ def load(
         }
         if reload:
             new["filled"] = len(updates)
+            new["accounts_filled"] = accounts_filled
         read["iteration"] = len(iterations)
         new["iteration"] = sum(1 for row in iterations if row[0] not in had_paths)
         if extra:
@@ -453,9 +490,7 @@ def load_linked(settings: settings_module.Settings, reader: Reader, folder: Path
                     " VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
                     item_rows,
                 )
-                db.executemany(
-                    "INSERT OR IGNORE INTO work_item_state VALUES (?,?,?,?,?)", state_rows
-                )
+                db.executemany(STATE_INSERT, state_rows)
             db.commit()
         loaded += [int(i["id"]) for i in items]
     return loaded

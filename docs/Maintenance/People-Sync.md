@@ -94,10 +94,10 @@ A build service's account in a group is listed too, with `Build` as its domain.
 | `Added` | An account in a group of the project, read for the first time | Check the person is one the lead named, and that the groups are theirs. Then add the person to the CMDB |
 | `Changed`, with `joined` | The account joined the group the line names | Check the lead asked for the move. A group that approves, such as the product owners' group, gives the account a vote the kit counts |
 | `Changed`, with `left` | The account left the group the line names | Check the group still has the members it needs. A group that approves pull requests needs a member besides the author |
-| `Changed`, with `display name was` | The server shows another name for the account | Change the name where the settings file lists it, on an `approvers` line. Change the person's Name in the CMDB |
+| `Changed`, with `display name was` | The server shows another name for the account | Where the settings file lists the person by name on an `approvers` or `board` line, give the account there in place of the name. Change the person's Name in the CMDB |
 | `No longer on the server` | The account left the last group of the project it was in | Check the person left. Then end the person's records in the CMDB |
 
-The kit counts an approval by the name the server shows. So a display name on an `approvers` line of the settings file has to read as the report's line does. [Settings File](../Reference/Settings-File.md) gives the line.
+The kit counts an approval where the `approvers` line gives the account of the person who made the move, or the name the server showed for that account at the move. A rename leaves the account the same, so an account on the line keeps counting the person's moves. See the line on [Settings File](../Reference/Settings-File.md).
 
 ## Server Groups
 

@@ -138,8 +138,19 @@ RECORD_TYPES: tuple[RecordType, ...] = (
                 "The revision in which the state changed. It and `work_item_id` are the key.",
             ),
             Field("state", "text", "The state the item moved to."),
-            Field("changed_by", "text", "The display name of the person who moved it."),
+            Field(
+                "changed_by",
+                "text",
+                "The display name of the person who moved it, as the server gave it at the time.",
+            ),
             Field("changed_at", "text", "When they moved it."),
+            Field(
+                "changed_account",
+                "text",
+                "The account of the person who moved it, as the server names it, such as"
+                " `DOMAIN\\user`. A rename of the account leaves it unchanged. Blank on a row"
+                " an earlier kit loaded.",
+            ),
         ),
     ),
     RecordType(

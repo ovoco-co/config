@@ -207,7 +207,7 @@ The section name is `work_tracking`. The commands that read or write the server 
 | `token_variable` | The name of the secret: Credential Manager keeps it as `cm-kit/` and this name, and a build passes it as a variable of this name | `CM_TOKEN` |
 | `approved_state` | The work item state that means the product owner approved a change. An approval stands from the move into this state. Capital letters do not matter in the name | `Approved` |
 | `withdrawn_states` | The states that end an approval when a change is moved to one. A move back to the state the change started in ends it too, by the kit's own rule | `["Removed"]` |
-| `approvers` | The names of the people who may approve a change, as the server shows them. With the line, a move into the approved state by another person does not count | Each person who can move the change into the approved state |
+| `approvers` | The people who may approve a change, each by account, such as `SITE\pat.lee`, or by the name the server shows. With the line, a move into the approved state by another person does not count | Each person who can move the change into the approved state |
 | `approver_group` | The group whose members may move a change into the approved state. `cm project setup` checks for a rule on each type a change can be that refuses the move by a person outside the group, and with `--write` adds the rule where the project has the group | `Product Owners` |
 | `change_types` | The work item types that are changes. The rule walks up a pull request's linked work item and its parents to the first work item of one of these types, and a Bug with its Parent link blank is a change as well. A project whose changes are Change Request work items names `["Feature", "Change Request"]`, or `["Change Request"]` for a project that makes Change Requests alone | `["Feature"]` |
 | `design_document_field` | The reference name of the Feature's field that names its design document, such as `Custom.DesignDocument`. With the line, the work item load reads the field, and `cm status design-documents` lists the Features whose field is blank. The collection has to have the field, or the work item load stops | The load skips the design document field |
@@ -221,12 +221,12 @@ The section name is `work_tracking`. The commands that read or write the server 
 | `proposed_fix_field` | The reference name of the field that records the steps being taken to correct a problem. With the `svd` section, the work item load keeps its latest value, and the Software Version Description lists it beside each declared problem | `Microsoft.VSTS.CMMI.ProposedFix` |
 | `workaround_field` | The reference name of the field that records how to recognize, avoid, or correct a problem until it is corrected. With the `svd` section, the work item load keeps its latest value, and the Software Version Description lists it beside each declared problem | `Custom.Workaround` |
 
-With the `approvers` line, each name is spelled as the server shows it in the work item's History tab.
+Give each person on the `approvers` line by account, as the server names it, or by the name the work item's History tab shows. Capital letters do not matter. An account keeps counting a person's moves after the account is renamed. A name counts the moves the server recorded under that name. Write an account in single quotation marks, so TOML reads its backslash as it is.
 
 ```toml
 [work_tracking]
 approved_state = "Approved"
-approvers = ["K. Osei"]
+approvers = ['SITE\k.osei', "L. Park"]
 ```
 
 ## Work Tracking Increments Section
@@ -313,7 +313,7 @@ build = "<pipeline>"
 | `protected_branches` | The branches of the repository that take a change by pull request alone, as a list of the same two kinds of item. The release branches are protected whether listed or not | The `branching` section's `protected_branches` line |
 | `clone` | The folder of a clone of the repository on this computer, such as `clone = "C:/work/<repository>"`, with forward slashes on Windows. A folder that does not start at a drive or at `/` is read from the workspace folder. With it, `cm record load files` reads the lines each commit added and removed in each file, which `cm status lines` counts. `cm release design-audit` reads the database scripts each commit of a release changed from it. The load fetches into the clone a commit it lacks, and leaves its branches and files as they were | The files load skips the repository's line counts |
 | `build` | The name of the pipeline that validates the repository's pull requests, which the policy check looks for on its integration branch and `cm pipeline create` makes | Unset, and the policy check of the default repository stops with a message that names the line |
-| `approvers` | The names of the people who may approve a change for this repository, as the server shows them, as a list of names in quotation marks. A change's approval counts on this repository's integration branch where one of them moved it into the approved state. The approval group stays the `work_tracking` section's `approver_group` line, since the server's rule is one for the project | The `work_tracking` section's `approvers` line |
+| `approvers` | The people who may approve a change for this repository, each by account or by the name the server shows, as a list in quotation marks. A change's approval counts on this repository's integration branch where one of them moved it into the approved state. The approval group stays the `work_tracking` section's `approver_group` line, since the server's rule is one for the project | The `work_tracking` section's `approvers` line |
 | `atc` | `false` for a repository whose builds leave ATC out. Its pull requests then read `none` in the unit test audit's `ATC` column, and the audit passes that column, and its release status reads `not used` | `true` |
 | `area` | The area path of the repository's work, as a work item's Area field shows it, the project's name then each level after a backslash. Write it in single quotation marks, as in `area = '<area-path>'`. With `--iteration`, `cm release audit` names a planned change that the repository's releases leave undelivered only where it is of that area or an area under it. `cm release problems` declares the problems of that area where `--area` is left out | The audit names such a change of each area, and the declaration has the whole project's problems |
 
@@ -558,7 +558,7 @@ The section name is `service`. `cm service requests` needs the `request_type`, `
 | `change_type` | The work item type you use for a change to a service. The kit reads its approval from the state the `approved_state` line names, so the type needs that state. The kit reads a work item of the type as a service change where its service field is filled |
 | `service_field` | The reference name of the work item field that names the service, such as `Custom.Service` |
 | `change_field` | The reference name of the field that names the service on a service change, where that type uses another field than the request type does. This line is optional. With it left out, the kit reads `service_field` on both types |
-| `board` | The names of the change board's members, as the server shows them. This line is optional. With it, the kit flags a service change that a person off the line moved into the approved state. Where a process rule limits that move to the product owners' group, put the board's members in that group too, so they make the move themselves. See Approved State on [Server Requirements](Server-Requirements.md). |
+| `board` | The change board's members, each by account or by the name the server shows. This line is optional. With it, the kit flags a service change that a person off the line moved into the approved state. Where a process rule limits that move to the product owners' group, put the board's members in that group too, so they make the move themselves. See Approved State on [Server Requirements](Server-Requirements.md). |
 
 For a project that keeps its requests and changes in types it already has, choose among those types, and tell the project administrator which you chose. The table gives the choice for each line.
 

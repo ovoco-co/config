@@ -37,8 +37,9 @@ Table `work_item_state`. One change of a work item's state, with who made it and
 | `work_item_id` | integer | The work item's id. |
 | `rev` | integer | The revision in which the state changed. It and `work_item_id` are the key. |
 | `state` | text | The state the item moved to. |
-| `changed_by` | text | The display name of the person who moved it. |
+| `changed_by` | text | The display name of the person who moved it, as the server gave it at the time. |
 | `changed_at` | text | When they moved it. |
+| `changed_account` | text | The account of the person who moved it, as the server names it, such as `DOMAIN\user`. A rename of the account leaves it unchanged. Blank on a row an earlier kit loaded. |
 
 ## Change Request
 

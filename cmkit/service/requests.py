@@ -13,20 +13,26 @@ COLUMNS = ["Id", "Kind", "Title", "Service", "State", "Decided by", "Decided at"
 
 
 def finding(
-    named: str, known: bool, kind: str, approved: bool, approver: str, board: list[str]
+    named: str,
+    known: bool,
+    kind: str,
+    approved: bool,
+    approver: str,
+    board: list[str],
+    account: str = "",
 ) -> str:
     """Return what a person should look at on a request or a change, or blank.
 
     Outcomes: no service named, for a request; unknown service; approved outside the board, for
-    an approved change whose approver is not on a stated board; blank otherwise. A work item of
-    the change type with no service named is no service change, and has no row.
+    an approved change whose approver is not on a stated board, by display name or account;
+    blank otherwise. A work item of the change type with no service named is no service change,
+    and has no row.
     """
     if not named:
         return "no service named"
     if not known:
         return "unknown service"
-    members = {sheet.key(name) for name in board}
-    if kind == "change" and approved and members and sheet.key(approver) not in members:
+    if kind == "change" and approved and not approval.allowed(approver, board, account):
         return "approved outside the board"
     return ""
 
@@ -65,7 +71,7 @@ def rows(settings: settings_module.Settings, folder: Path) -> list[dict[str, Any
         if kind == "change" and not service:
             continue
         approved = kind == "change" and item_id in standing
-        by, at = standing.get(item_id, ("", "")) if approved else ("", "")
+        by, at, account = standing[item_id] if approved else ("", "", "")
         found = finding(
             service,
             sheet.key(service) in services,
@@ -73,6 +79,7 @@ def rows(settings: settings_module.Settings, folder: Path) -> list[dict[str, Any
             approved,
             by or "",
             settings.service_board,
+            account,
         )
         values = (
             item_id,

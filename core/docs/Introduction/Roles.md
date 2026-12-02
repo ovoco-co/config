@@ -128,7 +128,7 @@ A Feature made from a change request is titled with the request's number and tit
 
 ### Handed On
 
-Where you will not approve a change whose work is merged, the commit goes to the chief engineer, who has the work reverted and accepts the commit. Where the settings file lists the people who may approve, your name on its `approvers` line is spelled as the server shows it in the work item's History tab.
+Where you will not approve a change whose work is merged, the commit goes to the chief engineer, who has the work reverted and accepts the commit. Where the settings file lists the people who may approve, its `approvers` line gives your account, or your name as the work item's History tab shows it.
 
 The pull request that brings the requirement files to the integration branch completes after you approve the Feature it links. The person who completes it keeps that order. The server's branch policies read the pull request's link and its build, not the Feature's state. The configuration management lead can send you the approved changes report, which lists the changes in the approved state. Requirement Files on ATC Runs on [Change Control](../User-Guide/cm-kit/Change-Control.md) says where the file is, and Product Owner on [Questions](../Reference/Questions.md) lists the questions the lead can answer for you.
 

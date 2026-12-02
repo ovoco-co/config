@@ -19,7 +19,7 @@ def _work_items(db: Any, settings: settings_module.Settings) -> list[tuple[str, 
         kind, _, _ = items[item_id]
         if item_id not in standing:
             continue
-        by, at = standing[item_id]
+        by, at, _ = standing[item_id]
         label = f"{item_id} {titles.get(item_id, '')}"
         if settings.service_change_type and kind == settings.service_change_type:
             found.append(("service change", label, by or "", at or ""))

@@ -43,7 +43,14 @@ A decision recorded with a command has the name that was typed after an option s
 | A decision recorded by an earlier kit has a blank account field | The name as typed is the record of that decision |
 | The decisions file a build reads, and the records the CMDB module reads from a workbook, keep the names alone | The account is in the workspace's store, or in the CMDB's cutover |
 
-The `approvers` line and the `board` line match a person by the name the server shows, and two accounts can show one name.
+The `approvers` line and the `board` line match a person by the account or by the name the server shows. The server records the name an account had at each change. The work item load keeps that name and the account, such as `SITE\pat.lee`, with each change of state.
+
+| Limit | What to rely on |
+| --- | --- |
+| Two accounts can show one name, so a name on the line counts a move by either | Give the account on the line |
+| A renamed account gives its earlier moves the earlier name, so a name on the line counts the moves made under that name alone | Give the account on the line. It stays the same through a rename |
+| An account deleted and made again under the same name is another identity to the server, which gives the moves of the deleted account its name and a colon and a number, such as `SITE\pat.lee:1` | Give each account the person approved with on the line, the earlier one with its colon and number |
+| A change of state an earlier kit loaded has a blank account, so the kit matches that move by its name | Run `cm record load work-items --reload`, which fills the account of each change of state the server still has |
 
 ## Records
 

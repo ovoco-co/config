@@ -62,12 +62,15 @@ def facts(db: Any) -> tuple[rule.Items, dict[int, str], rule.Approvals]:
 
 
 def approved(db: Any, settings: settings_module.Settings) -> rule.Approvals:
-    """Return each work item with a standing approval by a person who may approve."""
+    """Return each work item with a standing approval by a person who may approve.
+
+    A person may approve where the approvers line names their display name or their account.
+    """
     standing = approval.standing(db, settings.approved_state, settings.withdrawn_states)
     return {
-        item: (by, at)
-        for item, (by, at) in standing.items()
-        if approval.allowed(by, settings.approvers)
+        item: (found.by, found.at)
+        for item, found in standing.items()
+        if approval.allowed(found.by, settings.approvers, found.account)
     }
 
 
