@@ -201,7 +201,18 @@ The table has one row for each Feature outside the withdrawn states whose design
 
 ### Lines Of Code
 
-To count the lines of code a release changed, name a clone of the repository and the product's source files in the settings file. Add the `clone` line to the repository's table under `code.repositories`. With the split layout, list the clone under `clones` in `cm-local.toml` instead. Add the `tracked_files` section. See Code Repositories Section and Tracked Files Section on [Settings File](../../Reference/Settings-File.md). A clone made with `--depth 1` serves, and the load fetches what it needs. Then load each commit's files and line counts. The first run with the clone reads the counts of each commit a files load read before.
+To count the lines of code a release changed, name a clone of the repository and the product's source files in the settings file. Add the `clone` line to the repository's table under `code.repositories`. With the split layout, list the clone under `clones` in `cm-local.toml` instead. Add the `tracked_files` section. This one counts the C# under `src`, and leaves out each file with more than one dot in its name, such as `Form1.Designer.cs`, as generated.
+
+```toml
+[tracked_files]
+folders = ["src"]
+generated = ["*.*.cs"]
+
+[tracked_files.languages]
+"C#" = [".cs"]
+```
+
+See Code Repositories Section and Tracked Files Section on [Settings File](../../Reference/Settings-File.md). A clone made with `--depth 1` serves, and the load fetches what it needs. Then load each commit's files and line counts. The first run with the clone reads the counts of each commit a files load read before.
 
 PowerShell:
 
@@ -232,6 +243,60 @@ cm status lines --release <tag>
 The table has a row for each language of the product's source, with the files and the lines added and removed, then the total, then a row for each other class of file. The counts cover the merge commits of pull requests, so a commit made straight to the integration branch is not counted. The table counts only the commits the files load counted, and a line under it names each commit it did not. To count a period in place of a release, give `--period` with the first and the last day, as `--period 2026-10-01:2026-10-31`. The days are those of the server's times, in UTC, so a pull request completed late in the evening in a time zone behind UTC counts on the next day.
 
 The files load and the count read the default repository. For another, add `--repository` with its name to both commands.
+
+### Lines Of Code By Month
+
+The monthly lines of code figure is counted at a commit the CM lead chooses, for each line, and kept in the warehouse. A line is a repository and a branch: the integration branch, and each permanent release branch apart, since a release branch can take its own fixes. The count reads the files at the commit with Git, so the same commit gives the same figure on any computer, whatever branch the clone is on.
+
+Give the repository the release its work is toward, and the branch its release branches are cut from, in its table under `code.repositories`. See Code Repositories Section on [Settings File](../../Reference/Settings-File.md).
+
+```toml
+release = "2.4.0"
+parent_branch = "master"
+```
+
+Each month, record each line's month at the commit chosen for it. `<commit>` is the commit's ID, or a branch or tag that names it.
+
+PowerShell:
+
+```powershell
+cm status lines --month 2026-11 --commit <commit>
+cm status lines --month 2026-11 --commit <commit> --branch release/2.4.0
+```
+
+Git Bash:
+
+```bash
+cm status lines --month 2026-11 --commit <commit>
+cm status lines --month 2026-11 --commit <commit> --branch release/2.4.0
+```
+
+A month with no new commit on a line takes the line's last commit when `--commit` is left out, so the line has a row for every month with a change of 0. When a release is tagged, record the release:
+
+```powershell
+cm status lines --release-end <tag> --branch release/2.4.0
+```
+
+Then print the pages, and take the printed page or the CSV files to the meeting:
+
+```powershell
+cm status lines --report
+```
+
+The monthly page has a row for each month of each line. A row gives the lines added and removed, and the net change, the added less the removed. It gives the size, the source lines at the commit, and the generated lines apart. Its last column is the average of the last three months' net change. Under it, each line's last month is set against the one before. The release page has each release's size and its net change from where its branch left the parent branch.
+
+#### Changes From DB Menu
+
+DB Menu's line counts stay its own, as the historical record. They and the kit's counts are read side by side, not as one series, since they count differently.
+
+| DB Menu | cm-kit | Why |
+| --- | --- | --- |
+| A count run on a report date, of what the view held | A count at a commit the CM lead chooses | A commit names the exact code, and a count of it again gives the same figure |
+| Lines weighted by language, Crystal Reports multiplied by 0.01333 | Physical lines, with no weighting | Decided by the CM lead on Oct 21, 2026. DB Menu's multiplier stays DB Menu's, unreconciled |
+| Adds, modifications, and deletes | Net lines added and removed. Modified lines with `--modified`, as an estimate | Git records no modified line |
+| Grouped by CSC and CSCI from the CM library's paths | By language, for each line | The repository's folders set the layout now |
+| Generated lines counted apart | The same | No change |
+| Longer extensions for special-case names | The same, as the longest ending a language lists | No change |
 
 ### Governance Measures
 

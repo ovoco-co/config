@@ -25,10 +25,38 @@ def add_verbs(verbs: Any) -> dict[str, str]:
     planned_parser.add_argument("--iteration", required=True, help="the iteration path")
     verbs.add_parser("design-documents", help="list the Features that name no design document")
     lines_parser = verbs.add_parser(
-        "lines", help="count the source lines a release or a period changed, by language"
+        "lines",
+        help="count the source lines a release or a period changed, or record a line's month",
     )
-    lines_parser.add_argument("--release", help="the release's tag")
+    lines_parser.add_argument(
+        "--release", help="the release's tag; with --month, the release the month is toward"
+    )
     lines_parser.add_argument("--period", help="the first and last day, YYYY-MM-DD:YYYY-MM-DD")
+    lines_parser.add_argument("--month", help="record the line's month, YYYY-MM, in the warehouse")
+    lines_parser.add_argument(
+        "--commit", help="the commit the month counts; the line's last month's when not given"
+    )
+    lines_parser.add_argument(
+        "--release-end", help="record a release's tag on its branch in the warehouse"
+    )
+    lines_parser.add_argument(
+        "--from",
+        dest="start",
+        help="the commit a release's change is counted from; its fork point when not given",
+    )
+    lines_parser.add_argument(
+        "--report", action="store_true", help="print the monthly and release pages"
+    )
+    lines_parser.add_argument(
+        "--months", type=int, default=12, help="with --report, the last months of each line"
+    )
+    lines_parser.add_argument(
+        "--churn", action="store_true", help="add the merges' own lines added and removed"
+    )
+    lines_parser.add_argument(
+        "--modified", action="store_true", help="add the estimate of lines modified"
+    )
+    lines_parser.add_argument("--branch", help="the line's branch; the integration branch")
     lines_parser.add_argument("--repository", help="a repository the settings file lists")
     metrics_parser = verbs.add_parser(
         "metrics", help="count an iteration's or a period's work metrics from the warehouse"

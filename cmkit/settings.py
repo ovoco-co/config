@@ -66,6 +66,8 @@ REPOSITORY_LINES = (
     "approvers",
     "atc",
     "area",
+    "release",
+    "parent_branch",
 )
 
 
@@ -90,6 +92,8 @@ class RepositoryLines:
     release_branches: tuple[str, ...] = ()
     protected_branches: tuple[str, ...] = ()
     area: str = ""
+    release: str = ""
+    parent_branch: str = ""
 
 
 @dataclass(frozen=True)
@@ -355,6 +359,26 @@ class Settings:
         return next(
             (lines.area for r, lines in self.repository_lines.items() if folded(r) == wanted),
             "",
+        )
+
+    def release_of(self, repository: str) -> str:
+        """Return the release a repository's integration branch is toward, or an empty text."""
+        wanted = folded(repository)
+        return next(
+            (lines.release for r, lines in self.repository_lines.items() if folded(r) == wanted),
+            "",
+        )
+
+    def parent_branch_of(self, repository: str) -> str:
+        """Return the branch a repository's release branches are cut from, `master` by default."""
+        wanted = folded(repository)
+        return next(
+            (
+                lines.parent_branch
+                for r, lines in self.repository_lines.items()
+                if folded(r) == wanted and lines.parent_branch
+            ),
+            "master",
         )
 
     def as_code(self, repository: str | None) -> "Settings":
@@ -1176,6 +1200,8 @@ def _code_form(data: dict[str, Any], code: dict[str, Any], table: Any, text: Any
             _branches(section, "release_branches", lines),
             _branches(section, "protected_branches", lines),
             text(section, lines, "area").rstrip("\\"),
+            text(section, lines, "release"),
+            text(section, lines, "parent_branch"),
         )
         if text(section, lines, "build"):
             builds[str(name)] = text(section, lines, "build")
@@ -1437,7 +1463,7 @@ LOCAL_FILE = workspace_module.LOCAL_FILE
 DRAFT = "<to be written by the team>"
 POLICY_LINES = ("work", "changes", "owner", "takes_from", "sends_to", "retires")
 REPOSITORY_FILE_LINES: dict[str, tuple[str, ...] | None] = {
-    "repository": ("release_branch", "build", "approvers", "area"),
+    "repository": ("release_branch", "build", "approvers", "area", "release", "parent_branch"),
     "branching": ("release_branches", "protected_branches", "work_item_in_branch"),
     "atc": ("runs", "requirements"),
     "svd": KNOWN["svd"],
@@ -1453,6 +1479,8 @@ ENTRY_LINES = (
     "approvers",
     "atc",
     "area",
+    "release",
+    "parent_branch",
 )
 SETTINGS_LINES = (
     "repository",

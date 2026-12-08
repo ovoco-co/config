@@ -316,6 +316,8 @@ build = "<pipeline>"
 | `approvers` | The people who may approve a change for this repository, each by account or by the name the server shows, as a list in quotation marks. A change's approval counts on this repository's integration branch where one of them moved it into the approved state. The approval group stays the `work_tracking` section's `approver_group` line, since the server's rule is one for the project | The `work_tracking` section's `approvers` line |
 | `atc` | `false` for a repository whose builds leave ATC out. Its pull requests then read `none` in the unit test audit's `ATC` column, and the audit passes that column, and its release status reads `not used` | `true` |
 | `area` | The area path of the repository's work, as a work item's Area field shows it, the project's name then each level after a backslash. Write it in single quotation marks, as in `area = '<area-path>'`. With `--iteration`, `cm release audit` names a planned change that the repository's releases leave undelivered only where it is of that area or an area under it. `cm release problems` declares the problems of that area where `--area` is left out | The audit names such a change of each area, and the declaration has the whole project's problems |
+| `release` | The release the integration branch's work is toward, such as `2.4.0`. `cm status lines --month` records it with the month | A month needs `--release` |
+| `parent_branch` | The branch the repository's release branches are cut from. `cm status lines --release-end` counts a release's work from where its branch left this one | `master` |
 
 Name each repository once. Two repositories may have integration branches of the same name, since the store keeps a branch's decisions under its repository. The kit treats two names that differ only in capital letters as one repository, where the letters that differ are A to Z. So `History` and `history` are one repository, and `ärger` and `Ärger` are two. The kit refuses a settings file that names a repository twice, and the message names it.
 
@@ -401,7 +403,7 @@ A pull request into a release branch from the integration branch, or from anothe
 
 ## Tracked Files Section
 
-The section name is `tracked_files`. It says which files are the product's source, so `cm status lines` counts their lines alone. The section is optional, and that report alone reads it and needs it. The report reads it each time it runs, so a change to the section changes the next report straight away, before a load.
+The section name is `tracked_files`. It says which files are the product's source, so `cm status lines` counts their lines alone: the lines a release changed, and with `--current` the lines there now. The section is optional, and that report alone reads it and needs it. The report reads it each time it runs, so a change to the section changes the next report straight away, before a load.
 
 ```toml
 [tracked_files]
@@ -415,8 +417,8 @@ generated = ["<generated-pattern>"]
 | Line | Value |
 | --- | --- |
 | `folders` | The folders with the product's source in them, from the top of the repository, such as `src` |
-| `generated` | The name patterns of files a tool generates, which the report counts apart. A pattern names a file whose name ends with it, where a `*` stands for any text, so `.com.co*.1.ada` names `orders.com.co7.1.ada` |
-| A line under `tracked_files.languages` | A language's name on the left, and its file extensions on the right, each with its dot, such as `"Python" = [".py"]` |
+| `generated` | The name patterns of files a tool generates, which the report counts apart. A pattern names a file whose name ends with it, where a `*` stands for any text, so `.com.co*.1.ada` names `orders.com.co7.1.ada`, and `*.*.cs` names each C# file with more than one dot in its name, such as `Form1.Designer.cs` and `Orders.g.cs`, and not `Orders.cs` |
+| A line under `tracked_files.languages` | A language's name on the left, and its file extensions on the right, each with its dot, such as `"Python" = [".py"]`. An extension can have more than one dot, and the longest one a name ends with decides its language, so `"Ada spec" = [".1.ada"]` and `"Ada body" = [".2.ada"]` count apart from a language that lists `.ada` |
 
 The report puts each file a commit changed in one of these classes.
 
@@ -424,8 +426,10 @@ The report puts each file a commit changed in one of these classes.
 | --- | --- |
 | `outside` | Lies outside the folders |
 | `generated` | Is under a folder, and a generated pattern names it |
-| `untracked` | Is under a folder, and its extension is missing from each language's list |
-| `source` | Is under a folder, and a language lists its extension. The report counts its lines under that language |
+| `untracked` | Is under a folder, and no language lists an extension its name ends with |
+| `source` | Is under a folder, and a language lists an extension its name ends with. The report counts its lines under that language |
+
+A pattern reads the file's name alone, so a dot in a folder's name, as in `My.App/Program.cs`, does not make it generated. `*.*.cs` also leaves out a file a person wrote with a dot in its name, such as `Orders.Service.cs`. Where the repository has such files, name the generated ones by their endings in place of it, such as `["*.Designer.cs", "*.g.cs"]`.
 
 The kit compares paths, names, and extensions ignoring capitals. It reads a folder written as `./src` or `/src` as `src`, and refuses a blank folder, and an extension that lacks its leading dot. A file kept in Git Large File Storage is counted by the lines of its pointer file, which is the file Git keeps.
 

@@ -10,6 +10,8 @@ from cmkit import api, table
 from cmkit import workspace as workspace_module
 from cmkit.document import submissions
 from cmkit.status import changes as status_changes
+from cmkit.status import code_count as status_code_count
+from cmkit.status import code_report as status_code_report
 from cmkit.status import commitment as status_commitment
 from cmkit.status import delivery as status_delivery
 from cmkit.status import design as status_design
@@ -103,8 +105,34 @@ def design_documents(args: argparse.Namespace) -> tuple[int, str]:
 
 
 def lines(args: argparse.Namespace) -> tuple[int, str]:
-    """Count the lines of code changed."""
-    return status_lines.command(api.settings_on(args), args.release, args.period, args.json)
+    """Count the lines of code changed, or record a line's month in the warehouse."""
+    settings = api.settings_on(args)
+    mode = status_code_count.modes(
+        args.month, args.release_end, args.report, args.release, args.period
+    )
+    if mode == "report":
+        return status_code_report.command(
+            settings,
+            args.months,
+            args.repository and settings.repository,
+            args.branch,
+            args.json,
+            os.environ,
+        )
+    if mode in ("month", "release-end"):
+        return status_code_count.command(
+            settings,
+            mode,
+            args.month or args.release_end,
+            args.commit if mode == "month" else args.start,
+            args.release,
+            args.branch,
+            args.json,
+            os.environ,
+            churn=args.churn,
+            modified=args.modified,
+        )
+    return status_lines.command(settings, args.release, args.period, args.json)
 
 
 def commitment(args: argparse.Namespace) -> tuple[int, str]:

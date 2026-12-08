@@ -532,6 +532,37 @@ def scans_table(schema: str) -> Table:
     )
 
 
+def code_counts_table(schema: str) -> Table:
+    """Return the fact of a line's lines of code at the commits the lead chooses."""
+    return fact_table(
+        schema,
+        "fact_code_count",
+        "One row per line, entry, class, and language: the files and lines at the entry's commit,"
+        " and the change since the commit it is counted from. Written by cm status lines.",
+        [
+            Column("repository", "nvarchar(200)", False, "The line's repository"),
+            Column("branch", "nvarchar(200)", False, "The line's branch"),
+            Column("entry_kind", "nvarchar(16)", False, "month or release"),
+            Column("entry_name", "nvarchar(64)", False, "The month, YYYY-MM, or the release's tag"),
+            Column("release_name", "nvarchar(128)", True, "The release the work is toward, or is"),
+            Column("commit_id", "char(40)", False, "The commit counted"),
+            Column("from_commit", "char(40)", True, "The commit the change is counted from"),
+            Column("class", "nvarchar(16)", False, "source or generated"),
+            Column("language", "nvarchar(64)", False, "The language; Total on the source total"),
+            Column("files", "int", False, "The files of the class and language at the commit"),
+            Column("lines", "int", False, "Their physical lines"),
+            Column("lines_added", "int", True, "Lines added since from_commit"),
+            Column("lines_removed", "int", True, "Lines removed since from_commit"),
+            Column("churn_added", "int", True, "With --churn, the merges' own lines added"),
+            Column("churn_removed", "int", True, "With --churn, the merges' own lines removed"),
+            Column("lines_modified", "int", True, "With --modified, the estimate of lines changed"),
+            Column("counted_by", "nvarchar(256)", False, "The account that ran the count"),
+            Column("counted_at", "datetime2", False, "When it ran, in UTC"),
+        ],
+        ("repository", "branch", "entry_kind", "entry_name", "class", "language"),
+    )
+
+
 def design_findings_table(schema: str) -> Table:
     """Return the fact of the releases' database design findings."""
     return fact_table(
@@ -711,6 +742,7 @@ def plan(cm: Listing, schema: str) -> Plan:
         scans_table(schema),
         design_findings_table(schema),
         design_readings_table(schema),
+        code_counts_table(schema),
         site_expected_table(schema),
         control_table(schema),
     ]

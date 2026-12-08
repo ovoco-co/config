@@ -242,6 +242,30 @@ Two dimensions are read from the record export, not from a CM table, and `cm war
 | `objects` | The count of objects read |
 | `read_at` | When it was last read, in UTC |
 
+## Lines Of Code
+
+`fact_code_count` has a row for each line, entry, class, and language: the files and the lines at the entry's commit, and the change since the commit it is counted from. `cm status lines --month` and `--release-end` write it, and no export or facts load does. A network, a workspace, a repository, a branch, the kind of entry, its name, a class, and a language together name one row. Counting an entry again deletes its rows and writes the new ones.
+
+| Column | Value |
+| --- | --- |
+| `fact_code_count_key` | The row's key |
+| `repository` | The line's repository |
+| `branch` | The line's branch |
+| `entry_kind` | `month` or `release` |
+| `entry_name` | The month, `YYYY-MM`, or the release's tag |
+| `release_name` | The release the month's work is toward, or the release the tag is |
+| `commit_id` | The commit counted |
+| `from_commit` | The commit the change is counted from, empty for a line's first month |
+| `class` | `source` or `generated` |
+| `language` | The language, or `Total` on the source total |
+| `files` | The files of the class and language at the commit |
+| `lines` | Their physical lines |
+| `lines_added`, `lines_removed` | The lines added and removed since `from_commit` |
+| `churn_added`, `churn_removed` | With `--churn`, the lines each merge between the two commits added and removed |
+| `lines_modified` | With `--modified`, the estimate of the lines changed |
+| `counted_by` | The account that ran the count |
+| `counted_at` | When it ran, in UTC |
+
 ## Expected Site Systems
 
 `fact_site_expected` has a row for each site system the expected sheet names, from the export's `site_expected` file, which `cm install expect` writes. A network, a workspace, a site, and a system together name one row. An export that lacks the file leaves the table as it was.

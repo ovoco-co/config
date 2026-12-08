@@ -509,6 +509,27 @@ It returns these exit codes.
 - Exit 2 when the settings file lacks the `tracked_files` section or the `code` section, or when the files load has not run.
 - Exit 2 also when the tag is not in the store, or the options are given wrongly.
 
+### `cm status lines --month <YYYY-MM> [--commit <commit>] [--release <release>]`
+
+It counts a line's source at a commit and records it as the line's entry for the month, in the warehouse's `fact_code_count`. A line is a repository and a branch: the default repository, or `--repository <repository>`, and its integration branch, or `--branch <branch>`. It reads the files at the commit from the clone with Git, not the clone's working folder, so an uncommitted edit leaves the count as it was. It counts each file's physical lines by the `tracked_files` section, each language apart, and the generated files apart from the source. The change is the lines added and removed since the line's month entry before this one. Without `--commit`, the month takes that entry's commit, with no change. `--release` names the release the month's work is toward, in place of the repository's `release` line. Counting a month again replaces its rows. `--churn` adds the lines each merge between the two commits added and removed, and `--modified` adds an estimate of the lines changed: in each changed block, the fewer of its removed and added lines. See Lines Of Code By Month on [Reports](../User-Guide/cm-kit/Reports.md).
+
+### `cm status lines --release-end <tag> [--from <commit>]`
+
+It counts a line's source at a release's tag and records it as the release's entry, in `fact_code_count`. The change is the release's own work: the lines added and removed from the point where the release branch left its parent, the repository's `parent_branch` line or `master`, to the tag. `--from` gives that point where Git's is not the one wanted. The tag has to be on the line's branch. `--branch`, `--churn`, and `--modified` work as they do with `--month`.
+
+### `cm status lines --report [--months <n>]`
+
+It prints each line's months, the last 12 or `--months`. Each month gives its commit and the lines added and removed. The net change is the added less the removed, and the size is the source lines at the commit. The generated lines are given apart, and the last column is the average of the last three months' net change. Under them it sets each line's last month against the month before, then prints each release with its size and its net change. It writes the monthly page as `status-code-months-<time>.csv`, and the release page as `status-code-releases-<time>.csv`. It reads every line of the workspace, or the line `--repository` and `--branch` name.
+
+These three return these exit codes.
+
+- Exit 0 when the entry is written, or the pages are printed.
+- Exit 2 when the month is not `YYYY-MM`, when a month has no `--commit` and the line no earlier month, or when it has no `--release` and the repository no `release` line.
+- Exit 2 also when the clone lacks the commit or the tag.
+- Exit 2 also when the tag is not on the branch, or when the tag and the parent branch share no commit and `--from` is not given.
+- Exit 2 also when more than one of `--month`, `--release-end`, `--report`, `--release`, and `--period` is given.
+- Exit 2 also when the settings file lacks the `tracked_files` section, the repository's clone, or the `warehouse` section.
+
 ### `cm status metrics --iteration <iteration-path> | --period <from>:<to> [--area <area-path>]`
 
 It reads the warehouse's revisions of the work items and the iterations' days, counts the work metrics of the iteration, or of the iterations whose days overlap the period, and writes them as three CSV files. With `--area`, it counts only the work items whose area path is the one given or under it. Give `--iteration` or `--period`, not both. [Work Metrics](Work-Metrics.md) gives the counting rules.

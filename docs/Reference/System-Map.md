@@ -309,6 +309,7 @@ The warehouse's tables are in the `wh` schema, or the schema the settings file's
 | `fact_release_scan` | `cm warehouse facts` | `release_scan` |
 | `fact_design_finding` | `cm warehouse facts` | `design_finding` |
 | `fact_design_reading` | `cm warehouse facts` | `design_object` |
+| `fact_code_count` | `cm status lines --month` and `--release-end` | The line's clone, read with Git |
 | `load_control` | Each warehouse load | The load's own run |
 
 To list the tables of the CM database that have 0 rows, run this in SQL Server Management Studio on `<cm-database>`. It lists each table whose row count is 0, with its schema.

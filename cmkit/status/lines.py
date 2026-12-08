@@ -27,8 +27,9 @@ def classed(path: str, tracked: TrackedFiles) -> tuple[str, str | None]:
     """Return a file's class and, for source, its language.
 
     Outcomes: outside where no folder holds it; generated where a pattern names it; untracked
-    where no language lists its extension; source with its language otherwise. Paths, names,
-    and extensions are compared with forward slashes and ignoring capitals.
+    where no language lists an ending of its name; source with its language otherwise, the
+    longest listed ending deciding, so `.1.ada` and `.2.ada` can be languages apart from `.ada`.
+    Paths, names, and extensions are compared with forward slashes and ignoring capitals.
     """
     found = path.replace("\\", "/").lstrip("/").casefold()
     folders = [f.replace("\\", "/").strip("/").casefold() for f in tracked.folders]
@@ -37,12 +38,24 @@ def classed(path: str, tracked: TrackedFiles) -> tuple[str, str | None]:
     name = found.rsplit("/", 1)[-1]
     if any(_pattern(p, name) for p in tracked.generated):
         return GENERATED, None
-    dot = name.rfind(".")
-    extension = name[dot:] if dot >= 0 else ""
+    language = language_of(name, tracked)
+    return (SOURCE, language) if language else (UNTRACKED, None)
+
+
+def language_of(name: str, tracked: TrackedFiles) -> str | None:
+    """Return the language that lists the longest ending of a file's name, or None.
+
+    The name is compared ignoring capitals, so `.1.ada` and `.2.ada` can be languages apart from
+    `.ada`, and a generated file has a language as a source file does.
+    """
+    name = name.casefold()
+    found: str | None = None
+    longest = 0
     for language, extensions in tracked.languages.items():
-        if extension and extension in {e.casefold() for e in extensions}:
-            return SOURCE, language
-    return UNTRACKED, None
+        for extension in extensions:
+            if len(extension) > longest and name.endswith(extension.casefold()):
+                found, longest = language, len(extension)
+    return found
 
 
 def _merges(db: Any, settings: settings_module.Settings) -> dict[str, str]:
