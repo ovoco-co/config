@@ -12,6 +12,7 @@ from kitcore.messages import message_of
 from cmdbkit import (
     adopt,
     attest_commands,
+    batch_commands,
     database,
     library_commands,
     model_upgrade,
@@ -19,7 +20,6 @@ from cmdbkit import (
     start,
     trial_commands,
     uaf_mapping,
-    wave_commands,
 )
 from cmdbkit.exchange import commands as exchange
 from cmdbkit.records import commands as records
@@ -35,7 +35,7 @@ from cmdbkit.workbooks import commands as workbooks
 
 # The commands that read the data files unless --from names a working set. Those that hand the
 # records to someone else refuse after the cutover; those that show them warn and go on.
-HANDED = {("workbooks", "write"), ("wave", "sample")}
+HANDED = {("workbooks", "write"), ("batch", "sample")}
 SHOWN = {
     ("records", "check"),
     ("records", "measures"),
@@ -127,9 +127,9 @@ def dispatch(arguments: argparse.Namespace, environ: Mapping[str, str]) -> int:
         )
     if noun == "attest":
         return attest_commands.list_due(found, arguments.team, arguments.types, source, as_json)
-    if noun == "wave":
+    if noun == "batch":
         if verb == "sample":
-            return wave_commands.draw_sample(
+            return batch_commands.draw_sample(
                 found,
                 arguments.team,
                 arguments.types,
@@ -142,7 +142,7 @@ def dispatch(arguments: argparse.Namespace, environ: Mapping[str, str]) -> int:
                 as_json,
             )
         into = Path(arguments.into) if arguments.into else None
-        return wave_commands.check_sample(found, Path(arguments.workbook), into, as_json)
+        return batch_commands.check_sample(found, Path(arguments.workbook), into, as_json)
     if noun == "workbooks":
         if verb == "teams":
             return workbooks.show_teams(found, as_json)

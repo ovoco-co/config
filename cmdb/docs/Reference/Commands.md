@@ -890,37 +890,37 @@ Exit codes:
 - 1: a record is due.
 - 2: a type or team is unknown, or `attestation-cycles.json` has a fault.
 
-## Waves
+## Batches
 
-### `cm cmdb wave sample`
+### `cm cmdb batch sample`
 
-Draws a wave's sample: the fewest records that finds a wrong one, where the limit's share of the wave is wrong, with the confidence given. It writes them as a workbook, a row for each value, for the configuration management lead to check against the sources. After the CM database's cutover, without `--from`, it refuses and writes nothing, since the team would confirm the data files' last state. Export a working set with `cm cmdb sets export` and give its folder with `--from`.
+Draws a batch's sample: the fewest records that finds a wrong one, where the limit's share of the batch is wrong, with the confidence given. It writes them as a workbook, a row for each value, for the configuration management lead to check against the sources. After the CM database's cutover, without `--from`, it refuses and writes nothing, since the team would confirm the data files' last state. Export a working set with `cm cmdb sets export` and give its folder with `--from`.
 
 PowerShell:
 
 ```powershell
-cm cmdb wave sample --team <team> --out <workbook-file>
-cm cmdb wave sample --types <type> <type> --name <wave-name> --out <workbook-file>
-cm cmdb wave sample --types <type> <type> --out <workbook-file> --seed <count>
-cm cmdb wave sample --team <team> --out <workbook-file> --limit <count> --confidence <count>
-cm cmdb wave sample --team <team> --out <workbook-file> --from <working-set-folder>
+cm cmdb batch sample --team <team> --out <workbook-file>
+cm cmdb batch sample --types <type> <type> --name <batch-name> --out <workbook-file>
+cm cmdb batch sample --types <type> <type> --out <workbook-file> --seed <count>
+cm cmdb batch sample --team <team> --out <workbook-file> --limit <count> --confidence <count>
+cm cmdb batch sample --team <team> --out <workbook-file> --from <working-set-folder>
 ```
 
 Git Bash:
 
 ```bash
-cm cmdb wave sample --team <team> --out <workbook-file>
-cm cmdb wave sample --types <type> <type> --name <wave-name> --out <workbook-file>
-cm cmdb wave sample --types <type> <type> --out <workbook-file> --seed <count>
-cm cmdb wave sample --team <team> --out <workbook-file> --limit <count> --confidence <count>
-cm cmdb wave sample --team <team> --out <workbook-file> --from <working-set-folder>
+cm cmdb batch sample --team <team> --out <workbook-file>
+cm cmdb batch sample --types <type> <type> --name <batch-name> --out <workbook-file>
+cm cmdb batch sample --types <type> <type> --out <workbook-file> --seed <count>
+cm cmdb batch sample --team <team> --out <workbook-file> --limit <count> --confidence <count>
+cm cmdb batch sample --team <team> --out <workbook-file> --from <working-set-folder>
 ```
 
 Options:
 
-- `--team <team>`: the team whose records are the wave, its lists left out.
-- `--types <type>`: the types of the wave, in place of `--team`.
-- `--name <wave-name>`: the wave's name, which the Assessment's Name takes. By default it is the team, or the types named, joined.
+- `--team <team>`: the team whose records are the batch, its lists left out.
+- `--types <type>`: the types of the batch, in place of `--team`.
+- `--name <batch-name>`: the batch's name, which the Assessment's Name takes. By default it is the team, or the types named, joined.
 - `--out <workbook-file>`: the workbook the command writes.
 - `--from <working-set-folder>`: a working set's records in place of the data files.
 - `--limit <count>`: the percent of wrong records the sample is to find, 5 by default.
@@ -930,24 +930,24 @@ Options:
 Exit codes:
 
 - 0: the sample is written.
-- 2: the file exists, the wave has 0 records, a type or team is unknown, the wave's name would make the Assessment's Name longer than 255 characters, or `--limit` or `--confidence` is not between 0 and 100.
+- 2: the file exists, the batch has 0 records, a type or team is unknown, the batch's name would make the Assessment's Name longer than 255 characters, or `--limit` or `--confidence` is not between 0 and 100.
 
-### `cm cmdb wave check`
+### `cm cmdb batch check`
 
-Reads a checked sample, records it as an Assessment of the type Sampling Gate, and says whether the wave passes.
+Reads a checked sample, records it as an Assessment of the type Sampling Gate, and says whether the batch passes.
 
 PowerShell:
 
 ```powershell
-cm cmdb wave check <workbook-file>
-cm cmdb wave check <workbook-file> --into <working-set-folder>
+cm cmdb batch check <workbook-file>
+cm cmdb batch check <workbook-file> --into <working-set-folder>
 ```
 
 Git Bash:
 
 ```bash
-cm cmdb wave check <workbook-file>
-cm cmdb wave check <workbook-file> --into <working-set-folder>
+cm cmdb batch check <workbook-file>
+cm cmdb batch check <workbook-file> --into <working-set-folder>
 ```
 
 Options:
@@ -957,7 +957,7 @@ Options:
 
 Exit codes:
 
-- 0: the sample marks 0 values wrong, and the wave passes.
+- 0: the sample marks 0 values wrong, and the batch passes.
 - 1: a value is marked wrong.
 - 2: the file is not a sample workbook, its Sample sheet has 0 rows, or the Sample sheet's rows are not the rows the Drawn sheet lists.
 

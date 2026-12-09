@@ -10,7 +10,7 @@ from cmdbkit import __version__
 
 NAME = "cmdb"
 HELP = "the CM database and its records"
-CM_KIT = "==0.25.8"
+CM_KIT = "==0.25.9"
 HANDLER = "cmdbkit.cli:dispatch_module"
 # The module's section of cm-kit's settings file: each line with the kind of value it takes.
 SECTION = "cmdb"
@@ -163,20 +163,20 @@ def add_nouns(nouns: Any, verb_dest: str = "verb") -> None:
     which.add_argument("--types", nargs="+", help="the types to list")
     verb.add_argument("--from", dest="source", help="a working set's folder; default the data")
 
-    verbs = nouns.add_parser("wave", help="a wave's sample check").add_subparsers(
+    verbs = nouns.add_parser("batch", help="a batch's sample check").add_subparsers(
         dest=verb_dest, required=True
     )
-    verb = verbs.add_parser("sample", help="write a wave's sample for checking against sources")
+    verb = verbs.add_parser("sample", help="write a batch's sample for checking against sources")
     which = verb.add_mutually_exclusive_group(required=True)
     which.add_argument("--team", help="the team, as cm cmdb workbooks teams names it")
-    which.add_argument("--types", nargs="+", help="the types of the wave")
-    verb.add_argument("--name", help="the wave's name; default the team, or the types named")
+    which.add_argument("--types", nargs="+", help="the types of the batch")
+    verb.add_argument("--name", help="the batch's name; default the team, or the types named")
     verb.add_argument("--out", required=True, help="the new sample workbook's file")
     verb.add_argument("--from", dest="source", help="a working set's folder; default the data")
     verb.add_argument("--limit", type=float, default=5.0, help="the percent wrong to find")
     verb.add_argument("--confidence", type=float, default=90.0, help="the percent confidence")
     verb.add_argument("--seed", type=int, help="the seed of an earlier draw, to draw it again")
-    verb = verbs.add_parser("check", help="record a checked sample, and say if the wave passes")
+    verb = verbs.add_parser("check", help="record a checked sample, and say if the batch passes")
     verb.add_argument("workbook", help="the checked sample workbook")
     verb.add_argument("--into", help="a working set's folder; default the data")
 

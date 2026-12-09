@@ -33,9 +33,9 @@ A value in angle brackets, such as `<database>`, stands for a value of your own.
 | `<working-set-folder>` | The folder of a working set |
 | `<team>` | A team's name, as `cm cmdb workbooks teams` prints it |
 | `<workbook-file>` | The path of a team's workbook, ending in `.xlsx` |
-| `<wave-name>` | A wave's name, such as `Directory` |
-| `<wave-folder>` | A wave's folder of type files, under `cmdb\waves` in the workspace, such as `cmdb\waves\directory` |
-| `<types-file>` | A text file in a wave's folder, with one type's name on each line, such as `cmdb\waves\directory\project-management.txt` |
+| `<batch-name>` | A batch's name, such as `Directory` |
+| `<batch-folder>` | A batch's folder of type files, under `cmdb\batches` in the workspace, such as `cmdb\batches\directory` |
+| `<types-file>` | A text file in a batch's folder, with one type's name on each line, such as `cmdb\batches\directory\project-management.txt` |
 | `<exchange-folder>` | The folder the exchange sheets go in |
 | `<cm-kit-folder>` | cm-kit's workspace |
 | `<records-folder>` | The folder cm-kit's `cm record export` writes its record files in, `output\records` in cm-kit's workspace |

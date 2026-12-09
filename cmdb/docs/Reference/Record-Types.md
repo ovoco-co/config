@@ -389,7 +389,7 @@ The kit's own records of imports, reports, and edits. These types extend UAF.
 | `same-identity` | Another record of its type has its identity |
 | `same-value` | Another record of its type has its value of a unique attribute |
 | `disagrees` | A record it names states an attribute the model lists under `agreesOn`, and names another record there than it does, as a CDRL whose order is on another contract |
-| `no CI number` | It is a configuration item, a System that is not retired or a Software whose `breakdownLevel` is `CSCI` and that is not retired, and it waits for a CI Number alias. `cm cmdb workbooks read` issues the number. See CI Number on [Everyday Records](../Introduction/Everyday-Records.md) |
+| `no CI number` | It is a configuration item, a System whose `configurationItem` is true and that is not retired, or a Software whose `breakdownLevel` is `CSCI` and that is not retired, and it waits for a CI Number alias. `cm cmdb workbooks read` issues the number. See CI Number on [Everyday Records](../Introduction/Everyday-Records.md) |
 | `marked below a part` | It is a Version whose `classification` is below that of a part: a Software its `components` names, or an Information whose `version` names it. The detail names the part and both levels. Each Security Level's `sequence` gives the order |
 | `move not allowed` | It is a State Change whose `toState` is not among the values its `fromState` lists in `next`, on the state list of its type's attribute |
 | `move from a last state` | It is a State Change whose `fromState` is marked `terminal` on its state list |

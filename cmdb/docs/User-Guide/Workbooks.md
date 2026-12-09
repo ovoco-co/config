@@ -181,7 +181,7 @@ Start with these types, which the other records name. Fill the rest of the model
 | Actual Resource Role | A build installed on a system at a site, naming the Fielded Capability in `whole`, the build in `version`, and `startDate` and `installedBy` | The monthly status report's install entries |
 | Baseline | An approved set of configuration items | The baseline list in the CM plan |
 
-Once a System is taken in, the kit issues the product its CI number, an Alias. A part's place in its product is a Resource Role, and a part gets no number unless its `breakdownLevel` is `CSCI`. See CI Number on [Everyday Records](../Introduction/Everyday-Records.md). What a site should run is a Capability Configuration, naming the site in `location`, the Version, and its `deploymentStatus`. Each of these comes in another workbook, after the records they name are taken in. Each type you added in Schema Fit on [Record Collection](Record-Collection.md) comes in another workbook too.
+Once a System whose `configurationItem` is true is taken in, the kit issues the product its CI number, an Alias. A part's place in its product is a Resource Role, and a part gets no number unless its `breakdownLevel` is `CSCI`. See CI Number on [Everyday Records](../Introduction/Everyday-Records.md). What a site should run is a Capability Configuration, naming the site in `location`, the Version, and its `deploymentStatus`. Each of these comes in another workbook, after the records they name are taken in. Each type you added in Schema Fit on [Record Collection](Record-Collection.md) comes in another workbook too.
 
 #### Workbook
 

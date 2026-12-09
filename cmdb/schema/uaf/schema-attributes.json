@@ -458,6 +458,11 @@
       "referenceType": "Product Status",
       "description": "Where the product is in its life: active, in development, or in maintenance, as the Product Status lookup states."
     },
+    "configurationItem": {
+      "type": 0,
+      "defaultTypeId": 2,
+      "description": "Whether the program manages this System as a configuration item, a product. The kit gives a CI number to a System that states true, and none to a System of another kind, such as a site type or a build host."
+    },
     "companionProducts": {
       "type": 1,
       "referenceType": "System",

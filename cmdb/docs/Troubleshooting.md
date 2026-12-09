@@ -6,7 +6,7 @@ Each chapter of the User Guide ends with a Troubleshooting table of the messages
 | --- | --- |
 | `cm cmdb records check`, `cm cmdb records load`, `cm cmdb library`, and the `cm cmdb trial` commands for tables | [Records](User-Guide/Records.md) |
 | `cm cmdb workbooks`, `cm cmdb attest` | [Workbooks](User-Guide/Workbooks.md) |
-| `cm cmdb model`, `cm cmdb wave`, and the `cm cmdb trial` commands for Codex | [Record Collection](User-Guide/Record-Collection.md) |
+| `cm cmdb model`, `cm cmdb batch`, and the `cm cmdb trial` commands for Codex | [Record Collection](User-Guide/Record-Collection.md) |
 | `cm cmdb backup`, `cm cmdb sets`, `cm cmdb cutover` | [Round Trip](User-Guide/Round-Trip.md) |
 | `cm cmdb exchange` | [Exchange](User-Guide/Exchange.md) |
 

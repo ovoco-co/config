@@ -123,7 +123,8 @@
     "issuedDate": "2026-08-19",
     "reissuable": false,
     "aliasKind": "CI Number",
-    "recordName": "CI-00014"
+    "recordName": "CI-00014",
+    "retiredDate": "2026-12-08"
   },
   {
     "Name": "CI-00015",

@@ -6,7 +6,7 @@ Each chapter of this part is one module of the work on the records. A chapter sa
 | --- | --- |
 | [Records](User-Guide/Records.md) | The data files, their check, and their load into the CM tables. |
 | [Workbooks](User-Guide/Workbooks.md) | Each team's workbook of the records it keeps. |
-| [Record Collection](User-Guide/Record-Collection.md) | The plan, the sources, and the waves that bring the program's records in. |
+| [Record Collection](User-Guide/Record-Collection.md) | The plan, the sources, and the batches that bring the program's records in. |
 | [Round Trip](User-Guide/Round-Trip.md) | The database to files and back, and the day the database became the master record. |
 | [Exchange](User-Guide/Exchange.md) | The files cm-kit reads, written from the records, and the person records proposed from cm-kit's accounts. |
 

@@ -4,9 +4,9 @@ from datetime import date
 from pathlib import Path
 
 from cmdbkit import attest, model, settings
+from cmdbkit.batch_commands import batch_types
 from cmdbkit.records import files
 from cmdbkit.report import FOUND, OK, show
-from cmdbkit.wave_commands import wave_types
 from cmdbkit.workbooks.commands import plural
 
 
@@ -19,7 +19,7 @@ def list_due(
 ) -> int:
     """Print each record whose attestation is due, with its last one; exit 1 on any."""
     found_model = model.load(found.model_folder)
-    label, types = wave_types(found_model, team, names)
+    label, types = batch_types(found_model, team, names)
     records = (
         files.read_over(found_model, source, found.data_folder)
         if source

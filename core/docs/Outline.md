@@ -95,7 +95,7 @@ Every site runs `record`, `settings`, `change`, and `release`. A site's choice o
 | --- | --- |
 | 1, model | `model`, `tables` |
 | 2, records | `records`, `sets`, `exchange` |
-| 3, teams | `workbooks`, `attest`, `wave`, `trial`, `library`, `cutover`, `manual` |
+| 3, teams | `workbooks`, `attest`, `batch`, `trial`, `library`, `cutover`, `manual` |
 
 ## Manual
 
@@ -374,12 +374,12 @@ Manual\
 │   │   │   ├── Team Workbooks
 │   │   │   ├── Workbook Round
 │   │   │   └── Attestation
-│   │   ├── Record-Collection.md                             plan, sources, waves                      cmdb: wave, trial
+│   │   ├── Record-Collection.md                             plan, sources, batches                      cmdb: batch, trial
 │   │   │   ├── Plan
 │   │   │   ├── Sources
 │   │   │   ├── Schema Fit
 │   │   │   ├── Codex Drafts
-│   │   │   ├── Waves
+│   │   │   ├── Batches
 │   │   │   └── Team Records
 │   │   ├── Round-Trip.md                                    working sets, rebuild, cutover            cmdb: sets, cutover
 │   │   │   ├── Working Sets
@@ -732,7 +732,7 @@ Each table gives a part's pages, with the kind, the readers, and the objective. 
 | Everyday Records | Reference | Analyst | Find the record each everyday job uses |
 | CMDB Records | How-to | Analyst | Check and load record files and decision files |
 | Workbooks | How-to | Analyst | Run a workbook round and record its attestations |
-| Record Collection | How-to | Analyst | Plan a collection and run its waves |
+| Record Collection | How-to | Analyst | Plan a collection and run its batches |
 | Round Trip | How-to | Analyst | Take working sets through a round trip to cutover |
 | Exchange | How-to | Lead | Write the exchange files cm-kit reads |
 | ATC Overview | Explanation | Developer, pipeline engineer | Choose the additions command for each ATC job |

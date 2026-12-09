@@ -1,4 +1,4 @@
-"""A wave's sample check: its size, its draw, its sheet, and the Assessment it records."""
+"""A batch's sample check: its size, its draw, its sheet, and the Assessment it records."""
 
 import random
 from dataclasses import dataclass
@@ -12,7 +12,7 @@ from cmdbkit.workbooks.xlsx import HEADER, NOTE, Sheet, Value
 
 LIMIT = 5.0
 CONFIDENCE = 90.0
-SAMPLE, WAVE, DRAWN = "Sample", "Wave", "Drawn"
+SAMPLE, BATCH, DRAWN = "Sample", "Batch", "Drawn"
 HEADS = ("Type", "Name", "Attribute", "Value", "Source", "Lines", "Wrong", "Right value")
 NOTES = (
     "The record's type.",
@@ -24,13 +24,13 @@ NOTES = (
     "Write x where the value is wrong.",
     "The right value, where you know it.",
 )
-WAVE_KEYS = ("Wave", "Records in the wave", "Records to check", "Seed", "Limit", "Confidence")
+BATCH_KEYS = ("Batch", "Records in the batch", "Records to check", "Seed", "Limit", "Confidence")
 GATE = "Sampling Gate"
-GATE_NOTE = "A sample of a wave of records, checked against their sources before the wave counts"
+GATE_NOTE = "A sample of a batch of records, checked against their sources before the batch counts"
 
 
 def size_of(records: int, limit: float = LIMIT, confidence: float = CONFIDENCE) -> int:
-    """Return the fewest records to check so that, where the limit's share of the wave is
+    """Return the fewest records to check so that, where the limit's share of the batch is
     wrong, the sample holds a wrong one with the confidence given."""
     if records <= 0:
         return 0
@@ -42,10 +42,10 @@ def size_of(records: int, limit: float = LIMIT, confidence: float = CONFIDENCE) 
     return records
 
 
-def drawn(wave: list[tuple[str, Record]], size: int, seed: int) -> list[tuple[str, Record]]:
-    """Return the records drawn at random with the seed, in the wave's order."""
-    picked = set(random.Random(seed).sample(range(len(wave)), min(size, len(wave))))
-    return [w for i, w in enumerate(wave) if i in picked]
+def drawn(batch: list[tuple[str, Record]], size: int, seed: int) -> list[tuple[str, Record]]:
+    """Return the records drawn at random with the seed, in the batch's order."""
+    picked = set(random.Random(seed).sample(range(len(batch)), min(size, len(batch))))
+    return [w for i, w in enumerate(batch) if i in picked]
 
 
 def values_of(record: Record) -> list[tuple[str, Any]]:
@@ -95,16 +95,16 @@ def compared(sheets: dict[str, Sheet]) -> tuple[list[Row], list[Row]]:
     return [r for r in drew if r not in set(has)], [r for r in has if r not in set(drew)]
 
 
-def wave_sheet(values: list[Value]) -> Sheet:
-    """Return the Wave sheet: what the sample was drawn from, and how."""
-    return Sheet(WAVE, [[k, v] for k, v in zip(WAVE_KEYS, values, strict=True)], widths=(24, 40))
+def batch_sheet(values: list[Value]) -> Sheet:
+    """Return the Batch sheet: what the sample was drawn from, and how."""
+    return Sheet(BATCH, [[k, v] for k, v in zip(BATCH_KEYS, values, strict=True)], widths=(24, 40))
 
 
 @dataclass(frozen=True)
 class Checked:
-    """A checked sample: the wave, the records and values checked, and the values marked wrong."""
+    """A checked sample: the batch, the records and values checked, and the values marked wrong."""
 
-    wave: dict[str, str]
+    batch: dict[str, str]
     records: int
     values: int
     wrong: list[list[str]]
@@ -116,7 +116,7 @@ class Checked:
 
 def checked(sheets: dict[str, Sheet]) -> Checked:
     """Return what a checked sample says."""
-    wave = {text_of(r[0]): text_of(r[1]) for r in sheets[WAVE].rows if len(r) > 1 and r[0]}
+    batch = {text_of(r[0]): text_of(r[1]) for r in sheets[BATCH].rows if len(r) > 1 and r[0]}
     rows = [
         [text_of(c) if c is not None else "" for c in r[: len(HEADS)]]
         for r in sheets[SAMPLE].rows[2:]
@@ -124,12 +124,12 @@ def checked(sheets: dict[str, Sheet]) -> Checked:
     ]
     rows = [r + [""] * (len(HEADS) - len(r)) for r in rows]
     names = {(r[0], r[1]) for r in rows}
-    return Checked(wave, len(names), len(rows), [r for r in rows if r[6].strip()])
+    return Checked(batch, len(names), len(rows), [r for r in rows if r[6].strip()])
 
 
 def assessment(found: Checked, day: str) -> Record:
     """Return the Assessment that records a checked sample."""
-    label = found.wave.get("Wave", "")
+    label = found.batch.get("Batch", "")
     verdict = "Passed" if found.passed() else "Did not pass"
     wrong = "; ".join(
         f"{r[0]} {r[1]} {r[2]}: {r[3]!r}" + (f", right value {r[7]!r}" if r[7] else "")
@@ -142,10 +142,10 @@ def assessment(found: Checked, day: str) -> Record:
     return {
         "Name": f"{GATE} {label} {day}",
         "description": (
-            f"Sample of the wave {label}: {found.wave.get('Records to check', '')} of "
-            f"{found.wave.get('Records in the wave', '')} records, seed "
-            f"{found.wave.get('Seed', '')}, limit {found.wave.get('Limit', '')} percent wrong "
-            f"at {found.wave.get('Confidence', '')} percent confidence"
+            f"Sample of the batch {label}: {found.batch.get('Records to check', '')} of "
+            f"{found.batch.get('Records in the batch', '')} records, seed "
+            f"{found.batch.get('Seed', '')}, limit {found.batch.get('Limit', '')} percent wrong "
+            f"at {found.batch.get('Confidence', '')} percent confidence"
         ),
         "assessmentType": GATE,
         "assessmentDate": day,

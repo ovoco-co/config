@@ -5,11 +5,11 @@ from typing import Any
 
 from cm_platform import baselines, media_log, sections, software_list
 
-__version__ = "0.25.8"
+__version__ = "0.25.9"
 
 NAME = "platform"
 HELP = "the platform team's baselines, fielded and lab"
-CM_KIT = "==0.25.8"
+CM_KIT = "==0.25.9"
 APP_SECTIONS = {"platform": (sections.APP_LINES, sections.check_app)}
 SECTIONS: dict[str, object] = {}
 

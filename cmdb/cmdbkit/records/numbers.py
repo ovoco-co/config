@@ -14,6 +14,7 @@ PRODUCT = "System"
 PART = "Software"
 ITEM_TYPES = [PRODUCT, PART]
 RETIRED = "Retired"
+MARK = "configurationItem"
 SEPARATE = "CSCI"
 
 Item = tuple[str, str]
@@ -44,14 +45,15 @@ def _products(found: Found) -> set[str]:
 def items(found: Found) -> list[Item]:
     """Return the configuration items, each as its type and Name.
 
-    Outcomes: each System is an item, the product, unless its `status` is Retired; a Software is
+    Outcomes: a System is an item, the product, where its `configurationItem` is true and its
+    `status` is not Retired; a System of any other kind, such as a site type, is not; a Software is
     an item only where its `breakdownLevel` is CSCI, a part the program manages as a configuration
     item of its own, and its `retiredDate` is blank; a component, of any other kind, is not.
     """
     products = [
         (PRODUCT, str(r["Name"]))
         for r in found.records.get(PRODUCT, [])
-        if r.get("status") != RETIRED
+        if r.get(MARK) is True and r.get("status") != RETIRED
     ]
     parts = [
         (PART, str(r["Name"]))

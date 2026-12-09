@@ -114,11 +114,11 @@ With `--missing`, a second list follows. Each row of it names a version that a p
 
 `cm cmdb attest list` prints a line for each record due, as its type and Name, then its last attestation, then its cycle in days, then who attests it. The last attestation is its action, its day, and the person, or `never attested`. Who attests it is `owner` and the record's owner, or `no owner, to` and its team. The last line gives the team or the types, and the count due of all their records. It ends with how many of those due have no owner.
 
-## Waves
+## Batches
 
-`cm cmdb wave sample` prints the wave with its count of records, then the number to check with the seed it drew with. The last line is `Wrote` and the file.
+`cm cmdb batch sample` prints the batch with its count of records, then the number to check with the seed it drew with. The last line is `Wrote` and the file.
 
-`cm cmdb wave check` prints each wrong value after `Wrong:`, then the wave with `passes` or `does not pass` and the counts. The last line is `Wrote the Assessment`, its Name, and the folder. Where it added Sampling Gate to the Assessment Type list, it says so first.
+`cm cmdb batch check` prints each wrong value after `Wrong:`, then the batch with `passes` or `does not pass` and the counts. The last line is `Wrote the Assessment`, its Name, and the folder. Where it added Sampling Gate to the Assessment Type list, it says so first.
 
 ## Workbooks
 

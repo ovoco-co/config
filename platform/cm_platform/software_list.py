@@ -527,7 +527,11 @@ def read(rows: list[list[Any]], system: str, source: str, dated: str) -> Reading
     sites, roles = site_records(got, system, where)
     reading.records = {
         "System": [
-            {"Name": system, "description": f"The system whose software {where} lists."},
+            {
+                "Name": system,
+                "description": f"The system whose software {where} lists.",
+                "configurationItem": True,
+            },
             *sites,
         ],
         "Whole Life Configuration": [

@@ -1,17 +1,17 @@
 # Record Collection
 
-This chapter brings the program's records into the CMDB module, with the teams that keep them. The configuration management lead plans the collection and finds the sources. The configuration management lead fits the schema to one site, has Codex draft records from the program's documents, and brings the records in a wave at a time. Each keeping team has a section of its own under Team Records, with its part in each wave. After this chapter, each type of record is in the data files, checked against its sources, and each team keeps its own.
+This chapter brings the program's records into the CMDB module, with the teams that keep them. The configuration management lead plans the collection and finds the sources. The configuration management lead fits the schema to one site, has Codex draft records from the program's documents, and brings the records in a batch at a time. Each keeping team has a section of its own under Team Records, with its part in each batch. After this chapter, each type of record is in the data files, checked against its sources, and each team keeps its own.
 
 The sections run in the order the work goes. Find where you are in the table, and start at the first section that is not done.
 
 | Section | Do it when | Done when |
 | --- | --- | --- |
-| Plan | You start, before any record | The wave plan names the teams, the leads, and the confirm-by days of each wave |
+| Plan | You start, before any record | The batch plan names the teams, the leads, and the confirm-by days of each batch |
 | Sources | The plan is written | The source inventory names a source for each area |
 | Schema Fit | Before the first workbook. Its Findings has a decision for each fact the model lacks a place for | `cm cmdb records check --from cmdb\trial\data` ends with `no finding`, and `cm cmdb trial check` ends with `Checked <count> values: 0 not on their lines, 0 records with no Source`. See Trial Check |
 | Codex Drafts | The trial's records are to come from documents' text, by Codex. Skip it where you took the trial records by hand | `cm cmdb trial check` ends with `Checked <count> values: 0 not on their lines, 0 records with no Source` |
 | First Workbook, on [Workbooks](Workbooks.md) | Schema Fit is done, and the records in `cmdb\trial\data` are to be kept | The workbook is taken in, and the records are in the data folder |
-| Waves | The teams hand over their records, a wave at a time | Each wave's records are loaded, and each wave but the Lists wave passed its sample check |
+| Batches | The teams hand over their records, a batch at a time | Each batch's records are loaded, and each batch but the Lists batch passed its sample check |
 | Team Records | The records are in, and each team keeps its own | Each team has its workbook round |
 
 ## Before You Begin
@@ -20,7 +20,7 @@ The sections run in the order the work goes. Find where you are in the table, an
 
 ## Plan
 
-Plan how the program's records get found and entered before a keeping team or Codex drafts one. The configuration management lead writes the plan with the lead of each keeping team. A keeping team is the team that answers for a group of record types. It confirms their values, and it approves a change to them. The plan decides what gets a record, which team keeps each type, and the waves the records come in.
+Plan how the program's records get found and entered before a keeping team or Codex drafts one. The configuration management lead writes the plan with the lead of each keeping team. A keeping team is the team that answers for a group of record types. It confirms their values, and it approves a change to them. The plan decides what gets a record, which team keeps each type, and the batches the records come in.
 
 ### Configuration Items
 
@@ -51,31 +51,31 @@ cm cmdb workbooks teams
 
 The command shows each team with its count of types, and the types under it. Each team has a section of its own under Team Records, such as Field Service. Ask each team to name one lead, the person who answers for its records and returns its workbook.
 
-### Wave Order
+### Batch Order
 
-A wave is one step of the collection. It is a group of record types that the teams fill in during the same weeks, each team in its own workbook. The configuration management lead then checks the wave's records together, by one sample against their sources. A wave is small enough for the teams to fill in by a confirm-by day, and for one sample to check.
+A batch is one step of the collection. It is a group of record types that the teams fill in during the same weeks, each team in its own workbook. The configuration management lead then checks the batch's records together, by one sample against their sources. A batch is small enough for the teams to fill in by a confirm-by day, and for one sample to check.
 
-The waves run in a fixed order, because a record names other records. A Fills Post names an Actual Person and an Actual Post, for example. `cm cmdb records check` reports `no-such-record` where a record names one the data files lack. So a wave's records name only records of the same wave or of a wave before it, and each wave's check can pass.
+The batches run in a fixed order, because a record names other records. A Fills Post names an Actual Person and an Actual Post, for example. `cm cmdb records check` reports `no-such-record` where a record names one the data files lack. So a batch's records name only records of the same batch or of a batch before it, and each batch's check can pass.
 
-- The Lists wave comes first, since the other types choose their values from the lists.
-- The Directory wave brings in who works on the program, and the contracts they work under. Its records name only lists, and one another.
-- The Products wave brings in what the program builds and uses, with its versions. A version names the milestone it was released at, so the projects come in this wave too.
-- The Sites wave brings in the real things, each installed or kept in one place, such as a system fielded at a site. A site's system names the product it runs, so this wave follows the Products wave.
-- The Changes wave comes last. Its records, such as a requirement or a board's decision, name records of the waves before it.
+- The Lists batch comes first, since the other types choose their values from the lists.
+- The Directory batch brings in who works on the program, and the contracts they work under. Its records name only lists, and one another.
+- The Products batch brings in what the program builds and uses, with its versions. A version names the milestone it was released at, so the projects come in this batch too.
+- The Sites batch brings in the real things, each installed or kept in one place, such as a system fielded at a site. A site's system names the product it runs, so this batch follows the Products batch.
+- The Changes batch comes last. Its records, such as a requirement or a board's decision, name records of the batches before it.
 
-A few attributes name a record of a wave that comes after, such as a Capability Configuration's `authorizingDecision`, which names a Board Decision. Leave such a cell blank in its own wave, and write its Name in `Note to CM`. Once the wave that comes after is in, write that type's workbook for its team again, and the team fills the value.
+A few attributes name a record of a batch that comes after, such as a Capability Configuration's `authorizingDecision`, which names a Board Decision. Leave such a cell blank in its own batch, and write its Name in `Note to CM`. Once the batch that comes after is in, write that type's workbook for its team again, and the team fills the value.
 
-### Wave Plan
+### Batch Plan
 
-Write the wave plan, a document with a section for each wave. In each section, name each team with types in the wave, the team's lead, and the day the team returns its workbook, its confirm-by day. The types of each wave are below, under each keeping team.
+Write the batch plan, a document with a section for each batch. In each section, name each team with types in the batch, the team's lead, and the day the team returns its workbook, its confirm-by day. The types of each batch are below, under each keeping team.
 
-A small wave costs nearly as many checks as a large one. See Sample Size. Where a wave of yours has few records, such as the Directory wave of a small program, merge it with the next one.
+A small batch costs nearly as many checks as a large one. See Sample Size. Where a batch of yours has few records, such as the Directory batch of a small program, merge it with the next one.
 
-#### Lists Wave
+#### Lists Batch
 
-The lists are the record types whose records are the values another type chooses from, such as Deployment Status. The kit's model has each list's values already. Each team reads its lists, under Lists in its section under Team Records, and adds the values the program uses that a list lacks. The Lists wave skips the sample check, since a list's value comes from the team, not from a source document.
+The lists are the record types whose records are the values another type chooses from, such as Deployment Status. The kit's model has each list's values already. Each team reads its lists, under Lists in its section under Team Records, and adds the values the program uses that a list lacks. The Lists batch skips the sample check, since a list's value comes from the team, not from a source document.
 
-#### Directory Wave
+#### Directory Batch
 
 Who works on the program, where, and the contracts they work under.
 
@@ -108,7 +108,7 @@ Who works on the program, where, and the contracts they work under.
 
 - Provides Competence.
 
-#### Products Wave
+#### Products Batch
 
 What the program builds and uses, its versions, and the projects that release them.
 
@@ -154,7 +154,7 @@ What the program builds and uses, its versions, and the projects that release th
 
 - Hardware Model.
 
-#### Sites Wave
+#### Sites Batch
 
 The real things, each installed or kept in one place, such as a system fielded at a site, a server, or an item of the library.
 
@@ -215,7 +215,7 @@ The real things, each installed or kept in one place, such as a system fielded a
 - Split Destination.
 - Controlled Branch.
 
-#### Changes Wave
+#### Changes Batch
 
 The requirements, and the records of each change, from a board's decision to a release and its audit.
 
@@ -284,17 +284,17 @@ The requirements, and the records of each change, from a board's decision to a r
 
 ### Definitions Session
 
-People often think they agree on what a word means when they do not. Two teams can both say "site" and mean a building and a ship. Before a team collects the values of a wave, meet with it for a short session.
+People often think they agree on what a word means when they do not. Two teams can both say "site" and mean a building and a ship. Before a team collects the values of a batch, meet with it for a short session.
 
-Read the team the first line of each of its types in the wave from [Record Types](../Reference/Record-Types.md). Ask the team what it means by each, in its own words, with an example. Write down each place the team's meaning and the type's differ.
+Read the team the first line of each of its types in the batch from [Record Types](../Reference/Record-Types.md). Ask the team what it means by each, in its own words, with an example. Write down each place the team's meaning and the type's differ.
 
 Settle each difference before the team starts. Either the team takes the type's meaning, or the database designer changes the model, through a model change with its own pull request. A meaning the team and Codex both need goes into the rules Codex reads, `cmdb\AGENTS.md` in the workspace.
 
 ### Sample Size
 
-Before a wave counts as done, the configuration management lead checks a random sample of its records against their sources. See Sample Check under Waves. A wave passes where each value of the sample matches its source, and otherwise goes back to its team with the wrong values named. For a limit of 5 percent wrong values, checked with 90 percent confidence, the sample size is in this table. Plan the configuration management lead's time for each wave from it.
+Before a batch counts as done, the configuration management lead checks a random sample of its records against their sources. See Sample Check under Batches. A batch passes where each value of the sample matches its source, and otherwise goes back to its team with the wrong values named. For a limit of 5 percent wrong values, checked with 90 percent confidence, the sample size is in this table. Plan the configuration management lead's time for each batch from it.
 
-| Records in the wave | Records to check |
+| Records in the batch | Records to check |
 | --- | --- |
 | 50 | 27 |
 | 100 | 37 |
@@ -303,15 +303,15 @@ Before a wave counts as done, the configuration management lead checks a random 
 | 1,000 | 44 |
 | 2,000 or more | 45 |
 
-A large wave costs about 45 checks whatever its size. `cm cmdb wave sample` works out the number for any wave and draws the records.
+A large batch costs about 45 checks whatever its size. `cm cmdb batch sample` works out the number for any batch and draws the records.
 
 ### Progress
 
-Run `cm cmdb records measures` after each wave. See Measures under Sample Check under Waves. It shows a line of counts for each keeping team. Keep the lines for each wave beside the wave plan, so the counts show the collection's progress. `cm cmdb trial gaps` lists, under `not stated:`, the attributes the draft records leave blank.
+Run `cm cmdb records measures` after each batch. See Measures under Sample Check under Batches. It shows a line of counts for each keeping team. Keep the lines for each batch beside the batch plan, so the counts show the collection's progress. `cm cmdb trial gaps` lists, under `not stated:`, the attributes the draft records leave blank.
 
 ## Sources
 
-Find where each wave's records are, and choose how each value gets found. The configuration management lead does this with each team's lead, after the plan and before the first wave.
+Find where each batch's records are, and choose how each value gets found. The configuration management lead does this with each team's lead, after the plan and before the first batch.
 
 ### Source Inventory
 
@@ -1561,29 +1561,29 @@ Before you write the workbook, list the likely duplicates. See Likely Duplicates
 
 Next, for a site trial, go on with Trial Check in Schema Fit. For records to keep, write the workbook from the draft with `--from cmdb\trial\data`. See First Workbook on [Workbooks](Workbooks.md), from Workbook. Each row comes with the Source Codex wrote in `cmdb\trial\data\provenance`, and the take-in keeps it. As you check the rows, write each word you decided in `cmdb\trial\findings.md` into the record's description. For example, where the files call the customer `Govt` and Codex used the list's word Customer, write `Govt` in the description.
 
-## Waves
+## Batches
 
-Bring the records in, one wave at a time, in the order of Wave Plan under Plan. The configuration management lead does this for each wave. For a wave, you write the wave's files, then run Wave, then Sample Check. Then you start the next wave.
+Bring the records in, one batch at a time, in the order of Batch Plan under Plan. The configuration management lead does this for each batch. For a batch, you write the batch's files, then run Batch, then Sample Check. Then you start the next batch.
 
-### Wave Files
+### Batch Files
 
-A wave's files say which types each team fills in. Write one text file for each team with types in the wave. The file has the team's types in that wave, one type's name on each line, and a blank line nowhere in it. Copy them from the team's list under Wave Plan. Keep a wave's files together, in a folder for the wave under `cmdb\waves` in the workspace. `<wave-folder>` is that folder, such as `cmdb\waves\directory`, and `<types-file>` is one team's file in it, such as `cmdb\waves\directory\project-management.txt`. The commands under Wave read the types from these files, so the commands you type name the file in place of the types.
+A batch's files say which types each team fills in. Write one text file for each team with types in the batch. The file has the team's types in that batch, one type's name on each line, and a blank line nowhere in it. Copy them from the team's list under Batch Plan. Keep a batch's files together, in a folder for the batch under `cmdb\batches` in the workspace. `<batch-folder>` is that folder, such as `cmdb\batches\directory`, and `<types-file>` is one team's file in it, such as `cmdb\batches\directory\project-management.txt`. The commands under Batch read the types from these files, so the commands you type name the file in place of the types.
 
-Make the wave's folder.
+Make the batch's folder.
 
 PowerShell:
 
 ```powershell
-New-Item -ItemType Directory -Force <wave-folder>
+New-Item -ItemType Directory -Force <batch-folder>
 ```
 
 Git Bash:
 
 ```bash
-mkdir -p <wave-folder>
+mkdir -p <batch-folder>
 ```
 
-Then write each team's file in Notepad or another text editor, and save it in the folder. For the Directory wave, `cmdb\waves\directory\project-management.txt` has these lines.
+Then write each team's file in Notepad or another text editor, and save it in the folder. For the Directory batch, `cmdb\batches\directory\project-management.txt` has these lines.
 
 ```text
 Post
@@ -1606,15 +1606,15 @@ Data Item Description
 Charge Code
 ```
 
-For the Lists wave, each team's file has the team's lists, under Lists in its section under Team Records.
+For the Lists batch, each team's file has the team's lists, under Lists in its section under Team Records.
 
-### Wave
+### Batch
 
-Hand each team of the wave its workbook, take the workbooks back, check the records, and load them into the CM database before its cutover. Before the cutover every row comes from the data files, so the database can be built again at any time.
+Hand each team of the batch its workbook, take the workbooks back, check the records, and load them into the CM database before its cutover. Before the cutover every row comes from the data files, so the database can be built again at any time.
 
 #### Definitions Session
 
-Meet each team of the wave before it collects. See Definitions Session under Plan.
+Meet each team of the batch before it collects. See Definitions Session under Plan.
 
 #### Team Workbooks
 
@@ -1671,58 +1671,58 @@ Git Bash:
 cm cmdb records check
 ```
 
-The last line ends `no finding`. Where it lists findings, fix each in the data files, or send it back to its team. A `no-such-record` finding names a record the wave's records name that the data files lack. A record of a wave that comes after takes a blank cell here, with its Name in `Note to CM`. See Wave Order under Plan.
+The last line ends `no finding`. Where it lists findings, fix each in the data files, or send it back to its team. A `no-such-record` finding names a record the batch's records name that the data files lack. A record of a batch that comes after takes a blank cell here, with its Name in `Note to CM`. See Batch Order under Plan.
 
-#### Wave Load
+#### Batch Load
 
-Load the wave into the CM database. See Load on [Records](Records.md).
+Load the batch into the CM database. See Load on [Records](Records.md).
 
 #### Sample
 
-Check a random sample of the wave's records against their sources. See Sample Check. Skip it for the Lists wave.
+Check a random sample of the batch's records against their sources. See Sample Check. Skip it for the Lists batch.
 
-#### Next Wave
+#### Next Batch
 
-Start the next wave with its files. Once each wave is in and passed its sample check, the database can become the master record. See Cutover on [Round Trip](Round-Trip.md).
+Start the next batch with its files. Once each batch is in and passed its sample check, the database can become the master record. See Cutover on [Round Trip](Round-Trip.md).
 
 ### Sample Check
 
-Check a random sample of a wave's records against their sources, and record whether the wave passes. The configuration management lead does this for each wave but the Lists wave, after the wave's workbooks are taken in and its records check ends with `no finding`. The kit works out the number of records to check, draws them at random, and writes them as a workbook. You check each value against its source and mark the wrong ones, and the kit records the result as an Assessment.
+Check a random sample of a batch's records against their sources, and record whether the batch passes. The configuration management lead does this for each batch but the Lists batch, after the batch's workbooks are taken in and its records check ends with `no finding`. The kit works out the number of records to check, draws them at random, and writes them as a workbook. You check each value against its source and mark the wrong ones, and the kit records the result as an Assessment.
 
 This section also needs these.
 
-- The wave's records taken in, with `cm cmdb records check` ending `no finding`.
-- The wave's files. See Wave Files.
+- The batch's records taken in, with `cm cmdb records check` ending `no finding`.
+- The batch's files. See Batch Files.
 - The sources the records name in their Source column, to check the values against.
 
 #### Sample
 
-Draw the sample from the types of every file in the wave's folder. `<wave-name>` is the wave's name, such as `Directory`. The Assessment that records the result is named for it.
+Draw the sample from the types of every file in the batch's folder. `<batch-name>` is the batch's name, such as `Directory`. The Assessment that records the result is named for it.
 
 PowerShell:
 
 ```powershell
-cm cmdb wave sample --types (Get-Content <wave-folder>\*.txt) --name <wave-name> --out <workbook-file>
+cm cmdb batch sample --types (Get-Content <batch-folder>\*.txt) --name <batch-name> --out <workbook-file>
 ```
 
 Git Bash:
 
 ```bash
-mapfile -t types < <(cat <wave-folder>/*.txt | tr -d '\r')
-cm cmdb wave sample --types "${types[@]}" --name <wave-name> --out <workbook-file>
+mapfile -t types < <(cat <batch-folder>/*.txt | tr -d '\r')
+cm cmdb batch sample --types "${types[@]}" --name <batch-name> --out <workbook-file>
 ```
 
-The command shows the wave's count of records, the number to check, and the seed it drew with, then `Wrote` and the file. For example, `The wave Directory has 838 records; check 44, drawn with seed 396799`. The number is the fewest records that finds a wrong one with 90 percent confidence, where 5 percent of the wave is wrong. It is the table under Sample Size in Plan, worked out for the wave's size.
+The command shows the batch's count of records, the number to check, and the seed it drew with, then `Wrote` and the file. For example, `The batch Directory has 838 records; check 44, drawn with seed 396799`. The number is the fewest records that finds a wrong one with 90 percent confidence, where 5 percent of the batch is wrong. It is the table under Sample Size in Plan, worked out for the batch's size.
 
 To find a smaller share of wrong records, or to be surer, add `--limit <count>` and `--confidence <count>`. Each takes a percent, such as `--limit 2 --confidence 95`.
 
-The draw is random. To draw the same records again, such as to show how the sample was drawn, add `--seed <count>` with the seed it showed. To sample a working set in place of the data files, add `--from <working-set-folder>`. A wave that is one team's types alone can be drawn with `--team "<team>"` in place of `--types` and `--name`, and the wave takes the team's name.
+The draw is random. To draw the same records again, such as to show how the sample was drawn, add `--seed <count>` with the seed it showed. To sample a working set in place of the data files, add `--from <working-set-folder>`. A batch that is one team's types alone can be drawn with `--team "<team>"` in place of `--types` and `--name`, and the batch takes the team's name.
 
 #### Value Check
 
-Open the workbook. Its `Sample` sheet has a row for each value of each record drawn. A row names the record and the attribute, then gives the value and its Source. Where the records came from a trial with its text, the `Lines` column gives the source lines too. Its `Wave` sheet records how the sample was drawn.
+Open the workbook. Its `Sample` sheet has a row for each value of each record drawn. A row names the record and the attribute, then gives the value and its Source. Where the records came from a trial with its text, the `Lines` column gives the source lines too. Its `Batch` sheet records how the sample was drawn.
 
-Its `Drawn` sheet lists each row the kit drew. Leave that sheet as it is. Keep the `Sample` sheet's rows as the kit drew them, since `cm cmdb wave check` refuses a sample whose rows differ from the `Drawn` sheet's.
+Its `Drawn` sheet lists each row the kit drew. Leave that sheet as it is. Keep the `Sample` sheet's rows as the kit drew them, since `cm cmdb batch check` refuses a sample whose rows differ from the `Drawn` sheet's.
 
 Check each value against its source. Write `x` in `Wrong` for each wrong value, and the right value in `Right value` where you know it. Save the workbook.
 
@@ -1733,22 +1733,22 @@ Have the kit read the checked sample.
 PowerShell:
 
 ```powershell
-cm cmdb wave check <workbook-file>
+cm cmdb batch check <workbook-file>
 ```
 
 Git Bash:
 
 ```bash
-cm cmdb wave check <workbook-file>
+cm cmdb batch check <workbook-file>
 ```
 
-The command shows each wrong value after `Wrong:`, then whether the wave passes, with the counts of records and values checked and of values wrong. It writes an Assessment of the type Sampling Gate into the data files. The Assessment has the counts, the seed, and each wrong value with its right value. The first time, the command adds Sampling Gate to the Assessment Type list. To write into a working set, add `--into <working-set-folder>`.
+The command shows each wrong value after `Wrong:`, then whether the batch passes, with the counts of records and values checked and of values wrong. It writes an Assessment of the type Sampling Gate into the data files. The Assessment has the counts, the seed, and each wrong value with its right value. The first time, the command adds Sampling Gate to the Assessment Type list. To write into a working set, add `--into <working-set-folder>`.
 
-The command exits 0 when each value of the sample is right and the wave passes, and 1 when it does not. Where it does not pass, send the wave back to its teams with the wrong values named. Draw another sample after they return it.
+The command exits 0 when each value of the sample is right and the batch passes, and 1 when it does not. Where it does not pass, send the batch back to its teams with the wrong values named. Draw another sample after they return it.
 
 #### Measures
 
-Show each keeping team's measures, to keep beside the wave plan.
+Show each keeping team's measures, to keep beside the batch plan.
 
 PowerShell:
 
@@ -1764,34 +1764,34 @@ cm cmdb records measures
 cm cmdb records measures --from <working-set-folder>
 ```
 
-The command shows a line for each keeping team. The line gives the team's records, and how many of them are attested within their cycle. Then it gives the team's values, and the percent of the values with a source of their own or their record's. Then it gives the team's records by grade, and its open questions, the ones a workbook's Questions sheet would ask. See Attestation on [Workbooks](Workbooks.md) for the cycle. The counts after each wave show how far the collection has come.
+The command shows a line for each keeping team. The line gives the team's records, and how many of them are attested within their cycle. Then it gives the team's values, and the percent of the values with a source of their own or their record's. Then it gives the team's records by grade, and its open questions, the ones a workbook's Questions sheet would ask. See Attestation on [Workbooks](Workbooks.md) for the cycle. The counts after each batch show how far the collection has come.
 
 #### Result
 
-`cm cmdb wave check` shows that the wave passes, and the data files have an Assessment of the type Sampling Gate for the wave, dated today. `cm cmdb records check` ends `no finding`.
+`cm cmdb batch check` shows that the batch passes, and the data files have an Assessment of the type Sampling Gate for the batch, dated today. `cm cmdb records check` ends `no finding`.
 
 ## Team Records
 
 ### Configuration Management
 
-Configuration Management keeps the records of what the program builds, releases, and installs, and most of the lists the other types choose from. The configuration management lead leads it. This section is for the team's lead and its members. It gives the team's part in each wave of the collection, and the place in the manual for each job.
+Configuration Management keeps the records of what the program builds, releases, and installs, and most of the lists the other types choose from. The configuration management lead leads it. This section is for the team's lead and its members. It gives the team's part in each batch of the collection, and the place in the manual for each job.
 
 #### Workflow
 
-The team takes part in each wave that has its types. Wave Plan under Plan lists the team's types in each wave.
+The team takes part in each batch that has its types. Batch Plan under Plan lists the team's types in each batch.
 
 - The team agrees with the configuration management lead what each of its types means, in a short session before it collects.
 - The lead receives the team's workbook, with what the systems and the drafts found already in it.
 - The team types the right value over each wrong one, for the configuration management lead to decide, fills each blank cell whose value it knows, adds each missing record as a row, and names its source in the `Source` column.
 - The team writes in `Note to CM` why a value looks wrong, or why a cell stays blank.
-- The lead returns the workbook by the wave's confirm-by day.
+- The lead returns the workbook by the batch's confirm-by day.
 - The team answers the configuration management lead about each value the sample check found wrong.
 
 After the database becomes the master record, the team asks for each change through its workbook.
 
 #### Workbook Request
 
-Ask the configuration management lead for the team's workbook and the wave's confirm-by day. Read the rules for the workbook, which are on [File Layouts](../Reference/File-Layouts.md), in Workbook Files under Filling In. Then read the first line of each type below on [Record Types](../Reference/Record-Types.md).
+Ask the configuration management lead for the team's workbook and the batch's confirm-by day. Read the rules for the workbook, which are on [File Layouts](../Reference/File-Layouts.md), in Workbook Files under Filling In. Then read the first line of each type below on [Record Types](../Reference/Record-Types.md).
 
 #### Types
 
@@ -1964,34 +1964,34 @@ The values are usually in these, in order of trust. Take a value from the first 
 | Job | Place |
 | --- | --- |
 | Agree what each type means | Definitions Session under Plan |
-| Find the wave each type comes in | Wave Plan under Plan |
+| Find the batch each type comes in | Batch Plan under Plan |
 | Fill in the workbook | Workbook Files on [File Layouts](../Reference/File-Layouts.md), under Filling In |
 | Find what a type means | [Record Types](../Reference/Record-Types.md) |
 | Find where a value usually is | Sources By Area under Sources |
 | Choose how to find a value | Discovery Methods under Sources |
-| See how the configuration management lead takes the workbook back | Wave under Waves |
+| See how the configuration management lead takes the workbook back | Batch under Batches |
 | Ask for a change after the database is the master record | Team Workbook on [Workbooks](Workbooks.md) |
 
 ### Project Management
 
-Project Management keeps the records of the contracts and their deliverables, of the organizations and the people in them, and of the process change requests. This section is for the team's lead and its members. It gives the team's part in each wave of the collection, and the place in the manual for each job.
+Project Management keeps the records of the contracts and their deliverables, of the organizations and the people in them, and of the process change requests. This section is for the team's lead and its members. It gives the team's part in each batch of the collection, and the place in the manual for each job.
 
 #### Workflow
 
-The team takes part in each wave that has its types. Wave Plan under Plan lists the team's types in each wave.
+The team takes part in each batch that has its types. Batch Plan under Plan lists the team's types in each batch.
 
 - The team agrees with the configuration management lead what each of its types means, in a short session before it collects.
 - The lead receives the team's workbook, with what the systems and the drafts found already in it.
 - The team types the right value over each wrong one, for the configuration management lead to decide, fills each blank cell whose value it knows, adds each missing record as a row, and names its source in the `Source` column.
 - The team writes in `Note to CM` why a value looks wrong, or why a cell stays blank.
-- The lead returns the workbook by the wave's confirm-by day.
+- The lead returns the workbook by the batch's confirm-by day.
 - The team answers the configuration management lead about each value the sample check found wrong.
 
 After the database becomes the master record, the team asks for each change through its workbook.
 
 #### Workbook Request
 
-Ask the configuration management lead for the team's workbook and the wave's confirm-by day. Read the rules for the workbook, which are on [File Layouts](../Reference/File-Layouts.md), in Workbook Files under Filling In. Then read the first line of each type below on [Record Types](../Reference/Record-Types.md).
+Ask the configuration management lead for the team's workbook and the batch's confirm-by day. Read the rules for the workbook, which are on [File Layouts](../Reference/File-Layouts.md), in Workbook Files under Filling In. Then read the first line of each type below on [Record Types](../Reference/Record-Types.md).
 
 #### Types
 
@@ -2050,34 +2050,34 @@ The values are usually in these, in order of trust. Take a value from the first 
 | Job | Place |
 | --- | --- |
 | Agree what each type means | Definitions Session under Plan |
-| Find the wave each type comes in | Wave Plan under Plan |
+| Find the batch each type comes in | Batch Plan under Plan |
 | Fill in the workbook | Workbook Files on [File Layouts](../Reference/File-Layouts.md), under Filling In |
 | Find what a type means | [Record Types](../Reference/Record-Types.md) |
 | Find where a value usually is | Sources By Area under Sources |
 | Choose how to find a value | Discovery Methods under Sources |
-| See how the configuration management lead takes the workbook back | Wave under Waves |
+| See how the configuration management lead takes the workbook back | Batch under Batches |
 | Ask for a change after the database is the master record | Team Workbook on [Workbooks](Workbooks.md) |
 
 ### Systems Engineering
 
-Systems Engineering keeps the records of what the program's products are for and what they must do, down to each requirement and the paragraph it traces to. This section is for the team's lead and its members. It gives the team's part in each wave of the collection, and the place in the manual for each job.
+Systems Engineering keeps the records of what the program's products are for and what they must do, down to each requirement and the paragraph it traces to. This section is for the team's lead and its members. It gives the team's part in each batch of the collection, and the place in the manual for each job.
 
 #### Workflow
 
-The team takes part in each wave that has its types. Wave Plan under Plan lists the team's types in each wave.
+The team takes part in each batch that has its types. Batch Plan under Plan lists the team's types in each batch.
 
 - The team agrees with the configuration management lead what each of its types means, in a short session before it collects.
 - The lead receives the team's workbook, with what the systems and the drafts found already in it.
 - The team types the right value over each wrong one, for the configuration management lead to decide, fills each blank cell whose value it knows, adds each missing record as a row, and names its source in the `Source` column.
 - The team writes in `Note to CM` why a value looks wrong, or why a cell stays blank.
-- The lead returns the workbook by the wave's confirm-by day.
+- The lead returns the workbook by the batch's confirm-by day.
 - The team answers the configuration management lead about each value the sample check found wrong.
 
 After the database becomes the master record, the team asks for each change through its workbook.
 
 #### Workbook Request
 
-Ask the configuration management lead for the team's workbook and the wave's confirm-by day. Read the rules for the workbook, which are on [File Layouts](../Reference/File-Layouts.md), in Workbook Files under Filling In. Then read the first line of each type below on [Record Types](../Reference/Record-Types.md).
+Ask the configuration management lead for the team's workbook and the batch's confirm-by day. Read the rules for the workbook, which are on [File Layouts](../Reference/File-Layouts.md), in Workbook Files under Filling In. Then read the first line of each type below on [Record Types](../Reference/Record-Types.md).
 
 #### Types
 
@@ -2125,34 +2125,34 @@ The values are usually in these, in order of trust. Take a value from the first 
 | Job | Place |
 | --- | --- |
 | Agree what each type means | Definitions Session under Plan |
-| Find the wave each type comes in | Wave Plan under Plan |
+| Find the batch each type comes in | Batch Plan under Plan |
 | Fill in the workbook | Workbook Files on [File Layouts](../Reference/File-Layouts.md), under Filling In |
 | Find what a type means | [Record Types](../Reference/Record-Types.md) |
 | Find where a value usually is | Sources By Area under Sources |
 | Choose how to find a value | Discovery Methods under Sources |
-| See how the configuration management lead takes the workbook back | Wave under Waves |
+| See how the configuration management lead takes the workbook back | Batch under Batches |
 | Ask for a change after the database is the master record | Team Workbook on [Workbooks](Workbooks.md) |
 
 ### Field Service
 
-Field Service keeps the records of where the products are used: the sites, and the systems fielded at each. The Field Service Lead leads it, and the field service representatives know the sites. This section is for the team's lead and its members. It gives the team's part in each wave of the collection, and the place in the manual for each job.
+Field Service keeps the records of where the products are used: the sites, and the systems fielded at each. The Field Service Lead leads it, and the field service representatives know the sites. This section is for the team's lead and its members. It gives the team's part in each batch of the collection, and the place in the manual for each job.
 
 #### Workflow
 
-The team takes part in each wave that has its types. Wave Plan under Plan lists the team's types in each wave.
+The team takes part in each batch that has its types. Batch Plan under Plan lists the team's types in each batch.
 
 - The team agrees with the configuration management lead what each of its types means, in a short session before it collects.
 - The lead receives the team's workbook, with what the systems and the drafts found already in it.
 - The team types the right value over each wrong one, for the configuration management lead to decide, fills each blank cell whose value it knows, adds each missing record as a row, and names its source in the `Source` column.
 - The team writes in `Note to CM` why a value looks wrong, or why a cell stays blank.
-- The lead returns the workbook by the wave's confirm-by day.
+- The lead returns the workbook by the batch's confirm-by day.
 - The team answers the configuration management lead about each value the sample check found wrong.
 
 After the database becomes the master record, the team asks for each change through its workbook.
 
 #### Workbook Request
 
-Ask the configuration management lead for the team's workbook and the wave's confirm-by day. Read the rules for the workbook, which are on [File Layouts](../Reference/File-Layouts.md), in Workbook Files under Filling In. Then read the first line of each type below on [Record Types](../Reference/Record-Types.md).
+Ask the configuration management lead for the team's workbook and the batch's confirm-by day. Read the rules for the workbook, which are on [File Layouts](../Reference/File-Layouts.md), in Workbook Files under Filling In. Then read the first line of each type below on [Record Types](../Reference/Record-Types.md).
 
 #### Types
 
@@ -2182,34 +2182,34 @@ The values are usually in these, in order of trust. Take a value from the first 
 | Job | Place |
 | --- | --- |
 | Agree what each type means | Definitions Session under Plan |
-| Find the wave each type comes in | Wave Plan under Plan |
+| Find the batch each type comes in | Batch Plan under Plan |
 | Fill in the workbook | Workbook Files on [File Layouts](../Reference/File-Layouts.md), under Filling In |
 | Find what a type means | [Record Types](../Reference/Record-Types.md) |
 | Find where a value usually is | Sources By Area under Sources |
 | Choose how to find a value | Discovery Methods under Sources |
-| See how the configuration management lead takes the workbook back | Wave under Waves |
+| See how the configuration management lead takes the workbook back | Batch under Batches |
 | Ask for a change after the database is the master record | Team Workbook on [Workbooks](Workbooks.md) |
 
 ### Security
 
-Security keeps the records of what protects the program's systems and data, and of each transfer between networks. This section is for the team's lead and its members. It gives the team's part in each wave of the collection, and the place in the manual for each job.
+Security keeps the records of what protects the program's systems and data, and of each transfer between networks. This section is for the team's lead and its members. It gives the team's part in each batch of the collection, and the place in the manual for each job.
 
 #### Workflow
 
-The team takes part in each wave that has its types. Wave Plan under Plan lists the team's types in each wave.
+The team takes part in each batch that has its types. Batch Plan under Plan lists the team's types in each batch.
 
 - The team agrees with the configuration management lead what each of its types means, in a short session before it collects.
 - The lead receives the team's workbook, with what the systems and the drafts found already in it.
 - The team types the right value over each wrong one, for the configuration management lead to decide, fills each blank cell whose value it knows, adds each missing record as a row, and names its source in the `Source` column.
 - The team writes in `Note to CM` why a value looks wrong, or why a cell stays blank.
-- The lead returns the workbook by the wave's confirm-by day.
+- The lead returns the workbook by the batch's confirm-by day.
 - The team answers the configuration management lead about each value the sample check found wrong.
 
 After the database becomes the master record, the team asks for each change through its workbook.
 
 #### Workbook Request
 
-Ask the configuration management lead for the team's workbook and the wave's confirm-by day. Read the rules for the workbook, which are on [File Layouts](../Reference/File-Layouts.md), in Workbook Files under Filling In. Then read the first line of each type below on [Record Types](../Reference/Record-Types.md).
+Ask the configuration management lead for the team's workbook and the batch's confirm-by day. Read the rules for the workbook, which are on [File Layouts](../Reference/File-Layouts.md), in Workbook Files under Filling In. Then read the first line of each type below on [Record Types](../Reference/Record-Types.md).
 
 #### Types
 
@@ -2248,34 +2248,34 @@ The values are usually in these, in order of trust. Take a value from the first 
 | Job | Place |
 | --- | --- |
 | Agree what each type means | Definitions Session under Plan |
-| Find the wave each type comes in | Wave Plan under Plan |
+| Find the batch each type comes in | Batch Plan under Plan |
 | Fill in the workbook | Workbook Files on [File Layouts](../Reference/File-Layouts.md), under Filling In |
 | Find what a type means | [Record Types](../Reference/Record-Types.md) |
 | Find where a value usually is | Sources By Area under Sources |
 | Choose how to find a value | Discovery Methods under Sources |
-| See how the configuration management lead takes the workbook back | Wave under Waves |
+| See how the configuration management lead takes the workbook back | Batch under Batches |
 | Ask for a change after the database is the master record | Team Workbook on [Workbooks](Workbooks.md) |
 
 ### Infrastructure
 
-Infrastructure keeps the records of the hardware and the networks the program runs on. This section is for the team's lead and its members. It gives the team's part in each wave of the collection, and the place in the manual for each job.
+Infrastructure keeps the records of the hardware and the networks the program runs on. This section is for the team's lead and its members. It gives the team's part in each batch of the collection, and the place in the manual for each job.
 
 #### Workflow
 
-The team takes part in each wave that has its types. Wave Plan under Plan lists the team's types in each wave.
+The team takes part in each batch that has its types. Batch Plan under Plan lists the team's types in each batch.
 
 - The team agrees with the configuration management lead what each of its types means, in a short session before it collects.
 - The lead receives the team's workbook, with what the systems and the drafts found already in it.
 - The team types the right value over each wrong one, for the configuration management lead to decide, fills each blank cell whose value it knows, adds each missing record as a row, and names its source in the `Source` column.
 - The team writes in `Note to CM` why a value looks wrong, or why a cell stays blank.
-- The lead returns the workbook by the wave's confirm-by day.
+- The lead returns the workbook by the batch's confirm-by day.
 - The team answers the configuration management lead about each value the sample check found wrong.
 
 After the database becomes the master record, the team asks for each change through its workbook.
 
 #### Workbook Request
 
-Ask the configuration management lead for the team's workbook and the wave's confirm-by day. Read the rules for the workbook, which are on [File Layouts](../Reference/File-Layouts.md), in Workbook Files under Filling In. Then read the first line of each type below on [Record Types](../Reference/Record-Types.md).
+Ask the configuration management lead for the team's workbook and the batch's confirm-by day. Read the rules for the workbook, which are on [File Layouts](../Reference/File-Layouts.md), in Workbook Files under Filling In. Then read the first line of each type below on [Record Types](../Reference/Record-Types.md).
 
 #### Types
 
@@ -2303,34 +2303,34 @@ The values are usually in these, in order of trust. Take a value from the first 
 | Job | Place |
 | --- | --- |
 | Agree what each type means | Definitions Session under Plan |
-| Find the wave each type comes in | Wave Plan under Plan |
+| Find the batch each type comes in | Batch Plan under Plan |
 | Fill in the workbook | Workbook Files on [File Layouts](../Reference/File-Layouts.md), under Filling In |
 | Find what a type means | [Record Types](../Reference/Record-Types.md) |
 | Find where a value usually is | Sources By Area under Sources |
 | Choose how to find a value | Discovery Methods under Sources |
-| See how the configuration management lead takes the workbook back | Wave under Waves |
+| See how the configuration management lead takes the workbook back | Batch under Batches |
 | Ask for a change after the database is the master record | Team Workbook on [Workbooks](Workbooks.md) |
 
 ### DevSecOps
 
-DevSecOps keeps the records of where the code is kept and how it is built. This section is for the team's lead and its members. It gives the team's part in each wave of the collection, and the place in the manual for each job.
+DevSecOps keeps the records of where the code is kept and how it is built. This section is for the team's lead and its members. It gives the team's part in each batch of the collection, and the place in the manual for each job.
 
 #### Workflow
 
-The team takes part in each wave that has its types. Wave Plan under Plan lists the team's types in each wave.
+The team takes part in each batch that has its types. Batch Plan under Plan lists the team's types in each batch.
 
 - The team agrees with the configuration management lead what each of its types means, in a short session before it collects.
 - The lead receives the team's workbook, with what the systems and the drafts found already in it.
 - The team types the right value over each wrong one, for the configuration management lead to decide, fills each blank cell whose value it knows, adds each missing record as a row, and names its source in the `Source` column.
 - The team writes in `Note to CM` why a value looks wrong, or why a cell stays blank.
-- The lead returns the workbook by the wave's confirm-by day.
+- The lead returns the workbook by the batch's confirm-by day.
 - The team answers the configuration management lead about each value the sample check found wrong.
 
 After the database becomes the master record, the team asks for each change through its workbook.
 
 #### Workbook Request
 
-Ask the configuration management lead for the team's workbook and the wave's confirm-by day. Read the rules for the workbook, which are on [File Layouts](../Reference/File-Layouts.md), in Workbook Files under Filling In. Then read the first line of each type below on [Record Types](../Reference/Record-Types.md).
+Ask the configuration management lead for the team's workbook and the batch's confirm-by day. Read the rules for the workbook, which are on [File Layouts](../Reference/File-Layouts.md), in Workbook Files under Filling In. Then read the first line of each type below on [Record Types](../Reference/Record-Types.md).
 
 #### Types
 
@@ -2363,34 +2363,34 @@ The values are usually in these, in order of trust. Take a value from the first 
 | Job | Place |
 | --- | --- |
 | Agree what each type means | Definitions Session under Plan |
-| Find the wave each type comes in | Wave Plan under Plan |
+| Find the batch each type comes in | Batch Plan under Plan |
 | Fill in the workbook | Workbook Files on [File Layouts](../Reference/File-Layouts.md), under Filling In |
 | Find what a type means | [Record Types](../Reference/Record-Types.md) |
 | Find where a value usually is | Sources By Area under Sources |
 | Choose how to find a value | Discovery Methods under Sources |
-| See how the configuration management lead takes the workbook back | Wave under Waves |
+| See how the configuration management lead takes the workbook back | Batch under Batches |
 | Ask for a change after the database is the master record | Team Workbook on [Workbooks](Workbooks.md) |
 
 ### Software Development
 
-Software Development keeps the records of the software, how it is reviewed, and how its problems are sorted. This section is for the team's lead and its members. It gives the team's part in each wave of the collection, and the place in the manual for each job.
+Software Development keeps the records of the software, how it is reviewed, and how its problems are sorted. This section is for the team's lead and its members. It gives the team's part in each batch of the collection, and the place in the manual for each job.
 
 #### Workflow
 
-The team takes part in each wave that has its types. Wave Plan under Plan lists the team's types in each wave.
+The team takes part in each batch that has its types. Batch Plan under Plan lists the team's types in each batch.
 
 - The team agrees with the configuration management lead what each of its types means, in a short session before it collects.
 - The lead receives the team's workbook, with what the systems and the drafts found already in it.
 - The team types the right value over each wrong one, for the configuration management lead to decide, fills each blank cell whose value it knows, adds each missing record as a row, and names its source in the `Source` column.
 - The team writes in `Note to CM` why a value looks wrong, or why a cell stays blank.
-- The lead returns the workbook by the wave's confirm-by day.
+- The lead returns the workbook by the batch's confirm-by day.
 - The team answers the configuration management lead about each value the sample check found wrong.
 
 After the database becomes the master record, the team asks for each change through its workbook.
 
 #### Workbook Request
 
-Ask the configuration management lead for the team's workbook and the wave's confirm-by day. Read the rules for the workbook, which are on [File Layouts](../Reference/File-Layouts.md), in Workbook Files under Filling In. Then read the first line of each type below on [Record Types](../Reference/Record-Types.md).
+Ask the configuration management lead for the team's workbook and the batch's confirm-by day. Read the rules for the workbook, which are on [File Layouts](../Reference/File-Layouts.md), in Workbook Files under Filling In. Then read the first line of each type below on [Record Types](../Reference/Record-Types.md).
 
 #### Types
 
@@ -2417,34 +2417,34 @@ The values are usually in these, in order of trust. Take a value from the first 
 | Job | Place |
 | --- | --- |
 | Agree what each type means | Definitions Session under Plan |
-| Find the wave each type comes in | Wave Plan under Plan |
+| Find the batch each type comes in | Batch Plan under Plan |
 | Fill in the workbook | Workbook Files on [File Layouts](../Reference/File-Layouts.md), under Filling In |
 | Find what a type means | [Record Types](../Reference/Record-Types.md) |
 | Find where a value usually is | Sources By Area under Sources |
 | Choose how to find a value | Discovery Methods under Sources |
-| See how the configuration management lead takes the workbook back | Wave under Waves |
+| See how the configuration management lead takes the workbook back | Batch under Batches |
 | Ask for a change after the database is the master record | Team Workbook on [Workbooks](Workbooks.md) |
 
 ### Test And Evaluation
 
-Test And Evaluation keeps the records of how the products are verified. This section is for the team's lead and its members. It gives the team's part in each wave of the collection, and the place in the manual for each job.
+Test And Evaluation keeps the records of how the products are verified. This section is for the team's lead and its members. It gives the team's part in each batch of the collection, and the place in the manual for each job.
 
 #### Workflow
 
-The team takes part in each wave that has its types. Wave Plan under Plan lists the team's types in each wave.
+The team takes part in each batch that has its types. Batch Plan under Plan lists the team's types in each batch.
 
 - The team agrees with the configuration management lead what each of its types means, in a short session before it collects.
 - The lead receives the team's workbook, with what the systems and the drafts found already in it.
 - The team types the right value over each wrong one, for the configuration management lead to decide, fills each blank cell whose value it knows, adds each missing record as a row, and names its source in the `Source` column.
 - The team writes in `Note to CM` why a value looks wrong, or why a cell stays blank.
-- The lead returns the workbook by the wave's confirm-by day.
+- The lead returns the workbook by the batch's confirm-by day.
 - The team answers the configuration management lead about each value the sample check found wrong.
 
 After the database becomes the master record, the team asks for each change through its workbook.
 
 #### Workbook Request
 
-Ask the configuration management lead for the team's workbook and the wave's confirm-by day. Read the rules for the workbook, which are on [File Layouts](../Reference/File-Layouts.md), in Workbook Files under Filling In. Then read the first line of each type below on [Record Types](../Reference/Record-Types.md).
+Ask the configuration management lead for the team's workbook and the batch's confirm-by day. Read the rules for the workbook, which are on [File Layouts](../Reference/File-Layouts.md), in Workbook Files under Filling In. Then read the first line of each type below on [Record Types](../Reference/Record-Types.md).
 
 #### Types
 
@@ -2469,34 +2469,34 @@ The values are usually in these, in order of trust. Take a value from the first 
 | Job | Place |
 | --- | --- |
 | Agree what each type means | Definitions Session under Plan |
-| Find the wave each type comes in | Wave Plan under Plan |
+| Find the batch each type comes in | Batch Plan under Plan |
 | Fill in the workbook | Workbook Files on [File Layouts](../Reference/File-Layouts.md), under Filling In |
 | Find what a type means | [Record Types](../Reference/Record-Types.md) |
 | Find where a value usually is | Sources By Area under Sources |
 | Choose how to find a value | Discovery Methods under Sources |
-| See how the configuration management lead takes the workbook back | Wave under Waves |
+| See how the configuration management lead takes the workbook back | Batch under Batches |
 | Ask for a change after the database is the master record | Team Workbook on [Workbooks](Workbooks.md) |
 
 ### Product Security
 
-Product Security keeps the records of the products' security scans and their waivers. This section is for the team's lead and its members. It gives the team's part in each wave of the collection, and the place in the manual for each job.
+Product Security keeps the records of the products' security scans and their waivers. This section is for the team's lead and its members. It gives the team's part in each batch of the collection, and the place in the manual for each job.
 
 #### Workflow
 
-The team takes part in each wave that has its types. Wave Plan under Plan lists the team's types in each wave.
+The team takes part in each batch that has its types. Batch Plan under Plan lists the team's types in each batch.
 
 - The team agrees with the configuration management lead what each of its types means, in a short session before it collects.
 - The lead receives the team's workbook, with what the systems and the drafts found already in it.
 - The team types the right value over each wrong one, for the configuration management lead to decide, fills each blank cell whose value it knows, adds each missing record as a row, and names its source in the `Source` column.
 - The team writes in `Note to CM` why a value looks wrong, or why a cell stays blank.
-- The lead returns the workbook by the wave's confirm-by day.
+- The lead returns the workbook by the batch's confirm-by day.
 - The team answers the configuration management lead about each value the sample check found wrong.
 
 After the database becomes the master record, the team asks for each change through its workbook.
 
 #### Workbook Request
 
-Ask the configuration management lead for the team's workbook and the wave's confirm-by day. Read the rules for the workbook, which are on [File Layouts](../Reference/File-Layouts.md), in Workbook Files under Filling In. Then read the first line of each type below on [Record Types](../Reference/Record-Types.md).
+Ask the configuration management lead for the team's workbook and the batch's confirm-by day. Read the rules for the workbook, which are on [File Layouts](../Reference/File-Layouts.md), in Workbook Files under Filling In. Then read the first line of each type below on [Record Types](../Reference/Record-Types.md).
 
 #### Types
 
@@ -2519,34 +2519,34 @@ The values are usually in these, in order of trust. Take a value from the first 
 | Job | Place |
 | --- | --- |
 | Agree what each type means | Definitions Session under Plan |
-| Find the wave each type comes in | Wave Plan under Plan |
+| Find the batch each type comes in | Batch Plan under Plan |
 | Fill in the workbook | Workbook Files on [File Layouts](../Reference/File-Layouts.md), under Filling In |
 | Find what a type means | [Record Types](../Reference/Record-Types.md) |
 | Find where a value usually is | Sources By Area under Sources |
 | Choose how to find a value | Discovery Methods under Sources |
-| See how the configuration management lead takes the workbook back | Wave under Waves |
+| See how the configuration management lead takes the workbook back | Batch under Batches |
 | Ask for a change after the database is the master record | Team Workbook on [Workbooks](Workbooks.md) |
 
 ### Training
 
-Training keeps the records of what each course teaches, and the skill levels. This section is for the team's lead and its members. It gives the team's part in each wave of the collection, and the place in the manual for each job.
+Training keeps the records of what each course teaches, and the skill levels. This section is for the team's lead and its members. It gives the team's part in each batch of the collection, and the place in the manual for each job.
 
 #### Workflow
 
-The team takes part in each wave that has its types. Wave Plan under Plan lists the team's types in each wave.
+The team takes part in each batch that has its types. Batch Plan under Plan lists the team's types in each batch.
 
 - The team agrees with the configuration management lead what each of its types means, in a short session before it collects.
 - The lead receives the team's workbook, with what the systems and the drafts found already in it.
 - The team types the right value over each wrong one, for the configuration management lead to decide, fills each blank cell whose value it knows, adds each missing record as a row, and names its source in the `Source` column.
 - The team writes in `Note to CM` why a value looks wrong, or why a cell stays blank.
-- The lead returns the workbook by the wave's confirm-by day.
+- The lead returns the workbook by the batch's confirm-by day.
 - The team answers the configuration management lead about each value the sample check found wrong.
 
 After the database becomes the master record, the team asks for each change through its workbook.
 
 #### Workbook Request
 
-Ask the configuration management lead for the team's workbook and the wave's confirm-by day. Read the rules for the workbook, which are on [File Layouts](../Reference/File-Layouts.md), in Workbook Files under Filling In. Then read the first line of each type below on [Record Types](../Reference/Record-Types.md).
+Ask the configuration management lead for the team's workbook and the batch's confirm-by day. Read the rules for the workbook, which are on [File Layouts](../Reference/File-Layouts.md), in Workbook Files under Filling In. Then read the first line of each type below on [Record Types](../Reference/Record-Types.md).
 
 #### Types
 
@@ -2570,12 +2570,12 @@ The values are usually in these, in order of trust. Take a value from the first 
 | Job | Place |
 | --- | --- |
 | Agree what each type means | Definitions Session under Plan |
-| Find the wave each type comes in | Wave Plan under Plan |
+| Find the batch each type comes in | Batch Plan under Plan |
 | Fill in the workbook | Workbook Files on [File Layouts](../Reference/File-Layouts.md), under Filling In |
 | Find what a type means | [Record Types](../Reference/Record-Types.md) |
 | Find where a value usually is | Sources By Area under Sources |
 | Choose how to find a value | Discovery Methods under Sources |
-| See how the configuration management lead takes the workbook back | Wave under Waves |
+| See how the configuration management lead takes the workbook back | Batch under Batches |
 | Ask for a change after the database is the master record | Team Workbook on [Workbooks](Workbooks.md) |
 
 ## Troubleshooting
@@ -2599,13 +2599,13 @@ The values are usually in these, in order of trust. Take a value from the first 
 | `Refused: <type> <name>: no attribute <attribute>; the closest are <names>` | Codex named an attribute the type lacks | Correct the attribute's name in the answer, and take it in again |
 | `--lines <count>: a part needs at least 50 lines` | `cm cmdb trial prompt` was given `--lines` with a number under 50 | Give 50 or more |
 | `<team> keeps no type; run cm cmdb workbooks teams` | The name after `--team` is not a team's name as the model spells it | Run `cm cmdb workbooks teams`, and type the team as it shows it, in quotation marks where it has a space |
-| `<file> exists; name a new file` | A workbook of that name is there | Name another file, such as with the wave and the day |
-| `The wave <name> has no records in <path>` | The wave's workbooks are still to be taken in | Take the wave's workbooks in first |
-| `The wave's name makes its Assessment's Name longer than 255 characters; name the wave with --name` | `cm cmdb wave sample` was given the types of a whole wave, and `--name` was left out | Add `--name <wave-name>`. See Sample under Sample Check |
-| `The wave's name makes its Assessment's Name longer than 255 characters; name the wave with a shorter --name` | The name after `--name` is too long | Give a short name, such as `Directory` |
+| `<file> exists; name a new file` | A workbook of that name is there | Name another file, such as with the batch and the day |
+| `The batch <name> has no records in <path>` | The batch's workbooks are still to be taken in | Take the batch's workbooks in first |
+| `The batch's name makes its Assessment's Name longer than 255 characters; name the batch with --name` | `cm cmdb batch sample` was given the types of a whole batch, and `--name` was left out | Add `--name <batch-name>`. See Sample under Sample Check |
+| `The batch's name makes its Assessment's Name longer than 255 characters; name the batch with a shorter --name` | The name after `--name` is too long | Give a short name, such as `Directory` |
 | `--limit and --confidence are percents between 0 and 100` | A percent is out of range | Give each as a number such as `5` or `90` |
-| `<file>: no Sample and Wave sheets; not a sample` | The workbook is not one `cm cmdb wave sample` wrote | Name the sample workbook |
-| `<file>: the Sample sheet has no row; no value was checked` | The Sample sheet's rows were deleted | Draw the sample again with the seed the Wave sheet gives, and check its rows |
-| `<file>: the Sample sheet lacks <count> rows the sample drew: <type> <name> <attribute>` | A row the kit drew was deleted from the Sample sheet. The message names each one by its type, Name, and attribute | Draw the sample again with the seed the Wave sheet gives, and copy your `Wrong` and `Right value` cells into it |
-| `<file>: the Sample sheet has <count> rows the sample did not draw: <type> <name> <attribute>` | A row was added to the Sample sheet by hand, or a row's type, Name, or attribute was changed | Delete the added row, or draw the sample again with the seed the Wave sheet gives |
+| `<file>: no Sample and Batch sheets; not a sample` | The workbook is not one `cm cmdb batch sample` wrote | Name the sample workbook |
+| `<file>: the Sample sheet has no row; no value was checked` | The Sample sheet's rows were deleted | Draw the sample again with the seed the Batch sheet gives, and check its rows |
+| `<file>: the Sample sheet lacks <count> rows the sample drew: <type> <name> <attribute>` | A row the kit drew was deleted from the Sample sheet. The message names each one by its type, Name, and attribute | Draw the sample again with the seed the Batch sheet gives, and copy your `Wrong` and `Right value` cells into it |
+| `<file>: the Sample sheet has <count> rows the sample did not draw: <type> <name> <attribute>` | A row was added to the Sample sheet by hand, or a row's type, Name, or attribute was changed | Delete the added row, or draw the sample again with the seed the Batch sheet gives |
 | `<file>: no Drawn sheet; draw the sample again with --seed <count>` | The workbook lacks its Drawn sheet. `cmdb-kit` 0.2.2 or a version before it wrote the workbook, or the sheet was deleted | Draw the sample again with `--seed <count>` into another file, and copy your `Wrong` and `Right value` cells into it |
