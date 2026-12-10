@@ -1,0 +1,14 @@
+[
+  {
+    "Name": "Basic Ordering Agreement",
+    "description": "An agreement that sets the terms for orders and buys no work until an order is placed under it"
+  },
+  {
+    "Name": "Indefinite Delivery Contract",
+    "description": "A contract with a period and a ceiling, under which the customer issues task orders or delivery orders as it needs the work"
+  },
+  {
+    "Name": "Definitive Contract",
+    "description": "A contract that buys a stated amount of work without orders under it"
+  }
+]

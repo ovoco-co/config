@@ -991,6 +991,16 @@
     "description": "A code hours are charged to in the company timekeeping system. It extends UAF, which has no element for it."
   },
   {
+    "name": "Contract Modification",
+    "parent": "Deliverables",
+    "description": "One numbered change to a contract or to an order under it. It extends UAF, which has no element for it."
+  },
+  {
+    "name": "CDRL Submission",
+    "parent": "Deliverables",
+    "description": "One delivery of one deliverable, and the customer's answer to it. It extends UAF, which has no element for it."
+  },
+  {
     "name": "Library Receipt",
     "parent": "Actual Resources",
     "description": "Material received into the library, with what it was accepted against and by whom. A kind of ActualResourceRelationship."
@@ -1030,6 +1040,21 @@
     "name": "CLIN Contract Type",
     "parent": "Lookup Types",
     "description": "How a contract line item is priced This list extends UAF: the values of CLIN's `contractType`."
+  },
+  {
+    "name": "Contract Form",
+    "parent": "Lookup Types",
+    "description": "The form of a contract the team works under This list extends UAF: the values of Contract's `contractForm`."
+  },
+  {
+    "name": "Appropriation",
+    "parent": "Lookup Types",
+    "description": "The kind of money a contract line item is paid from This list extends UAF: the values of CLIN's `appropriation`."
+  },
+  {
+    "name": "Submission Outcome",
+    "parent": "Lookup Types",
+    "description": "The customer's answer to a submitted deliverable This list extends UAF: the values of CDRL Submission's `outcome`."
   },
   {
     "name": "Receipt Outcome",

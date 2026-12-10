@@ -98,6 +98,8 @@ Who works on the program, where, and the contracts they work under.
 - Delivery Order.
 - CLIN.
 - Data Item Description.
+- Contract Modification.
+- CDRL Submission.
 - Charge Code.
 
 ##### Field Service
@@ -373,7 +375,7 @@ Organizations, people, posts, and teams.
 
 Contracts, orders, line items, data item descriptions, deliverables, and charge codes.
 
-- The contract and each modification: its schedule of supplies or services for the line items, and its contract data requirements list, DD Form 1423, for each deliverable with its data item description, frequency, and first submission. A CDRL's `asOfDate`, `firstSubmission`, and `subsequentSubmissions` take the form's blocks 11 to 13 as written.
+- The contract and each modification: its schedule of supplies or services for the line items, and its contract data requirements list, DD Form 1423, for each deliverable with its data item description, frequency, and first submission. A CDRL's `asOfDate`, `firstSubmission`, and `subsequentSubmissions` take the form's blocks 11 to 13 as written. Where those blocks print SEE BLOCK 16, the remarks of block 16 go in `dueTerms`, and the remarks on the data item description in `tailoring`. `approvalCode`, `distributionStatement`, and `addressees` take blocks 8, 9, and 14. A line item's `appropriation`, `option`, and `fmsCase` come from the schedule of supplies or services. Each modification is a Contract Modification.
 - Each delivery order and its modifications.
 - The statement of work, for the scope of each line item.
 - The finance office's timekeeping system, for the charge codes.
@@ -1602,6 +1604,8 @@ Contract
 Delivery Order
 CLIN
 Data Item Description
+Contract Modification
+CDRL Submission
 Charge Code
 ```
 
@@ -1935,6 +1939,9 @@ The team also keeps these lists, which other types choose a value from.
 - Contract Status.
 - Charge Code Status.
 - CLIN Contract Type.
+- Contract Form.
+- Appropriation.
+- Submission Outcome.
 - Receipt Outcome.
 - Audit Kind.
 - Action Item Status.
@@ -2015,6 +2022,8 @@ Ask the configuration management lead for the team's workbook and the batch's co
 - Delivery Order.
 - CLIN.
 - Data Item Description.
+- Contract Modification.
+- CDRL Submission.
 - Charge Code.
 - Process Change Request.
 - Process Change Response.

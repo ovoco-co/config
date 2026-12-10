@@ -105,10 +105,10 @@
   },
   {
     "Name": "Installed against expected",
-    "description": "Per deployment instance, the component instances expected and not reported installed, the ones reported and not expected, and the site that has not reported.",
-    "reportCode": "installed-against-expected",
-    "readsFrom": "cmdb_deployment_instance, cmdb_deployment_instance_expected_components_link, and cmdb_site_installed_state",
-    "scopeStatement": "Every deployment instance the record store holds, or one named with --instance.",
+    "description": "Per site system, its latest install against what it should run: a release or an update that differs, a system with no install reported, and an install that was not expected.",
+    "reportCode": "install-compare",
+    "readsFrom": "site_expected and install in the record store",
+    "scopeStatement": "Each site system whose latest install differs from what it should run, or each site system with --all.",
     "owner": "Configuration Management"
   },
   {

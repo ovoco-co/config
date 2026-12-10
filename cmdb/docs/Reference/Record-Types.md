@@ -245,6 +245,9 @@ Lookup and picklist values
 | Contract Status | Whether a contract or a line item is active or closed |
 | Charge Code Status | Whether hours may still be charged to a charge code |
 | CLIN Contract Type | How a contract line item is priced |
+| Contract Form | The form of a contract the team works under |
+| Appropriation | The kind of money a contract line item is paid from |
+| Submission Outcome | The customer's answer to a submitted deliverable |
 | Receipt Outcome | Whether received material was accepted, accepted with an exception, or rejected |
 | Audit Kind | What kind of audit raised a finding |
 | Action Item Status | Where an action item stands |
@@ -319,6 +322,8 @@ Contracts, their orders and line items, and their deliverables. These types exte
 | Delivery Order | A delivery order or task order issued under a contract | extends UAF |
 | CLIN | A contract line item, on a contract or under one of its orders | extends UAF |
 | Data Item Description | A data item description at one revision | extends UAF |
+| Contract Modification | One numbered change to a contract or to an order under it | extends UAF |
+| CDRL Submission | One delivery of one deliverable, and the customer's answer to it | extends UAF |
 | Charge Code | A code hours are charged to in the company timekeeping system | extends UAF |
 
 ## Change Records
@@ -619,6 +624,8 @@ The place is the document and the page its footer prints, where the name's entry
 | CLIN | Deliverables | extends |   |   |
 | Data Item Description | Deliverables | extends |   |   |
 | Charge Code | Deliverables | extends |   |   |
+| Contract Modification | Deliverables | extends |   |   |
+| CDRL Submission | Deliverables | extends |   |   |
 | Library Receipt | Actual Resources | a kind of | ActualResourceRelationship | formal/25-10-01, page 232 |
 | Library Receipt Document | Actual Resources | a kind of | ActualResourceRelationship | formal/25-10-01, page 232 |
 | Configuration Audit | Audits And Reviews | extends |   |   |
@@ -627,6 +634,9 @@ The place is the document and the page its footer prints, where the name's entry
 | Contract Status | Lookup Types | extends |   |   |
 | Charge Code Status | Lookup Types | extends |   |   |
 | CLIN Contract Type | Lookup Types | extends |   |   |
+| Contract Form | Lookup Types | extends |   |   |
+| Appropriation | Lookup Types | extends |   |   |
+| Submission Outcome | Lookup Types | extends |   |   |
 | Receipt Outcome | Lookup Types | extends |   |   |
 | Audit Kind | Lookup Types | extends |   |   |
 | Action Item Status | Lookup Types | extends |   |   |

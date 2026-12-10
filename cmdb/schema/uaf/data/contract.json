@@ -7,7 +7,8 @@
     "contractor": "Example Solutions",
     "periodStart": "2000-01-01",
     "periodEnd": "2026-09-30",
-    "status": "Closed"
+    "status": "Closed",
+    "contractForm": "Basic Ordering Agreement"
   },
   {
     "Name": "4400-2119",
@@ -18,6 +19,7 @@
     "contractor": "Example Integrator Two",
     "periodStart": "2000-01-01",
     "periodEnd": "2026-09-30",
-    "status": "Closed"
+    "status": "Closed",
+    "contractForm": "Definitive Contract"
   }
 ]

@@ -4924,6 +4924,36 @@
       "type": 1,
       "referenceType": "CDRL",
       "description": "The deliverable of an earlier contract or order that this one continues."
+    },
+    "subtitle": {
+      "type": 0,
+      "description": "The deliverable's subtitle, as block 3 of DD Form 1423 prints it."
+    },
+    "approvalCode": {
+      "type": 0,
+      "description": "The approval code, as block 8 of DD Form 1423 prints it, such as A where the customer approves the deliverable."
+    },
+    "distributionStatement": {
+      "type": 0,
+      "description": "The distribution statement required, as block 9 of DD Form 1423 prints it."
+    },
+    "dueTerms": {
+      "type": 0,
+      "description": "When the deliverable is due, as the remarks of block 16 of DD Form 1423 state it, in the form's own words."
+    },
+    "tailoring": {
+      "type": 0,
+      "description": "Which parts of the data item description apply to this deliverable, as the remarks of block 16 state it."
+    },
+    "statementOfWorkParagraphs": {
+      "type": 0,
+      "description": "The paragraphs of the statement of work that require the deliverable, by their numbers."
+    },
+    "addressees": {
+      "type": 1,
+      "referenceType": "Actual Organization",
+      "max": -1,
+      "description": "The organizations the deliverable is sent to, as block 14 of DD Form 1423 lists them."
     }
   },
   "Library Item": {
@@ -5611,6 +5641,16 @@
       "type": 1,
       "referenceType": "Contract",
       "description": "The contract before this one, which this one took the work over from."
+    },
+    "contractForm": {
+      "type": 1,
+      "referenceType": "Contract Form",
+      "description": "The form of the contract, as the Contract Form list states: an agreement orders are placed under, an indefinite delivery contract, or a definitive contract."
+    },
+    "statementOfWork": {
+      "type": 1,
+      "referenceType": "Information",
+      "description": "The statement of work, as the Information record of the document at its version."
     }
   },
   "Delivery Order": {
@@ -5640,6 +5680,11 @@
       "type": 0,
       "defaultTypeId": 4,
       "description": "The last day of the order's period of performance."
+    },
+    "statementOfWork": {
+      "type": 1,
+      "referenceType": "Information",
+      "description": "The statement of work, as the Information record of the document at its version."
     }
   },
   "CLIN": {
@@ -5683,6 +5728,20 @@
       "type": 1,
       "referenceType": "Contract Status",
       "description": "Whether the line item is active or closed, as the Contract Status list states."
+    },
+    "appropriation": {
+      "type": 1,
+      "referenceType": "Appropriation",
+      "description": "The kind of money the line item is paid from, as the Appropriation list states."
+    },
+    "option": {
+      "type": 0,
+      "defaultTypeId": 2,
+      "description": "Whether the line item is an option the customer may exercise."
+    },
+    "fmsCase": {
+      "type": 0,
+      "description": "The Foreign Military Sales case the line item is for, by its identifier, such as UK-P-FCS."
     }
   },
   "Data Item Description": {
@@ -7618,6 +7677,112 @@
       "type": 1,
       "referenceType": "Board Decision",
       "description": "The board decision that approved the move, where a board approved it."
+    }
+  },
+  "Contract Modification": {
+    "description": {
+      "type": 0,
+      "description": "What the modification is."
+    },
+    "modifies": {
+      "type": 1,
+      "referenceType": [
+        "Contract",
+        "Delivery Order"
+      ],
+      "identity": 1,
+      "required": true,
+      "description": "The contract or the order the modification changes."
+    },
+    "modificationNumber": {
+      "type": 0,
+      "identity": 2,
+      "required": true,
+      "description": "The modification's number, such as P00003. The record's Name is the Name of what it modifies, a space, and this number."
+    },
+    "effectiveDate": {
+      "type": 0,
+      "defaultTypeId": 4,
+      "description": "The day the modification takes effect."
+    },
+    "summary": {
+      "type": 0,
+      "description": "What the modification changed, in words."
+    },
+    "changes": {
+      "type": 1,
+      "referenceType": [
+        "CLIN",
+        "CDRL"
+      ],
+      "max": -1,
+      "description": "Each line item and deliverable the modification added or changed."
+    },
+    "document": {
+      "type": 1,
+      "referenceType": "Information",
+      "description": "The modification itself, as the Information record of the document."
+    }
+  },
+  "CDRL Submission": {
+    "description": {
+      "type": 0,
+      "description": "What the submission is."
+    },
+    "cdrl": {
+      "type": 1,
+      "referenceType": "CDRL",
+      "identity": 1,
+      "required": true,
+      "description": "The deliverable submitted."
+    },
+    "submittedDate": {
+      "type": 0,
+      "defaultTypeId": 4,
+      "identity": 2,
+      "required": true,
+      "description": "The day the deliverable was submitted. The record's Name is the contract or order, the CDRL's number, and this day."
+    },
+    "revision": {
+      "type": 1,
+      "referenceType": "Information",
+      "description": "The document revision sent, as its Information record."
+    },
+    "transmittal": {
+      "type": 0,
+      "description": "The transmittal the submission went under, by its number or its subject."
+    },
+    "outcome": {
+      "type": 1,
+      "referenceType": "Submission Outcome",
+      "description": "The customer's answer, as the Submission Outcome list states."
+    },
+    "outcomeDate": {
+      "type": 0,
+      "defaultTypeId": 4,
+      "description": "The day of the customer's answer."
+    },
+    "comments": {
+      "type": 0,
+      "description": "Where the customer's comments are, such as a letter's number or a file's name."
+    }
+  },
+  "Contract Form": {
+    "description": {
+      "type": 0,
+      "description": "What a contract of this form is."
+    }
+  },
+  "Appropriation": {
+    "description": {
+      "type": 0,
+      "description": "What the appropriation pays for."
+    }
+  },
+  "Submission Outcome": {
+    "description": {
+      "type": 0,
+      "description": "What the answer means for the deliverable."
     }
   }
 }

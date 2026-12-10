@@ -1,0 +1,18 @@
+[
+  {
+    "Name": "OMN",
+    "description": "Operation and Maintenance, Navy"
+  },
+  {
+    "Name": "OPN",
+    "description": "Other Procurement, Navy"
+  },
+  {
+    "Name": "RDTE",
+    "description": "Research, Development, Test, and Evaluation"
+  },
+  {
+    "Name": "FMS",
+    "description": "Foreign Military Sales: paid by a foreign customer through a case"
+  }
+]

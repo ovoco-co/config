@@ -23,7 +23,11 @@
     "classificationNotes": "Unclassified",
     "direction": "Owed by the team",
     "clin": "N00000-26G0001 26F0001 CLIN 0002",
-    "chargeCode": "FAKE.26G0001.26F0001.0002.CM"
+    "chargeCode": "FAKE.26G0001.26F0001.0002.CM",
+    "approvalCode": "A",
+    "distributionStatement": "D",
+    "dueTerms": "30 days after the order's award, and within 30 days of each change to the plan. Made up.",
+    "statementOfWorkParagraphs": "3.2.1"
   },
   {
     "Name": "N00000-26G0001 26F0001 A003 Software Requirements Specification",

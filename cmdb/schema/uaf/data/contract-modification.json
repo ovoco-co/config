@@ -1,0 +1,13 @@
+[
+  {
+    "Name": "N00000-26G0001 26F0001 P00001",
+    "description": "A modification that added the software development plan's deliverable. Made up: a fake value for rehearsal.",
+    "modifies": "N00000-26G0001 26F0001",
+    "modificationNumber": "P00001",
+    "effectiveDate": "2026-03-01",
+    "summary": "Adds deliverable A002.",
+    "changes": [
+      "N00000-26G0001 26F0001 A002 Software Development Plan"
+    ]
+  }
+]

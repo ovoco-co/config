@@ -33,6 +33,8 @@ Where a record a reference needs is missing, add it first. A Post, the kind of j
 | Record a site's system | Fielded Capability, Capability Configuration |
 | Rename a record | The record and each reference to it, and an Alias of the kind Former Name |
 | Record a contract that follows another | Contract, and each CDRL that continues an earlier one |
+| Record a change to a contract or an order | Contract Modification |
+| Record a deliverable sent to the customer | CDRL Submission |
 
 ## Team Member
 
@@ -558,6 +560,38 @@ A deliverable's `asOfDate`, `firstSubmission`, and `subsequentSubmissions` are b
 ```
 
 `cm cmdb records check` reports a contract whose `follows` is its own Name, or a deliverable that continues itself, as `names-itself`.
+
+A Contract's `contractForm` says whether orders are placed under it or it buys the work itself. Each change to a contract or to an order is a Contract Modification. Its `modifies` names the contract or the order, and its `changes` names each line item and deliverable it added or changed. Each delivery of a deliverable is a CDRL Submission. Its `cdrl` names the deliverable, its `revision` the document revision sent, and its `outcome` the customer's answer.
+
+`contract-modification.json`:
+
+```json
+[
+  {
+    "Name": "N00000-26G0001 P00002",
+    "modifies": "Contract: N00000-26G0001",
+    "modificationNumber": "P00002",
+    "effectiveDate": "2026-09-01",
+    "summary": "Adds deliverable A005 and extends the period by one year.",
+    "changes": ["N00000-26G0001 A005 Software Version Description"]
+  }
+]
+```
+
+`cdrl-submission.json`:
+
+```json
+[
+  {
+    "Name": "N00000-26G0001 A005 2026-10-15",
+    "cdrl": "N00000-26G0001 A005 Software Version Description",
+    "submittedDate": "2026-10-15",
+    "transmittal": "Letter 26-031",
+    "outcome": "Approved With Comments",
+    "outcomeDate": "2026-11-02"
+  }
+]
+```
 
 ## Check
 

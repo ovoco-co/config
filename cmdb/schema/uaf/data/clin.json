@@ -7,7 +7,9 @@
     "clinNumber": "0001",
     "contractType": "CPFF",
     "notSeparatelyPriced": false,
-    "status": "Closed"
+    "status": "Closed",
+    "appropriation": "RDTE",
+    "option": false
   },
   {
     "Name": "N00000-26G0001 26F0001 CLIN 0002",

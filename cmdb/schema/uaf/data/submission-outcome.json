@@ -1,0 +1,18 @@
+[
+  {
+    "Name": "Approved",
+    "description": "The customer approved the deliverable as submitted"
+  },
+  {
+    "Name": "Approved With Comments",
+    "description": "The customer approved the deliverable and asked for changes in its next revision"
+  },
+  {
+    "Name": "Disapproved",
+    "description": "The customer returned the deliverable to be submitted again"
+  },
+  {
+    "Name": "No Answer Yet",
+    "description": "The deliverable is submitted and the customer has not answered"
+  }
+]

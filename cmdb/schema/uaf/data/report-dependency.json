@@ -401,32 +401,39 @@
     "readsAttribute": "baseline_name"
   },
   {
-    "Name": "installed-against-expected reads cmdb_deployment_instance.status_name",
+    "Name": "install-compare reads site_expected.release",
     "description": "Attribute level, so a removal of this column is reported against this report.",
     "report": "Installed against expected",
-    "readsTable": "cmdb_deployment_instance",
-    "readsAttribute": "status_name"
+    "readsTable": "site_expected",
+    "readsAttribute": "release"
   },
   {
-    "Name": "installed-against-expected reads cmdb_deployment_instance_expected_components_link.target_name",
+    "Name": "install-compare reads site_expected.updates",
     "description": "Attribute level, so a removal of this column is reported against this report.",
     "report": "Installed against expected",
-    "readsTable": "cmdb_deployment_instance_expected_components_link",
-    "readsAttribute": "target_name"
+    "readsTable": "site_expected",
+    "readsAttribute": "updates"
   },
   {
-    "Name": "installed-against-expected reads cmdb_site_installed_state.deployment_instance_name",
+    "Name": "install-compare reads install.release",
     "description": "Attribute level, so a removal of this column is reported against this report.",
     "report": "Installed against expected",
-    "readsTable": "cmdb_site_installed_state",
-    "readsAttribute": "deployment_instance_name"
+    "readsTable": "install",
+    "readsAttribute": "release"
   },
   {
-    "Name": "installed-against-expected reads cmdb_site_installed_state.removed_date",
+    "Name": "install-compare reads install.updates",
     "description": "Attribute level, so a removal of this column is reported against this report.",
     "report": "Installed against expected",
-    "readsTable": "cmdb_site_installed_state",
-    "readsAttribute": "removed_date"
+    "readsTable": "install",
+    "readsAttribute": "updates"
+  },
+  {
+    "Name": "install-compare reads install.date",
+    "description": "Attribute level, so a removal of this column is reported against this report.",
+    "report": "Installed against expected",
+    "readsTable": "install",
+    "readsAttribute": "date"
   },
   {
     "Name": "receipt-check reads cmdb_receipt_restriction.in_force_from",
