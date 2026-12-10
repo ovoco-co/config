@@ -11,7 +11,7 @@ from xml.etree.ElementTree import ParseError
 from kitcore.messages import message_of
 
 from cmdbkit import attest, model, settings
-from cmdbkit.records import check, files, numbers
+from cmdbkit.records import check, files
 from cmdbkit.report import FOUND, OK, show
 from cmdbkit.sources import cited, text
 from cmdbkit.tables.plan import kind_of, targets_of
@@ -543,14 +543,6 @@ def read_workbook(
     )
     attest_faults, attested_lines = attestations(found_model, current, taken, where, path)
     answer_faults += attest_faults
-    issued = numbers.issue(
-        files.Found({**current.records, **{t: m.records for t, m in taken.items()}}), today()
-    )
-    if issued:
-        aliases = taken.get(ALIAS) or intake.Merged(current.records.get(ALIAS, []))
-        aliases.records = [*aliases.records, *issued]
-        aliases.added += len(issued)
-        taken[ALIAS] = aliases
     after = files.Found({**current.records, **{t: m.records for t, m in taken.items()}})
     faults = (
         answer_faults
@@ -594,10 +586,6 @@ def read_workbook(
         f"{t}: added {m.added}, filled {m.filled} blank{'' if m.filled == 1 else 's'}"
         + (f", replaced {plural(len(m.replaced), 'value')}" if m.replaced else "")
         for t, m in changed.items()
-    ]
-    lines += [
-        f"{'Would issue' if dry_run else 'Issued'} {a['Name']} to {numbers.item_of(a)}"
-        for a in issued
     ]
     lines += unsourced_lines(where)
     lines += [settled_line(s, "the workbook") for m in taken.values() for s in m.replaced]

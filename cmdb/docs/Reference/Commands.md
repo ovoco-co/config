@@ -144,7 +144,7 @@ Exit codes:
 
 ### `cm cmdb records check`
 
-Checks the records against the model. It also names each configuration item that waits for its CI number. See CI Number on [Everyday Records](../Introduction/Everyday-Records.md). After the CM database's cutover, without `--from`, it reads the data files and shows a warning that names the cutover and `cm cmdb sets export`.
+Checks the records against the model. After the CM database's cutover, without `--from`, it reads the data files and shows a warning that names the cutover and `cm cmdb sets export`.
 
 PowerShell:
 
@@ -1022,7 +1022,7 @@ Exit codes:
 
 ### `cm cmdb workbooks read`
 
-Takes a returned workbook into the data files, or into a working set. It gives each configuration item that waits for a CI number the next one. See CI Number on [Everyday Records](../Introduction/Everyday-Records.md).
+Takes a returned workbook into the data files, or into a working set.
 
 PowerShell:
 

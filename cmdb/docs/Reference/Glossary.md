@@ -4,16 +4,15 @@ The manual uses the words below in its own sense.
 
 | Word | Meaning |
 | --- | --- |
-| Alias | A record of an identifier, such as a CI number, a part number, or a serial number, naming the thing it identifies |
+| Alias | A record of an identifier, such as a part number or a serial number, or of a former Name, naming the thing it identifies |
 | Attestation | A team's statement that a record it keeps is true as it stands, or its rejection of a record of a thing that is gone. The kit keeps each one as a Record Edit |
 | Batch | One step of record collection: a group of record types the teams fill in together, from their workbooks, and the configuration management lead checks together by a sample against the sources. Each batch's records name only records of the same batch or of an earlier one. Plan on Record Collection lists the types of each batch |
 | CDRL | An item on a contract's data requirements list: a deliverable the contract names, with the DID it is prepared to |
 | Charge code | The code the company timekeeping system charges hours to, for one contract, order, and line item |
-| CI number | The identifier the kit issues to a configuration item when a workbook is taken in, `CI-` and five digits, kept as an Alias |
 | CLIN | A contract line item: one priced part of a contract or of an order under it |
 | CM database | The SQL Server database that keeps the configuration items, in the schema `cm` |
 | Codex | The coding assistant the configuration management lead runs in the workspace to draft records from documents. It reads the rules in `AGENTS.md` there, and writes only in the trial folder |
-| Configuration item | A thing the program controls by its version, which gets a record. Where the kit checks or issues a CI number, it is a product, a System whose `configurationItem` is true and that is not retired, or a part the program manages on its own, a Software whose `breakdownLevel` is `CSCI` |
+| Configuration item | A thing the program controls by its version, which gets a record. It is a product, a System whose `configurationItem` is true, or a part the program manages on its own, a Software whose `breakdownLevel` is `CSCI`. It is identified by its Name, and a release of it by its version and build |
 | Contract | An agreement the work is done under, prime or subcontract, with its number, customer, and period of performance |
 | Cutover | The day the CM database becomes the master record in place of the data files |
 | Cycle | The count of days within which a team attests a record again. The model's `attestation-cycles.json` gives the days for a type, else for its team, else the default |

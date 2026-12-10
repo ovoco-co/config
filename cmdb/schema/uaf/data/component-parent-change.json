@@ -1,7 +1,7 @@
 [
   {
     "Name": "Workflow Control moved under the product PLN, 2026-09-07",
-    "description": "The CI number does not change when a parent does. The four PLN components stated no parent while the build carried a CSCI record above them; this move made the product PLN the parent, reached through Product Version.components, and no CI number changed.",
+    "description": "The four PLN components stated no parent while the build carried a CSCI record above them; this move made the product PLN the parent, reached through Product Version.components. Each component kept its Name.",
     "component": "Workflow Control",
     "changedDate": "2026-09-07",
     "changedBy": "Bryce Copeland",
@@ -9,7 +9,7 @@
   },
   {
     "Name": "Data Management moved under the product PLN, 2026-09-07",
-    "description": "The same move, recorded per component because a parent change is per record. No CI number changed.",
+    "description": "The same move, recorded per component because a parent change is per record.",
     "component": "Data Management",
     "changedDate": "2026-09-07",
     "changedBy": "Bryce Copeland",
@@ -17,7 +17,7 @@
   },
   {
     "Name": "Common Runtime moved under the product PLN, 2026-09-07",
-    "description": "The same move. No CI number changed.",
+    "description": "The same move.",
     "component": "Common Runtime",
     "changedDate": "2026-09-07",
     "changedBy": "Bryce Copeland",
@@ -25,7 +25,7 @@
   },
   {
     "Name": "Route Builder moved under the product PLN, 2026-09-07",
-    "description": "The same move. No CI number changed.",
+    "description": "The same move.",
     "component": "Route Builder",
     "changedDate": "2026-09-07",
     "changedBy": "Bryce Copeland",

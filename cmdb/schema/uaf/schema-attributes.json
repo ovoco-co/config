@@ -461,7 +461,7 @@
     "configurationItem": {
       "type": 0,
       "defaultTypeId": 2,
-      "description": "Whether the program manages this System as a configuration item, a product. The kit gives a CI number to a System that states true, and none to a System of another kind, such as a site type or a build host."
+      "description": "Whether the program manages this System as a configuration item, a product. A System of another kind, such as a site type, a machine role, or a build host, leaves it blank."
     },
     "companionProducts": {
       "type": 1,
@@ -2864,17 +2864,17 @@
     "issuedDate": {
       "type": 0,
       "defaultTypeId": 4,
-      "description": "The date the number was issued."
+      "description": "The date the identifier was issued."
     },
     "retiredDate": {
       "type": 0,
       "defaultTypeId": 4,
-      "description": "The date the number was retired with its item, when it has been."
+      "description": "The date the identifier was retired with its item, when it has been."
     },
     "reissuable": {
       "type": 0,
       "defaultTypeId": 2,
-      "description": "Whether the number may be issued again, which is false for every number the register issues."
+      "description": "Whether the identifier may be issued again."
     },
     "nomenclature": {
       "type": 0,
@@ -2939,7 +2939,7 @@
       "type": 1,
       "referenceType": "Alias Kind",
       "required": true,
-      "description": "What kind of identifier it is: a CI number, a part number, a serialization base, a serial number, a lot number, a UID, or a crossing number."
+      "description": "What kind of identifier it is: a part number, a serialization base, a serial number, a lot number, a UID, or a crossing number."
     },
     "nameOwner": {
       "type": 0,

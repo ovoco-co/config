@@ -1330,8 +1330,7 @@ Rules
   product or component it is in is a Resource Role, with the product or component in whole
   and the row in filledBy. A row of Part 5 is a Software, and an Actual Resource for the copy
   the team runs. A row of Part 6 or Part 7 is an Actual Resource, of Part 8 an Information,
-  and of Part 9 a Library Item. A row's CI number is an Alias the kit issues when the workbook
-  is taken in, so a drafted row has none. The CM Lead's answers in Part 10 settle the rows they name.
+  and of Part 9 a Library Item. The CM Lead's answers in Part 10 settle the rows they name.
 - A link that can name two types, such as whole, takes the type first where a System and a
   Software share the Name, such as: System: Product X
 - Write only cmdb\trial\mapping.md. Do not write or change any other file.

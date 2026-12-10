@@ -8,7 +8,7 @@ its specification names.
 | Module | Capability | Own view | Reason | Works with in cm-kit |
 | --- | --- | --- | --- | --- |
 | Tables | Record keeping | Resources Information | The tables are the physical data model of the record types, and the data dictionary describes them | None |
-| Records | Record keeping | Actual Resources | The records are the actual resource configurations, each with its identity and its CI number | Record |
+| Records | Record keeping | Actual Resources | The records are the actual resource configurations, each with its identity | Record |
 | Round Trip | Record keeping | Information | A working set is the record of one database at one moment, with the manifest that says which and when, and it goes from the database to files and back | Record |
 | Workbooks | Record keeping | Personnel | Each record type is kept by a team, and its workbook is that team's part of the record | None |
 | Exchange | Record keeping | Resources Connectivity | The module is the link to the rest of cm-kit: it writes the items into the files cm-kit reads | Install, Excerpt, Document, Service, Record |

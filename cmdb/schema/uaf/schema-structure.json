@@ -512,7 +512,7 @@
   {
     "name": "Alias",
     "parent": "Architecture Management",
-    "description": "Another name an element is known by: a CI number, a part number, a serial or lot number, a UID, or a crossing number. UAF element: Alias (Architecture Management)."
+    "description": "Another name an element is known by: a part number, a serial or lot number, a UID, or a crossing number. UAF element: Alias (Architecture Management)."
   },
   {
     "name": "Whole Life Configuration",
@@ -1200,7 +1200,7 @@
   {
     "name": "Component Parent Change",
     "parent": "Change Records",
-    "description": "One move of a component from one parent to another, with the date, who made it, and the decision behind it. The CI number does not change. It extends UAF, which has no element for it."
+    "description": "One move of a component from one parent to another, with the date, who made it, and the decision behind it. It extends UAF, which has no element for it."
   },
   {
     "name": "Controlled Branch",

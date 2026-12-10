@@ -6,7 +6,7 @@ This page explains the ideas that cm-kit's chapters rest on. The store keeps wha
 
 ### Behavior
 
-A configuration item's number is the CMDB module's, an alias of kind `CI Number` on the item's record, which the CMDB module's data files and its workbooks show.
+A configuration item is identified by its Name in the CMDB module's records, and a release of it by its version and build. A part number or a serial number is an alias on the item's record, which the CMDB module's data files and its workbooks show.
 
 - The start command writes the settings file from your values and makes the store, and a second start with the same values leaves the folder as it was.
 - The create command makes the store, or brings a store with a lower format number to the kit's format and adds the tables and columns it lacks. See Store.

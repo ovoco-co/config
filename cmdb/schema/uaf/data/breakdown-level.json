@@ -1,7 +1,7 @@
 [
   {
     "Name": "CSCI",
-    "description": "Computer software configuration item: a part the program manages as a configuration item of its own, which gets its own CI number"
+    "description": "Computer software configuration item: a part the program manages as a configuration item of its own"
   },
   {
     "Name": "CSC",

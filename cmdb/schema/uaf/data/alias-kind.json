@@ -1,9 +1,5 @@
 [
   {
-    "Name": "CI Number",
-    "description": "A configuration item number, issued once and never reissued"
-  },
-  {
     "Name": "Part Number",
     "description": "The identifier of a part, assembly, installation, or software product"
   },

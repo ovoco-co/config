@@ -1,6 +1,6 @@
 # Everyday Records
 
-The kit's model follows the UAF 1.3 domain metamodel, so an everyday job can take more than one record. A person, the position they fill, and their time in it are each a record of its own. An owner is a record of its own, a duty. A CI number is a record of its own too, an Alias. Each everyday job has a section below with the records it makes, and an example of each record, first as its data file has it and then as a row of a team's workbook. The examples use the kit's sample records, and their people are made up.
+The kit's model follows the UAF 1.3 domain metamodel, so an everyday job can take more than one record. A person, the position they fill, and their time in it are each a record of its own. An owner is a record of its own, a duty. An identifier, such as a part number, is a record of its own too, an Alias. Each everyday job has a section below with the records it makes, and an example of each record, first as its data file has it and then as a row of a team's workbook. The examples use the kit's sample records, and their people are made up.
 
 Every job follows two rules.
 
@@ -26,7 +26,8 @@ Where a record a reference needs is missing, add it first. A Post, the kind of j
 | Record a server and what is installed on it | Actual Resource for each, Actual Resource Role between them |
 | Record a product | System |
 | Record a version | Version |
-| Give an item its CI number | Alias, which the kit issues |
+| Mark a configuration item | System, or Software |
+| Record a part number or a serial number | Alias |
 | Record a document's revision | Information |
 | Record a product baseline and its approval | Baseline, Board Decision |
 | Record a site's system | Fielded Capability, Capability Configuration |
@@ -268,31 +269,30 @@ The server is an Actual Resource whose `resourceType` is its Hardware Model. A p
 ]
 ```
 
-## CI Number
+## Configuration Item
 
-An identifier, such as a CI number, a part number, or a serial number, is an Alias. Its Name is the number itself. Its `aliasKind` says which kind of identifier it is, and `of` names the thing it identifies.
+A configuration item is a product, a System record whose `configurationItem` is true. A System of another kind, such as a site type, a machine role, or a build host, leaves it blank. A baseline, a change request, and an audit each name the product. Its parts are its components: each is a Software record that fills a Component role in the System. Where the program manages a part as a configuration item of its own, its `breakdownLevel` is `CSCI`.
 
-A configuration item is a product, a System record whose `configurationItem` is true. A System of another kind, such as a site type, a machine role, or a build host, leaves it blank and gets no number. A baseline, a change request, and an audit each name the product, so the kit gives the product the number. Its parts are its components: each is a Software record that fills a Component role in the System, and it keeps its Name but gets no CI number. Where the program manages a part as a configuration item of its own, its `breakdownLevel` is `CSCI`, and it gets a number too. The kit gives each configuration item its CI number. When `cm cmdb workbooks read` takes in a configuration item whose CI number is blank, it adds an Alias with the next number, `CI-` and five digits, the day in `issuedDate`, and `reissuable` false, and its report names the number and the item. The next number is one after the highest `CI-` number the records have, a retired number included, so each number is issued once in the data files. The kit numbers each System whose `configurationItem` is true and whose `status` is not `Retired`, and each Software whose `breakdownLevel` is `CSCI` and whose `retiredDate` is blank. Every other Software, such as a component or a tool the team uses, stays unnumbered. An item whose number alone is retired, with its `retiredDate`, and that stays in service gets the next number at the next read. `cm cmdb records check` names a configuration item whose CI number is blank, such as one typed into a data file by hand, and exits 1 until the next workbook is taken in.
+A configuration item is identified by its Name, and one release of it by its Version, with the version number and the build number. The kit issues no number of its own to an item. When the program renames an item, its old Name is kept as an Alias of the kind `Former Name`. See Renamed Record.
 
-A read into a trial folder or a working set issues numbers there, for the trial. The read into the data files issues them again, from the data files' own highest number.
-
-An issued number's Source is blank, since the kit gave it. The kit alone issues a number. Each workbook written afterward with an Alias sheet counts the issued numbers among its rows with a blank Source.
+An identifier the program or its customer assigns, such as a part number or a serial number, is an Alias. Its Name is the identifier itself. Its `aliasKind` says which kind of identifier it is, and `of` names the thing it identifies.
 
 `alias.json`:
 
 ```json
 [
   {
-    "Name": "CI-00011",
-    "description": "Issued to PLN.",
-    "of": "System: PLN",
-    "issuedDate": "2026-08-19",
-    "reissuable": false,
-    "aliasKind": "CI Number",
-    "recordName": "CI-00011"
+    "Name": "PLN-1001",
+    "description": "Part number for Workflow Control.",
+    "nomenclature": "Workflow Control",
+    "of": "Workflow Control",
+    "assignedDate": "2026-08-19",
+    "aliasKind": "Part Number"
   }
 ]
 ```
+
+A kit before 0.25.12 issued each configuration item a CI number, an Alias of the kind `CI Number`. The record check still passes those records. To remove them, copy the data files, then take each Alias of that kind out of `alias.json`, and the `CI Number` value out of `alias-kind.json`. Run `cm cmdb records check` afterward.
 
 ## Document Revision
 
@@ -475,7 +475,7 @@ Some names belong to two kinds of record. Harbor Test Center is an organization,
 
 ## Renamed Record
 
-A reference names a record by its Name, so a new Name means changing every reference too. Rename a record where its Name is wrong or the program renamed the thing, such as a product given a new name. Its CI number and its other identifiers stay as they were.
+A reference names a record by its Name, so a new Name means changing every reference too. Rename a record where its Name is wrong or the program renamed the thing, such as a product given a new name. Its identifiers, such as a part number, stay as they were.
 
 Before the cutover, change the data files in `cmdb\data` in the workspace. After it, export a working set, change its files, and use its folder in place of `cmdb\data` below. See Amendment on [Round Trip](../User-Guide/Round-Trip.md).
 

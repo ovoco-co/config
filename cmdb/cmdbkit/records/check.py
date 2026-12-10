@@ -7,7 +7,7 @@ from datetime import date
 from typing import Any
 
 from cmdbkit.model import Model
-from cmdbkit.records import approvals, lifecycle, markings, numbers
+from cmdbkit.records import approvals, lifecycle, markings
 from cmdbkit.records.files import Finding, Found, Record
 from cmdbkit.tables.plan import (
     INDEXED_TEXT,
@@ -249,7 +249,6 @@ def findings(model: Model, found: Found) -> list[Finding]:
         result += repeats_of(model, type_name, records)
     return (
         result
-        + numbers.missing(found)
         + approvals.findings(found)
         + markings.findings(found)
         + lifecycle.findings(model, found)

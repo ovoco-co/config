@@ -190,7 +190,7 @@ The data manager asks the questions about deliverables.
 
 These questions are answered outside the kit's commands. Where another tool has the answer, the line names it.
 
-- The configuration items and their numbers. The CMDB module's records have them: a CI number is an alias of kind `CI Number` on the item's record.
+- The configuration items and their identifiers. The CMDB module's records have them: an item is identified by its Name, and a part number or a serial number is an alias on the item's record.
 - The history of one file, and whether a file was deleted or renamed. Git has both, with `git log --follow` on the file.
 - The component one file belongs to. The map sheet the database designer keeps has the pattern the file fits.
 - The reason a person completed a pull request with the branch policies bypassed. The pull request on the server has it, where the person wrote one.

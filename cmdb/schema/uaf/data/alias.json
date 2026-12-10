@@ -1,168 +1,5 @@
 [
   {
-    "Name": "CI-00001",
-    "description": "Issued to CCS.",
-    "of": "CCS",
-    "issuedDate": "2026-08-19",
-    "reissuable": false,
-    "aliasKind": "CI Number",
-    "recordName": "CI-00001"
-  },
-  {
-    "Name": "CI-00002",
-    "description": "Issued to CMDBKIT.",
-    "of": "CMDBKIT",
-    "issuedDate": "2026-08-19",
-    "reissuable": false,
-    "aliasKind": "CI Number",
-    "recordName": "CI-00002"
-  },
-  {
-    "Name": "CI-00003",
-    "description": "Issued to COMMS.",
-    "of": "COMMS",
-    "issuedDate": "2026-08-19",
-    "reissuable": false,
-    "aliasKind": "CI Number",
-    "recordName": "CI-00003"
-  },
-  {
-    "Name": "CI-00004",
-    "description": "Issued to DSS.",
-    "of": "DSS",
-    "issuedDate": "2026-08-19",
-    "reissuable": false,
-    "aliasKind": "CI Number",
-    "recordName": "CI-00004"
-  },
-  {
-    "Name": "CI-00005",
-    "description": "Issued to EDM.",
-    "of": "EDM",
-    "issuedDate": "2026-08-19",
-    "reissuable": false,
-    "aliasKind": "CI Number",
-    "recordName": "CI-00005"
-  },
-  {
-    "Name": "CI-00006",
-    "description": "Issued to EEI.",
-    "of": "EEI",
-    "issuedDate": "2026-08-19",
-    "reissuable": false,
-    "aliasKind": "CI Number",
-    "recordName": "CI-00006"
-  },
-  {
-    "Name": "CI-00007",
-    "description": "Issued to EXPC.",
-    "of": "System: EXPC",
-    "issuedDate": "2026-08-19",
-    "reissuable": false,
-    "aliasKind": "CI Number",
-    "recordName": "CI-00007"
-  },
-  {
-    "Name": "CI-00008",
-    "description": "Issued to GIS.",
-    "of": "GIS",
-    "issuedDate": "2026-08-19",
-    "reissuable": false,
-    "aliasKind": "CI Number",
-    "recordName": "CI-00008"
-  },
-  {
-    "Name": "CI-00009",
-    "description": "Issued to LUM.",
-    "of": "LUM",
-    "issuedDate": "2026-08-19",
-    "reissuable": false,
-    "aliasKind": "CI Number",
-    "recordName": "CI-00009"
-  },
-  {
-    "Name": "CI-00010",
-    "description": "Issued to NTS.",
-    "of": "NTS",
-    "issuedDate": "2026-08-19",
-    "reissuable": false,
-    "aliasKind": "CI Number",
-    "recordName": "CI-00010"
-  },
-  {
-    "Name": "CI-00011",
-    "description": "Issued to PLN.",
-    "of": "PLN",
-    "issuedDate": "2026-08-19",
-    "reissuable": false,
-    "aliasKind": "CI Number",
-    "recordName": "CI-00011"
-  },
-  {
-    "Name": "CI-00012",
-    "description": "Issued to PWS.",
-    "of": "PWS",
-    "issuedDate": "2026-08-19",
-    "reissuable": false,
-    "aliasKind": "CI Number",
-    "recordName": "CI-00012"
-  },
-  {
-    "Name": "CI-00013",
-    "description": "Issued to SAT.",
-    "of": "SAT",
-    "issuedDate": "2026-08-19",
-    "reissuable": false,
-    "aliasKind": "CI Number",
-    "recordName": "CI-00013"
-  },
-  {
-    "Name": "CI-00014",
-    "description": "Issued to SCCM site.",
-    "of": "SCCM site",
-    "issuedDate": "2026-08-19",
-    "reissuable": false,
-    "aliasKind": "CI Number",
-    "recordName": "CI-00014",
-    "retiredDate": "2026-12-08"
-  },
-  {
-    "Name": "CI-00015",
-    "description": "Issued to TKS.",
-    "of": "TKS",
-    "issuedDate": "2026-08-19",
-    "reissuable": false,
-    "aliasKind": "CI Number",
-    "recordName": "CI-00015"
-  },
-  {
-    "Name": "CI-00016",
-    "description": "Issued to TKT.",
-    "of": "TKT",
-    "issuedDate": "2026-08-19",
-    "reissuable": false,
-    "aliasKind": "CI Number",
-    "recordName": "CI-00016"
-  },
-  {
-    "Name": "CI-00017",
-    "description": "Issued to TRK.",
-    "of": "TRK",
-    "issuedDate": "2026-08-19",
-    "reissuable": false,
-    "aliasKind": "CI Number",
-    "recordName": "CI-00017"
-  },
-  {
-    "Name": "CI-00018",
-    "description": "Issued to XGUARD.",
-    "of": "XGUARD",
-    "issuedDate": "2026-08-19",
-    "reissuable": false,
-    "aliasKind": "CI Number",
-    "recordName": "CI-00018"
-  },
-  {
     "Name": "PLN-1001",
     "description": "Part number for Workflow Control.",
     "nomenclature": "Workflow Control",
@@ -307,104 +144,91 @@
   },
   {
     "Name": "SBN Workflow Control",
-    "description": "Serialization base for Workflow Control. For a CI the base is the CI number.",
-    "base": "CI-00001",
+    "description": "Serialization base for Workflow Control.",
     "serializationType": "Sequence",
     "of": "Workflow Control",
     "aliasKind": "Serialization Base"
   },
   {
     "Name": "SBN Data Management",
-    "description": "Serialization base for Data Management. For a CI the base is the CI number.",
-    "base": "CI-00002",
+    "description": "Serialization base for Data Management.",
     "serializationType": "Sequence",
     "of": "Data Management",
     "aliasKind": "Serialization Base"
   },
   {
     "Name": "SBN Common Runtime",
-    "description": "Serialization base for Common Runtime. For a CI the base is the CI number.",
-    "base": "CI-00003",
+    "description": "Serialization base for Common Runtime.",
     "serializationType": "Sequence",
     "of": "Common Runtime",
     "aliasKind": "Serialization Base"
   },
   {
     "Name": "SBN Route Builder",
-    "description": "Serialization base for Route Builder. For a CI the base is the CI number.",
-    "base": "CI-00004",
+    "description": "Serialization base for Route Builder.",
     "serializationType": "Sequence",
     "of": "Route Builder",
     "aliasKind": "Serialization Base"
   },
   {
     "Name": "SBN LUM Web Services",
-    "description": "Serialization base for LUM Web Services. For a CI the base is the CI number.",
-    "base": "CI-00005",
+    "description": "Serialization base for LUM Web Services.",
     "serializationType": "Sequence",
     "of": "LUM Web Services",
     "aliasKind": "Serialization Base"
   },
   {
     "Name": "SBN LUM Database",
-    "description": "Serialization base for LUM Database. For a CI the base is the CI number.",
-    "base": "CI-00006",
+    "description": "Serialization base for LUM Database.",
     "serializationType": "Sequence",
     "of": "LUM Database",
     "aliasKind": "Serialization Base"
   },
   {
     "Name": "SBN TRK Core",
-    "description": "Serialization base for TRK Core. For a CI the base is the CI number.",
-    "base": "CI-00007",
+    "description": "Serialization base for TRK Core.",
     "serializationType": "Sequence",
     "of": "TRK Core",
     "aliasKind": "Serialization Base"
   },
   {
     "Name": "SBN TRK Adaption Plugins",
-    "description": "Serialization base for TRK Adaption Plugins. For a CI the base is the CI number.",
-    "base": "CI-00008",
+    "description": "Serialization base for TRK Adaption Plugins.",
     "serializationType": "Sequence",
     "of": "TRK Adaption Plugins",
     "aliasKind": "Serialization Base"
   },
   {
     "Name": "SBN TRK Generic Plugins",
-    "description": "Serialization base for TRK Generic Plugins. For a CI the base is the CI number.",
-    "base": "CI-00009",
+    "description": "Serialization base for TRK Generic Plugins.",
     "serializationType": "Sequence",
     "of": "TRK Generic Plugins",
     "aliasKind": "Serialization Base"
   },
   {
     "Name": "SBN TRK Report Engine",
-    "description": "Serialization base for TRK Report Engine. For a CI the base is the CI number.",
-    "base": "CI-00010",
+    "description": "Serialization base for TRK Report Engine.",
     "serializationType": "Sequence",
     "of": "TRK Report Engine",
     "aliasKind": "Serialization Base"
   },
   {
     "Name": "SBN TRK Extension",
-    "description": "Serialization base for TRK Extension. For a CI the base is the CI number.",
-    "base": "CI-00011",
+    "description": "Serialization base for TRK Extension.",
     "serializationType": "Sequence",
     "of": "TRK Extension",
     "aliasKind": "Serialization Base"
   },
   {
     "Name": "SBN TRK Container",
-    "description": "Serialization base for TRK Container. For a CI the base is the CI number.",
-    "base": "CI-00012",
+    "description": "Serialization base for TRK Container.",
     "serializationType": "Sequence",
     "of": "TRK Container",
     "aliasKind": "Serialization Base"
   },
   {
     "Name": "SBN TRK Unique ID Service",
-    "description": "Serialization base for TRK Unique ID Service. For a CI the base is the CI number.",
-    "base": "CI-00013",
+    "description": "Serialization base for TRK Unique ID Service.",
     "serializationType": "Sequence",
     "of": "TRK Unique ID Service",
     "aliasKind": "Serialization Base"

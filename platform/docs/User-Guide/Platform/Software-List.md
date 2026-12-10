@@ -31,7 +31,7 @@ The kit finds the sheet whose name ends `COTS-GOTS List` and the row that starts
 
 The kit writes a record for the System and one for each major release line, such as `<fielded-system> 8.x`. Each release gets a Version of the System, which follows the release before it, and a draft Baseline of the software in it. Each line of the list gives a Software, a Version of it, and the vendor. A note such as `(7.0.3.2 for B)` gives that version to that release alone.
 
-The row above the headings names the site types, each over its machine roles, such as a planning client or a web server. Each site type and each machine role gets a System, and a Resource Role makes the machine role part of its site type. The kit states `configurationItem` true on the System whose software the list gives, and leaves it blank on the Systems of the site types and machine roles, so they get no CI number. A mark in a machine role's column puts the line's software on that role. A vendor gets its CAGE code where the list gives it one.
+The row above the headings names the site types, each over its machine roles, such as a planning client or a web server. Each site type and each machine role gets a System, and a Resource Role makes the machine role part of its site type. The kit states `configurationItem` true on the System whose software the list gives, and leaves it blank on the Systems of the site types and machine roles. A mark in a machine role's column puts the line's software on that role. A vendor gets its CAGE code where the list gives it one.
 
 ## Decision Entry
 

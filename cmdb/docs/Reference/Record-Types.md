@@ -290,7 +290,7 @@ The other names an element is known by.
 
 | Type | One record is | UAF basis |
 | --- | --- | --- |
-| Alias | Another name an element is known by: a CI number, a part number, a serial or lot number, a UID, or a crossing number | Alias |
+| Alias | Another name an element is known by: a part number, a serial or lot number, a UID, or a crossing number | Alias |
 
 ## Requirements
 
@@ -333,7 +333,7 @@ Changes recorded outside cm-kit's own work items, and the decisions cm-kit's dec
 | Process Change Signature | One signatory on a process change request. A record naming seven has seven of these, so who approved a change is answerable rather than buried in a text field | extends UAF |
 | EXPC Change Request | A change to the EXPC system, raised by another organization and affecting the teams that work on that system. Dispositioned at that organization's meeting before the team allocates any requirement from it | extends UAF |
 | EXPC Affected Organization | One organization an EXPC change request affects. A request that affects other teams' work alone is recorded too, with the team absent from its list | extends UAF |
-| Component Parent Change | One move of a component from one parent to another, with the date, who made it, and the decision behind it. The CI number does not change | extends UAF |
+| Component Parent Change | One move of a component from one parent to another, with the date, who made it, and the decision behind it | extends UAF |
 | Change Arrival | One commit reaching one controlled branch, with how it arrived and the outcome. A report shows a check's result once. This row keeps it, so a reader after the run sees what the check found then | extends UAF |
 | Accepted Commit | One commit on a controlled branch accepted under an acceptance, with the status it had when proposed | extends UAF |
 | Problem Declaration | The problems a release declared on its day, with the count and the area path read | extends UAF |
@@ -390,7 +390,6 @@ The kit's own records of imports, reports, and edits. These types extend UAF.
 | `same-identity` | Another record of its type has its identity |
 | `same-value` | Another record of its type has its value of a unique attribute |
 | `disagrees` | A record it names states an attribute the model lists under `agreesOn`, and names another record there than it does, as a CDRL whose order is on another contract |
-| `no CI number` | It is a configuration item, a System whose `configurationItem` is true and that is not retired, or a Software whose `breakdownLevel` is `CSCI` and that is not retired, and it waits for a CI Number alias. `cm cmdb workbooks read` issues the number. See CI Number on [Everyday Records](../Introduction/Everyday-Records.md) |
 | `marked below a part` | It is a Version whose `classification` is below that of a part: a Software its `components` names, or an Information whose `version` names it. The detail names the part and both levels. Each Security Level's `sequence` gives the order |
 | `move not allowed` | It is a State Change whose `toState` is not among the values its `fromState` lists in `next`, on the state list of its type's attribute |
 | `move from a last state` | It is a State Change whose `fromState` is marked `terminal` on its state list |

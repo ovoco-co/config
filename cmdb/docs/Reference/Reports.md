@@ -18,7 +18,7 @@ With `--json` before the module, a command prints the same result as JSON for a 
 
 ## Records
 
-`cm cmdb records check` prints a line for each record that breaks a rule. The line opens with the record's type and Name, then gives the rule it breaks and the attribute. A configuration item whose CI Number alias is unfilled gives the rule `no CI number` and the sentence `a configuration item has no CI Number alias` in place of an attribute. With `--grades`, it then prints a line for each type with records, its lists left out. That line has the type, then each grade with its count of records, and `none` with the count of records still ungraded. The last line gives the records read and the findings, or `no finding`.
+`cm cmdb records check` prints a line for each record that breaks a rule. The line opens with the record's type and Name, then gives the rule it breaks and the attribute. With `--grades`, it then prints a line for each type with records, its lists left out. That line has the type, then each grade with its count of records, and `none` with the count of records still ungraded. The last line gives the records read and the findings, or `no finding`.
 
 `cm cmdb records measures` prints a line for each team that keeps a type. The line gives the team's records and how many are attested within their cycle. Then it gives the team's values, and the percent of them with a source. It ends with the count of records at each grade after `grades`, and the count of open questions.
 
@@ -132,7 +132,6 @@ With `--missing`, a second list follows. Each row of it names a version that a p
 | --- | --- |
 | A sheet of a model version before the workspace's | The sheet, an arrow, and the type its rows became, with the records added and the blanks filled, or the sheet and `nothing new` |
 | The type's line | For each type the read added to or filled: the records added, the blanks filled in records the data files already had, and the values replaced where any |
-| `Issued`, or on a dry run `Would issue` | A CI number issued, as the number, `to`, and the item |
 | `with no Source` | For each sheet with rows whose Source is blank, the count of those rows |
 | `replaced` | A value an incoming value of a higher grade replaced, as the recorded value and grade, `with`, and the incoming value and grade |
 | `kept` and `left out` | A recorded value an incoming value of a lower grade did not replace, with both values and grades |
