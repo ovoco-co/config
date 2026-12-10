@@ -16,11 +16,11 @@ The exchange sheets are CSV files in UTF-8, which cm-kit's own commands read unc
 
 #### Write Command
 
-The write command checks the records first, and stops at a fault before it writes a file. Then it writes each sheet that a cm-kit command loads unchanged. Exchange Files on [File Layouts](../Reference/File-Layouts.md) lists the sheets. The command writes a sheet only when a record fills a row of it, since cm-kit's load refuses a sheet whose only line is its header. It also deletes that sheet's file from the last write. The command names each record it left out, with why. It writes a revision row for each document that states a revision, and leaves the other documents out of the lines it prints. The same records give the same bytes.
+The write command checks the records first, and stops at a fault before it writes a file. Then it writes each sheet that a cm-kit command loads unchanged. Exchange Files on [File Layouts](../Reference/File-Layouts.md) lists the sheets. The command writes a sheet only when a record fills a row of it, since cm-kit's load refuses a sheet whose only line is its header. It also deletes that sheet's file from the last write. The command names each record it left out, with why. It writes a revision row for a document that states a revision and was approved: its `documentState` is `Released`, `Superseded`, or `Archived`. The row's file comes from a library item that is still in the library and that no other item replaced. A document that states no revision is left out of the lines the command prints. The same records give the same bytes.
 
 ### Security Domains
 
-A security domain is a network kept apart from the others, where a file crosses in or out only through a reviewed transfer. cm-kit and the CMDB module can be in two security domains. The two meet through files, and the exchange sheets cross from the CMDB module's security domain to cm-kit's. Where both kits are in one security domain, the same files go straight from one kit's folder to the other's. cm-kit's transfer moves a file from one security domain to another, and records the hash of each file before and after the move.
+A security domain is a network kept apart from the others, where a file crosses in or out only through a reviewed transfer. cm-kit and the CMDB module can be in two security domains. The two meet through files, and the exchange sheets cross from the CMDB module's security domain to cm-kit's. Where both are in one security domain, the same files go straight from the CMDB module's folder to cm-kit's. cm-kit's transfer moves a file from one security domain to another, and records the hash of each file before and after the move.
 
 #### Review Before Crossing
 
@@ -60,7 +60,7 @@ Git Bash:
 cm cmdb exchange write --out <exchange-folder>
 ```
 
-After the cutover, add `--from <working-set-folder>`. The command prints a line for each file with its rows, then each record it left out, with why. It exits 1 where it left a record out or left a sheet unwritten. Exit 1 here means records to look at, and the files it wrote are complete.
+After the cutover, add `--from <working-set-folder>`. The command prints a line for each file with its rows, then each record it left out, with why. It exits 1 where it left a record out or left a sheet unwritten. Exit 1 here means records to look at. A file it wrote has a row for each record it did not leave out, and no row for a record it left out.
 
 ### cm-kit Load
 
@@ -98,6 +98,8 @@ cm release values <exchange-folder>/release-values.csv
 Hand the other three to the database designer, the records owner, and the data manager, with the folder's path. Each loads one with its command in the table. Model Excerpts and Documents, in the User Guide of cm-kit's manual, have the steps.
 
 Load only the files the write printed with a count of rows, which are the files it wrote.
+
+Before you load `install-expected.csv` or `services.csv`, read the lines of records the write left out of that file. Each of those two loads makes cm-kit's store match its sheet, so it removes from the store each system or service the sheet lacks. The load of `release-values.csv` replaces the values of each release the sheet names, and keeps the other releases. Where a record was left out by a fault in the records, correct the record and write the sheets again before you load.
 
 ### Result
 
@@ -198,7 +200,7 @@ Where the person has another Account Access, fill the proposed row's `accountTyp
 
 End each record the command listed under `In the records and not in the export`, once you know the person left the project. In the same workbook, before you take it in, write the day the account ended in the row's `expirationDate`, and choose its `accountStatus`. Where the person left the team, give the person's Fills Post its `endDate`. See Team Member on [Everyday Records](../Introduction/Everyday-Records.md).
 
-The command lists only records whose `expirationDate` is after today.
+The command lists a record with no `expirationDate`, or with one after today. It leaves out a record whose `expirationDate` is today or before, since that account ended.
 
 ### Workbook Read
 
@@ -256,7 +258,7 @@ Under `Would write:`, the command shows a line for each report with `added`, `co
 
 ### Reviews Write
 
-Before the cutover, write the reports into the data files.
+Before the cutover, write the reports into the data files. After the cutover the command refuses without `--into`, and shows the cutover and `cm cmdb sets export`. It also refuses where `cm cmdb records check` reports a finding, so correct the records first.
 
 PowerShell:
 

@@ -123,6 +123,7 @@ class Reading:
 
     records: dict[str, list[Record]] = field(default_factory=dict)
     questions: list[Question] = field(default_factory=list)
+    left_out: list[str] = field(default_factory=list)
 
 
 @dataclass
@@ -666,6 +667,7 @@ def written(reading: Reading, folder: Path) -> str:
     files = decision_files(reading, recorded, account.signed_in())
     write(folder, files, reading.questions)
     lines = [f"{t}: {len(r)}" for t, r in reading.records.items()]
+    lines += reading.left_out
     lines += [f"{q.type} {q.name}: {q.question}" for q in reading.questions]
     lines.append(
         f"Wrote {len(files)} decision files and {len(reading.questions)} questions to {folder}"

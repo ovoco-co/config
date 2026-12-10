@@ -199,7 +199,9 @@ def dispatch(arguments: argparse.Namespace, environ: Mapping[str, str]) -> int:
         )
     if noun == "exchange" and verb == "reviews":
         into = Path(arguments.into) if arguments.into else None
-        return exchange.load_reviews(found, Path(arguments.sheet), into, arguments.dry_run, as_json)
+        return exchange.load_reviews(
+            found, Path(arguments.sheet), into, arguments.dry_run, as_json, environ
+        )
     if noun == "exchange":
         return exchange.write_exchange(found, Path(arguments.out), source, as_json, environ)
     if noun == "library":

@@ -204,16 +204,20 @@ def backup_refusal(
     return None
 
 
-def stale_refusal(database_name: str, cutover: object | None, source: Path | None) -> str | None:
+def stale_refusal(
+    database_name: str, cutover: object | None, source: Path | None, option: str = "--from"
+) -> str | None:
     """Return why a command cannot read the data files, or None.
 
     Outcomes: refused where the database passed its cutover and no working set is given, since
-    the data files are no longer the record; None otherwise.
+    the data files are no longer the record; None otherwise. `option` is the command's option
+    that takes the working set.
     """
     if cutover and source is None:
         return (
             f"{database_name} passed {cutover}; the data files are no longer the record. Export a "
-            "working set with cm cmdb sets export --out <folder>, then give it with --from <folder>"
+            f"working set with cm cmdb sets export --out <folder>, then give it with {option} "
+            "<folder>"
         )
     return None
 

@@ -2,9 +2,9 @@
 
 cm-kit's model names the same capabilities. A capability is the
 team's ability to achieve an effect, realized through ways and means. The ways are the team's
-processes. The means are the systems and the modules of the two kits.
+processes. The means are the systems and cm-kit's modules.
 
-| Capability | The team's ability to | CMDB-kit's part | cm-kit's part |
+| Capability | The team's ability to | The CMDB module's part | The part of the rest of cm-kit |
 | --- | --- | --- | --- |
 | Record keeping | Keep one current, correct record of every item in each security domain | The configuration items and the CM database | The record store of changes and facts |
 | Change intake | Turn a change request into an approved change | None | All |
@@ -23,6 +23,6 @@ processes. The means are the systems and the modules of the two kits.
 
 ## Dependencies
 
-Record keeping is under every other capability, and CMDB-kit's part of it is under every CMDB-kit
-module. Model excerpts, Releases, Field installs, Document control, and Service management each
-read the items CMDB-kit keeps. Status accounting reads both kits.
+Record keeping is under every other capability, and the CMDB module's part of it is under each of
+the module's commands. Model excerpts, Releases, Field installs, Document control, and Service management each
+read the items the CMDB module keeps. Status accounting reads both parts.

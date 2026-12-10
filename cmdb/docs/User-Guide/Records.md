@@ -947,8 +947,10 @@ Two Names are likely one thing where they are the same once capitals, spaces, an
 | `unknown-attribute` | An attribute's name is spelled another way than the model writes it | Use the attribute's name from the examples under Library |
 | `same-name` | A Name is used by another record of the same type | Give the record a Name of its own |
 | `document-revisions.csv: no row, not written`, or a revision missing from it | The document's Information record leaves `revision` or `publishDate` blank | Fill both on the Information record |
-| cm-kit's `cm document register` prints `Skipped:` with `no Approved By` | The document lacks an Author responsibility | Add an Actual Responsibility with `responsibility` `Author` whose `scopeOf` names the document |
-| `document-revisions.csv: Information <name>: no library item with a location names it` | The `Document` items lack one that names the document with a place | Add the `Document` item, or fill its `document` and `libraryLocation` |
+| `document-revisions.csv: Information <name>: it states no documentState` | The sheet lists approved revisions alone, and the record does not say the document was approved | Fill `documentState` once the document is released |
+| `document-revisions.csv: Information <name>: its documentState is <state>, which is before approval` | The document is `Working` or `In Review` | None. The row is written once the state is `Released` |
+| `document-revisions.csv: Information <name>: no Author responsibility names it` | The document lacks an Author responsibility, which gives the row's `Approved By` | Add an Actual Responsibility with `responsibility` `Author` whose `scopeOf` names the document |
+| `document-revisions.csv: Information <name>: no held library item with a location names it` | No `Document` item names the document with a place, or each one that does has a `removedDate` or was replaced by an item whose `supersedes` names it | Add the `Document` item, or fill its `document` and `libraryLocation` |
 | `No Version record: <version>`, or `No Library Item Type: <type>` | The records lack a version or a type of that Name | Give a Name the records have |
 | `The listing reads differs, not intact` | cm-kit's listing found a file that differs from the media record | Record the media again, or correct the copy, and write the listing again |
 | `The sums file has no line for <zip-file>` | `SHA256SUMS.txt` lacks a line for a file of that name | Give the zip's name as the file names it, or write the file again |

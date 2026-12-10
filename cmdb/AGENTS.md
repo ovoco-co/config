@@ -1,6 +1,6 @@
 # Rules For An Assistant In The Kit's Folder
 
-This folder is CMDB-kit: the `cmdb` command, its manual, and the kit's model. It keeps configuration items in a CM database on SQL Server. The CM Lead runs it. The records are not here. They are in the workspace, which `cm cmdb start` makes from this kit.
+This folder is the CMDB module of cm-kit: the `cm cmdb` command, its manual, and the module's model. It keeps configuration items in a CM database on SQL Server. The CM Lead runs it. The records are not here. They are in the workspace, which `cm cmdb start` makes from this kit.
 
 ## Kit Layout
 

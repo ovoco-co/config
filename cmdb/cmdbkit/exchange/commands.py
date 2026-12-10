@@ -9,6 +9,7 @@ from cmdbkit import settings
 from cmdbkit.exchange import accounts, reviews, sheets
 from cmdbkit.records import commands as records
 from cmdbkit.records import files
+from cmdbkit.records.files import MANIFEST
 from cmdbkit.report import FOUND, OK, show
 from cmdbkit.sets import guard
 from cmdbkit.workbooks import layout, xlsx
@@ -27,6 +28,30 @@ OPTIONAL = ("release-values.csv",)
 REPORT = "Document Review Report"
 
 
+def guarded(
+    found: settings.Settings,
+    folder: Path | None,
+    environ: Mapping[str, str],
+    option: str = "--from",
+) -> bool:
+    """Refuse the data files after the cutover, and return whether the cutover was checked.
+
+    Outcomes: True for a working set, a folder with a manifest, which is read alone; refused
+    where the database passed its cutover and the folder is none or no working set, since any
+    other folder is read over the data files; False where the database cannot be read.
+    """
+    if folder is not None and (folder / MANIFEST).is_file():
+        return True
+    cutover, checked = guard.cutover_if_read(found, environ)
+    refusal = guard.stale_refusal(found.database, cutover, None, option)
+    if refusal:
+        raise settings.Refused(refusal)
+    return checked
+
+
+NOT_CHECKED = "The cutover was not checked, since {database} could not be read; {then}"
+
+
 def write_exchange(
     found: settings.Settings,
     out: Path,
@@ -39,12 +64,7 @@ def write_exchange(
     Outcomes: refused after the database's cutover where no working set is given; where the
     database cannot be read, the sheets come from the data files, with a line that says so.
     """
-    checked = True
-    if source is None and environ is not None:
-        cutover, checked = guard.cutover_if_read(found, environ)
-        refusal = guard.stale_refusal(found.database, cutover, source)
-        if refusal:
-            raise settings.Refused(refusal)
+    checked = guarded(found, source, environ) if environ is not None else True
     _, found_records = records.checked_records(found, source)
     written = [
         sheets.revisions(found_records.records, found.library_folder)
@@ -66,8 +86,7 @@ def write_exchange(
     lines += [f"{file}: {type_name} {name}: {why}" for file, type_name, name, why in left_out]
     if not checked:
         lines.append(
-            f"The cutover was not checked, since {found.database} could not be read; "
-            "the sheets come from the data files"
+            NOT_CHECKED.format(database=found.database, then="the sheets come from the data files")
         )
     faulted = bool(left_out) or any(not s.rows and s.file not in OPTIONAL for s in written)
     show(
@@ -165,13 +184,24 @@ def propose_people(
 
 
 def load_reviews(
-    found: settings.Settings, sheet: Path, into: Path | None, dry_run: bool, as_json: bool
+    found: settings.Settings,
+    sheet: Path,
+    into: Path | None,
+    dry_run: bool,
+    as_json: bool,
+    environ: Mapping[str, str] | None = None,
 ) -> int:
-    """Write cm-kit's reviews sheet as Document Review Reports into the data or a working set."""
+    """Write cm-kit's reviews sheet as Document Review Reports into the data or a working set.
+
+    Outcomes: refused after the database's cutover where no working set is given, and where the
+    record check faults the records; where the database cannot be read, the reports go into the
+    data files, with a line that says so.
+    """
+    checked = guarded(found, into, environ, "--into") if environ is not None else True
     folder = into or found.data_folder
     if not sheet.is_file():
         raise settings.Refused(f"No reviews sheet: {sheet}")
-    _, found_records, _ = records.read_records(found, into)
+    _, found_records = records.checked_records(found, into)
     rows, skipped = reviews.rows_of(sheet.read_text(encoding="utf-8-sig"))
     made, left = reviews.reports(rows, found_records.records)
     kept = found_records.records.get(REPORT, [])
@@ -184,10 +214,15 @@ def load_reviews(
     lines.append(
         f"{folder}: " + ", ".join(f"{word} {len(names)}" for word, names in outcomes.items())
     )
+    if not checked:
+        lines.append(
+            NOT_CHECKED.format(database=found.database, then="the reports go into the data files")
+        )
     show(
         as_json,
         {
             "folder": str(folder),
+            "cutover_checked": checked,
             "dry_run": dry_run,
             "skipped": [{"line": n, "why": why} for n, why in skipped],
             "left_out": left,

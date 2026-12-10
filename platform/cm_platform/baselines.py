@@ -46,7 +46,7 @@ def names(value: Any) -> tuple[str, ...]:
 def records_from(
     rows: list[dict[str, Any]], links: dict[str, list[tuple[str, str]]]
 ) -> list[Record]:
-    """Return each Baseline as a record of CMDB-kit's data files, with its members and documents."""
+    """Return each Baseline as a record of the CMDB module, with its members and documents."""
     found = []
     for row in rows:
         name = text(row.get("name"))

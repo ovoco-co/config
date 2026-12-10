@@ -11,7 +11,7 @@ its specification names.
 | Records | Record keeping | Actual Resources | The records are the actual resource configurations, each with its identity and its CI number | Record |
 | Round Trip | Record keeping | Information | A working set is the record of one database at one moment, with the manifest that says which and when, and it goes from the database to files and back | Record |
 | Workbooks | Record keeping | Personnel | Each record type is kept by a team, and its workbook is that team's part of the record | None |
-| Exchange | Record keeping | Resources Connectivity | The module is the link between the two kits: it writes the items into the files cm-kit reads | Install, Excerpt, Document, Service, Record |
+| Exchange | Record keeping | Resources Connectivity | The module is the link to the rest of cm-kit: it writes the items into the files cm-kit reads | Install, Excerpt, Document, Service, Record |
 | Structure | Model excerpts | Resources Structure | The components with their parents and interfaces, and the files of each, are the structure of the product | Excerpt |
 | Sites | Field installs | Actual Resources | What a site should run and runs is a fielded configuration at an actual location | Install |
 | Library | Document control | Information | A controlled document is an information element with an identity and a revision | Document |

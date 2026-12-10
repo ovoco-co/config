@@ -1130,7 +1130,7 @@ Exit codes:
 
 ### `cm cmdb exchange write`
 
-Writes the sheets cm-kit loads into a folder. After the CM database's cutover the database is the master record, so the command refuses without `--from` and writes nothing. It shows `<database> passed <cutover>; the data files are no longer the record. Export a working set with cm cmdb sets export --out <folder>, then give it with --from <folder>`. Where it cannot read the database, it writes from the data files, with the line `The cutover was not checked`.
+Writes the sheets cm-kit loads into a folder. After the CM database's cutover the database is the master record, so the command refuses without `--from` and writes nothing. It shows `<database> passed <cutover>; the data files are no longer the record. Export a working set with cm cmdb sets export --out <folder>, then give it with --from <folder>`. A folder given with `--from` that has no manifest is no working set, so the command checks the cutover for it too. Where it cannot read the database, it writes from the data files, with the line `The cutover was not checked`.
 
 PowerShell:
 
@@ -1188,7 +1188,7 @@ Exit codes:
 
 ### `cm cmdb exchange reviews`
 
-Writes cm-kit's reviews sheet as one Document Review Report for each document and revision, into the data files or a working set.
+Writes cm-kit's reviews sheet as one Document Review Report for each document and revision, into the data files or a working set. After the CM database's cutover the command refuses without `--into` and writes no report. It refuses records that `cm cmdb records check` faults.
 
 PowerShell:
 

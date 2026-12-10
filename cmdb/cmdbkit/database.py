@@ -1,7 +1,7 @@
 """The connection to the CM database: the settings file's SQL Server, reached with kit-core.
 
-kit-core's SQL Server layer is the one copy both kits use. mypy reads kit-core as untyped here,
-so each value it returns is named with its type. This module reads the CMDB's flat
+kit-core's SQL Server layer is the one copy cm-kit and its modules use. mypy reads kit-core as
+untyped here, so each value it returns is named with its type. This module reads the CMDB's flat
 settings into kit-core's place, and names the layer's statements for the CMDB's callers.
 """
 

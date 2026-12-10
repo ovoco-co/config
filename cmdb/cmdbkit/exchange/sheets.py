@@ -10,7 +10,8 @@ from typing import Any
 from cmdbkit.records.files import Record
 
 Records = dict[str, list[Record]]
-SHOULD_RUN = ("Shipped", "Installed")
+SHOULD_RUN = ("shipped", "installed")
+APPROVED = ("released", "superseded", "archived")
 NAMED = (
     "Actual Location",
     "Actual Organization",
@@ -70,15 +71,15 @@ def installs(records: Records) -> Sheet:
     for configuration in records.get("Capability Configuration", []):
         place = bare(records, configuration.get("location"))
         if (
-            configuration.get("deploymentStatus") in SHOULD_RUN
+            kind(records, configuration.get("deploymentStatus")) in SHOULD_RUN
             and place
             and configuration.get("version")
         ):
-            versions.setdefault(place, set()).add(bare(records, configuration["version"]))
+            versions.setdefault(fold(place), set()).add(bare(records, configuration["version"]))
     rows, left_out = [], []
     for system in records.get("Fielded Capability", []):
         name, site = str(system["Name"]), bare(records, system.get("location"))
-        found = sorted(versions.get(site, set()))
+        found = sorted(versions.get(fold(site), set()))
         if len(found) == 1:
             rows.append((site, name, found[0], ""))
         elif found:
@@ -100,18 +101,23 @@ def installs(records: Records) -> Sheet:
     return sheet("install-expected.csv", ("Site", "System", "Release", "Updates"), rows, left_out)
 
 
-HOSTED = ("HostedSoftware", "Platform")
+HOSTED = ("hostedsoftware", "platform")
 
 
 def current(record: Record, today: str) -> bool:
-    """Return whether a dated record is in effect on the day: begun, and not yet ended."""
+    """Return whether a dated record is in effect on the day: begun, and its last day not past."""
     begun = str(record.get("startDate") or "") <= today
-    return begun and (not record.get("endDate") or str(record["endDate"]) > today)
+    return begun and (not record.get("endDate") or str(record["endDate"]) >= today)
 
 
 def fold(value: str) -> str:
     """Return a Name as references match it, with case folded."""
     return value.casefold()
+
+
+def kind(records: Records, value: Any) -> str:
+    """Return a list value as the record check matches it: bare, with case folded."""
+    return fold(bare(records, value))
 
 
 def unique(values: list[str]) -> list[str]:
@@ -130,7 +136,8 @@ def services(records: Records, today: str | None = None) -> Sheet:
     day = today or date.today().isoformat()
     owners: dict[str, str] = {}
     for duty in records.get("Actual Responsibility", []):
-        if duty.get("responsibleRoleKind") == "ResponsibleOwner" and current(duty, day):
+        owns = kind(records, duty.get("responsibleRoleKind")) == "responsibleowner"
+        if owns and current(duty, day):
             owners[fold(bare(records, duty.get("scopeOf")))] = bare(records, duty.get("assignedTo"))
     providing: dict[str, list[str]] = {}
     for delivered in records.get("Actual Service", []):
@@ -140,7 +147,8 @@ def services(records: Records, today: str | None = None) -> Sheet:
             )
     hosts: dict[str, list[str]] = {}
     for role in records.get("Actual Resource Role", []):
-        if role.get("roleKind") in HOSTED and role.get("part") and current(role, day):
+        hosted = kind(records, role.get("roleKind")) in HOSTED
+        if hosted and role.get("part") and current(role, day):
             hosts.setdefault(fold(bare(records, role["part"])), []).append(
                 bare(records, role.get("whole"))
             )
@@ -148,7 +156,8 @@ def services(records: Records, today: str | None = None) -> Sheet:
     versions = by_name(records, "Version")
     needs: dict[str, set[str]] = {}
     for link in records.get("Actual Resource Relationship", []):
-        if link.get("relationshipKind") == "DependsOn" and current(link, day):
+        depends = kind(records, link.get("relationshipKind")) == "dependson"
+        if depends and current(link, day):
             needs.setdefault(fold(bare(records, link.get("from"))), set()).add(
                 fold(bare(records, link.get("to")))
             )
@@ -232,10 +241,20 @@ def in_library(place: str, library_folder: str | None) -> str:
 def revisions(records: Records, library_folder: str | None = None) -> Sheet:
     """Return the approved document revisions, each with the library file that holds it.
 
-    A place written from the library folder takes the folder in front, where one is named.
+    A revision counts where its state is one of `APPROVED`, a held library item that no other
+    item replaced gives its file, and an Author responsibility names it. A place written from
+    the library folder takes the folder in front, where one is named.
     """
     located: dict[str, str] = {}
-    placed = [item for item in records.get("Library Item", []) if item.get("libraryLocation")]
+    items = records.get("Library Item", [])
+    replaced = {fold(bare(records, item["supersedes"])) for item in items if item.get("supersedes")}
+    placed = [
+        item
+        for item in items
+        if item.get("libraryLocation")
+        and not item.get("removedDate")
+        and fold(str(item["Name"])) not in replaced
+    ]
     # An item of the document itself gives the place before a suite that lists the document.
     for item in placed:
         if item.get("document"):
@@ -246,17 +265,26 @@ def revisions(records: Records, library_folder: str | None = None) -> Sheet:
     authors = {
         fold(bare(records, duty.get("scopeOf"))): bare(records, duty.get("assignedTo"))
         for duty in records.get("Actual Responsibility", [])
-        if duty.get("responsibility") == "Author" and duty.get("scopeOf")
+        if kind(records, duty.get("responsibility")) == "author" and duty.get("scopeOf")
     }
     rows, left_out = [], []
     for document in records.get("Information", []):
         name = str(document["Name"])
         if not document.get("revision"):
             continue
-        if not document.get("publishDate"):
+        state = bare(records, document.get("documentState"))
+        if not state:
+            left_out.append(("Information", name, "it states no documentState"))
+        elif fold(state) not in APPROVED:
+            reason = f"its documentState is {state}, which is before approval"
+            left_out.append(("Information", name, reason))
+        elif not document.get("publishDate"):
             left_out.append(("Information", name, "it states no publishDate"))
         elif fold(name) not in located:
-            left_out.append(("Information", name, "no library item with a location names it"))
+            reason = "no held library item with a location names it"
+            left_out.append(("Information", name, reason))
+        elif not authors.get(fold(name)):
+            left_out.append(("Information", name, "no Author responsibility names it"))
         else:
             rows.append(
                 (
@@ -300,6 +328,14 @@ def cdrls(records: Records) -> Sheet:
         name = str(item["Name"])
         if not item.get("cdrlNumber"):
             left_out.append(("CDRL", name, "it states no cdrlNumber"))
+            continue
+        contract = value_of(contracts, item.get("contract"), "Name")
+        order = value_of(orders, item.get("deliveryOrder"), "Name")
+        if contract and not value_of(contracts, item.get("contract"), "contractNumber"):
+            left_out.append(("CDRL", name, f"its contract {contract} states no contractNumber"))
+            continue
+        if order and not value_of(orders, item.get("deliveryOrder"), "orderNumber"):
+            left_out.append(("CDRL", name, f"its delivery order {order} states no orderNumber"))
             continue
         did = item.get("did")
         rows.append(
