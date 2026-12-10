@@ -99,6 +99,8 @@ Hand the other three to the database designer, the records owner, and the data m
 
 Load only the files the write printed with a count of rows, which are the files it wrote.
 
+`install-expected.csv` has no row for a system whose `endDate` is past, and the write prints no line for it. The load then removes that system from cm-kit's expected installs. During a roll-out, name the new configuration in the old one's `replacedBy`, and each system at the site gets the new version.
+
 Before you load `install-expected.csv` or `services.csv`, read the lines of records the write left out of that file. Each of those two loads makes cm-kit's store match its sheet, so it removes from the store each system or service the sheet lacks. The load of `release-values.csv` replaces the values of each release the sheet names, and keeps the other releases. Where a record was left out by a fault in the records, correct the record and write the sheets again before you load.
 
 ### Result

@@ -385,6 +385,7 @@ The kit's own records of imports, reports, and edits. These types extend UAF.
 | `too-long` | A Name, or a value the database indexes, is longer than 255 characters |
 | `listed-twice` | A list of references names one record twice |
 | `no-such-record` | A reference names a record that is missing from each target type |
+| `names-itself` | A reference names the record it is on, such as a contract whose `follows` is its own Name |
 | `several-records` | A reference names a record that more than one target type has. Name the type before the record, as `Actual Location: Harbor Test Center` |
 | `same-identity` | Another record of its type has its identity |
 | `same-value` | Another record of its type has its value of a unique attribute |

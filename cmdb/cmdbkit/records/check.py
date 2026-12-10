@@ -109,7 +109,7 @@ def names_in(found: Found) -> dict[str, set[str]]:
 def references_of(
     model: Model, type_name: str, record: Record, names: dict[str, set[str]]
 ) -> list[Finding]:
-    """Return the faults in a record's references: no record, several, or listed twice."""
+    """Return the faults in a record's references: itself, no record, several, or twice."""
     found = []
     name = name_of(record)
     for attribute, definition in model.attributes[type_name].items():
@@ -127,6 +127,8 @@ def references_of(
                 for t in ([typed] if typed else targets_of(definition))
                 if bare in names.get(t, set())
             ]
+            if bare == name and typed in (None, type_name) and type_name in holders:
+                found.append(Finding(type_name, name, "names-itself", f"{attribute}: {target}"))
             if not holders:
                 found.append(Finding(type_name, name, "no-such-record", f"{attribute}: {target}"))
             elif len(holders) > 1:

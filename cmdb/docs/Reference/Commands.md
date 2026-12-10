@@ -746,7 +746,7 @@ Exit codes:
 
 ### `cm cmdb trial check`
 
-Reads the lines each record in `cmdb\trial\data` names in its provenance, and lists each value whose words are not on them, each record whose Source is blank, and each file the Sources name that `cmdb\trial\text` lacks.
+Reads the lines each record in `cmdb\trial\data` names in its provenance, and lists each value whose words are not on them, each record whose Source is blank, and each file the Sources name that `cmdb\trial\text` lacks. It also lists each record whose Source cites more lines than the limit of 20, which does not change the exit code.
 
 PowerShell:
 

@@ -13,6 +13,7 @@
     "Name": "4400-2119",
     "description": "The subcontract Example Integrator Two delivers its software development folder under, closed with the earlier contract. The period and status are fake. Made up: a fake value for rehearsal, not read from any contract document.",
     "contractNumber": "4400-2119",
+    "follows": "N00000-26G0001",
     "customer": "Example Solutions",
     "contractor": "Example Integrator Two",
     "periodStart": "2000-01-01",

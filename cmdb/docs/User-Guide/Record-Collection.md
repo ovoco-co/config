@@ -373,7 +373,7 @@ Organizations, people, posts, and teams.
 
 Contracts, orders, line items, data item descriptions, deliverables, and charge codes.
 
-- The contract and each modification: its schedule of supplies or services for the line items, and its contract data requirements list, DD Form 1423, for each deliverable with its data item description, frequency, and first submission.
+- The contract and each modification: its schedule of supplies or services for the line items, and its contract data requirements list, DD Form 1423, for each deliverable with its data item description, frequency, and first submission. A CDRL's `asOfDate`, `firstSubmission`, and `subsequentSubmissions` take the form's blocks 11 to 13 as written.
 - Each delivery order and its modifications.
 - The statement of work, for the scope of each line item.
 - The finance office's timekeeping system, for the charge codes.
@@ -478,8 +478,8 @@ The site paperwork feeds these types. Each record of a type is one of these thin
 | Type | One record is |
 | --- | --- |
 | Actual Location | The site itself |
-| Fielded Capability | One real system at the site. Its `location` names the site, its `resourceType` the System it is, such as Example Planner, and its `enclave` the Actual Enclave it is on |
-| Capability Configuration | What the site should run on one kind of system. Its `location` names the site, `platformRole` the kind of system, `version` the product version, and `deploymentStatus` where the deployment stands |
+| Fielded Capability | One real system at the site. Its `location` names the site, its `resourceType` the System it is, such as Example Planner, and its `enclave` the Actual Enclave it is on. Where the site runs more than one kind of system, its `platformRole` names its kind |
+| Capability Configuration | What the site should run on one kind of system. Its `location` names the site, `platformRole` the kind of system, `version` the product version, and `deploymentStatus` where the deployment stands. `startDate` and `endDate` are the first and last day it was what the site should run, and `replacedBy` names the configuration that came after it |
 | Actual Resource Role | One build installed on a system. Its `whole` names the Fielded Capability, `version` the build, and `startDate` and `endDate` when it went in and came out. `installedBy` names the person who installed it |
 | Version | One product version or one build of a component. Its `of` names the System or Software it is a version of, with its `versionNumber` and `buildNumber` |
 | Library Item | The media the site installs from, as the library accepted it |
@@ -1551,7 +1551,7 @@ Git Bash:
 cm cmdb trial check
 ```
 
-The command shows a line for each value whose words are not on its record's lines, then each record whose Source is blank, as `<type> <name>: no Source`. Then it shows each file a Source names that `cmdb\trial\text` lacks. The last line has the count of values checked and of those not on their lines. It exits 0 when every value is on its lines and 1 when it lists a value, a record, or a file. Read each value it lists against its line in `cmdb\trial\text`, and correct it in the workbook when you check the rows.
+The command shows a line for each value whose words are not on its record's lines, then each record whose Source is blank, as `<type> <name>: no Source`. Then it shows each file a Source names that `cmdb\trial\text` lacks. The last line has the count of values checked and of those not on their lines. A record whose Source cites more lines than the limit of 20 is listed too, and counted at the end of the last line: read it against its lines and narrow its Source. It exits 0 when every value is on its lines and 1 when it lists a value, a record, or a file. Read each value it lists against its line in `cmdb\trial\text`, and correct it in the workbook when you check the rows.
 
 #### Result
 

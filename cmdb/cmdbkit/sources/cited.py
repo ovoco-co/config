@@ -67,6 +67,22 @@ class Cited:
 
 
 LIMIT = 1000
+WIDE = 20
+
+
+def wide_line(type_name: str, name: str, found: Cited) -> str | None:
+    """Return the line for a record whose Source cites more lines than a value should need."""
+    if found.lines <= WIDE:
+        return None
+    return f"{type_name} {name}: its Source cites {found.lines} lines, more than {WIDE}"
+
+
+def last_line(values: str, off: int, unsourced: str, wide: int) -> str:
+    """Return the trial check's last line; the wide cites are counted where there is one."""
+    line = f"Checked {values}: {off} not on their lines, {unsourced} with no Source"
+    if wide:
+        line += f", {wide} record{'s' if wide != 1 else ''} citing more than {WIDE} lines"
+    return line
 
 
 def line_texts(texts: Texts, source: str) -> str:

@@ -254,6 +254,7 @@ def check_values(found: settings.Settings, as_json: bool) -> int:
     records = files.read(found_model, data).records
     off: list[cited.Off] = []
     unsourced: list[str] = []
+    wide: list[str] = []
     no_text: dict[str, int] = {}
     checked = 0
     for type_name, found_records in records.items():
@@ -269,6 +270,7 @@ def check_values(found: settings.Settings, as_json: bool) -> int:
                 no_text[missing] = no_text.get(missing, 0) + 1
             if not lines.lines:
                 continue
+            wide += [w for w in [cited.wide_line(type_name, name, lines)] if w]
             made = cited.from_name(record, identity_of(found_model.attributes[type_name]))
             if not cited.on_lines(name, lines):
                 made = set()
@@ -282,18 +284,21 @@ def check_values(found: settings.Settings, as_json: bool) -> int:
                     off.append(cited.Off(type_name, name, attribute, value, source))
     out = [f"{o.type} {o.name}: {o.attribute} {o.value!r} is not on {o.source}" for o in off]
     out += [f"{u}: no Source" for u in unsourced]
+    out += wide
     out += [
         f"{file}: cited by {plural(count, 'record')}; cmdb\\trial\\text has no such file"
         for file, count in sorted(no_text.items())
     ]
     out.append(
-        f"Checked {plural(checked, 'value')}: {len(off)} not on their lines, "
-        f"{plural(len(unsourced), 'record')} with no Source"
+        cited.last_line(
+            plural(checked, "value"), len(off), plural(len(unsourced), "record"), len(wide)
+        )
     )
     result = {
         "checked": checked,
         "off": [o.__dict__ for o in off],
         "unsourced": unsourced,
+        "wide": wide,
         "no_text": no_text,
     }
     show(as_json, result, out)

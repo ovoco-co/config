@@ -65,39 +65,50 @@ def bare(records: Records, value: Any) -> str:
     return tail if tail and (head in records or head in NAMED) else text
 
 
-def installs(records: Records) -> Sheet:
-    """Return what each fielded system should run: its location's one shipped or installed build."""
-    versions: dict[str, set[str]] = {}
-    for configuration in records.get("Capability Configuration", []):
-        place = bare(records, configuration.get("location"))
-        if (
-            kind(records, configuration.get("deploymentStatus")) in SHOULD_RUN
-            and place
-            and configuration.get("version")
-        ):
-            versions.setdefault(fold(place), set()).add(bare(records, configuration["version"]))
+def installs(records: Records, today: str | None = None) -> Sheet:
+    """Return what each fielded system in place on the day should run.
+
+    A configuration counts where it is shipped or installed, the day is within its dates, and no
+    configuration that counts replaced it. A system takes the configurations at its location for
+    its platform role, or those with no role where its role has none; a system with no role takes
+    them all. One version among them is its row. A system not in place on the day has no row.
+    """
+    day = today or date.today().isoformat()
+    should = [
+        c
+        for c in records.get("Capability Configuration", [])
+        if kind(records, c.get("deploymentStatus")) in SHOULD_RUN
+        and c.get("location")
+        and c.get("version")
+        and current(c, day)
+    ]
+    names = {fold(str(c["Name"])) for c in should}
+    by_site: dict[str, list[Record]] = {}
+    for configuration in should:
+        if fold(bare(records, configuration.get("replacedBy"))) not in names:
+            place = fold(bare(records, configuration["location"]))
+            by_site.setdefault(place, []).append(configuration)
     rows, left_out = [], []
     for system in records.get("Fielded Capability", []):
+        if not current(system, day):
+            continue
         name, site = str(system["Name"]), bare(records, system.get("location"))
-        found = sorted(versions.get(fold(site), set()))
+        at_site = by_site.get(fold(site), [])
+        role = bare(records, system.get("platformRole"))
+        taken = at_site
+        if role:
+            own = [c for c in at_site if kind(records, c.get("platformRole")) == fold(role)]
+            taken = own or [c for c in at_site if not c.get("platformRole")]
+        found = sorted({bare(records, c["version"]) for c in taken})
         if len(found) == 1:
             rows.append((site, name, found[0], ""))
-        elif found:
-            left_out.append(
-                (
-                    "Fielded Capability",
-                    name,
-                    f"its location's configurations name more than one version: {', '.join(found)}",
-                )
-            )
-        else:
-            left_out.append(
-                (
-                    "Fielded Capability",
-                    name,
-                    "its location has no capability configuration shipped or installed",
-                )
-            )
+            continue
+        why = "its location has no capability configuration shipped or installed"
+        if found:
+            why = f"its location's configurations name more than one version: {', '.join(found)}"
+        elif at_site:
+            why += f" for its platform role {role}"
+        left_out.append(("Fielded Capability", name, why))
     return sheet("install-expected.csv", ("Site", "System", "Release", "Updates"), rows, left_out)
 
 

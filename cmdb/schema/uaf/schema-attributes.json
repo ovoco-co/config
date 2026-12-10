@@ -2855,9 +2855,11 @@
         "Version",
         "Actual Resource",
         "Information",
-        "Baseline"
+        "Baseline",
+        "CDRL",
+        "Actual Organization"
       ],
-      "description": "What the identifier names: a kind of thing, a version, or one real thing."
+      "description": "What the identifier names: a kind of thing, a version, one real thing, a deliverable, or an organization."
     },
     "issuedDate": {
       "type": 0,
@@ -2987,6 +2989,11 @@
       "referenceType": "System",
       "description": "The kind of system it is."
     },
+    "platformRole": {
+      "type": 1,
+      "referenceType": "Platform Role",
+      "description": "The kind of platform it is, as the Platform Role lookup states. State it where the site runs more than one kind of system, so each gets its own capability configuration."
+    },
     "enclave": {
       "type": 1,
       "referenceType": "Actual Enclave",
@@ -3043,6 +3050,18 @@
       "type": 1,
       "referenceType": "Deployment Status",
       "description": "Where the deployment stands: planned, shipped, installed, or backed out, as the Deployment Status lookup states."
+    },
+    "startDate": {
+      "type": 0,
+      "defaultTypeId": 4,
+      "description": "The day the site was given the version to run.",
+      "lifespan": "start"
+    },
+    "endDate": {
+      "type": 0,
+      "defaultTypeId": 4,
+      "description": "The last day it was what the site should run; empty while it is.",
+      "lifespan": "end"
     },
     "authorizingDecision": {
       "type": 1,
@@ -4856,6 +4875,18 @@
       "referenceType": "CDRL Frequency",
       "description": "How often the deliverable is due, as the CDRL Frequency lookup states."
     },
+    "asOfDate": {
+      "type": 0,
+      "description": "The as-of date of the data in the first submission, as block 11 of DD Form 1423 states it, in the form's own words."
+    },
+    "firstSubmission": {
+      "type": 0,
+      "description": "When the first submission is due, as block 12 of DD Form 1423 states it, in the form's own words, such as a count of days after the contract's award."
+    },
+    "subsequentSubmissions": {
+      "type": 0,
+      "description": "When the later submissions are due, as block 13 of DD Form 1423 states it, in the form's own words."
+    },
     "classificationNotes": {
       "type": 0,
       "description": "The classification the deliverable is expected to be."
@@ -4888,6 +4919,11 @@
         "clin"
       ],
       "description": "The charge code the work on the deliverable is charged to."
+    },
+    "continues": {
+      "type": 1,
+      "referenceType": "CDRL",
+      "description": "The deliverable of an earlier contract or order that this one continues."
     }
   },
   "Library Item": {
@@ -5570,6 +5606,11 @@
       "type": 1,
       "referenceType": "Contract Status",
       "description": "Whether the contract is active or closed, as the Contract Status list states."
+    },
+    "follows": {
+      "type": 1,
+      "referenceType": "Contract",
+      "description": "The contract before this one, which this one took the work over from."
     }
   },
   "Delivery Order": {

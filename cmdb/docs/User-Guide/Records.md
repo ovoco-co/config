@@ -882,6 +882,8 @@ cm cmdb trial check
 
 The command prints a line for each value whose words are not on its record's lines. The line opens with the record's type and Name, and ends with the lines its Source names. A date counts as on its line in any form. A description is not checked. Where a record's identity values run together make its Name, such as the number and revision letter of a data item description in `DI-IPSC-81433A`, and the Name is on its lines, those values count as on them too. A reference that names its type first, such as `Software: MDS`, counts as on its lines where the Name after the type is. Then it lists each record whose Source is blank, as `<type> <name>: no Source`, and each file a Source names that `cmdb\trial\text` lacks. The last line is the count of values checked and of those not on their lines. The command exits 0 when every value is on its lines and 1 when it lists any.
 
+Then it lists each record whose Source cites more lines than the limit of 20, as `<type> <name>: its Source cites <count> lines, more than 20`. Each value passes on a cite that wide, so read the record against its lines and narrow its Source. A wide cite does not change the exit code. Where the command lists one, its last line ends with the count of them.
+
 A value the map gives from a heading is on its line. A value it lists is text from the map that the file's lines lack, or a value a person or Codex wrote. Correct the map or the value, or confirm it yourself when you check the workbook.
 
 ### Repeated Export

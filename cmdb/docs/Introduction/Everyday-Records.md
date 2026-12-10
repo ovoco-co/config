@@ -31,6 +31,7 @@ Where a record a reference needs is missing, add it first. A Post, the kind of j
 | Record a product baseline and its approval | Baseline, Board Decision |
 | Record a site's system | Fielded Capability, Capability Configuration |
 | Rename a record | The record and each reference to it, and an Alias of the kind Former Name |
+| Record a contract that follows another | Contract, and each CDRL that continues an earlier one |
 
 ## Team Member
 
@@ -374,7 +375,7 @@ Record each Version and each document first. See Version and Document Revision.
 
 ## Site System
 
-The system at a site is a Fielded Capability, whose `location` is the site, an Actual Location, and whose `resourceType` is the System it is. What it should run is a Capability Configuration at the same location, naming the Version. Where a site runs more than one kind of system, give each configuration its `platformRole`, the kind of platform it is for, from the Platform Role list, and put the role in its Name. `deploymentStatus` says where the install stands, such as `Installed`, from the Deployment Status list. A change to what a site runs names its authority: `authorizingDecision` the Board Decision, and `authorizingDocuments` each document that authorizes it, such as the installation notice and the Class II engineering change proposal, as Information records.
+The system at a site is a Fielded Capability, whose `location` is the site, an Actual Location, and whose `resourceType` is the System it is. What it should run is a Capability Configuration at the same location, naming the Version. Where a site runs more than one kind of system, give each configuration its `platformRole`, the kind of platform it is for, from the Platform Role list, and put the role in its Name. Give each system at that site the same `platformRole`, so the expected installs sheet gives each system the configuration for its kind. A configuration's `startDate` is the day the site was given the version, and its `endDate` the last day it was what the site should run. When a new version goes to the site, write its configuration and name it in the old one's `replacedBy`. `deploymentStatus` says where the install stands, such as `Installed`, from the Deployment Status list. A change to what a site runs names its authority: `authorizingDecision` the Board Decision, and `authorizingDocuments` each document that authorizes it, such as the installation notice and the Class II engineering change proposal, as Information records.
 
 The site is an Actual Location, and the platform role a value of the Platform Role list.
 
@@ -408,6 +409,7 @@ The site is an Actual Location, and the platform role a value of the Platform Ro
     "Name": "North Site planning system 2",
     "location": "North Site",
     "resourceType": "Example Planner",
+    "platformRole": "Planning Workstation",
     "startDate": "2026-06-01"
   }
 ]
@@ -492,7 +494,7 @@ Before the cutover, change the data files in `cmdb\data` in the workspace. After
    ```
 
 2. Change the record's Name, then each reference the search found. Leave a line whose Name only ends in `<old-name>`, since it names another record. A reference in a list, such as a baseline's `components`, is one value of the list.
-3. Keep the old Name as an Alias of the kind `Former Name`, so a reader of an older document finds the record. Its Name is the old Name, and `of` names the record by its new Name. An Alias names a System, a Software, a Version, an Actual Resource, an Information, or a Baseline. For a record of another type, write the old Name in its `description`.
+3. Keep the old Name as an Alias of the kind `Former Name`, so a reader of an older document finds the record. Its Name is the old Name, and `of` names the record by its new Name. An Alias names a System, a Software, a Version, an Actual Resource, an Information, a Baseline, a CDRL, or an Actual Organization. For a record of another type, write the old Name in its `description`.
 4. Run `cm cmdb records check`. A reference the search missed is `no-such-record`, with its attribute and the old Name.
 
 An approved baseline's members stay as the board approved them. Where an approved baseline names the record, `cm cmdb sets amend` refuses the change and names the baseline. Record a new baseline that `supersedes` it, with the new Name, for the board to approve.
@@ -511,6 +513,51 @@ At the amend, the dry run shows the record under its old Name as `removed`, and 
   }
 ]
 ```
+
+## Follow-On Contract
+
+When a new contract takes the work over, the old contract stays as it is, with its orders and its deliverables. Give the new Contract its `follows`, the old contract's Name. Give each deliverable of the new contract that continues an old one its `continues`, the old CDRL's Name. A report can then put the old and the new deliverable side by side, where their numbers or their data item descriptions differ.
+
+A deliverable's `asOfDate`, `firstSubmission`, and `subsequentSubmissions` are blocks 11 to 13 of DD Form 1423, in the form's own words.
+
+`contract.json`:
+
+```json
+[
+  {
+    "Name": "N00000-20C0001",
+    "contractNumber": "N00000-20C0001"
+  },
+  {
+    "Name": "N00000-26G0001",
+    "contractNumber": "N00000-26G0001",
+    "follows": "N00000-20C0001"
+  }
+]
+```
+
+`cdrl.json`:
+
+```json
+[
+  {
+    "Name": "N00000-20C0001 A003 Software Version Description",
+    "cdrlNumber": "A003",
+    "title": "Software Version Description",
+    "contract": "N00000-20C0001"
+  },
+  {
+    "Name": "N00000-26G0001 A005 Software Version Description",
+    "cdrlNumber": "A005",
+    "title": "Software Version Description",
+    "contract": "N00000-26G0001",
+    "firstSubmission": "With each release",
+    "continues": "N00000-20C0001 A003 Software Version Description"
+  }
+]
+```
+
+`cm cmdb records check` reports a contract whose `follows` is its own Name, or a deliverable that continues itself, as `names-itself`.
 
 ## Check
 

@@ -90,7 +90,7 @@ With `--missing`, a second list follows. Each row of it names a version that a p
 | `No Name row, so no records:` | Each layout and type whose map rows lack a `Name` row |
 | `Wrote` | The count of data files, and the folder |
 
-`cm cmdb trial check` prints a line for each value not on its lines. The line opens with the record's type and Name and ends with `is not on` and the record's Source. It prints a line for each record whose Source is blank. It prints a line for each file a Source names that the text folder lacks, with the count of records naming it. The last line is `Checked` with the count of values. It also gives how many values are not on their lines, and how many records have a blank Source.
+`cm cmdb trial check` prints a line for each value not on its lines. The line opens with the record's type and Name and ends with `is not on` and the record's Source. It prints a line for each record whose Source is blank. It prints a line for each file a Source names that the text folder lacks, with the count of records naming it. The last line is `Checked` with the count of values. It also gives how many values are not on their lines, and how many records have a blank Source. It prints a line for each record whose Source cites more lines than the limit of 20, ending `more than 20`, and the last line then ends with the count of those records.
 
 `cm cmdb trial prompt` prints `Wrote`, the prompt file, its count of the document's lines, and its count of types. Then it prints `Paste this into Codex:` and the line to paste. For a document in parts, it prints a `Wrote` line for each part, then the count of parts and a paste line for each.
 
