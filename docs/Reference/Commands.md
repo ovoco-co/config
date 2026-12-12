@@ -649,7 +649,7 @@ It returns these exit codes.
 
 It shows Get File Status for the default repository's integration branch, and writes a CSV file for each table. Each file the branch's commits changed has one row. The row is of the file's last change. It names the change and the pull request behind that commit, and the commit's author and day. It also gives the pull request's approvers and its unit test audit finding. File Status Report on [Reports](../User-Guide/cm-kit/Reports.md) describes the other tables.
 
-With `--release <tag>` it covers the commits that release adds since the release before it, and `--since <tag>` names another base. With `--iteration <path>` the build list is the changes planned for that iteration. When `--iteration` is left out, the build list is each approved change. With `--repository <repository>` it reads the repository named.
+With `--release <tag>` it covers the commits that release adds since the release before it, and `--since <tag>` names another base. With `--iteration <path>` the build list is the changes planned for that iteration. When `--iteration` is left out, the build list is the approved changes those commits are tied to. With `--repository <repository>` it reads the repository named.
 
 It returns these exit codes.
 

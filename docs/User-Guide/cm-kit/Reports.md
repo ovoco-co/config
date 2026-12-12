@@ -231,13 +231,13 @@ Read a file's row this way.
 | --- | --- |
 | `Change` | The Feature or Bug the file's last commit is tied to, through its pull request |
 | `Work items` | The work items that pull request links |
-| `Changed by`, `Changed` | The commit's author and its day |
-| `Changes` | How many of the commits covered changed the file |
+| `Changed by`, `Changed` | The commit's author and its day. The day is the UTC day, so a commit made late in the day west of Greenwich reads the next day. For a squash merge, the author is the account that opened the pull request, as the server's History page shows it |
+| `Changes` | How many pull requests among the commits covered changed the file. The commits one pull request left on the branch count once. A commit that zero pull requests brought counts as one |
 | `Build list` | `on`, `off`, or `no change` for a commit tied to zero changes |
 | `Approvers` | Each person who approved the pull request, with the role the vote counted for |
 | `Audit` | `complete`, or the unit test audit's finding. Unit Test Audit on [Change Control](Change-Control.md) explains each finding |
 
-The build list is each approved change. To hold the release to one increment, add `--iteration` with the increment's iteration path. The build list is then the changes planned for it, as `cm status planned` lists them, and a file whose change is under another iteration reads `off`.
+The build list is the approved changes that the commits covered are tied to. A commit tied to a change that is not approved reads `off`. To hold the release to one increment, add `--iteration` with the increment's iteration path. The build list is then the changes planned for it, as `cm status planned` lists them. A planned change that has zero commits yet is still listed, and a file whose change is under another iteration reads `off`.
 
 The report shows a file's last change alone. For the changes before it, open the file on the server and choose History, or Blame for the commit behind each line.
 

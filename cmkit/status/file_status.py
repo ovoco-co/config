@@ -71,12 +71,16 @@ def _build_list(
     titles: dict[int, str],
     approvals: rule.Approvals,
     paths: dict[int, str | None],
+    tied: set[int],
 ) -> list[dict[str, Any]]:
-    """Return the changes planned for the iteration, or each approved change, in id order."""
+    """Return the build list, in id order.
+
+    Outcomes: with an iteration, the changes planned for it, with or without a commit; with
+    none, the approved changes among those the covered commits are tied to.
+    """
     if iteration:
         planned = changes.planned(settings, folder, iteration).rows
         return [{column: row[column] for column in BUILD_COLUMNS} for row in planned]
-    kinds = settings.change_types
     return [
         {
             "Change": item,
@@ -85,8 +89,8 @@ def _build_list(
             "State": items[item][2],
             "Iteration": paths.get(item) or "",
         }
-        for item in sorted(approvals)
-        if item in items and rule.walk(item, items, kinds) == item
+        for item in sorted(tied)
+        if item in items and item in approvals
     ]
 
 
@@ -97,14 +101,18 @@ def _file_rows(
     audits: dict[int, dict[str, Any]],
     build_list: set[int],
 ) -> list[dict[str, Any]]:
-    """Return one row for each path, of its latest commit by author date, sorted by path."""
+    """Return one row for each path, of its latest commit by author date, sorted by path.
+
+    Outcomes: a path's Changes counts the pull requests behind the commits that changed it,
+    and a commit that no pull request brought as one of its own.
+    """
     latest: dict[str, dict[str, Any]] = {}
-    count: dict[str, int] = {}
+    brought: dict[str, set[str]] = {}
     for commit, arrival in sorted(covered, key=lambda pair: (str(pair[1]["Date"]), pair[0])):
         change, pull = arrival["Change"], arrival["Pull request"]
         audited = audits.get(int(pull)) if pull != "" else None
         for file in files.get(commit, []):
-            count[file.path] = count.get(file.path, 0) + 1
+            brought.setdefault(file.path, set()).add(f"pull {pull}" if pull != "" else commit)
             latest[file.path] = {
                 "File": file.path,
                 "Change": change,
@@ -119,7 +127,7 @@ def _file_rows(
                 "Audit": (audited["Finding"] or COMPLETE) if audited else NOT_AUDITED,
             }
     for path, row in latest.items():
-        row["Changes"] = count[path]
+        row["Changes"] = len(brought[path])
     return [{column: latest[path][column] for column in FILE_COLUMNS} for path in sorted(latest)]
 
 
@@ -138,9 +146,10 @@ def report(
 
     Outcomes: with a tag, the commits the release adds since the release before it, or since
     the tag given; with an iteration, a build list of the changes planned for it, and with
-    none, of each approved change; flagged where an arrival does not pass, a commit is outside
-    the build list, a pull request has an audit finding, or a commit's files are not read; an
-    unknown tag raises NoTag, and an unknown iteration UnknownIteration.
+    none, of the approved changes those commits are tied to; flagged where an arrival does
+    not pass, a commit is outside the build list, a pull request has an audit finding, or a
+    commit's files are not read; an unknown tag raises NoTag, and an unknown iteration
+    UnknownIteration.
     """
     repository = settings.require_repository()
     branch = settings.integration_branch
@@ -160,7 +169,9 @@ def report(
             if commit in added
         ]
         read = {commit: show.files_of(db, [commit]) for commit, _ in covered}
-    build = _build_list(settings, folder, iteration, items, titles, approvals, paths)
+    shown = [arrival for _, arrival in covered]
+    tied = {int(a["Change"]) for a in shown if a["Change"] != ""}
+    build = _build_list(settings, folder, iteration, items, titles, approvals, paths, tied)
     on_list = {int(row["Change"]) for row in build}
     files = _file_rows(
         covered,
@@ -169,7 +180,6 @@ def report(
         audits,
         on_list,
     )
-    shown = [arrival for _, arrival in covered]
     off_list = outside(shown, on_list)
     behind = {int(a["Pull request"]) for a in shown if a["Pull request"] != ""}
     found = [
