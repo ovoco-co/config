@@ -645,6 +645,18 @@ It returns these exit codes.
 - Exit 1 when a row reads `self-approved` or `no approval`.
 - Exit 2 when the code load has not run.
 
+### `cm status file-status`
+
+It shows Get File Status for the default repository's integration branch, and writes a CSV file for each table. Each file the branch's commits changed has one row. The row is of the file's last change. It names the change and the pull request behind that commit, and the commit's author and day. It also gives the pull request's approvers and its unit test audit finding. File Status Report on [Reports](../User-Guide/cm-kit/Reports.md) describes the other tables.
+
+With `--release <tag>` it covers the commits that release adds since the release before it, and `--since <tag>` names another base. With `--iteration <path>` the build list is the changes planned for that iteration. When `--iteration` is left out, the build list is each approved change. With `--repository <repository>` it reads the repository named.
+
+It returns these exit codes.
+
+- Exit 0 when it runs to the end.
+- Exit 1 when a commit's arrival does not pass, a commit is outside the build list, a pull request has a finding, or a commit's files are not read.
+- Exit 2 when the tag or the iteration is not in the store, or the work-items load, the code load, or with `--release` the tags load has not run.
+
 ### `cm status unimplemented <tag>`
 
 It shows the requirements that zero source files implement, as the ATC runs of a release found them, and writes the list as a CSV file.

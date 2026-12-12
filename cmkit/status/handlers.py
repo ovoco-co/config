@@ -17,6 +17,7 @@ from cmkit.status import delivery as status_delivery
 from cmkit.status import design as status_design
 from cmkit.status import engineering as status_engineering
 from cmkit.status import evidence as status_evidence
+from cmkit.status import file_status as status_file_status
 from cmkit.status import lines as status_lines
 from cmkit.status import matrix as status_matrix
 from cmkit.status import metrics as status_metrics
@@ -235,6 +236,18 @@ def reviews(args: argparse.Namespace) -> tuple[int, str]:
         status_reviews.COLUMNS,
         lambda: status_reviews.rows(s, s.folder),
         status_reviews.flagged,
+        args.json,
+    )
+
+
+def file_status(args: argparse.Namespace) -> tuple[int, str]:
+    """Report the integration branch's files, or one release's, with each last change."""
+    s = api.settings_on(args)
+    return trace_command.run(
+        s,
+        "file-status",
+        args.release or "",
+        lambda: status_file_status.report(s, s.folder, args.release, args.since, args.iteration),
         args.json,
     )
 

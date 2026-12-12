@@ -74,6 +74,18 @@ def approved(db: Any, settings: settings_module.Settings) -> rule.Approvals:
     }
 
 
+def commits_on(
+    db: Any, repository: str | None, branch: str
+) -> list[tuple[str, str | None, str | None]]:
+    """Return each commit the store keeps on a repository's branch, newest first."""
+    found: list[tuple[str, str | None, str | None]] = db.execute(
+        'SELECT id, author, author_date FROM "commit"'
+        " WHERE branch = ? AND repository = ? COLLATE NOCASE ORDER BY author_date DESC",
+        (branch, repository),
+    ).fetchall()
+    return found
+
+
 def pull_requests(
     db: Any, repository: str | None = None, settings: settings_module.Settings | None = None
 ) -> tuple[dict[int, rule.PullRequest], dict[int, list[str]]]:
@@ -366,11 +378,7 @@ def rows_of(
         branch = named
         settings = settings.as_code(repository)
     with store.connect(folder) as db:
-        commits = db.execute(
-            'SELECT id, author, author_date FROM "commit"'
-            " WHERE branch = ? AND repository = ? COLLATE NOCASE ORDER BY author_date DESC",
-            (branch, named_repository),
-        ).fetchall()
+        commits = commits_on(db, named_repository, branch)
         if not commits:
             raise NoCommits(
                 f"No commits of {named_repository} on {branch} in the store;"
@@ -430,11 +438,7 @@ def rows_on(settings: settings_module.Settings, folder: Path, branch: str) -> li
     repository = settings.require_repository()
     integration = settings.integration_branch
     with store.connect(folder) as db:
-        commits = db.execute(
-            'SELECT id, author, author_date FROM "commit"'
-            " WHERE branch = ? AND repository = ? COLLATE NOCASE ORDER BY author_date DESC",
-            (branch, repository),
-        ).fetchall()
+        commits = commits_on(db, repository, branch)
         items, titles, _ = facts(db)
         approvals = approved(db, settings)
         prs, brought = pull_requests(db, repository, settings)

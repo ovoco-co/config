@@ -116,6 +116,16 @@ def add_verbs(verbs: Any) -> dict[str, str]:
     screened.add_argument("--area", help="the area path, which names a team")
     reviewed = verbs.add_parser("reviews", help="report the votes on each completed pull request")
     reviewed.add_argument("--repository", help="a repository the settings file lists")
+    files = verbs.add_parser(
+        "file-status",
+        help="report each file of the integration branch with its last change and audit",
+    )
+    files.add_argument("--release", help="cover the commits this release's tag adds")
+    files.add_argument("--since", help="with --release, the base release's tag")
+    files.add_argument(
+        "--iteration", help="the iteration path whose planned changes are the build list"
+    )
+    files.add_argument("--repository", help="a repository the settings file lists")
     evidenced = verbs.add_parser("evidence", help="assemble the evidence behind a deliverable")
     evidenced.add_argument("deliverable", help="the deliverable's identifier")
     evidenced.add_argument(
@@ -156,6 +166,7 @@ def add_verbs(verbs: Any) -> dict[str, str]:
         "pareto": "cmkit.status.handlers:pareto",
         "screening": "cmkit.status.handlers:screening",
         "reviews": "cmkit.status.handlers:reviews",
+        "file-status": "cmkit.status.handlers:file_status",
         "evidence": "cmkit.status.handlers:evidence",
         "unimplemented": "cmkit.status.handlers:trace",
         "test-trace": "cmkit.status.handlers:trace",

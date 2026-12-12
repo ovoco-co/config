@@ -53,6 +53,7 @@ The trace commands put what ATC found in a build beside the kit's record of a re
 | `cm status commitment --pi <increment> [--area <area-path>]` | Shows the commitment of a program increment from the warehouse, and exits 1 when a Feature in its iteration has a blank increment field or a blank category |
 | `cm status evidence <deliverable>` | Shows the evidence behind a deliverable, and exits 1 on a gap |
 | `cm status reviews` | Shows the peer review report, and exits 1 for a pull request completed with zero approving votes from people other than its author |
+| `cm status file-status [--release <tag>]` | Shows Get File Status: each file of the integration branch or of a release with its last change, its approvers, and its audit finding, and exits 1 on a finding |
 | `cm status unimplemented <tag>` | Lists the requirements of a release that zero source files trace to, and exits 1 when it lists one |
 | `cm status test-trace <tag>` | Lists each requirement of a release with its tests and results, and exits 1 for one that is failing or unverified |
 | `cm status requirements-trace <tag>` | Follows each change of a release to its requirements and design elements |
@@ -83,6 +84,7 @@ A program's CM plan lists the status reports it owes, with their readers and how
 | Peer review status | `cm status reviews` |
 | Unit test status | `cm pipeline audit`. See Unit Test Audit on [Change Control](Change-Control.md) |
 | Files changed for each change request, for the baseline audit | `cm release contents <tag> --files`, with `cm release audit <tag>` |
+| Get File Status, for readiness for integration testing | `cm status file-status --release <tag>` |
 | Other configuration item status, such as a release's scans and media | `cm release status <tag>` |
 | The monthly configuration status report | `cm status changes` for the changes, and the System, Version, and Baseline records for the configuration items and their approved baselines |
 | The site configuration report | The Fielded Capability and Capability Configuration records: the system at each site, and the version it should run |
@@ -180,6 +182,70 @@ cm status reviews
 The first line gives the time of the code load. The table has one row for a completed pull request, and its `Review` column reads `reviewed`, `self-approved`, or `no approval`. `reviewed` says only that a person other than the one who opened the pull request approved it. The unit test audit says whether that vote counted for the team lead group or the project lead group, and whether the pull request links a change, so give the team lead the audit beside this report. See Unit Test Audit on [Change Control](Change-Control.md).
 
 The report reads the default repository. For another, add `--repository` with its name, and run the report once for each repository.
+
+### File Status Report
+
+Print Get File Status, the report of each file the integration branch's commits changed. The integration test leader reads it to confirm that a release is ready for integration testing. The software development lead reads it to see who last changed each file, under which change, and who approved the merge. Give the change board a copy before a baseline audit.
+
+Load the tags and the files first, so the report has the release and each commit's files. Record Update on [Concepts](Concepts.md) gives both commands.
+
+PowerShell:
+
+```powershell
+cm status file-status --release <tag>
+```
+
+Git Bash:
+
+```bash
+cm status file-status --release <tag>
+```
+
+`<tag>` is the release's tag. The report covers the commits that release adds since the release before it. Add `--since` with an earlier tag to count from that release instead. With `--release` left out, the report covers each commit the store has on the integration branch.
+
+The first line gives the time of the loads. The second counts the files, the commits, and the findings. A run on a release of the example repository printed these lines, shown here with the author's name changed.
+
+```text
+Route-Planner, Release-Route-Planner-0.9-ER-B1: 2 files in 29 commits. 0 commits not authorized, 0 commits outside the build list, 13 pull requests with a finding, and 26 commits with files not read.
+
+Files
+File               Change  Work items  Pull request  Changed by  Changed     Changes  Build list  Approvers                                                  Audit
+cm-decisions.json  2950    2950        1319          Dana Ortiz  2026-11-11  1        on          cm-chief; cm-projlead (project lead); lead-rp (team lead)  complete
+settings.toml      2953    2953        1326          Dana Ortiz  2026-11-11  2        on          cm-projlead (project lead); lead-rp (team lead)            complete
+```
+
+The report writes each of these tables as a CSV file.
+
+| Table | Rows |
+| --- | --- |
+| Files | One row for each file, of its last change among the commits covered |
+| Build List | The changes the release may deliver |
+| Change Arrivals | One row for each commit, as `cm change list` shows it |
+| Outside The Build List | Each commit whose change the build list lacks, and each that names no change |
+| Pull Requests With A Finding | Each pull request behind a commit that the unit test audit gives a finding |
+| Files Not Read | Each commit whose files the files load has not read |
+
+Read a file's row this way.
+
+| Column | Value |
+| --- | --- |
+| `Change` | The Feature or Bug the file's last commit is tied to, through its pull request |
+| `Work items` | The work items that pull request links |
+| `Changed by`, `Changed` | The commit's author and its day |
+| `Changes` | How many of the commits covered changed the file |
+| `Build list` | `on`, `off`, or `no change` for a commit tied to zero changes |
+| `Approvers` | Each person who approved the pull request, with the role the vote counted for |
+| `Audit` | `complete`, or the unit test audit's finding. Unit Test Audit on [Change Control](Change-Control.md) explains each finding |
+
+The build list is each approved change. To hold the release to one increment, add `--iteration` with the increment's iteration path. The build list is then the changes planned for it, as `cm status planned` lists them, and a file whose change is under another iteration reads `off`.
+
+The report shows a file's last change alone. For the changes before it, open the file on the server and choose History, or Blame for the commit behind each line.
+
+The report reads the default repository. For another, add `--repository` with its name.
+
+The command exits 1 when a commit's arrival does not pass, a commit is outside the build list, a pull request has a finding, or a commit's files are not read. Where the Files Not Read table has rows, run the files load and print the report again.
+
+DB Menu's Get File Status took a sign-off for each file from the developer and then the auditor. Here the approval of the pull request into the integration branch is that sign-off, and the report shows it beside each file the pull request changed.
 
 ### Features With No Design Document
 
