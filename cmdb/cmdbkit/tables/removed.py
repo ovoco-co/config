@@ -35,7 +35,11 @@ class Drops:
 
 
 def read(model_folder: Path) -> Removed:
-    """Return what the model's list of removals names, as table and column names."""
+    """Return what the model's list of removals names, as table and column names.
+
+    An attribute gives two column names, its own and its own with `_id`, since an attribute that
+    names another record keeps that record's id in the second, and the list does not say which.
+    """
     path = model_folder / FILE
     releases = json.loads(path.read_text(encoding="utf-8")) if path.is_file() else {}
     tables: set[str] = set()
@@ -46,6 +50,7 @@ def read(model_folder: Path) -> Removed:
             type_name, name = attribute.split(".", 1)
             tables.add(f"{name_of(type_name)}__{name_of(name)}")
             columns.add((name_of(type_name), name_of(name)))
+            columns.add((name_of(type_name), f"{name_of(name)}_id"))
     return Removed(frozenset(tables), frozenset(columns))
 
 
@@ -92,13 +97,15 @@ def drops(
     rows: dict[str, int],
     valued: dict[tuple[str, str], int],
     cutover: bool,
+    planned: dict[str, set[str]] | None = None,
 ) -> Drops:
     """Return the statements that drop what the kit removed and the database has.
 
     `tables_held` gives each table the database has with its columns, `rows` each removed
     table's count of rows, and `valued` each removed column's count of rows that give it a value.
+    `planned` gives each table of the model's plan with its columns.
     Outcomes: an empty removed table or column is dropped; one with rows is dropped before the
-    cutover, and stops the apply after it, naming the count.
+    cutover, and stops the apply after it, naming the count; a column the plan has is kept.
     """
     found = Drops()
     for table in sorted(t for t in removed.tables if t in tables_held):
@@ -116,6 +123,8 @@ def drops(
         found.tables.add(table)
     for table, column in sorted(removed.columns):
         if column not in tables_held.get(table, set()) or table in found.tables:
+            continue
+        if column in (planned or {}).get(table, set()):
             continue
         count = valued.get((table, column), 0)
         if count and cutover:

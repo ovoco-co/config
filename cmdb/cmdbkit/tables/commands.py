@@ -142,6 +142,7 @@ def apply(
                 if c in held_columns.get(t, set())
             },
             bool(guard.read_cutover(connection)),
+            {t.name: {c.name for c in t.columns} for t in found_plan.tables},
         )
         dropped = [f"{schema}.{t} is in" for t in drop.tables] + [
             f"{schema}.{t}.{c} is in" for t, c in drop.columns
