@@ -377,7 +377,41 @@ Fill each such column from a working set. Export a working set, give each record
 
 Run the apply again, with the commands under Additions. Where no row leaves the column empty, the apply makes it required, then adds its keys and indexes, and prints `ran` and the count. Where rows still leave it empty, it shows `required, not yet enforced` with the count of those rows. Fill them, and run it again.
 
-A column the database types otherwise than the model, a column or a table the model lacks, as for a removed attribute or a renamed type, each stop the apply after its additions, with `it needs a specification of its own`, and the command exits 1. Moving its values to the type the model states depends on the data, so it waits for a specification of its own.
+### Removals
+
+A release of the kit can take a type or an attribute out of the model. CMDB Model on Upgrades shows each one with `removed by the kit`. The apply then takes its table or its column out of the database, by these rules.
+
+| The database | A table or a column the kit removed | What the apply shows |
+| --- | --- | --- |
+| Before the cutover | Dropped, with its rows. The data files are the record then, and the model upgrade keeps a removed type's records in the model's `removed` folder | `<table>: dropped, the kit removed it` |
+| After the cutover, and the table has no row, or no row gives the column a value | Dropped | The same |
+| After the cutover, and the table has rows, or a row gives the column a value | Kept. The apply makes its other changes, shows the count, and exits 1 | `<table> is a table the kit removed, and has <count> rows past the cutover; copy them out, then drop it`, or `<table>.<column> is a column the kit removed, and has <count> values past the cutover; move them, then drop it` |
+
+The kit keeps such a table or column because the database is the master record after the cutover, and a person decides where a value the model no longer has goes. Do these steps for each one the apply names, with a DBA where your login may not change rows.
+
+1. Read the rows the message counts. For a column, they are the rows of its table that give it a value. `<table>` and `<column>` are the names in the message, with `cm.` before the table's name.
+
+   ```sql
+   SELECT * FROM <table>;
+   SELECT * FROM <table> WHERE <column> IS NOT NULL;
+   ```
+
+2. Decide where each value goes. Where the model now has another attribute for that value, put the value there from a working set. See Amendment. Where the model has no place for it, keep the query's result with the release's records.
+
+3. Back up the database, so the rows are in a backup before they leave it. See Backup.
+
+4. Empty the column, then the table. Empty each removed column that names a removed table before you empty that table, since the column's key points to its rows.
+
+   ```sql
+   UPDATE <table> SET <column> = NULL;
+   DELETE FROM <table>;
+   ```
+
+5. Run the apply again, with the commands under Additions. It shows `dropped, the kit removed it` for each one, and exits 0 where it kept none.
+
+Check the tables with `cm cmdb tables check`. It prints the database and `ready`.
+
+A column the database types otherwise than the model, and a column or a table the model lacks that the kit's list of removed names does not have, as for a type renamed by hand, each stop the apply after its additions, with `it needs a specification of its own`, and the command exits 1. Moving its values to the type the model states depends on the data, so it waits for a specification of its own.
 
 ## Troubleshooting
 
@@ -386,6 +420,8 @@ A column the database types otherwise than the model, a column or a table the mo
 | `The settings file does not mark <cm-database> rebuildable` | The `cmdb` section lacks the line `rebuildable = true` | Add the line, for a database before its cutover |
 | `BACKUP DATABASE`, then the statement and, at its end, the server's reason | The login may not back up, or the folder is not one the server can write | Grant the login the permission, or give `backup_folder` a folder the server writes |
 | `RESTORE VERIFYONLY`, then the statement and `CREATE DATABASE permission denied in database 'master'` | The login backed the database up and may not verify the backup | Add the `rebuild_user` line naming a login that has the `dbcreator` role, and set its password. See CMDB Password on Tokens, in the Installation part of cm-kit's manual. |
+| `<table> is a table the kit removed, and has <count> rows past the cutover; copy them out, then drop it` | A release removed the type, and its table has rows in a database past its cutover | Do the steps of Removals, under Model Change After Cutover |
+| `<table>.<column> is a column the kit removed, and has <count> values past the cutover; move them, then drop it` | A release removed the attribute, and rows give its column a value in a database past its cutover | Do the steps of Removals, under Model Change After Cutover |
 | `Stopped at <step>` | That step refused or found a fault. A refusal's reason follows this line, and a finding's lines are above it | Read the step's message, and find it in this table |
 | `<working-set-folder> has files; export into a new or empty folder` | The folder has files in it | Name a folder with zero files, or a path the export makes |
 | `<working-set-folder> is inside the model folder <model-folder>; a working set belongs outside it` | The folder is under the model folder | Give a folder outside it |

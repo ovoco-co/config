@@ -144,12 +144,7 @@ def apply(
             bool(guard.read_cutover(connection)),
             {t.name: {c.name for c in t.columns} for t in found_plan.tables},
         )
-        dropped = [f"{schema}.{t} is in" for t in drop.tables] + [
-            f"{schema}.{t}.{c} is in" for t, c in drop.columns
-        ]
-        stage.stopped = [
-            line for line in stage.stopped if not line.startswith(tuple(dropped))
-        ] + drop.stopped
+        stage.stopped = removed.without_removed(stage.stopped, drop, schema) + drop.stopped
         statements = [
             *stage.alters,
             *compare.lacking(plan.Plan(stage.tables), held),

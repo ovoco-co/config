@@ -573,6 +573,30 @@ Publish opened the wiki on the page Manual, with the parts in the order of `docs
 
 ![The wiki Kit Manual open on the page Manual, with the parts listed on the left](../../src/setup/examples/screenshots/wiki-opened-on-manual.png)
 
+The form that adds was run on a trial project, made on an inherited process of its own, with one repository and the kit's default settings. The read form showed the approved state and the approval rule as `absent`. It showed each group the same way, with the build service's right. `cm project setup --write` added each one.
+
+```text
+Process Setup Trial process, on the projects Setup-Trial
+Type     Item              Result   Detail
+Feature  Work item type    present
+Bug      Work item type    present
+Feature  State Approved    added
+Feature  State Removed     present
+Bug      State Approved    added
+Bug      State Removed     added
+Feature  Rule on Approved  added
+Bug      Rule on Approved  added
+
+Groups
+Group                     Item                    Result  Detail
+Product Owners            Group                   added
+Product Owners            Member of Contributors  added
+Team Leads                Group                   added
+Team Leads                Member of Contributors  added
+```
+
+The other three groups read the same. Under Repository permissions, the build service's `Contribute to pull requests` read `added`, and the tag groups' `Read` and `Create tag` read `present`, since the kit gives them once the groups are made. These rows read `different`: `Create tag` held by Contributors, Build Administrators, Project Administrators, and the build service at the project's level, and the lead's own `Force push`. The command exited 1 for them. A second read showed no row `absent`, and the same rows `different`. Those are the rights Permissions has the administrator take away on the server's pages.
+
 ## Check
 
 Run `cm project setup` again. Each row reads `present`, and the command exits 0.

@@ -611,7 +611,7 @@ Do this where CMDB Model's dry run named a type or an attribute. The lead runs i
    cm --workspace <workspace-folder> cmdb tables apply
    ```
 
-   The kit shows `ran` and the count of statements. A required column on a table with rows comes in allowing empty values, and shows `required, not yet enforced`. A later apply makes it required once each row has its value. See Model Change After Cutover on Round Trip, in the CMDB module's User Guide.
+   The kit shows `ran` and the count of statements. For a table or a column of a type or an attribute the release removed, it shows `dropped, the kit removed it`. After the cutover, it keeps one that has rows, shows the count, and exits 1: do the steps of Removals, under Model Change After Cutover on Round Trip, in the CMDB module's User Guide. A required column on a table with rows comes in allowing empty values, and shows `required, not yet enforced`. A later apply makes it required once each row has its value. See Model Change After Cutover on Round Trip, in the CMDB module's User Guide.
 
 Check the tables.
 

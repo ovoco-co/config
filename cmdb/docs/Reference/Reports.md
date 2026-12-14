@@ -12,7 +12,7 @@ With `--json` before the module, a command prints the same result as JSON for a 
 
 `cm cmdb tables script` prints `Wrote`, the script's path, and the count of its statements.
 
-`cm cmdb tables apply` prints the database and the count of statements it ran. With `--dry-run` it prints the script alone.
+`cm cmdb tables apply` prints the database and the count of statements it ran. With `--dry-run` it prints the script alone. For each table or column of what a release of the kit removed, it prints the name and `dropped, the kit removed it`. After the cutover, for one that has rows, it prints `<table> is a table the kit removed, and has <count> rows past the cutover; copy them out, then drop it`, or `<table>.<column> is a column the kit removed, and has <count> values past the cutover; move them, then drop it`, and exits 1. A count of one reads `1 row` or `1 value`.
 
 `cm cmdb tables check` prints the database and `ready`. Where the database is not ready, it prints the database, then a line for each statement the database lacks after `lacks:`, and a line for each difference.
 

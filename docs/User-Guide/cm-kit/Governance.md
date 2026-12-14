@@ -468,6 +468,33 @@ Acceptances: A-4, A-5
 
 The line `Control:` has the control day, who decided it, and the plan reference. The line `Acceptances:` names the two acceptances in effect on the branch.
 
+On the development computer, the control day of the repository `Data-Viewer` was recorded, and its decisions file was brought to the builds. Each value given was the one the branch had.
+
+```text
+PS C:\cm\projects\cm-workspace> cm governance control 2026-03-22 --by cm-chief --reason 'The first pull request reached the branch on this day' --plan 'CM plan, branch control' --repository Data-Viewer
+Data-Viewer-Dev is controlled from 2026-03-22, decided by cm-chief
+```
+
+In the repository's clone, on a branch named for the Feature of the decisions file, the kit wrote the file.
+
+```text
+PS C:\cm\projects\Data-Viewer> cm --workspace C:\cm\projects\cm-workspace governance decisions --repository Data-Viewer
+Decisions file: C:\cm\projects\Data-Viewer\cm-decisions.json
+Commit it on a branch named by the Feature's id, and bring it by a pull request into Data-Viewer-Dev. A build reads it there
+```
+
+The file had the control day, the two acceptances, and each release's confirmation. Pull request 2694 brought it to `Data-Viewer-Dev`, linked to the Feature. The server put the team leads, the project leads, and the chief engineers' group on it as required reviewers. A team lead and a project lead voted from accounts other than the author's, and the pull request's build passed. The pull request was completed with a squash merge, and the Feature stayed approved.
+
+No build of the branch started by itself, so the pipeline was queued on `Data-Viewer-Dev`. Build 3662 passed, and its gate step read the file.
+
+```text
+Decisions: cm-decisions.json
+  Control: from 2026-03-22, decided by cm-chief; plan CM plan, branch control
+  Report period: none
+  Closed release: none
+  Acceptances: A-4, A-5
+```
+
 ## Troubleshooting
 
 | Message | Cause | Fix |

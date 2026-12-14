@@ -26,12 +26,14 @@ class Removed:
 
 @dataclass
 class Drops:
-    """The statements that drop what the kit removed, and what stops the apply."""
+    """The statements that drop what the kit removed, what it kept for its rows, and the stops."""
 
     statements: list[str] = field(default_factory=list)
     stopped: list[str] = field(default_factory=list)
     tables: set[str] = field(default_factory=set)
     columns: set[tuple[str, str]] = field(default_factory=set)
+    kept_tables: set[str] = field(default_factory=set)
+    kept_columns: set[tuple[str, str]] = field(default_factory=set)
 
 
 def read(model_folder: Path) -> Removed:
@@ -111,10 +113,12 @@ def drops(
     for table in sorted(t for t in removed.tables if t in tables_held):
         count = rows.get(table, 0)
         if count and cutover:
+            noun, them = ("row", "it") if count == 1 else ("rows", "them")
             found.stopped.append(
-                f"{schema}.{table} is a table the kit removed, and has {count} rows past the "
-                "cutover; copy them out, then drop it"
+                f"{schema}.{table} is a table the kit removed, and has {count} {noun} past the "
+                f"cutover; copy {them} out, then drop it"
             )
+            found.kept_tables.add(table)
             continue
         found.statements += [
             _keys_into(schema, table),
@@ -128,10 +132,12 @@ def drops(
             continue
         count = valued.get((table, column), 0)
         if count and cutover:
+            noun, them = ("value", "it") if count == 1 else ("values", "them")
             found.stopped.append(
-                f"{schema}.{table}.{column} is a column the kit removed, and has {count} values "
-                "past the cutover; move them, then drop it"
+                f"{schema}.{table}.{column} is a column the kit removed, and has {count} {noun} "
+                f"past the cutover; move {them}, then drop it"
             )
+            found.kept_columns.add((table, column))
             continue
         found.statements += [
             _column_ties(schema, table, column),
@@ -139,3 +145,17 @@ def drops(
         ]
         found.columns.add((table, column))
     return found
+
+
+def without_removed(lines: list[str], found: Drops, schema: str) -> list[str]:
+    """Return the staging's lines with those left out that name a thing the kit removed.
+
+    The staging says a table or a column the plan lacks needs a specification of its own. The
+    kit's list of removed names is that specification, so a removed thing gets one message: that
+    it was dropped, or that it was kept for its rows.
+    """
+    named = tuple(
+        [f"{schema}.{t} is in" for t in found.tables | found.kept_tables]
+        + [f"{schema}.{t}.{c} is in" for t, c in found.columns | found.kept_columns]
+    )
+    return [line for line in lines if not line.startswith(named)]

@@ -8,7 +8,7 @@ Transfer records a move of files from one network to another. It lists the files
 - On a network that only receives transfers, a folder made with `--name` and `--network` alone. See cm-kit Workspace on [Workspaces](../../Installation/Workspaces.md). The person who receives the media makes the folder on a network where the configuration management lead's role is unfilled.
 - The kit installed for each person who runs a step, with its commands in that person's terminal. [Kits](../../Installation/Kits.md) shows both, and the configuration management lead can do the install with you. Your profile gives each terminal you open the kit's commands. See Kit Commands on [Kits](../../Installation/Kits.md).
 - Each person who runs a step able to open the workspace folder of the network the step runs on. One Store For A Network under Record Store on [Concepts](Concepts.md) says why each person works in the same folder. Shared Folder under Record Store says how far such a folder on a shared drive was tried.
-- With a settings file that is a single file, these commands run whether the token is set or not. In the app's workspace, they need a token with Code (Read), to read the repositories' settings. See Scopes on [Tokens](../../Installation/Tokens.md).
+- With a settings file that is a single file, these commands run whether the token is set or not. In the app's workspace, they need a token with Code (Read), to read the repositories' settings. See Scopes on [Tokens](../../Installation/Tokens.md). Each account that runs a step keeps the token in its own Credential Manager. So the data transfer agent, who approves from an account other than the one that made the request, stores a token in that account before the approval.
 
 ## Transfer Record
 
@@ -490,6 +490,7 @@ The command exited 1. The file was copied again from the media folder, and the c
 | --- | --- | --- |
 | `The reviewer cannot be the requester` | The request names one person as both | Have another person read the files, and name that person as the reviewer |
 | `Account <account> requested transfer <reference>; another account approves it` | The approval ran from the account that made the request | Have the data transfer agent sign in with the agent's own account and approve the batch |
+| `CM_TOKEN is not set, and Credential Manager has no cm-kit/CM_TOKEN`, from an account other than the one that made the request | That account has no token of its own. The kit reads each repository's settings from the server, so each command in the app's workspace needs one | Sign in with that account and store its token. See Token on [Tokens](../../Installation/Tokens.md) |
 | `No folder: <items-folder>`, or `No file in <items-folder>` | The folder path is wrong, or the files are still to be copied into it | Correct the path, or copy the files in |
 | `No folder: <arrival-folder>` | The path of the arrival folder is wrong | Correct the path. The kit stops before it reads a file, and leaves the record as it was |
 | `Transfer <reference> is not in the store`, for a reference typed in other capital letters | A reference is matched with its capital letters | Type it as `cm transfer list` shows it |
