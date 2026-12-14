@@ -176,53 +176,14 @@ def controls(
     reason: str | None,
     dry_run: bool,
     as_json: bool,
-    commit: str | None = None,
-    tag: str | None = None,
-    audit: str = "",
     plan: str = "",
-    withdraw: bool = False,
-    repository: str | None = None,
 ) -> tuple[int, str]:
-    """Record the day, commit, or audited release the branch is governed from, or print them.
-
-    With withdraw, mark the branch's control commit or control release withdrawn and keep it.
-    """
+    """Record the day the branch is governed from, or print the policy in effect."""
     try:
         settings.require_repository()
     except settings_module.SettingMissing as error:
         raise Failure(str(error)) from error
     branch = settings.integration_branch
-    if withdraw:
-        if day is not None or commit is not None or tag is not None:
-            raise Failure("--withdraw takes no day, commit, or tag")
-        if not by or not reason:
-            raise Failure("Give --by and --reason with --withdraw: who withdraws it, and why")
-        return _withdrawn_control(settings, by, reason, dry_run, repository)
-    if tag is not None:
-        if not by or not reason:
-            raise Failure("Give --by and --reason with the tag")
-        marked = _guard(
-            settings,
-            lambda: control.record_tag(
-                settings, settings.folder, tag, by, reason, audit, plan, now(), dry_run
-            ),
-        )
-        line = (
-            f"{branch} is controlled from release {tag}, commit {marked[:8]}, decided by {by};"
-            " the commits it reaches read before control after the next code load"
-        )
-        return 0, "\n".join([line, *([DRY] if dry_run else [])])
-    if commit is not None:
-        if not by or not reason:
-            raise Failure("Give --by and --reason with the commit")
-        whole = _guard(
-            settings,
-            lambda: control.record_commit(
-                settings, settings.folder, commit, by, reason, now(), dry_run, plan
-            ),
-        )
-        line = f"{branch} is controlled from commit {whole}, decided by {by}"
-        return 0, "\n".join([line, *([DRY] if dry_run else [])])
     if day is None and (by or reason):
         raise Failure("Give the day before --by and --reason")
     if day is None:
@@ -241,49 +202,7 @@ def controls(
         lambda: control.record(settings, settings.folder, day, by, reason, now(), dry_run, plan),
     )
     line = f"{branch} is controlled from {day}, decided by {by}"
-    standing = _guard(
-        settings, lambda: control.current_commit(settings.folder, listing.line_of(settings))
-    )
-    stays = (
-        [
-            f"{branch} stays controlled from commit {str(standing['Commit'])[:8]}, which"
-            " takes the place of a day; the day is recorded and does not change how the branch"
-            " reads"
-        ]
-        if standing
-        else []
-    )
-    return 0, "\n".join([line, *stays, *([DRY] if dry_run else [])])
-
-
-def _withdrawn_control(
-    settings: settings_module.Settings,
-    by: str,
-    reason: str,
-    dry_run: bool,
-    repository: str | None,
-) -> tuple[int, str]:
-    branch = settings.integration_branch
-    gone = _guard(
-        settings, lambda: control.withdraw(settings, settings.folder, by, reason, now(), dry_run)
-    )
-    day = _guard(settings, lambda: control.current(settings.folder, listing.line_of(settings)))
-    short = str(gone["Commit"])[:8]
-    what = (
-        f"control release {gone['Tag']}, commit {short},"
-        if gone["Kind"] == control.AUDITED
-        else f"control commit {short}"
-    )
-    lines = [
-        f"The {what} of {branch} is withdrawn by {by}: {reason}",
-        f"{branch} is controlled from {day['Controlled from']} again"
-        if day
-        else f"{branch} has no control point",
-    ]
-    after = "Write the decisions file and bring it to the integration branch: " + hint(
-        "cm governance decisions", repository
-    )
-    return 0, "\n".join([*lines, DRY if dry_run else after])
+    return 0, "\n".join([line, *([DRY] if dry_run else [])])
 
 
 def _branch(settings: settings_module.Settings) -> str:

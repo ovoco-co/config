@@ -263,19 +263,11 @@ A commit pushed straight to the integration branch skips the pull request, so it
 
 ### Control Point
 
-A branch comes under the rule at a control point the chief engineer decides, and commits made before it pass. Governance records the control point, and the record names the part of the program's configuration management plan that sets the milestone. Control Change on [Governance](Governance.md) gives the steps.
+A branch comes under the rule at a control point the chief engineer decides, and commits made before it pass. The control point is a day. Governance records the control point, and the record names the part of the program's configuration management plan that sets the milestone. Control Change on [Governance](Governance.md) gives the steps.
 
 #### Control Day
 
 The control day is the day the first pull request's commits reached the branch. Commits made before that day, such as the one that started the repository, come before the rule. Once the day is recorded, the kit reports those commits as `before control` and lets them pass, and judges the first pull request's commits and each commit after them by the rule.
-
-#### Audited Release
-
-A branch that had a release audited before the kit was in use comes under the rule from that release's tag. The commits the tag reaches read `before control` and pass.
-
-#### Converted Commit
-
-A branch whose history was converted from Subversion comes under the rule from its last converted commit, which the conversion showed when it pushed the branch. The commits it reaches read `converted` and pass, and each commit made after it is judged by the rule.
 
 ### Accepted Commit
 
@@ -450,7 +442,7 @@ The kit records a promotion decision only for a confirmed baseline, and it confi
 | `cm governance findings <tag>` | Lists a release's findings, and exits 1 when one is open or overdue |
 | `cm governance assign <tag> <commit>` | Records a finding's owner and due date |
 | `cm governance accept <tag> <commit>` | Records a person's acceptance of a finding |
-| `cm governance control` | Records the day, the audited release, or the converted commit the rule governs the integration branch from, withdraws an audited release or a converted commit, or shows the branch's policy in effect |
+| `cm governance control` | Records the day the rule governs the integration branch from, or shows the branch's policy in effect |
 | `cm governance settle <commit>` | Proposes an acceptance of a flagged commit or a run, or of a report period, and records its disposition, a changed due day, or its withdrawal |
 | `cm governance settled` | Lists the acceptances |
 | `cm governance close <tag>` | Closes an audited release |
@@ -462,7 +454,7 @@ The steps are under Baseline Audit on [Releases](Releases.md), Control Change, A
 
 ### Records
 
-Governance owns the finding, acceptance, and commit acceptance records, the closed release record, and the commit flag record. It owns the control change record and the control commit record too. It reads Release's audit and its design findings, and for the approvals it reads Release's baseline confirmations and the records of Record, Transfer, and Document. [Records](../../Reference/Records.md) lists the fields. [Exchanges](../../Reference/Exchanges.md) says who accepts a finding.
+Governance owns the finding, acceptance, and commit acceptance records, the closed release record, and the commit flag record. It owns the control change record too. It reads Release's audit and its design findings, and for the approvals it reads Release's baseline confirmations and the records of Record, Transfer, and Document. [Records](../../Reference/Records.md) lists the fields. [Exchanges](../../Reference/Exchanges.md) says who accepts a finding.
 
 ## Release Kinds
 

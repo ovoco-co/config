@@ -279,7 +279,7 @@ To run another check on the schedule, add its command to the script after the lo
 | `CM_TOKEN is not set, and Credential Manager has no cm-kit/CM_TOKEN`, in the load report | The service account's Credential Manager has no token | Store it for the account. See Schedule. |
 | `refused the credential (401)` | The token expired | Renew it, for the service account too. See [Token Renewal](../Maintenance/Token-Renewal.md). |
 | `record.db is in use by another run` | A person ran a command while the script was writing | Let the next scheduled run go ahead |
-| `record.db is format 1; cm-kit`, then the version, `writes format 2`, in the load report | A higher cm-kit version was installed, and the store waits for its upgrade | Run `cm workspace upgrade` in the workspace. See Workspace Upgrade on [Upgrades](../Maintenance/Upgrades.md) |
+| `record.db is format 2; cm-kit`, then the version, `writes format 3`, in the load report | A higher cm-kit version was installed, and the store waits for its upgrade | Run `cm workspace upgrade` in the workspace. See Workspace Upgrade on [Upgrades](../Maintenance/Upgrades.md) |
 | `cm.lock is in use by another run` | `cm workspace upgrade` was running when the task started | Let the next scheduled run go ahead |
 | `ERROR: The user name or password is incorrect.`, from `schtasks` | The service account's password was typed wrong | Run the command again |
 | `WARNING: The task is registered, but may fail to start. Batch logon privilege needs to be enabled for the task principal.`, from `schtasks /Create` | The service account lacks the right Log on as a batch job | Give it the right. See Service Account Rights. |

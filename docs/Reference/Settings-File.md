@@ -338,7 +338,7 @@ The table lists the commands that read commits, pull requests, or tags, with the
 | `cm change show` | The pull requests of each repository |
 | `cm release list` | The tags in the store, those of a repository taken out of the section among them |
 | `cm release contents` | The tags in the store, and the pull requests of each repository |
-| `cm release audit` | The repository the release's tag is in. It judges the release on that repository's integration branch, by that repository's pull requests, with the branch's control day, accepted commits, and converted commits |
+| `cm release audit` | The repository the release's tag is in. It judges the release on that repository's integration branch, by that repository's pull requests, with the branch's control day and accepted commits |
 | `cm governance findings`, `cm governance assign`, and `cm governance accept` | The findings of the release audit, which judges the repository the release's tag is in |
 | `cm record load files`, `cm status reviews`, `cm status lines` | The default repository, or with `--repository <repository>` the one named |
 | `cm status changes` | The pull requests of each repository, counted for each change. The commits of each repository's integration branch, counted for each change and tied through that repository's own pull requests |
@@ -354,7 +354,7 @@ The table lists the commands that read commits, pull requests, or tags, with the
 | `cm pipeline template` | The default repository's branching scheme, for the branches under `trigger`. With `--repository <repository>`, the one named |
 | `cm pipeline gate` | One repository, chosen as `cm pipeline link` chooses it. Its code load reads that repository's commits and pull requests alone, on its integration branch, its release branches, and its protected branches. With `--no-load`, it judges the one commit from that repository's rows in the store |
 | `cm governance settled`, and `cm governance control` with the day left out | Each repository, each under a line with its name and its integration branch. With `--repository <repository>`, the one named |
-| `cm governance control` with a day, a commit, a tag, or `--withdraw`, `cm governance settle`, `cm governance decisions` | The default repository. With `--repository <repository>`, the one named, and its integration branch. A command that records a control change, an acceptance, or a decisions file reads one repository, so give `--repository` for each repository after the default |
+| `cm governance control` with a day, `cm governance settle`, `cm governance decisions` | The default repository. With `--repository <repository>`, the one named, and its integration branch. A command that records a control change, an acceptance, or a decisions file reads one repository, so give `--repository` for each repository after the default |
 | `cm release status` | The ATC result of the release's commit on the integration branch of the repository the release's tag is in |
 | `cm release media` and `cm release scans` | The tag in the store, from whichever repository the tag load read it. They refuse a tag the store lacks |
 | `cm release exception` and `cm release promote` | The tag in the store, as `cm release media` reads it |
@@ -366,7 +366,7 @@ The table lists the commands that read commits, pull requests, or tags, with the
 
 ### Decisions For Each Repository
 
-The store keeps the governance decisions of a branch under its repository and the branch's name. The converted and closed commits the code load keeps are kept the same way. So two repositories whose integration branches have one name keep their decisions apart.
+The store keeps the governance decisions of a branch under its repository and the branch's name. The closed commits the code load keeps are kept the same way. So two repositories whose integration branches have one name keep their decisions apart.
 
 The governance commands write the decisions for the default repository's integration branch, or with `--repository <repository>` for that repository's. `cm governance decisions` writes the repository's `cm-decisions.json` at the top of its clone, where `cm-local.toml` lists one. A pull request then brings it to the integration branch, and the repository's builds read it from there. See Decisions File on [Governance](../User-Guide/cm-kit/Governance.md). Until the decisions are written, the branch list and the release audit judge each commit of that repository by the rule alone. A commit brought outside an approved change reads a status that does not pass. See Branch List on [Reports](Reports.md).
 

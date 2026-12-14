@@ -42,7 +42,7 @@ The expected, services, submissions, scans, map, and interfaces sheets are loade
 | --- | --- |
 | `Load <loader>, <start> to <end>` | The loader that ran, with the times it started and ended |
 | `Dry run: nothing written` | Present on a dry run. The store is unchanged |
-| `Read` | What the server returned. The work item load counts work items by type, and the project's iterations as `iteration`. Where the settings file names a field for the load to read, such as the `requirement_field` line of the `atc` section, the line ends with `work_item_field` and the count of field values the server returned. The code load counts commits and pull requests, as in `commit 13, pull_request 4`. Its pull request figure is one count of the active, the completed, and the abandoned pull requests into the integration branch. Where a control commit is recorded for the branch, the line has `converted_commit` too, with the count of commits the control commit reaches, and 0 where the server does not list that commit on the branch. Where the settings file names another repository under `code.repositories`, the line counts each repository apart, as `commit in <repository> 13, pull_request in <repository> 4`. It shows `converted_commit in <repository>` for a repository whose branch has a recorded control commit |
+| `Read` | What the server returned. The work item load counts work items by type, and the project's iterations as `iteration`. Where the settings file names a field for the load to read, such as the `requirement_field` line of the `atc` section, the line ends with `work_item_field` and the count of field values the server returned. The code load counts commits and pull requests, as in `commit 13, pull_request 4`. Its pull request figure is one count of the active, the completed, and the abandoned pull requests into the integration branch. Where the settings file names another repository under `code.repositories`, the line counts each repository apart, as `commit in <repository> 13, pull_request in <repository> 4`. |
 | `New` | The rows written to each table. A table reads 0 when the store had each fact the server gave for it. `work_item_field` counts the field values the store lacked, so it is above 0 on the first load after a field's line is added and on a load after a value changed on the server. `iteration` counts the iterations the store lacked. On a work item load with `--reload`, `filled` counts the revisions the store had whose values the load filled. The work item load also writes each type's states with their categories, which this line does not count |
 | `Parents absent from the store` | Work items whose parent is missing from the store, or `none` |
 | `Absent from the server` | Work items in the store that the server did not return, or `none` |
@@ -235,7 +235,6 @@ The command stops before its report when a line of the settings file's `intake.f
 | `bypassed` | The pull request was completed with the branch policies bypassed, and the commit's change is unapproved or missing. It does not pass |
 | `accepted` | A named person accepted the commit as it is, with `cm governance settle`. It passes. The row reads `authorized` once the commit's change is approved. The row keeps the pull request and the change the rule found |
 | `before control` | The commit was authored before the day the rule began to govern the branch. It passes. The row keeps the pull request and the change the rule found |
-| `converted` | The commit is one the branch's control commit reaches, from the history converted from Subversion. It passes |
 | `promotion` | The commit merges a promotion. A promotion is a pull request into a release branch, from the integration branch or another release branch. It passes. See Release And Protected Branches on [Change Control](../User-Guide/cm-kit/Change-Control.md) |
 | `closed` | The newest closed release reaches the commit, and its own status does not pass. It passes. See Closed Release |
 | `unapproved` | The commit's change is still to be approved, or its approval ended. The change is still short of the approved state, it was sent back after the move, or a person off the `approvers` line approved it. It does not pass |
@@ -1400,19 +1399,16 @@ The line after the table reads `The release may ship`, or `The release may not s
 
 ## Control Day
 
-`cm governance control` with a day shows the branch's name, `is controlled from`, the day, and the person who decided it. With `--commit` or `--tag` it shows the commit, or the release and its commit, in place of the day. A dry run shows the same line, then `Dry run: nothing written`.
+`cm governance control` with a day shows the branch's name, `is controlled from`, the day, and the person who decided it. A dry run shows the same line, then `Dry run: nothing written`.
 
-With `--withdraw` it shows `The control commit`, or `The control release` with its tag, the commit, the branch, `is withdrawn by`, the name, and the reason. A second line reads that the branch is controlled from its control day again, or that its control point is still to be recorded. The last line names `cm governance decisions`, or reads `Dry run: nothing written`.
-
-With the day, the commit, and the tag left out, it shows `Policy in effect on` and the branch's name, then one line for each part of the branch's policy. The gate shows the same lines under `Decisions:` in the build's log, after the name of the decisions file it read. With `--json` the parts are the entries of one object.
+With the day left out, it shows `Policy in effect on` and the branch's name, then one line for each part of the branch's policy. The gate shows the same lines under `Decisions:` in the build's log, after the name of the decisions file it read. With `--json` the parts are the entries of one object.
 
 | Line | Contents |
 | --- | --- |
-| `Control` | The control point: the day, the converted commit, or the audited release with its commit and audit reference, with who decided it and the plan reference, `not stated` where the decision left it out. `none` until a control is recorded |
+| `Control` | The control day, with who decided it and the plan reference, `not stated` where the decision left it out. `none` until a control is recorded |
 | `Report period` | The approved report period with the latest end day, by its acceptance, `until` its end day, or `ended` after it. `none` until a report period is approved |
 | `Closed release` | The newest closed release and the commit its tag marked. `none` until a release is closed |
 | `Acceptances` | The acceptances of commits in effect, by identifier, and the count of commits cm-kit 0.1.0 accepted. `none` until an acceptance is recorded |
-| `Withdrawn control` | Present where the branch has a withdrawn control commit or control release. Each one's commit and kind, and its tag for a release. Then the person who withdrew it, with the day and the reason |
 
 ## Acceptances
 
@@ -1469,7 +1465,6 @@ The branch list reads a commit the newest closed release reaches as `closed` whe
 | `branch` | The integration branch |
 | `written_at` | The time the file was written |
 | `controlled_from` | The control day, with who decided it, the reason, and when it was recorded. It is `null` until a control day is recorded |
-| `controlled_from_commit` | The control commit of a branch converted from Subversion, or of a release audited before the kit, with who decided it, the reason, and when it was recorded. It is `null` until such a decision is recorded, and again after a withdrawal |
 | `accepted` | One entry for each commit an acceptance in effect covers. Its `commit` is the commit's whole id. Its `by` is the person who approved the acceptance, and `reason` the justification. Its `at` is the time of the approval, and `acceptance` the identifier, blank for an acceptance cm-kit 0.1.0 made |
 | `acceptances` | Each acceptance of the branch whole, by `id`, with its disposition and its commits, withdrawn ones too |
 | `report_until` | The approved report period with the latest end day: its `acceptance` and its `until`. It is `null` until a report period is approved |

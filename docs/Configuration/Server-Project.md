@@ -60,6 +60,8 @@ The first line names the process and the projects on it, such as `Process Agile 
 | Groups | Each group the settings file names, and its membership of the project's Contributors group. The server refuses the vote of a person outside Contributors, so the kit puts each group in Contributors |
 | Repository permissions | For each repository the settings file names, the permissions the tag groups, the build service, and Contributors need. A row also names a group or person with a right the team keeps from them, which reads `different` |
 
+Where the settings file names repositories of more than one project, the command runs once for each project. Each project's part starts with a line `Project <project>`, then that project's first line and tables, and the command exits with the highest code of the parts. To run one project alone, give `--project` before the module, as `cm --project <project> project setup`.
+
 Where the first line names other projects, a state or field you add reaches them too. Where they are not to have it, give this project an inherited process of its own first, as the next paragraph gives, and run the command again.
 
 Where the command shows `uses the system process <process>, which takes no change`, give the project an inherited process. Select Collection Settings at the bottom left of the collection's home page, then Process. Select the three dots beside the process the message names, then Create inherited process, type a name such as `<project> process`, and select Create process. Then select the process the message names, open its Projects tab, select the three dots beside your project, then Change process, choose the inherited process, and select Save. Run the command again.

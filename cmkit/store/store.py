@@ -180,8 +180,6 @@ class Upgrade:
 # kit's row takes in a key field it lacked.
 DECISIONS = (
     "control_change",
-    "control_commit",
-    "converted_commit",
     "commit_acceptance",
     "closed_release",
     "closed_commit",
@@ -249,10 +247,37 @@ def _later_keys(db: sqlite3.Connection, counts: dict[int, int]) -> None:
     counts[2] = counts.get(2, 0) + keys
 
 
+# The record types a control commit had, which the kit took out with migration 3.
+NO_CONTROL_COMMIT = ("control_commit", "converted_commit")
+
+
+def _control_commit_rows(db: sqlite3.Connection) -> bool:
+    """Return whether the store has a row of a control commit or a converted commit."""
+    present = _tables(db)
+    return any(
+        name in present and db.execute(f'SELECT 1 FROM main."{name}" LIMIT 1').fetchone()
+        for name in NO_CONTROL_COMMIT
+    )
+
+
+def _no_control_commit(db: sqlite3.Connection, counts: dict[int, int]) -> None:
+    """Migration 3: drop the tables of the control commit and the converted commits."""
+    present = _tables(db)
+    rows = 0
+    for name in NO_CONTROL_COMMIT:
+        if name in present:
+            rows += db.execute(f'SELECT COUNT(*) FROM main."{name}"').fetchone()[0]
+            db.execute(f'DROP TABLE main."{name}"')
+    counts[3] = counts.get(3, 0) + rows
+
+
 MIGRATIONS: Migrations[dict[int, int]] = Migrations(
     [
         Migration(1, "record tables", True, _record_tables),
         Migration(2, "later keys", False, _later_keys, _keys_differ, "keys changed"),
+        Migration(
+            3, "no control commit", False, _no_control_commit, _control_commit_rows, "rows dropped"
+        ),
     ],
     "cm-kit",
     __version__,

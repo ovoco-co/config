@@ -973,6 +973,20 @@ Fill the definition of done in the pull request's description. The server put it
 
 Check each item that is true, and write the unit test evidence item with your values in place of the angle brackets. On a pull request from the feature branch, the item on the linked work item is true once the build's link step added the link, so check that item after the build passes. The server accepts a description of 4000 characters at most, and the Troubleshooting table has its message, so keep the long account of what you changed for the commit messages.
 
+The integration branch's template has these items. An item is true as the table says.
+
+| Item | True when |
+| --- | --- |
+| Unit test evidence | You wrote the plan's file and its run in the item, with your values in place of the angle brackets |
+| Feature, Story, or Bug linked under Work items | The pull request links the work item you worked. From the feature branch, the build's link step adds the link |
+| Trace comments and artifacts in place | Each member the change adds or alters has its trace comments, and the change has its requirement, its test case, and its test procedure. See ATC Files |
+| Every pull request into the feature branch completed | Each pull request into the change's feature branch is completed or abandoned. Ask the team lead where several people work on the change |
+| `<integration-branch>` merged into this branch just before the pull request completes | You merged the integration branch into your branch after its last change, and pushed. See Integration Branch Changes |
+
+A branch of your own, cut from the integration branch, has no feature branch behind it. On its pull request, check the item on the feature branch's pull requests, since the feature branch has zero of them waiting.
+
+The evidence item takes these values.
+
 | In the template | Your value |
 | --- | --- |
 | `<file>` | The unit test plan's file |

@@ -7,5 +7,5 @@ from cmkit.project import setup as project_setup
 
 
 def setup(args: argparse.Namespace) -> tuple[int, str]:
-    """Add what the process lacks."""
-    return project_setup.command(api.settings_of(args), args.write, args.json)
+    """Add what the process lacks, once for each project the repositories are in."""
+    return api.per_project(args, lambda found: project_setup.command(found, args.write, args.json))

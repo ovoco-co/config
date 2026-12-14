@@ -239,7 +239,7 @@ Read a file's row this way.
 
 The build list is the approved changes that the commits covered are tied to. A commit tied to a change that is not approved reads `off`. To hold the release to one increment, add `--iteration` with the increment's iteration path. The build list is then the changes planned for it, as `cm status planned` lists them. A planned change that has zero commits yet is still listed, and a file whose change is under another iteration reads `off`.
 
-The report shows a file's last change alone. For the changes before it, open the file on the server and choose History, or Blame for the commit behind each line.
+A file that the covered commits left unchanged has no row. The report shows a file's last change alone. For the changes before it, open the file on the server and choose History, or Blame for the commit behind each line.
 
 The report reads the default repository. For another, add `--repository` with its name.
 

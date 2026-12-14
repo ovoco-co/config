@@ -1313,16 +1313,6 @@
     "description": "How serious an accepted nonconformance is. This list extends UAF: the values of Acceptance's `acceptanceClass`."
   },
   {
-    "name": "Control Kind",
-    "parent": "Lookup Types",
-    "description": "How control of a branch began. This list extends UAF: the values of Control Change's `controlKind`."
-  },
-  {
-    "name": "Audited Kind",
-    "parent": "Lookup Types",
-    "description": "How the commit control began at was reached. This list extends UAF: the values of Control Change's `auditedKind`."
-  },
-  {
     "name": "Effectivity",
     "parent": "Lookup Types",
     "description": "What an acceptance covers. This list extends UAF: the values of Acceptance's `effectivity`."

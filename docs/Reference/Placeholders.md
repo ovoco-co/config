@@ -119,8 +119,6 @@ A value in angle brackets, such as `<project>`, stands for a value of your own. 
 | `<interfaces-file>` | The path of the CSV file with the interfaces | The CMDB module's exchange, through the database designer |
 | `<component>` | A component's name | The command's output, or a message of the kit |
 | `<reason>` | A reason, in a few words | You |
-| `<control-tag>` | The tag of the last release audited before the kit was in use | The configuration management lead, with the chief engineer's decision |
-| `<audit-reference>` | Where the record of that release's audit is kept, such as a document number or a folder | The configuration management lead |
 | `<plan-reference>` | The part of the program's CM plan that names the milestone at which the branch comes under control | The configuration management lead, from the plan |
 | `<report-end-day>` | The last day of a report period, as year-month-day | The configuration management lead, with the chief engineer's approval |
 | `<class>` | An acceptance's classification, `minor` or `major`, by the criteria of the program's CM plan | The configuration management lead |

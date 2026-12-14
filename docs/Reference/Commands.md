@@ -26,7 +26,7 @@ A command in a workspace folder with a store takes the workspace lock while it r
 | --- | --- | --- |
 | An option's name, or `An argument`, then `needs a value` | The value after that option, or an argument, is blank | Give the value |
 | `cm.lock is in use by another run` | An upgrade ran in the workspace for more than 30 seconds, or a command ran while an upgrade waited to start | Wait for it to finish, and run the command again |
-| `record.db is format 1; cm-kit`, then the version, `writes format 2` | The command writes a record type whose key a waiting migration changes, such as a governance decision, the gate's flags, or a problem declaration | Run `cm workspace upgrade --dry-run`, then `cm workspace upgrade`. See Store Format on [Concepts](../User-Guide/cm-kit/Concepts.md) |
+| `record.db is format 2; cm-kit`, then the version, `writes format 3` | The command writes a record type whose key a waiting migration changes, such as a governance decision, the gate's flags, or a problem declaration | Run `cm workspace upgrade --dry-run`, then `cm workspace upgrade`. See Store Format on [Concepts](../User-Guide/cm-kit/Concepts.md) |
 | The workspace folder, then `runs cm-kit`, the version, and `whose environment is not built` | The workspace pins a version whose environment is not in `envs` | Run `cm workspace environment` |
 | `This pinned run is cm-kit`, then two versions | The environment of the pinned version has another version installed | Delete the environment's folder in `envs`, and run `cm workspace environment` |
 | `workspace.toml is format`, then a number | A higher cm-kit version wrote the pin | Install the cm-kit release that wrote it |
@@ -1243,13 +1243,12 @@ It returns these exit codes.
 
 ### `cm governance control`
 
-It shows the day from which the rule governs the integration branch. With `<day>`, `--by <name>`, and `--reason <reason>` it records that day, and replaces the day recorded before. With `--commit <commit>`, `--by`, and `--reason` in place of a day, it records the converted branch's control commit, which has to be a commit the store lists on the branch. With `--tag <control-tag>`, `--audit <audit-reference>`, `--by`, and `--reason` in place of a day, it records as the control commit the commit of a release audited before the kit was in use, so the commits it reaches read `before control` after the next code load. `--audit` names where the record of that audit is kept. Each form takes `--plan <plan-reference>`, the part of the program's CM plan that names the milestone at which the branch comes under control. With `--withdraw`, `--by`, and `--reason` alone, it withdraws the branch's control commit or control release. The record stays, marked with who withdrew it, when, and why, and the branch's commits read as they did before that control point. With `--dry-run` it checks the day, the commit, or the withdrawal and leaves the store as it was. When `--repository` is left out, it shows each repository's control change, each under a line with the repository's name and its branch, and it records on the default repository's integration branch. With `--repository`, it works on the integration branch of that repository, which a `code` section names.
+It shows the day from which the rule governs the integration branch. With `<day>`, `--by <name>`, and `--reason <reason>` it records that day, and replaces the day recorded before. `--plan <plan-reference>` names the part of the program's CM plan that names the milestone at which the branch comes under control. With `--dry-run` it checks the day and leaves the store as it was. When `--repository` is left out, it shows each repository's control change, each under a line with the repository's name and its branch, and it records on the default repository's integration branch. With `--repository`, it works on the integration branch of that repository, which a `code` section names.
 
 It returns these exit codes.
 
 - Exit 0 when it runs to the end.
-- Exit 2 when a day, a commit, or a tag lacks its name or reason, a tag lacks its audit reference or is not in the store, a day is written another way or is after today, a commit is shorter than seven characters, names a commit missing from the store's list of the branch, or names more than one, and when the settings file lacks a `code` line.
-- Exit 2 with `--withdraw` when `--by` or `--reason` is left out, when a day, a commit, or a tag is given, and when the branch's control commit or control release is missing or withdrawn already.
+- Exit 2 when a day lacks its name or reason, a day is written another way or is after today, a name or a reason is given with no day, and when the settings file lacks a `code` line.
 
 ### `cm governance settle <commit>`
 

@@ -931,67 +931,6 @@ RECORD_TYPES: tuple[RecordType, ...] = (
         ),
     ),
     RecordType(
-        name="control_commit",
-        kind="decision",
-        description=(
-            "The commit from which the rule governs the branch, and who decided it: a converted"
-            " branch's, or the commit of a release audited before the kit. The commits it reaches"
-            " are kept as the branch's converted commits. A branch has one that stands, and a"
-            " withdrawn one stays as a row of its own."
-        ),
-        loader="governance",
-        key=("repository", "branch", "recorded_at"),
-        fields=(
-            Field(
-                "repository",
-                "text",
-                "The repository whose integration branch it is. The key starts with it.",
-            ),
-            Field("branch", "text", "The integration branch. With `recorded_at`, the key."),
-            Field("commit_id", "text", "The control commit's whole id."),
-            Field("decided_by", "text", "Who decided the commit."),
-            Field("reason", "text", "Why the commit was chosen."),
-            Field("recorded_at", "text", "When the row was written."),
-            Field(
-                "kind",
-                "text",
-                "`converted`, where its commits read converted, or `audited release`, where they"
-                " read before control.",
-            ),
-            Field("tag", "text", "The audited release's tag, for that kind."),
-            Field(
-                "audit",
-                "text",
-                "Where the record of the release's audit made before the kit is kept.",
-            ),
-            Field("plan", "text", "The part of the program's CM plan that names the milestone."),
-            Field("withdrawn_by", "text", "Who withdrew the control commit."),
-            Field("withdrawn_at", "text", "When it was withdrawn."),
-            Field("withdrawn_reason", "text", "Why it was withdrawn."),
-            Field("decided_account", "text", "The signed-in account that recorded the commit."),
-            Field("withdrawn_account", "text", "The signed-in account that withdrew it."),
-        ),
-    ),
-    RecordType(
-        name="converted_commit",
-        kind="bookkeeping",
-        description=(
-            "A commit the branch's control commit reaches, from the server's history of that"
-            " commit. It reads converted in the branch list."
-        ),
-        loader="code",
-        key=("repository", "branch", "commit_id"),
-        fields=(
-            Field(
-                "repository",
-                "text",
-                "The repository whose integration branch it is. The key starts with it.",
-            ),
-            Field("branch", "text", "The integration branch. It and `commit_id` are the key."),
-            Field("commit_id", "text", "The converted commit's whole id."),
-        ),
-    ),
-    RecordType(
         name="commit_acceptance",
         kind="decision",
         description=(

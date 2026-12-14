@@ -405,7 +405,7 @@ cm pipeline gate --commit <sha>
 
 The gate loads the work items and the branch. It shows the commit's row, ending with the status, and the path of the evidence file. Where a commit beneath it is flagged, it shows `Flagged commits beneath it:` and those rows.
 
-The command exits 0 when the commit and each commit beneath it read `authorized`, `before control`, `accepted`, `converted`, `promotion`, or `closed`. It exits 1 when one of them has another status. Settle a flagged commit before you add the gate to the pipeline. See Acceptance on [Governance](../User-Guide/cm-kit/Governance.md).
+The command exits 0 when the commit and each commit beneath it read `authorized`, `before control`, `accepted`, `promotion`, or `closed`. It exits 1 when one of them has another status. Settle a flagged commit before you add the gate to the pipeline. See Acceptance on [Governance](../User-Guide/cm-kit/Governance.md).
 
 ### Feature Branch
 

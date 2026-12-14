@@ -137,7 +137,7 @@ Git Bash:
 cm record load code
 ```
 
-The kit shows the load report. Its `Read` line counts the commits and the pull requests the server returned, and its `New` line counts the rows written. Where the settings file names another repository under `code.repositories`, the `Read` line counts each repository apart. [Reports](../../Reference/Reports.md) explains each figure of the line under Load Report, among them the `converted_commit` figure of a branch with a recorded control commit.
+The kit shows the load report. Its `Read` line counts the commits and the pull requests the server returned, and its `New` line counts the rows written. Where the settings file names another repository under `code.repositories`, the `Read` line counts each repository apart. [Reports](../../Reference/Reports.md) explains each figure of the line under Load Report.
 
 Then load the files each commit altered, which `cm change show` lists under `Files:`.
 
@@ -408,7 +408,7 @@ cm pipeline gate --commit <sha>
 
 The gate loads the work items and the branch, then shows the commit's row. For a commit on a release branch or a protected branch, a line `Branch:` names the branch. See Release And Protected Branches. Where a commit of the branch beneath it is flagged, it shows `Flagged commits beneath it:` and those rows. Where the folder has a `cm-decisions.json`, it shows `Decisions:` with what it read from the file. The last line starts with `Evidence:` and gives the path of the file the gate wrote.
 
-The command exits 0 when the commit and each commit beneath it read `authorized`, `before control`, `accepted`, or `converted`. A build of that commit would go on. It exits 1 when one of them has another status, and a build would stop. Branch List says what each status means and who acts on it.
+The command exits 0 when the commit and each commit beneath it read `authorized`, `before control`, or `accepted`. A build of that commit would go on. It exits 1 when one of them has another status, and a build would stop. Branch List says what each status means and who acts on it.
 
 In PowerShell, `$LASTEXITCODE` has the exit code after the command. In Bash, `echo $?` shows it.
 

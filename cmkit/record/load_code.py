@@ -150,41 +150,6 @@ def _counts(db: Any) -> dict[str, int]:
     return {t: db.execute(f'SELECT COUNT(*) FROM "{t}"').fetchone()[0] for t in TABLES}
 
 
-def _converted(
-    db: Any,
-    reader: CodeReader,
-    project: str,
-    repository_id: str,
-    line: branching.Line,
-    listed: set[str],
-) -> int | None:
-    """Keep the history of the branch's control commit as its converted commits.
-
-    Outcomes: the count kept; 0, with no history read, where the control commit is not among
-    the commits the server listed on the branch; None where no control commit stands, one
-    withdrawn included, and none is kept.
-    """
-    try:
-        held = db.execute(
-            f"SELECT commit_id FROM control_commit WHERE {branching.ON_LINE}"
-            " AND withdrawn_at IS NULL",
-            line,
-        ).fetchone()
-    except sqlite3.OperationalError:
-        return None
-    db.execute(f"DELETE FROM converted_commit WHERE {branching.ON_LINE}", line)
-    if held is None:
-        return None
-    if held[0] not in listed:
-        return 0
-    reached = [str(c["commitId"]) for c in reader.history(project, repository_id, held[0])]
-    db.executemany(
-        "INSERT OR IGNORE INTO converted_commit (repository, branch, commit_id) VALUES (?,?,?)",
-        [(*line, c) for c in reached],
-    )
-    return len(reached)
-
-
 def _closed(
     db: Any,
     reader: CodeReader,
@@ -286,7 +251,7 @@ def load(
                 store.respell(db, table, repository)
             _claim(db, repository, branch, [str(c["commitId"]) for c in commits])
         before = _counts(db)
-        reached_each = [
+        for each in read:
             _write(
                 db,
                 reader,
@@ -295,8 +260,6 @@ def load(
                 evidence=settings.unit_test_evidence,
                 completed_only=completed_only,
             )
-            for each in read
-        ]
         for released in releases:
             _write(
                 db,
@@ -323,7 +286,7 @@ def load(
             finished=_now(),
             dry_run=dry_run,
             read={
-                **_read_counts(read, reached_each),
+                **_read_counts(read),
                 **_release_counts(releases, unfitted),
             },
             new=new,
@@ -397,16 +360,13 @@ def _claim(db: Any, repository: str, branch: str, ids: list[str]) -> None:
 
 def _read_counts(
     read: list[tuple[str, str, str, list[dict[str, Any]], list[dict[str, Any]]]],
-    reached_each: list[int | None],
 ) -> dict[str, int]:
     """Return the counts read, each named for its repository when there is more than one."""
     counts: dict[str, int] = {}
-    for (repository, _, _, commits, pulls), reached in zip(read, reached_each, strict=True):
+    for repository, _, _, commits, pulls in read:
         suffix = f" in {repository}" if len(read) > 1 else ""
         counts[f"commit{suffix}"] = len(commits)
         counts[f"pull_request{suffix}"] = len(pulls)
-        if reached is not None:
-            counts[f"converted_commit{suffix}"] = reached
     return counts
 
 
@@ -483,11 +443,10 @@ def _write(
     evidence: str = "unit test",
     keep_known: bool = False,
     completed_only: bool = False,
-) -> int | None:
-    """Write one repository's commits and pull requests, and keep its converted commits.
+) -> None:
+    """Write one repository's commits and pull requests.
 
-    Outcomes: the count of converted commits kept, or None where the branch has no control
-    commit; with keep_known, a commit the store has keeps its branch, as the release branch's
+    Outcomes: with keep_known, a commit the store has keeps its branch, as the release branch's
     commits that the integration branch shares do; with completed_only, a pull request that is
     not completed is written from the list, with no detail read.
     """
@@ -599,7 +558,6 @@ def _write(
     listed = {str(c["commitId"]) for c in commits}
     line = branching.Line(repository, branch)
     _closed(db, reader, project, repository_id, line, listed)
-    return _converted(db, reader, project, repository_id, line, listed)
 
 
 def command(settings: settings_module.Settings, dry_run: bool, as_json: bool) -> tuple[int, str]:

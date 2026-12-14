@@ -26,5 +26,19 @@
       "Version.checksum",
       "Version.dmlPath"
     ]
+  },
+  "0.25.16": {
+    "types": [
+      "Audited Kind",
+      "Control Kind"
+    ],
+    "attributes": [
+      "Control Change.auditRecord",
+      "Control Change.auditedKind",
+      "Control Change.auditedRelease",
+      "Control Change.auditedReleaseAsWritten",
+      "Control Change.commitHash",
+      "Control Change.controlKind"
+    ]
   }
 }

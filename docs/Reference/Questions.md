@@ -131,6 +131,7 @@ Type your own value in place of a name in angle brackets.
 | Question | Command | Page | Reading the answer |
 | --- | --- | --- | --- |
 | Is this branch ready to test? | `cm change list` | Branch List on [Change Control](../User-Guide/cm-kit/Change-Control.md) | The exit code. 0 means each commit has an approved change behind it, was made before the control day, or was accepted. 1 means a row reads `unapproved`, `bypassed`, `unlinked`, or `unauthorized` under `Status` |
+| Who last changed each file of a release, under which change, and who approved it? | `cm status file-status --release <tag>` | File Status Report on [Reports](../User-Guide/cm-kit/Reports.md) | One row for a file, with its change, pull request, author, day, approvers, and the unit test audit's finding. The command exits 1 on a finding |
 | Were the merges into this branch approved by the leads and unit tested? | `cm pipeline audit` | Branch List on [Change Control](../User-Guide/cm-kit/Change-Control.md) | Each row's `Finding` column is blank, and the command exits 0 |
 | Which changes are in this release? | `cm release contents <tag>` | Release Audit on [Releases](../User-Guide/cm-kit/Releases.md) | One row for a change the release installs. The first line names the release before it, which the kit compared with |
 | Which changes came in between two releases? | `cm release contents <tag> --since <base-tag>` | Release Audit on [Releases](../User-Guide/cm-kit/Releases.md) | One row for a change that `<tag>` installs and `<base-tag>` does not |

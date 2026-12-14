@@ -46,11 +46,8 @@ These words name what the kit is for: only approved changes get into a build, ev
 | Condition | A required line above the sub-cases of a test case in ATC's files. ATC's documents call it the boolean equation that says how the inputs are evaluated to give the outputs. ATC accepts any words there. [ATC Artifacts](ATC-Artifacts.md) shows the line under Test Cases |
 | Configuration item | A part of the product, or a document or tool, that you control under its own number |
 | Control change | The record of the control day, with who decided it and why. It is a record of the store, apart from the Features the kit reads as changes |
-| Control commit | The commit the rule governs a branch from: the last commit converted from Subversion, which the conversion shows when it pushes the branch, or the commit of a release audited before the kit |
 | Control day | The first day the rule governs the integration branch. Commits authored before it read `before control`. The chief engineer decides it, and `cm governance control` shows the day the store has |
 | Controlled document | A document with an identifier, whose approved revisions are registered |
-| Conversion | The one-time move of a Subversion history to Git, done with a script outside the kit. When it pushes a branch, it shows the branch's last converted commit |
-| Converted commit | A commit of the history converted from Subversion, one the branch's control commit reaches. It reads `converted` and passes |
 | Customer's tracker | The system the customer files change requests in. The kit reaches it through its exports alone |
 | DBUT | A developer based unit test, in ATC's words. It is one of the test types a test's file states, and a test of this type stands apart from the test cases, which an `RBUT` test names |
 | Decisions file | The file `cm governance decisions` writes, with the integration branch's governance decisions. A build reads it as `cm-decisions.json` at the top of the repository |

@@ -323,7 +323,7 @@ The log ends with a table of one row, which is the commit the build was made fro
 
 ### Flagged Rows
 
-Read the status of each row that does not read `authorized`, `before control`, `accepted`, or `converted`, and send the row to the person the table under Result names for it.
+Read the status of each row that does not read `authorized`, `before control`, or `accepted`, and send the row to the person the table under Result names for it.
 
 The first build after the kit comes to a branch flags each commit made before the kit's rule applied to the branch, and most of those rows read `unauthorized`. The configuration management lead clears them together by recording the control day, which is the day from which the rule governs the branch. Send the `unauthorized` rows of such a build to the lead together, as one request for the control day, and the `unlinked` and `bypassed` rows one by one.
 

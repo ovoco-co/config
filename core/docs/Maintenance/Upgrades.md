@@ -399,7 +399,7 @@ Upgrade each workspace on this computer: cm-kit's, `<workspace-folder>`, and eac
    cm --workspace <workspace-folder> workspace upgrade --kit <target-version> --dry-run
    ```
 
-   The kit shows the store's format, such as `record.db is format 2; cm-kit writes format 2`, a line for each change it would make, then `Would pin cm-kit` and the version. It ends with `Dry run: nothing changed`. Where it shows `nothing to upgrade` alone, the workspace runs `<target-version>` already: skip steps 2 and 3.
+   The kit shows the store's format, such as `record.db is format 2; cm-kit writes format 3`, a line for each change it would make, then `Would pin cm-kit` and the version. It ends with `Dry run: nothing changed`. Where it shows `nothing to upgrade` alone, the workspace runs `<target-version>` already: skip steps 2 and 3.
 
 2. Upgrade it.
 

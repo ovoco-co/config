@@ -217,13 +217,11 @@ The store is `record.db` in the workspace folder. Each table fills when the comm
 | `pull_request_work_item` | Pull Request | `cm record load code` |
 | `pull_request_vote` | Pull Request | `cm record load code` |
 | `pull_request_commit` | Pull Request | `cm record load code` |
-| `converted_commit` | Pull Request | `cm record load code`, on a branch with a control commit |
 | `commit_file` | Pull Request | `cm record load files` |
 | `commit_scan` | Pull Request | `cm record load files` |
 | `load_run` | Each stage | Each load |
 | `gate_run` | Pull Request | `cm pipeline gate`, in the store of the build or the terminal that runs it |
 | `control_change` | Pull Request | `cm governance control` with a day |
-| `control_commit` | Pull Request | `cm governance control --commit` |
 | `commit_acceptance` | Pull Request | `cm governance settle` |
 | `closed_release` | Release | `cm governance close` |
 | `closed_commit` | Release | `cm record load code`, from the newest closed release |

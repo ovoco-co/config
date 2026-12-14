@@ -8,25 +8,17 @@ Governance records what people decide about the findings of a release audit and 
 
 ## Control Change
 
-Record the point from which the kit's rule governs the integration branch. The configuration management lead does this once for each integration branch, in its workspace folder, when the branch comes under control, on the chief engineer's decision. Ask the chief engineer for the decision first, and come back to this page with it. The loads and the checks run before it too, and each commit reads by the rule until the control change is recorded. Change Rule on [Concepts](Concepts.md) explains the rule.
+Record the day from which the kit's rule governs the integration branch. The configuration management lead does this once for each integration branch, in its workspace folder, when the branch comes under control, on the chief engineer's decision. Ask the chief engineer for the decision first, and come back to this page with it. The loads and the checks run before it too, and each commit reads by the rule until the control change is recorded. Change Rule on [Concepts](Concepts.md) explains the rule.
 
-The control point takes one of three forms.
+The control point is a day, the control day. The branch's history began in Git, and the rule governs from the day the first pull request's commits reached it. Each earlier commit reads `before control`.
 
-| Form | When | What the earlier commits read |
-| --- | --- | --- |
-| A day | The branch's history began in Git, and the rule governs from the day the first pull request's commits reached it | `before control` |
-| An audited release | Control starts from a release that was audited before the kit was in use, by its tag | `before control` |
-| A converted commit | The branch's history was converted from Subversion, and the rule governs from its last converted commit | `converted` |
-
-Each form takes the part of the program's CM plan that names the milestone at which the branch comes under control, as its plan reference.
+The control day takes the part of the program's CM plan that names the milestone at which the branch comes under control, as its plan reference.
 
 This section needs the following.
 
-- The work items and the code loaded, and for an audited release the tags. See Branch List on [Change Control](Change-Control.md). The loads need a token.
+- The work items and the code loaded. See Branch List on [Change Control](Change-Control.md). The loads need a token.
 - The chief engineer's decision, in the form [Roles](../../Introduction/Roles.md) gives under Decision Form, with the plan reference where the program's CM plan names the milestone. Bring the chief engineer the branch list from `cm change list`, and point out the rows that read `unauthorized` and the rows of the first pull request.
-- For a day, the day. It is the day the first pull request's commits reached the integration branch, which the `Date` column of the branch list shows for those commits. The chief engineer can choose a later day. The commits between then read `before control` too, and the decision form says why.
-- For an audited release, its tag, `<control-tag>`, and where the record of its audit is kept, `<audit-reference>`, such as a document number or a folder.
-- For a converted branch, its last converted commit, which the conversion showed when it pushed the branch. To find it again, take the newest commit on the branch whose message has a `git-svn-id:` line.
+- The day. It is the day the first pull request's commits reached the integration branch, which the `Date` column of the branch list shows for those commits. The chief engineer can choose a later day. The commits between then read `before control` too, and the decision form says why.
 - A clone of the repository, or the server's Files page, for reading the decisions file the integration branch has.
 
 ### Policy In Effect
@@ -74,42 +66,6 @@ The kit shows the branch's name, `is controlled from`, the day, and the name. A 
 | The first pull request's commits, dated on the day | The rule's status, which is `authorized` once their change is approved |
 | A direct push dated on the day or after it | `unauthorized`, until it is accepted |
 
-### Audited Release
-
-In place of a day, record the release audited before the kit as the control point. Where the release's media is recorded, compare the tag's build with it first with `cm release verify`, and give the chief engineer the result for the decision form.
-
-PowerShell:
-
-```powershell
-cm governance control --tag <control-tag> --audit <audit-reference> --by <name> --reason <reason> --plan <plan-reference>
-```
-
-Git Bash:
-
-```bash
-cm governance control --tag <control-tag> --audit <audit-reference> --by <name> --reason <reason> --plan <plan-reference>
-```
-
-The kit shows that the branch is controlled from the release, with the first eight characters of the commit its tag marks. Run the code load again. The load reads from the server the commits that commit reaches, and the next list reads each of them `before control`. Where a release is recorded, the control day does not apply to the branch.
-
-### Converted Commit
-
-For a branch whose history was converted from Subversion, record its last converted commit in place of a day. `<commit>` is its id, or its first seven characters or more. A converted commit keeps the date Subversion gave it, so a day cannot tell the converted history from a later copy of a commit, and the control commit can. The kit records a commit the store lists on the branch, so run the code load first.
-
-PowerShell:
-
-```powershell
-cm governance control --commit <commit> --by <name> --reason <reason> --plan <plan-reference>
-```
-
-Git Bash:
-
-```bash
-cm governance control --commit <commit> --by <name> --reason <reason> --plan <plan-reference>
-```
-
-The kit shows the branch's name, `is controlled from commit`, the whole id, and the name. Run the code load again, and the next list reads each commit the control commit reaches `converted`.
-
 ### Branch List After The Record
 
 List the branch again.
@@ -126,37 +82,11 @@ Git Bash:
 cm change list
 ```
 
-The commits before the day or the commit you recorded read as the table at the start of Control Change gives for that form.
+Each commit dated before the day you recorded reads `before control`.
 
-### Withdrawn Control Commit
+### Another Day
 
-To take a converted commit or an audited release back, record its withdrawal with the name of the person who decided it and the reason. `<name>` is that person's name, and `<reason>` is the reason in a few words. Run it with `--dry-run` first to check it.
-
-PowerShell:
-
-```powershell
-cm governance control --withdraw --by <name> --reason <reason>
-```
-
-Git Bash:
-
-```bash
-cm governance control --withdraw --by <name> --reason <reason>
-```
-
-The kit shows what it withdrew, then the control point the branch has after it. That is the control day for a branch that has one recorded, or the line `<integration-branch> has no control point`. Its last line names the command that writes the decisions file.
-
-```text
-The control commit <commit> of <integration-branch> is withdrawn by <name>: <reason>
-<integration-branch> has no control point
-Write the decisions file and bring it to the integration branch: cm governance decisions
-```
-
-Where the branch has a control day, the second line reads `<integration-branch> is controlled from`, then the day, and `again`. With `--repository`, the last line ends with `--repository` and the repository's name.
-
-The record stays, with who withdrew it, when, and why. `cm governance control` reads `none`, or the day, on its line `Control:`, and names the withdrawn record on a line `Withdrawn control:`. The commits it reached read their own status again in the next list, and the release audit judges them by the rule. A control day is not withdrawn. Record another day in its place. See Control Day.
-
-Give the withdrawal to the builds. See Decisions File. The decisions file written after it leaves out the control commit, so a build judges the branch as it did before that control point. Until that file is on the integration branch, each build still passes the commits the withdrawn control point reached.
+A control day is not withdrawn. To change it, record another day in its place by the steps of Control Day, and give the change to the builds.
 
 ### Control Change For The Builds
 
@@ -172,9 +102,9 @@ The kit stores the control change and the acceptances under the repository and i
 
 ### Result
 
-`cm governance control` names the control point and its plan reference on its line `Control:`. `before control` and `converted` count as passing. The branch check and the release audit pass those commits. In a build, the commits pass once the decisions file with the control change is on the integration branch.
+`cm governance control` names the control point and its plan reference on its line `Control:`. `before control` counts as passing. The branch check and the release audit pass those commits. In a build, the commits pass once the decisions file with the control change is on the integration branch.
 
-A commit made after the control point is judged by the rule. Where a direct push came after the first pull request, leave the control day where it is, since a day that clears the push would clear each flagged pull request commit before it too. Accept the push instead. See Acceptance. The same goes for the commit that started the repository where its date is the first pull request's day. A control day recorded again replaces the day the store has, and the next list follows it. A control commit and a control release are kept apart from the day, and either takes the day's place while it stands. So a day recorded after one of them is kept and does not change how the branch reads, and the command says so. To take a control commit or a control release back, withdraw it. See Withdrawn Control Commit. A control commit recorded while another stands takes its place. The kit refuses a day after today.
+A commit made after the control point is judged by the rule. Where a direct push came after the first pull request, leave the control day where it is, since a day that clears the push would clear each flagged pull request commit before it too. Accept the push instead. See Acceptance. The same goes for the commit that started the repository where its date is the first pull request's day. A control day recorded again replaces the day the store has, and the next list follows it. The kit refuses a day after today.
 
 ## Acceptance
 
@@ -202,7 +132,7 @@ Git Bash:
 cm change list
 ```
 
-Each row that does not read `authorized`, `before control`, `accepted`, `converted`, `promotion`, or `closed` is flagged. The `Commit` column has each commit's id as the next steps need it. The rows run newest first.
+Each row that does not read `authorized`, `before control`, `accepted`, `promotion`, or `closed` is flagged. The `Commit` column has each commit's id as the next steps need it. The rows run newest first.
 
 ### Corrections
 
@@ -418,7 +348,7 @@ Bring the governance decisions of an integration branch to its builds. The kit w
 
 | Decision | Recorded as |
 | --- | --- |
-| A control day, an audited release, or a converted commit, and the withdrawal of either of the last two | Control Change |
+| A control day | Control Change |
 | An acceptance approved, closed, or withdrawn, and a changed due day of its corrective action | Acceptance |
 | A report period approved or withdrawn | Report Period |
 | A release closed or its close withdrawn | Baseline Audit on [Releases](Releases.md) |
@@ -525,9 +455,7 @@ A log that shows the decisions on the line `Decisions:` alone, ending with a cou
 
 ## Examples
 
-On the development computer, the control commit of the repository `Data-Viewer` was recorded, brought to the builds, withdrawn, and brought to the builds again. The workspace was the lead's own, `C:\cm\projects\cm-workspace`, whose store has the branch's control day and its acceptances. The kit's commands and Git ran in PowerShell.
-
-The branch's policy in effect before the record had the day.
+On the development computer, the policy in effect of the repository `Data-Viewer` was read. The workspace was the lead's own, `C:\cm\projects\cm-workspace`, whose store has the branch's control day and its acceptances. The kit's command ran in PowerShell.
 
 ```text
 PS C:\cm\projects\cm-workspace> cm governance control --repository Data-Viewer
@@ -538,58 +466,19 @@ Closed release: none
 Acceptances: A-4, A-5
 ```
 
-Pull request 1491 brought commit `98bf9d84` to `Data-Viewer-Dev`, linked to Feature 3753, which the product owner had not approved. Build 2097 of the branch, started by its trigger, stopped on it as `unapproved`. After the loads of the work items and the code, the commit was recorded as the control commit, with `--dry-run` first.
-
-```text
-PS C:\cm\projects\cm-workspace> cm governance control --commit 98bf9d84 --by cm-chief --reason 'The branch is held to the change rule from the commit after this one' --plan 'CM plan, branch control' --repository Data-Viewer
-Data-Viewer-Dev is controlled from commit 98bf9d842782c9fd8d7baed1bec2bcc7e5471e68, decided by cm-chief
-```
-
-`cm change list --repository Data-Viewer` still read `98bf9d84` as `unapproved` until the next code load. After it, the list read `98bf9d84` and each commit before it `converted`. `cm governance decisions --repository Data-Viewer` wrote the file. The file it wrote differed from the branch's `cm-decisions.json` in its `controlled_from_commit` entry alone, so the store had each decision the branch's file had.
-
-Pull request 1492, linked to the approved Feature 3754, brought the file. The chief engineers' group, the team leads, and the project leads were under Required. Build 2099 of the branch then passed.
-
-The control commit was withdrawn.
-
-```text
-PS C:\cm\projects\cm-workspace> cm governance control --withdraw --by cm-chief --reason 'The branch was not converted from Subversion' --repository Data-Viewer
-The control commit 98bf9d84 of Data-Viewer-Dev is withdrawn by cm-chief: The branch was not converted from Subversion
-Data-Viewer-Dev is controlled from 2026-03-22 again
-Write the decisions file and bring it to the integration branch: cm governance decisions --repository Data-Viewer
-PS C:\cm\projects\cm-workspace> cm governance control --repository Data-Viewer
-Policy in effect on Data-Viewer-Dev
-Control: from 2026-03-22, decided by cm-chief; plan CM plan, branch control
-Report period: none
-Closed release: none
-Acceptances: A-4, A-5
-Withdrawn control: commit 98bf9d84, converted, withdrawn by cm-chief on 2026-11-14: The branch was not converted from Subversion
-```
-
-After the code load, the branch list read `98bf9d84` as `unapproved`. The merge commit of pull request 1492 read `unlinked` until the work item load brought Feature 3754 into the store. It then read `authorized`.
-
-Pull request 1493 brought the file written after the withdrawal. The project lead's first vote was reset with `Changes pushed to source branch`, since the branch's push reached the server in the same second, and the project lead voted again. Build 2111 of the branch stopped on `98bf9d84`.
-
-![The log of the gate's step in build 2111 of Data-Viewer-Dev, with the control day on the Control line and commit 98bf9d84 unapproved beneath the built commit](../../../src/setup/examples/screenshots/gate-stopped-after-a-withdrawn-control-commit.png)
-
-The product owner approved Feature 3753. The build engineer queued the pipeline on `Data-Viewer-Dev` again, and build 2113 passed.
+The line `Control:` has the control day, who decided it, and the plan reference. The line `Acceptances:` names the two acceptances in effect on the branch.
 
 ## Troubleshooting
 
 | Message | Cause | Fix |
 | --- | --- | --- |
 | `No record store: <workspace-folder>/record.db; run cm record create` | The store is yet to be made in the workspace folder | Make the store and run the loads. See [First Run](../../Introduction/First-Run.md). |
-| `Give --by and --reason with the day`, or with the commit or the tag | The command lacks the name or the reason | Add both |
+| `Give --by and --reason with the day` | The command lacks the name or the reason | Add both |
 | `date <day> is not year-month-day` | The day is written another way | Write it as `2026-10-07` |
 | `Settings file lists no repository; add a table for each under code.repositories, or under repositories in the split layout's settings.toml` | The settings file is yet to list a repository | Add a table for each repository. See Code Repositories Section on [Settings File](../../Reference/Settings-File.md). |
 | `is after today` | The day is in the future | Give a day on or before today |
-| `Give the day before --by and --reason` | The command has a name or a reason, and the day, commit, or tag is missing | Put the day after `control` |
-| `Give --audit, where the record of the release's audit made before the kit is kept` | The tag form lacks the audit reference | Add `--audit` |
-| `<integration-branch> has no control commit or control release to withdraw` | The branch has a control day alone, or its control point is yet to be recorded, or its control commit is withdrawn already | Read the branch's control point with `cm governance control`. For a day, record another day in its place |
-| `Give --by and --reason with --withdraw: who withdraws it, and why` | The withdrawal lacks the name or the reason | Add both |
-| `--withdraw takes no day, commit, or tag` | The withdrawal was given a day, `--commit`, or `--tag` | Leave them out. The command withdraws the control commit or the control release the branch has |
-| `No tag <control-tag> in the store; run cm record load tags` | The tag load has not read the tag | Run the tag load |
+| `Give the day before --by and --reason` | The command has a name or a reason, and the day is missing | Put the day after `control` |
 | `No commits of <repository> on <integration-branch> in the store; run cm record load code` | Listing the branch needs the loads | Run the loads |
-| `<commit> is shorter than seven characters` | The commit is given by too few characters | Give its first seven characters or more |
 | `<commit> is no commit the store lists on <branch>` | The commit, or the tag's commit, is on another branch, or the code load has not run since it was pushed | Run the code load, then give a commit of the integration branch |
 | `<commit> names more than one commit on <branch>` | Two commits start with the characters given | Give more of its id |
 | `Commit <commit> is not on <integration-branch> in the store` | The id is mistyped, or names a commit on another branch | Copy the id from `cm change list` |

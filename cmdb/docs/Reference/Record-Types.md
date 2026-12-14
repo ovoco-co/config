@@ -271,8 +271,6 @@ Lookup and picklist values
 | Alias Kind | What kind of identifier an Alias is |
 | Platform Role | The kind of platform a configuration is fielded on, such as a planning workstation |
 | Acceptance Class | How serious an accepted nonconformance is |
-| Control Kind | How control of a branch began |
-| Audited Kind | How the commit control began at was reached |
 | Effectivity | What an acceptance covers |
 | Release Decision Kind | What a release decision decided |
 | Problem Source | What gave the day a release declared its problems |
@@ -688,8 +686,6 @@ The place is the document and the page its footer prints, where the name's entry
 | Alias Kind | Lookup Types | extends |   |   |
 | Platform Role | Lookup Types | extends |   |   |
 | Acceptance Class | Lookup Types | extends |   |   |
-| Control Kind | Lookup Types | extends |   |   |
-| Audited Kind | Lookup Types | extends |   |   |
 | Effectivity | Lookup Types | extends |   |   |
 | Release Decision Kind | Lookup Types | extends |   |   |
 | Problem Source | Lookup Types | extends |   |   |

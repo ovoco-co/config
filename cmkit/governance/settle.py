@@ -240,8 +240,7 @@ def export(
 
     Outcomes: the file at the target where one is given, such as the top of the repository's
     clone; else under output/decisions, or for another code repository under a folder of its
-    name there; each release's finding records and baseline confirmation under releases; no
-    control commit where the branch's one is withdrawn.
+    name there; each release's finding records and baseline confirmation under releases.
     """
     line = listing.line_of(settings)
     branch = line.branch
@@ -264,8 +263,6 @@ def export(
             " AND a.withdrawn_at IS NULL)) ORDER BY c.commit_id",
             line,
         ).fetchall()
-        standing = listing.control_commit(db, line)
-        commit = tuple(standing[k] for k in listing.CONTROL) if standing else None
         releases = _releases(db)
         closes = [
             {k: v for k, v in r.items() if k != "branch"} | {"commit": r["commit_id"]}
@@ -280,11 +277,6 @@ def export(
         "written_at": at,
         "controlled_from": dict(zip(("day", "by", "reason", "at", "plan"), day, strict=True))
         if day
-        else None,
-        "controlled_from_commit": dict(
-            zip((*TEXTS, "kind", "tag", "audit", "plan"), commit, strict=True)
-        )
-        if commit
         else None,
         "accepted": [
             dict(zip(("commit", "by", "reason", "at", "acceptance"), row, strict=True))
@@ -382,7 +374,6 @@ def apply(settings: settings_module.Settings, folder: Path) -> Applied | None:
     day = body.get("controlled_from") if isinstance(body, dict) else 0
     accepted = body.get("accepted") if isinstance(body, dict) else None
     held = body.get("controlled_from_commit") if isinstance(body, dict) else 0
-    texts = TEXTS
     whole = (
         isinstance(body, dict)
         and body.get("branch") == settings.integration_branch
@@ -395,13 +386,9 @@ def apply(settings: settings_module.Settings, folder: Path) -> Applied | None:
                 and all(isinstance(day.get(k), str) for k in ("day", "by", "reason", "at"))
             )
         )
-        and (
-            held is None
-            or (isinstance(held, dict) and all(isinstance(held.get(k), str) for k in texts))
-        )
         and isinstance(accepted, list)
         and all(
-            isinstance(a, dict) and all(isinstance(a.get(k), str) for k in texts) for a in accepted
+            isinstance(a, dict) and all(isinstance(a.get(k), str) for k in TEXTS) for a in accepted
         )
     )
     releases = body.get("releases") if isinstance(body, dict) else None
@@ -415,6 +402,12 @@ def apply(settings: settings_module.Settings, folder: Path) -> Applied | None:
         or not isinstance(given, list)
     ):
         raise Refused(f"{path} is not a decisions file for {settings.integration_branch}")
+    if held:
+        raise Refused(
+            f"{path} has the line controlled_from_commit, a control commit or an audited"
+            " release, which the kit no longer has; record the branch's control day with cm"
+            " governance control, then write the file again with cm governance decisions"
+        )
     in_effect(path, accepted, given)
     closes = body.get("closed_releases", [])
     if not _whole_closes(closes):
@@ -434,26 +427,10 @@ def apply(settings: settings_module.Settings, folder: Path) -> Applied | None:
     line = listing.line_of(settings)
     with store.connect(folder) as db:
         store.require_later_keys(db)
-        for table in ("control_change", "commit_acceptance", "acceptance", "control_commit"):
+        for table in ("control_change", "commit_acceptance", "acceptance"):
             if table == "commit_acceptance":
                 acceptance.ready(db)
             db.execute(f"DELETE FROM {table} WHERE {listing.ON_LINE}", line)
-        if isinstance(held, dict):
-            db.execute(
-                "INSERT INTO control_commit (repository, branch, commit_id, decided_by, reason,"
-                " recorded_at, kind, tag, audit, plan) VALUES (?,?,?,?,?,?,?,?,?,?)",
-                (
-                    *line,
-                    held["commit"],
-                    held["by"],
-                    held["reason"],
-                    held["at"],
-                    _text(held.get("kind")) or "converted",
-                    _text(held.get("tag")),
-                    _text(held.get("audit")),
-                    _text(held.get("plan")),
-                ),
-            )
         if isinstance(day, dict):
             db.execute(
                 "INSERT INTO control_change (repository, branch, controlled_from, decided_by,"

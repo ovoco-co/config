@@ -571,38 +571,6 @@ Table `control_change`. The day from which the rule governs a branch, and who de
 | `plan` | text | The part of the program's CM plan that names the milestone. |
 | `decided_account` | text | The signed-in account that recorded the day. |
 
-## Control Commit
-
-Table `control_commit`. The commit from which the rule governs the branch, and who decided it: a converted branch's, or the commit of a release audited before the kit. The commits it reaches are kept as the branch's converted commits. A branch has one that stands, and a withdrawn one stays as a row of its own. Owned by the `governance` module and written by the governance loader. It is a decision, a record a person makes. Its key is `repository` with `branch` with `recorded_at`.
-
-| Field | Type | Description |
-| --- | --- | --- |
-| `repository` | text | The repository whose integration branch it is. The key starts with it. |
-| `branch` | text | The integration branch. With `recorded_at`, the key. |
-| `commit_id` | text | The control commit's whole id. |
-| `decided_by` | text | Who decided the commit. |
-| `reason` | text | Why the commit was chosen. |
-| `recorded_at` | text | When the row was written. |
-| `kind` | text | `converted`, where its commits read converted, or `audited release`, where they read before control. |
-| `tag` | text | The audited release's tag, for that kind. |
-| `audit` | text | Where the record of the release's audit made before the kit is kept. |
-| `plan` | text | The part of the program's CM plan that names the milestone. |
-| `withdrawn_by` | text | Who withdrew the control commit. |
-| `withdrawn_at` | text | When it was withdrawn. |
-| `withdrawn_reason` | text | Why it was withdrawn. |
-| `decided_account` | text | The signed-in account that recorded the commit. |
-| `withdrawn_account` | text | The signed-in account that withdrew it. |
-
-## Converted Commit
-
-Table `converted_commit`. A commit the branch's control commit reaches, from the server's history of that commit. It reads converted in the branch list. Owned by the `record` module and written by the code loader. It is the kit's own bookkeeping, or rows worked out from other rows. Its key is `repository` with `branch` with `commit_id`.
-
-| Field | Type | Description |
-| --- | --- | --- |
-| `repository` | text | The repository whose integration branch it is. The key starts with it. |
-| `branch` | text | The integration branch. It and `commit_id` are the key. |
-| `commit_id` | text | The converted commit's whole id. |
-
 ## Commit Acceptance
 
 Table `commit_acceptance`. A flagged commit on the integration branch that an acceptance covers, or that cm-kit 0.1.0 accepted on its own. Owned by the `governance` module and written by the governance loader. It is a decision, a record a person makes. Its key is `repository` with `branch` with `commit_id` with `acceptance_id`.

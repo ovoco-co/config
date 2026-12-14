@@ -42,19 +42,9 @@ def add_verbs(verbs: Any) -> dict[str, str]:
         help="record or print the day the rule governs a repository's integration branch from",
     )
     ruled.add_argument("day", nargs="?", help="the first day the rule governs, as year-month-day")
-    ruled.add_argument("--commit", help="the converted branch's control commit, in place of a day")
-    ruled.add_argument(
-        "--tag", help="the tag of a release audited before the kit, in place of a day"
-    )
-    ruled.add_argument("--audit", help="where the record of that release's audit is kept")
     ruled.add_argument("--plan", help="the part of the CM plan that names the control milestone")
-    ruled.add_argument("--by", help="who decided the day, or who withdraws")
-    ruled.add_argument("--reason", help="why the day was chosen, or why it is withdrawn")
-    ruled.add_argument(
-        "--withdraw",
-        action="store_true",
-        help="withdraw the control commit or the control release, keeping its record",
-    )
+    ruled.add_argument("--by", help="who decided the day")
+    ruled.add_argument("--reason", help="why the day was chosen")
     ruled.add_argument("--dry-run", action="store_true", help="check, write nothing")
     settled = verbs.add_parser("settle", help="accept a commit the gate judges in a repository")
     settled.add_argument(

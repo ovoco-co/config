@@ -4,24 +4,13 @@ from pathlib import Path
 from typing import Any
 
 from cmkit.change import listing
-from cmkit.governance import acceptance, close, control
+from cmkit.governance import acceptance, close
 from cmkit.store import store
 
 NONE = "none"
 
 
 def _control(db: Any, line: listing.Line) -> str:
-    held = listing.control_commit(db, line)
-    if held:
-        commit, by, kind, tag, audit, plan = (
-            held[k] for k in ("commit_id", "decided_by", "kind", "tag", "audit", "plan")
-        )
-        point = (
-            f"from release {tag}, commit {str(commit)[:8]}, audit {audit}"
-            if kind == "audited release"
-            else f"from commit {str(commit)[:8]}, converted"
-        )
-        return f"{point}, decided by {by}; plan {plan or 'not stated'}"
     day = db.execute(
         f"SELECT controlled_from, decided_by, plan FROM control_change WHERE {listing.ON_LINE}",
         line,
@@ -35,8 +24,7 @@ def lines(folder: Path, line: listing.Line, today: str) -> list[tuple[str, str]]
     """Return the control point, the report period, the newest close, and the acceptances.
 
     Outcomes: each part reads none where it has no decision; a report period past its end day
-    reads ended; a last part, Withdrawn control, where the branch has a withdrawn control
-    commit or control release.
+    reads ended.
     """
     period = acceptance.period(folder, line)
     in_effect = [
@@ -60,16 +48,9 @@ def lines(folder: Path, line: listing.Line, today: str) -> list[tuple[str, str]]
     accepted = ", ".join(in_effect)
     if earlier:
         accepted = ", ".join(filter(None, [accepted, f"{earlier} commits cm-kit 0.1.0 accepted"]))
-    gone = "; ".join(
-        (f"release {w['Tag']}, " if w["Kind"] == control.AUDITED else "")
-        + f"commit {w['Commit'][:8]}, {w['Kind']}, withdrawn by {w['Withdrawn by']}"
-        f" on {w['Withdrawn at'][:10]}: {w['Reason']}"
-        for w in control.withdrawn(folder, line)
-    )
     return [
         ("Control", point),
         ("Report period", reporting),
         ("Closed release", f"{closed[0]} at commit {closed[1][:8]}" if closed else NONE),
         ("Acceptances", accepted or NONE),
-        *([("Withdrawn control", gone)] if gone else []),
     ]

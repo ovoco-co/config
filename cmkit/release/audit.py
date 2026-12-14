@@ -155,8 +155,6 @@ def rows(
         line = listing.Line(repository, branch)
         control = listing.controlled_from(db, line)
         accepted = listing.accepted_commits(db, line)
-        converted = listing.converted_commits(db, line)
-        reached_reads = listing.converted_reads(db, line)
         area = settings.area_of(repository) or None
         plan = (
             against(db, tag, items, iteration, settings.change_types, settings, area)
@@ -172,10 +170,8 @@ def rows(
         brought,
         control,
         accepted,
-        converted,
         kinds=settings.change_types,
         promoted=promoted,
-        converted_reads=reached_reads,
     )
     if released:
         merged_changes = {

@@ -45,9 +45,7 @@ def approvals(args: argparse.Namespace) -> tuple[int, str]:
 
 def control(args: argparse.Namespace) -> tuple[int, str]:
     """Record or print the control change of a repository's integration branch."""
-    recording = args.day is not None or args.commit is not None or args.tag is not None
-    printing = not recording and not args.withdraw
-    if printing and _each(args):
+    if args.day is None and _each(args):
         return governance_command.each_repository(
             api.settings_of(args),
             lambda s: governance_command.controls(
@@ -62,12 +60,7 @@ def control(args: argparse.Namespace) -> tuple[int, str]:
         args.reason,
         args.dry_run,
         args.json,
-        args.commit,
-        args.tag,
-        args.audit or "",
         args.plan or "",
-        args.withdraw,
-        args.repository,
     )
 
 

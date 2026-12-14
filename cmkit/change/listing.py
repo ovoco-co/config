@@ -187,10 +187,9 @@ def promotion_merges(db: Any, settings: settings_module.Settings) -> set[str]:
 
 PROMOTION = "promotion"
 BEFORE_CONTROL = "before control"
-CONVERTED = "converted"
 ACCEPTED = "accepted"
 CLOSED = "closed"
-PASSING = ("authorized", BEFORE_CONTROL, ACCEPTED, CONVERTED, PROMOTION, CLOSED)
+PASSING = ("authorized", BEFORE_CONTROL, ACCEPTED, PROMOTION, CLOSED)
 
 
 def controlled_from(db: Any, line: Line) -> str | None:
@@ -213,26 +212,22 @@ def judge(
     brought: dict[int, list[str]],
     control: str | None = None,
     accepted: set[str] | None = None,
-    converted: set[str] | None = None,
     *,
     kinds: Sequence[str],
     promoted: set[str] | None = None,
     closed: set[str] | None = None,
-    converted_reads: str = CONVERTED,
 ) -> list[dict[str, Any]]:
     """Return one row per commit given, in the order given, each with its status.
 
     Outcomes per commit: before control, when a control day is given and the commit was
-    authored before it; accepted, for a flagged commit a person accepted; converted, or before
-    control where the control commit is an audited release's, for a commit the branch's control
-    commit reaches, where the control day does not apply; the
-    rule's status otherwise; promotion, for the merge commit of a promotion into the release
+    authored before it; accepted, for a flagged commit a person accepted; the rule's status
+    otherwise; promotion, for the merge commit of a promotion into the release
     branch; closed, for a commit the newest closed release reaches whose status does not pass.
     """
     ties = rule.tie(prs, brought)
     result = []
     for commit_id, author, date in commits:
-        before = not converted and bool(control and date and str(date)[:10] < control)
+        before = bool(control and date and str(date)[:10] < control)
         verdict = rule.status([prs[i] for i in ties.get(commit_id, [])], items, approvals, kinds)
         change = verdict.change
         kind, _, state = items.get(change, ("", None, "")) if change else ("", None, "")
@@ -251,8 +246,6 @@ def judge(
                 "Approved at": at or "",
                 "Status": PROMOTION
                 if commit_id in (promoted or set())
-                else converted_reads
-                if commit_id in (converted or set())
                 else _reads(
                     before,
                     verdict.status,
@@ -272,45 +265,6 @@ def _reads(before: bool, status: str, accepted: bool, closed: bool = False) -> s
     if accepted:
         return ACCEPTED
     return CLOSED if closed else status
-
-
-CONTROL = ("commit_id", "decided_by", "reason", "recorded_at", "kind", "tag", "audit", "plan")
-
-
-def control_commit(db: Any, line: Line) -> dict[str, Any] | None:
-    """Return the branch's control commit that stands, or None.
-
-    Outcomes: the control commit not withdrawn, its kind converted where the row has none;
-    None with no such row, with each row withdrawn, and for a store with no such table; the
-    one row of a store made before a control commit could be withdrawn.
-    """
-    select = f"SELECT {', '.join(CONTROL)} FROM control_commit WHERE {ON_LINE}"
-    try:
-        found = db.execute(select + " AND withdrawn_at IS NULL", line).fetchone()
-    except sqlite3.OperationalError:
-        try:
-            found = db.execute(select, line).fetchone()
-        except sqlite3.OperationalError:
-            return None
-    if not found:
-        return None
-    held = dict(zip(CONTROL, found, strict=True))
-    return {**held, "kind": held["kind"] or CONVERTED}
-
-
-def converted_reads(db: Any, line: Line) -> str:
-    """Return what a commit the control commit reaches reads: before control for an audit."""
-    held = control_commit(db, line)
-    return BEFORE_CONTROL if held and held["kind"] == "audited release" else CONVERTED
-
-
-def converted_commits(db: Any, line: Line) -> set[str]:
-    """Return the ids of the commits the branch's control commit reaches, which the load kept."""
-    try:
-        found = db.execute(f"SELECT commit_id FROM converted_commit WHERE {ON_LINE}", line)
-        return {str(row[0]) for row in found}
-    except sqlite3.OperationalError:
-        return set()
 
 
 def closed_commits(db: Any, line: Line) -> set[str]:
@@ -361,7 +315,7 @@ def rows_of(
 
     Outcomes: with no repository given, the code section's branch; with one, that repository's
     branch and its approvers; either branch judged with its own control day, accepted commits,
-    converted commits, and closed commits, or with own, with no acceptance and no close; a
+    and closed commits, or with own, with no acceptance and no close; a
     repository the settings file lacks raises UnknownRepository; no commits raises NoCommits;
     no work items raises NoWorkItems.
     """
@@ -393,9 +347,7 @@ def rows_of(
         line = Line(str(named_repository), branch)
         control = controlled_from(db, line)
         accepted = accepted_commits(db, line)
-        converted = converted_commits(db, line)
         closed = set() if own else closed_commits(db, line)
-        reached_reads = converted_reads(db, line)
         if own:
             accepted = set()
     return judge(
@@ -407,11 +359,9 @@ def rows_of(
         brought,
         control,
         accepted,
-        converted,
         kinds=settings.change_types,
         promoted=promoted,
         closed=closed,
-        converted_reads=reached_reads,
     )
 
 
@@ -432,7 +382,7 @@ def rows_on(settings: settings_module.Settings, folder: Path, branch: str) -> li
 
     Outcomes: each commit of the settings' repository that the store keeps on the branch,
     judged by the rule as a commit of the integration branch is, with that branch's control
-    day, accepted commits, converted commits, and closed commits; the merge commit of a
+    day, accepted commits, and closed commits; the merge commit of a
     promotion reads promotion; no row where the store keeps no commit on the branch.
     """
     repository = settings.require_repository()
@@ -446,9 +396,7 @@ def rows_on(settings: settings_module.Settings, folder: Path, branch: str) -> li
         line = Line(repository, integration)
         control = controlled_from(db, line)
         accepted = accepted_commits(db, line)
-        converted = converted_commits(db, line)
         closed = closed_commits(db, line)
-        reached_reads = converted_reads(db, line)
     return judge(
         commits,
         items,
@@ -458,11 +406,9 @@ def rows_on(settings: settings_module.Settings, folder: Path, branch: str) -> li
         brought,
         control,
         accepted,
-        converted,
         kinds=settings.change_types,
         promoted=promoted,
         closed=closed,
-        converted_reads=reached_reads,
     )
 
 
@@ -527,5 +473,5 @@ def beside(
 
 
 def flagged(rows: list[dict[str, Any]]) -> bool:
-    """Return whether any row is other than authorized, before control, accepted, or converted."""
+    """Return whether any row is other than authorized, before control, or accepted."""
     return any(r["Status"] not in PASSING for r in rows)

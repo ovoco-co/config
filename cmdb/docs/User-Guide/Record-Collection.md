@@ -1907,8 +1907,6 @@ The team also keeps these lists, which other types choose a value from.
 - Board Decision Outcome.
 - Change Class.
 - Acceptance Class.
-- Control Kind.
-- Audited Kind.
 - Effectivity.
 - Release Decision Kind.
 - Problem Source.

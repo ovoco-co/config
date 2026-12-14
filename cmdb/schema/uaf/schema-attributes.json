@@ -3561,33 +3561,6 @@
       "type": 0,
       "description": "The repository and branch as cm-kit wrote them, kept whether or not a Controlled Branch matched."
     },
-    "controlKind": {
-      "type": 1,
-      "referenceType": "Control Kind",
-      "description": "Whether control began on a day or at a commit, as the Control Kind lookup states."
-    },
-    "commitHash": {
-      "type": 0,
-      "description": "The commit control began at, for control from a commit."
-    },
-    "auditedKind": {
-      "type": 1,
-      "referenceType": "Audited Kind",
-      "description": "How the commit was reached: converted, or an audited release, as the Audited Kind lookup states."
-    },
-    "auditedRelease": {
-      "type": 1,
-      "referenceType": "Release",
-      "description": "The audited release, where its tag matched a Release record."
-    },
-    "auditedReleaseAsWritten": {
-      "type": 0,
-      "description": "The audited release's tag as cm-kit wrote it."
-    },
-    "auditRecord": {
-      "type": 0,
-      "description": "The audit record that found the release's content."
-    },
     "plan": {
       "type": 0,
       "description": "The plan the control decision follows."
@@ -7587,18 +7560,6 @@
     }
   },
   "Acceptance Class": {
-    "description": {
-      "type": 0,
-      "description": "What the value means."
-    }
-  },
-  "Control Kind": {
-    "description": {
-      "type": 0,
-      "description": "What the value means."
-    }
-  },
-  "Audited Kind": {
     "description": {
       "type": 0,
       "description": "What the value means."
