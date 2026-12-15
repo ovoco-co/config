@@ -7,7 +7,7 @@ name = "cmdb-kit"
 dynamic = ["version"]
 description = "The CM database, planned and loaded from the model"
 requires-python = ">=3.12"
-dependencies = ["kit-core[sqlserver]==0.25.19"]
+dependencies = ["kit-core[sqlserver]==0.25.20"]
 
 [project.entry-points."cm.modules"]
 cmdb = "cmdbkit.commands"

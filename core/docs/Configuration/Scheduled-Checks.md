@@ -39,7 +39,13 @@ The kit shows the branch's name, `is controlled from`, the day, and the name. A 
 
 ### Script
 
-Write the script `cm-checks.ps1` in the workspace folder. Task Scheduler runs it in PowerShell, from either shell. The script names the kit by its full path, since a scheduled task reads the path of the account it runs as. It stops with exit code 2 where a load could not run, such as when the token expired, so it checks only a store the loads have just brought up to date. Otherwise it ends with the branch check's exit code, which is 1 when a commit needs a person.
+Write the script `cm-checks.ps1` in the workspace folder. Task Scheduler runs it with no person signed in and no terminal open.
+
+- The script is a PowerShell file. Windows has PowerShell, and Git Bash is a separate install that the task's account can lack.
+- Both blocks below write the same PowerShell file. One writes it from a PowerShell window, and one from Git Bash.
+- The script names the kit by its full path. The task runs as its own account, which lacks the `cm` command of your terminal.
+- The script runs the two loads first. Where a load cannot run, such as with an expired token, it ends with exit code 2. So the branch check reads a store the loads brought up to date.
+- The script then runs the branch check, and ends with that check's exit code. It is exit code 1 when a commit needs a person, and exit code 0 when each commit passes.
 
 PowerShell:
 

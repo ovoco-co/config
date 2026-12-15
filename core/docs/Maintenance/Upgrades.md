@@ -385,6 +385,14 @@ Git shows the page's changes. A line starting `+` is in the `<target-version>` p
 
 Upgrade each workspace on this computer: cm-kit's, `<workspace-folder>`, and each other one `cm-local.toml` names under `workspaces`, `<other-workspace-folder>`. Each workspace runs the version its `workspace.toml` pins, from an environment of its own, so Kit Install left it on `<current-version>`. The clones of the code repositories are not workspaces, and Settings Branch moves their pipelines.
 
+List your workspace folders first. They are the folder you work in, and each folder the `workspaces` section of its `cm-local.toml` names. Do steps 1 to 3 in every one. The steps show the first folder as `<workspace-folder>`, and step 4 shows another as `<other-workspace-folder>`.
+
+The other sections of this pass are for these.
+
+- Wheels, Wheel Folders, and Kit Install are for the computer. Do them once.
+- Filled Manuals is for a workspace folder whose filled manual you read.
+- CMDB Model and CM Tables are for cm-kit's workspace folder, which has the CMDB model.
+
 1. See what the upgrade changes in `<workspace-folder>`.
 
    PowerShell:
@@ -473,7 +481,10 @@ Each shows its `envs\cm-kit-<target-version>` folder and `is built with cm-kit <
 
 Fill the manual again, so the `<target-version>` kit fills it. Run step 3 of Filled Manuals.
 
-cm-kit's workspace folder is a clone of the settings repository, so step 2 changed the `workspace.toml` the pipelines read. Pin Commit, under Settings Branch, takes that change to the server.
+Step 2 changed the workspace folder's `workspace.toml`, which pins the version. The builds read a `workspace.toml` of their own.
+
+- With the split layout, cm-kit's workspace folder is a clone of the settings repository, so the changed file is the one the pipelines read. Pin Commit, under Settings Branch, takes that change to the server.
+- With a single settings file, a build reads the `workspace.toml` at the top of its repository. Copy the changed file there by a pull request, in a repository that has one. A build of a repository with no such file installs the highest cm-kit version in the wheel folder. See Gate Steps on [Pipelines](../Configuration/Pipelines.md).
 
 ## CMDB Model
 

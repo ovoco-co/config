@@ -2,6 +2,26 @@
 
 Set ATC up in each domain. ATC reads a repository's requirement files, design files, code, tests, and test results, and checks the trace between them against quality gates. The additions are this program's own commands and plugins around ATC, such as `atc-lab`, which runs ATC, and the store step, which keeps each run in the evidence store. On Bravo, the pull request build runs ATC with the kit's steps, and the configuration management lead collects the runs. On Alpha, ATC's change request converter turns the customer's change request export into requirement files. The pipeline engineer does this, with the lead, after [Pipelines](Pipelines.md), with ATC installed. See [Kits](../Installation/Kits.md).
 
+Do the sections in this order, on Bravo. Do them once for each repository that runs ATC.
+
+1. Commit Check Tools, then Feature Branch.
+2. ATC Folders, then ATC Configuration, in the repository's clone.
+3. First Run, by hand in the clone.
+4. Evidence Store.
+5. ATC Pipeline. Its part Test Results Source says where ATC's test results come from.
+6. Settings File, then ATC Runs.
+7. Developer Computers, once on each developer's computer.
+
+Quality Gate Thresholds waits for its commands, which are still to come in a kit.
+
+These sections are for reference. Read one when a step above names it.
+
+- Pipeline Variables and Run Identity give the values of ATC's own pipeline definition.
+- Store By Hand runs the store step outside a build.
+- Log Of A Good Build shows the steps of a build that passed.
+- Hook Configuration gives the file of the commit check.
+- After A Restart gives a terminal its settings again.
+
 ## Before You Begin
 
 - A terminal with the kits' commands, `atc` and `atc-lab` among them. See New Terminal on [Workspaces](../Installation/Workspaces.md). Also set `PYTHONUTF8` to `1`, so ATC can write the check mark of its summary. In PowerShell type `$env:PYTHONUTF8 = '1'`, and in Git Bash `export PYTHONUTF8=1`.
@@ -386,6 +406,135 @@ With the split layout, put the step under `steps` in `cm-pipeline.yml`, in place
 
 Where the repository has tests, add a step that runs them and writes the results as JUnit XML into the folder the `test_results` entry of `atc_config.yaml` names. Put it before the step named `Build trace metrics, reports, and quality gates`, with the line `continueOnError: true`, so a failing test leaves the build running and ATC's gate reports the failure. Where the developers commit the test results as files, the gates judge those files and not a run, so the pull request template's evidence item says the committed files are the evidence.
 
+### Test Results Source
+
+ATC reads two kinds of file in a build.
+
+- The trace files. They are the requirement files and the test files in the repository, and the trace comments in the code.
+- The test results. They are the JUnit XML files in the folder the `test_results` entry names. A test run writes them.
+
+ATC's trace checks read the trace files alone. The test results take as long as the tests do. So choose where the test results come from. The choice matters most where the product's build runs half an hour or more.
+
+#### Tests In The ATC Pipeline
+
+The ATC pipeline runs the tests. Choose this where the tests run in a few minutes. A pull request waits for one build, which has the tests and ATC's checks.
+
+1. Read the folder ATC takes the results from. It is the `directory_paths` line under `test_results` in `atc_config.yaml`, such as `./test_results`.
+
+2. Find the option of your test program that writes its results as JUnit XML. With pytest, the option is `--junitxml`.
+
+3. Run the tests in the clone, with the results written to that folder.
+
+   PowerShell:
+
+   ```powershell
+   py -m pytest tests --junitxml=test_results\junit.xml
+   ```
+
+   Git Bash:
+
+   ```bash
+   py -m pytest tests --junitxml=test_results/junit.xml
+   ```
+
+   The test program shows its count of passed tests, and the folder has `junit.xml`.
+
+4. Run ATC by hand on the folder. See Run By Hand. `post_build` ends with the line for the tests' gate.
+
+   ```text
+   INFO: The ALL tests passing percentage quality gate passed!
+   ```
+
+5. Add the step to the ATC pipeline's file. Put it before the step named `Build trace metrics, reports, and quality gates`.
+
+   ```yaml
+   - powershell: |
+       py -m pytest tests --junitxml=test_results\junit.xml
+     displayName: Run the tests
+     continueOnError: true
+     workingDirectory: $(Build.SourcesDirectory)
+   ```
+
+   `continueOnError: true` keeps the build running after a failed test, so ATC's gate reports the failure. With the split layout, the step goes under `steps` in `cm-pipeline.yml`. See Test Step.
+
+6. Bring the file to the integration branch by a pull request. See Pull Request Build Replaced.
+
+A failed test stops the build at ATC's gate. ATC shows the share of tests that passed and the threshold, and exits 1.
+
+```text
+WARNING: The ALL tests passing percentage (94.73684210526315) is less than the configured threshold (100.0).
+CRITICAL: One or more quality gates failed their checks. Exiting.
+```
+
+The threshold is the `threshold` line of the `TESTS_PASSING_PERCENT` gate in `atc_config.yaml`.
+
+#### Results Files In The Repository
+
+The developers commit the results files, and ATC's gates judge those files. Choose this where the tests need the product's build. The ATC pipeline stays short, and a pull request has its trace checks in that time.
+
+1. Run the tests where they run today, such as in the product's build, with the results written as JUnit XML. See step 2 of Tests In The ATC Pipeline.
+
+2. Copy the results file into the `test_results` folder of the repository's clone, on your branch. Make the folder in a clone that lacks it.
+
+   PowerShell:
+
+   ```powershell
+   New-Item -ItemType Directory -Force test_results
+   Copy-Item <results-file> test_results\junit.xml
+   ```
+
+   Git Bash:
+
+   ```bash
+   mkdir -p test_results
+   cp <results-file> test_results/junit.xml
+   ```
+
+   `<results-file>` is the path of the file the test run wrote. PowerShell lists the folder, and Bash ends at the next prompt.
+
+3. Run ATC by hand on the clone. See Run By Hand. `post_build` ends with `The ALL tests passing percentage quality gate passed!`.
+
+4. Commit the file with your change, and push the branch.
+
+   PowerShell:
+
+   ```powershell
+   git add test_results/junit.xml
+   git commit -m "Add the test results of the run"
+   git push
+   ```
+
+   Git Bash:
+
+   ```bash
+   git add test_results/junit.xml
+   git commit -m "Add the test results of the run"
+   git push
+   ```
+
+   Git shows the commit, then the branch it sent.
+
+5. Leave the test step out of the ATC pipeline's file. The build then reads the committed file.
+
+ATC judges the file as it is committed, and runs no test. So the results are those of the run that wrote the file. The pull request template's evidence item says the committed files are the evidence. See Pull Request Templates on [Pipelines](Pipelines.md).
+
+#### Trace Checks Alone
+
+The ATC pipeline has the trace files, and the `test_results` folder has 0 files. Choose this to start with the trace checks, while the team's tests are still to write JUnit XML.
+
+This way has no step of its own. Leave the test step out of the pipeline's file, and commit no results file. ATC shows a warning above the tests' gate, and the gate passes.
+
+```text
+WARNING: Quality check for TESTS_PASSING_PERCENT found zero total tests for specified type ALL.
+INFO: The ALL tests passing percentage quality gate passed!
+```
+
+The other gates read the trace files as before. See Run Result under ATC Runs on [Change Control](../User-Guide/cm-kit/Change-Control.md), which says how the test trace reads a requirement.
+
+#### Repository Outside ATC
+
+A repository can run its builds outside ATC. Its table has the line `atc = false`, or `runs = false` under `atc` with the split layout. See Settings File Tables on [Repositories](Repositories.md).
+
 ### Pull Request Build Replaced
 
 Do this with a single settings file. With the split layout, the repository's `build` line is in its `cm-repository.toml`, and the settings file stays in the settings repository.
@@ -767,7 +916,7 @@ The step named `Determine branch protection` reads the branch's policies from th
 
 ## Store By Hand
 
-To try the store before a pipeline exists, run the store script on the output of a run by hand, such as the one the step Run ATC By Hand makes. Run it from the top of the clone, with the ATC environment active.
+To try the store before a pipeline exists, run the store script on the output of a run by hand, such as the one Run By Hand makes. Run it from the top of the clone, with the ATC environment active.
 
 | Placeholder | Value |
 | --- | --- |

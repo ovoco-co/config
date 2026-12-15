@@ -1,6 +1,13 @@
 # Install Files
 
-The Install module reads the expected sheet and the install table. Both are CSV files, which a spreadsheet program saves with Save As. In Excel, choose the type `CSV (Comma delimited)` or `CSV UTF-8`. The columns need commas between them. The first row has the column names. The columns can be in any order, and a name's capital letters do not matter.
+This page gives the layout of the files about the sites that run your product. For the files of the kit's own install, see [Kits](../Installation/Kits.md).
+
+- The expected sheet says which release a site system should run. The configuration management lead loads it when a release is assigned to a site.
+- The install table says which release it runs. The field service representatives report the installs, and the lead keeps them in the table.
+
+The lead loads both files, and the kit lists the site systems that differ. See Expected Installs and Site Comparison on [Sites](../User-Guide/cm-kit/Sites.md), which give the steps.
+
+Both are CSV files, which a spreadsheet program saves with Save As. In Excel, choose the type `CSV (Comma delimited)` or `CSV UTF-8`. The columns need commas between them. The first row has the column names. The columns can be in any order, and a name's capital letters do not matter.
 
 ## Expected Sheet
 
