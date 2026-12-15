@@ -4,7 +4,7 @@ This page states each name and form the kit and the server expect, once. The con
 
 A settings line is written with its section, as in `code.tag_groups`, the `tag_groups` line of the `code` section. A line of one repository's table is written `code.repositories.<repository>.build`, where `<repository>` is the repository's name. [Settings File](Settings-File.md) gives each line's values.
 
-That name is the one settings file's. With the split layout, each line of a repository's table is in the file of the person who owns it.
+That name is the single settings file's. With the split layout, each line of a repository's table is in the file of the person who owns it.
 
 | Line, as this manual names it | With the split layout |
 | --- | --- |
@@ -171,5 +171,5 @@ The manual takes one folder layout as the default, with each folder under `C:\cm
 | Convention | Form | Stated in | Steps |
 | --- | --- | --- | --- |
 | Clone of a repository | A folder under the projects folder, named for the repository, written with forward slashes | `code.repositories.<repository>.clone` | Settings File Tables on [Repositories](../Configuration/Repositories.md) |
-| Evidence store | A root folder. ATC writes a run in a folder for its repository, then its project, then the pipeline's id, then the build's id | `atc.evidence_store`, which the compliance stage takes, or with one settings file the `evidenceRoot` variable of ATC's pipeline | Evidence Store on [ATC](../Configuration/ATC.md) |
+| Evidence store | A root folder. ATC writes a run in a folder for its repository, then its project, then the pipeline's id, then the build's id | `atc.evidence_store`, which the compliance stage takes, or with a single settings file the `evidenceRoot` variable of ATC's pipeline | Evidence Store on [ATC](../Configuration/ATC.md) |
 | Release's folder in the definitive media library | A folder named for the release's tag, under the product's folder | The CMDB module's settings file, which names the library | Folders under Release Kinds on [Concepts](../User-Guide/cm-kit/Concepts.md) |

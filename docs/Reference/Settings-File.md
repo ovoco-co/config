@@ -12,7 +12,7 @@ The kit removes the spaces from either end of a value, and a value of spaces alo
 
 ## Settings Files
 
-The settings of the app and of each repository are kept in these files. The kit reads them and joins them, so each command reads the same lines a single file gives.
+The kit reads a single settings file or the split layout. Settings Layouts on [Concepts](../User-Guide/cm-kit/Concepts.md) says what each is and when each fits. With the split layout, the settings of the app and of each repository are kept in these files. The kit reads them and joins them, so each command reads the same lines a single file gives.
 
 | File | Where it is | Owner | What it has |
 | --- | --- | --- | --- |
@@ -37,7 +37,7 @@ A settings file opens with a format line, such as `format = 2`, above its first 
 | `cm-repository.toml` | 1 |
 | `workspace.toml` | 1 |
 
-The kit writes the format line in the file `cm record start` makes. The kit reads a file that lacks the format line as the format its sections show, so a file written before the line existed still works. Leave the line as the kit wrote it.
+The kit writes the format line in the file `cm record start` makes. The kit reads a file that lacks the format line as the format its sections show, so a file written before the line existed still works. Leave the line as the kit wrote it. Settings Split on [Workspaces](../Installation/Workspaces.md) is the one step that changes it, from 1 to 2, when it makes a single settings file the app's file.
 
 | Message | Cause | Fix |
 | --- | --- | --- |
@@ -176,12 +176,14 @@ A package installed beside cm-kit can add a section of its own to the app's file
 
 ### Line Placement
 
-The kit refuses a line in the wrong file. The message names the line, such as `atc.requirements`, and the file it belongs in.
+The kit refuses a line in the wrong file. The message names the line, such as `atc.requirements`, and the file it belongs in. Where a file has several such lines, the one refusal names each, one to a line. A format line that disagrees with the file's sections comes first, and the lines in the wrong file follow it. So one run of `cm settings check` shows each line to move.
 
 | Message | Cause | Fix |
 | --- | --- | --- |
 | A line's name, then `belongs in cm-repository.toml, not settings.toml` | A repository's line is in the app's file | Move it to the repository's `cm-repository.toml`, and bring that file to the integration branch by a pull request. The kit reads it from there, not from your clone |
 | A line's name, then `belongs in cm-local.toml, not settings.toml` | A line of the lead's computer is in the app's file | Move it to `cm-local.toml` |
+| A line's name, such as `work_tracking.project`, then `belongs in the repositories section of settings.toml, one table per repository` | The app's file names one project or one repository for the whole file, as a single settings file does. In the app's file each repository's table gives its own project and integration branch | Take the line out. Give `project` and `integration_branch` in each repository's table under `repositories` |
+| `Settings file names no settings.repository` | The app's file has a `repositories` section and no `settings` section, or the section leaves out its `repository` line | Add the `settings` section with the line `repository`, the settings repository's name. See Settings Section |
 | A line's name, then `belongs in settings.toml, not cm-repository.toml of` and the repository | An app line, such as a reviewer group, is in a repository's file | Ask the lead to change the app's file |
 | A line's name, then `belongs in settings.toml, not cm-local.toml` | An app line is in the local file | Move it to the app's file |
 | `projects.<project> belongs in settings.toml, not cm-repository.toml of` and the repository | A project table is in a repository's file | Ask the lead to move it to the app's file |
@@ -202,8 +204,8 @@ The section name is `work_tracking`. The commands that read or write the server 
 
 | Line | Value | Default |
 | --- | --- | --- |
-| `collection` | The address of the collection on Azure DevOps Server. It starts with `http://` or `https://` and runs as one unbroken string of characters | Required |
-| `project` | The name of the project, with one settings file. The split layout refuses the line, and gives each repository's project in its table under `repositories` | Required with one settings file |
+| `collection` | The address of the collection on Azure DevOps Server. It starts with `http://` or `https://` and runs as one unbroken string of characters. Where the collection's name has a space, write `%20` in its place | Required |
+| `project` | The name of the project, with a single settings file. The split layout refuses the line, and gives each repository's project in its table under `repositories` | Required with a single settings file |
 | `token_variable` | The name of the secret: Credential Manager keeps it as `cm-kit/` and this name, and a build passes it as a variable of this name | `CM_TOKEN` |
 | `approved_state` | The work item state that means the product owner approved a change. An approval stands from the move into this state. Capital letters do not matter in the name | `Approved` |
 | `withdrawn_states` | The states that end an approval when a change is moved to one. A move back to the state the change started in ends it too, by the kit's own rule | `["Removed"]` |
@@ -308,6 +310,7 @@ build = "<pipeline>"
 | Line | Value | Default |
 | --- | --- | --- |
 | `integration_branch` | The name of the branch pull requests complete into, as its short name, such as `DevMaster` | Required |
+| `project` | The repository's project on the server, where it is another than the one on the `project` line of the `work_tracking` section. The loads and the reports read the repository there. `cm record start` writes the line for a clone of a repository in another project than the first clone's | The `work_tracking` section's project |
 | `release_branch` | The branch final and maintenance releases are tagged on, as its short name, such as `main`. The code load reads its own commits and the pull requests into it, and the release audit judges a hotfix on it | The integration branch alone |
 | `release_branches` | The repository's release branches, as a list, where it has more than one. Each item is a branch's name, or a name that ends in `*`, which fits each branch that starts with the text before it. A table has this line or `release_branch`, and not both | The `branching` section's `release_branches` line |
 | `protected_branches` | The branches of the repository that take a change by pull request alone, as a list of the same two kinds of item. The release branches are protected whether listed or not | The `branching` section's `protected_branches` line |
@@ -774,7 +777,7 @@ The `password_variable` line may name the warehouse's variable where the login i
 
 ## Manual Section
 
-The section name is `manual`. `cm record manual` reads it. A line gives a placeholder's name, with its angle brackets taken off, and the value to show in its place. With the settings split among files, the section is in `cm-local.toml`, and the kit refuses it in the app's `settings.toml`. With one settings file, it is in `settings.toml`.
+The section name is `manual`. `cm record manual` reads it. A line gives a placeholder's name, with its angle brackets taken off, and the value to show in its place. With the settings split among files, the section is in `cm-local.toml`, and the kit refuses it in the app's `settings.toml`. With a single settings file, it is in `settings.toml`.
 
 A line is for a folder kept outside the default folder layout, or a value that this section alone states. A line wins over the value the kit reads, so a line that repeats such a value keeps the line's value in the filled manual after the setting changes. See Missing Values on [Filled Manuals](../Installation/Filled-Manuals.md).
 

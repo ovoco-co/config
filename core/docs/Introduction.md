@@ -9,5 +9,6 @@ This part says what the configuration management system does, who works with it,
 | [Traceability](Introduction/Traceability.md) | The path from a customer's change request to the build that delivers it |
 | [Limits](Introduction/Limits.md) | What each check covers, and what its result does not claim |
 | [First Run](Introduction/First-Run.md) | A first run on one repository, from the kit's install to a checked branch |
+| [First Change](Introduction/First-Change.md) | The steps in order from an installed kit to one change that reads `authorized`, with the page for each |
 
 Read the pages in order the first time. A manager deciding whether to adopt the system can stop after Limits. The configuration management lead goes on to First Run, for one repository's branch.

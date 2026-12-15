@@ -5,7 +5,7 @@ import gzip
 import json
 import urllib.error
 from typing import Any
-from urllib.parse import quote
+from urllib.parse import quote, unquote, urlsplit
 from urllib.request import Request, urlopen
 
 __all__ = ["BranchRefused", "Client", "CredentialRefused", "ServerError", "Unreachable", "urlopen"]
@@ -18,6 +18,21 @@ GROUPS = 50
 ACCOUNTS = 20
 TIMEOUT = 60.0
 GIT_SECURITY = "2e9eb7ed-3c0a-47d4-87c1-0ffdd275fd87"
+
+
+def part(name: str) -> str:
+    """Return a project's or a repository's name for an address, encoded once.
+
+    Outcomes: a name typed with its space and one typed with its code, such as %20, give the
+    same text, so a settings file may have either.
+    """
+    return quote(unquote(name))
+
+
+def address(collection: str) -> str:
+    """Return a collection's address with its path encoded once and no slash at its end."""
+    found = urlsplit(collection.rstrip("/"))
+    return found._replace(path=quote(unquote(found.path))).geturl()
 
 
 class CredentialRefused(Exception):
@@ -59,7 +74,7 @@ class Client:
 
     def __init__(self, collection: str, token: str, bearer: bool = False) -> None:
         """Keep the collection address and the header built from the token, Basic or Bearer."""
-        self.collection = collection.rstrip("/")
+        self.collection = address(collection)
         basic = "Basic " + base64.b64encode(f":{token}".encode()).decode()
         self._auth = f"Bearer {token}" if bearer else basic
 
@@ -108,7 +123,7 @@ class Client:
 
     def query_ids(self, project: str) -> list[int]:
         """Return every work item id in the project."""
-        url = f"{self.collection}/{quote(project)}/_apis/wit/wiql?{API}"
+        url = f"{self.collection}/{part(project)}/_apis/wit/wiql?{API}"
         query = "SELECT [System.Id] FROM WorkItems WHERE [System.TeamProject] = @project"
         answer = self._call(url, {"query": query})
         return [int(item["id"]) for item in answer.get("workItems", [])]
@@ -127,18 +142,18 @@ class Client:
 
     def iterations(self, project: str) -> dict[str, Any]:
         """Return the project's iteration list as a tree, each node with its days."""
-        url = f"{self.collection}/{quote(project)}/_apis/wit/classificationnodes/Iterations"
+        url = f"{self.collection}/{part(project)}/_apis/wit/classificationnodes/Iterations"
         return self._call(f"{url}?$depth=10&{API}")
 
     def areas(self, project: str) -> dict[str, Any]:
         """Return the project's area tree, each node with its name and the nodes under it."""
-        url = f"{self.collection}/{quote(project)}/_apis/wit/classificationnodes/Areas"
+        url = f"{self.collection}/{part(project)}/_apis/wit/classificationnodes/Areas"
         return self._call(f"{url}?$depth=100&{API}")
 
     def work_item_type_states(self, project: str, kind: str) -> list[dict[str, Any]]:
         """Return the type's states in the project, each with its category."""
         url = (
-            f"{self.collection}/{quote(project)}/_apis/wit/workitemtypes/{quote(kind)}/states?{API}"
+            f"{self.collection}/{part(project)}/_apis/wit/workitemtypes/{quote(kind)}/states?{API}"
         )
         return list(self._call(url)["value"])
 
@@ -148,7 +163,7 @@ class Client:
         skip = 0
         while True:
             url = (
-                f"{self.collection}/{quote(project)}/_apis/wit/workItems/{work_item_id}/revisions"
+                f"{self.collection}/{part(project)}/_apis/wit/workItems/{work_item_id}/revisions"
                 f"?$top={PAGE}&$skip={skip}&$expand=relations&{API}"
             )
             page = self._call(url).get("value", [])
@@ -168,7 +183,7 @@ class Client:
             f"SELECT [System.Id] FROM WorkItems WHERE [System.TeamProject] = @project"
             f" AND [System.WorkItemType] = '{kind}' AND [{name}] IN ({quoted})"
         )
-        url = f"{self.collection}/{quote(project)}/_apis/wit/wiql?{API}"
+        url = f"{self.collection}/{part(project)}/_apis/wit/wiql?{API}"
         ids = [int(item["id"]) for item in self._call(url, {"query": query}).get("workItems", [])]
         found: dict[str, int] = {}
         for item in self.work_items(ids, [name]):
@@ -179,7 +194,7 @@ class Client:
 
     def create_work_item(self, project: str, kind: str, fields: dict[str, Any]) -> int:
         """Create a work item of the type with the fields and return its id."""
-        url = f"{self.collection}/{quote(project)}/_apis/wit/workitems/${quote(kind)}?{API}"
+        url = f"{self.collection}/{part(project)}/_apis/wit/workitems/${quote(kind)}?{API}"
         patch = [
             {"op": "add", "path": f"/fields/{name}", "value": value}
             for name, value in fields.items()
@@ -202,7 +217,7 @@ class Client:
     def type_fields(self, project: str, kind: str) -> list[dict[str, Any]]:
         """Return the fields of a work item type, each with its name, reference name, and values."""
         url = (
-            f"{self.collection}/{quote(project)}/_apis/wit/workitemtypes/{quote(kind)}/fields"
+            f"{self.collection}/{part(project)}/_apis/wit/workitemtypes/{quote(kind)}/fields"
             f"?$expand=allowedValues&{API}"
         )
         try:
@@ -214,14 +229,14 @@ class Client:
 
     def repository(self, project: str, name: str) -> tuple[str, str]:
         """Return the repository's id and its project's id."""
-        url = f"{self.collection}/{quote(project)}/_apis/git/repositories/{quote(name)}?{API}"
+        url = f"{self.collection}/{part(project)}/_apis/git/repositories/{part(name)}?{API}"
         answer = self._call(url)
         return str(answer["id"]), str(answer["project"]["id"])
 
     def ref(self, project: str, repository_id: str, branch: str) -> str | None:
         """Return the commit the branch points at, or None when there is no such branch."""
         url = (
-            f"{self.collection}/{quote(project)}/_apis/git/repositories/{repository_id}/refs"
+            f"{self.collection}/{part(project)}/_apis/git/repositories/{repository_id}/refs"
             f"?filter=heads/{quote(branch)}&{API}"
         )
         for ref in self._call(url).get("value", []):
@@ -232,7 +247,7 @@ class Client:
     def branch_names(self, project: str, repository_id: str) -> list[str]:
         """Return the name of each branch of the repository, without refs/heads/."""
         url = (
-            f"{self.collection}/{quote(project)}/_apis/git/repositories/{repository_id}/refs"
+            f"{self.collection}/{part(project)}/_apis/git/repositories/{repository_id}/refs"
             f"?filter=heads/&{API}"
         )
         start = "refs/heads/"
@@ -244,9 +259,7 @@ class Client:
 
     def create_branch(self, project: str, repository_id: str, name: str, commit: str) -> None:
         """Create the branch at the commit, raising BranchRefused with the server's status."""
-        url = (
-            f"{self.collection}/{quote(project)}/_apis/git/repositories/{repository_id}/refs?{API}"
-        )
+        url = f"{self.collection}/{part(project)}/_apis/git/repositories/{repository_id}/refs?{API}"
         body = [{"name": f"refs/heads/{name}", "oldObjectId": ZERO, "newObjectId": commit}]
         for result in self._call(url, body).get("value", []):
             if not result.get("success"):
@@ -266,7 +279,7 @@ class Client:
             skip += PAGE
 
     def _repo(self, project: str, repository_id: str) -> str:
-        return f"{self.collection}/{quote(project)}/_apis/git/repositories/{repository_id}"
+        return f"{self.collection}/{part(project)}/_apis/git/repositories/{repository_id}"
 
     def commits(self, project: str, repository_id: str, branch: str) -> list[dict[str, Any]]:
         """Return every commit on the branch, reading every page."""
@@ -445,7 +458,7 @@ class Client:
 
     def policy_configurations(self, project: str) -> list[dict[str, Any]]:
         """Return the project's branch policy configurations as the server gives them."""
-        url = f"{self.collection}/{quote(project)}/_apis/policy/configurations?{API}"
+        url = f"{self.collection}/{part(project)}/_apis/policy/configurations?{API}"
         return list(self._call(url).get("value", []))
 
     def identity_names(self, ids: list[str]) -> dict[str, str]:
@@ -461,24 +474,24 @@ class Client:
 
     def policy_types(self, project: str) -> list[dict[str, Any]]:
         """Return the project's branch policy types, each with its id and name."""
-        url = f"{self.collection}/{quote(project)}/_apis/policy/types?{API}"
+        url = f"{self.collection}/{part(project)}/_apis/policy/types?{API}"
         return list(self._call(url).get("value", []))
 
     def create_policy(self, project: str, body: dict[str, Any]) -> None:
         """Add a branch policy configuration."""
-        self._call(f"{self.collection}/{quote(project)}/_apis/policy/configurations?{API}", body)
+        self._call(f"{self.collection}/{part(project)}/_apis/policy/configurations?{API}", body)
 
     def tag_builds(self, project: str, tag: str) -> list[dict[str, Any]]:
         """Return the builds whose source is the tag, newest first."""
         url = (
-            f"{self.collection}/{quote(project)}/_apis/build/builds"
+            f"{self.collection}/{part(project)}/_apis/build/builds"
             f"?branchName={quote('refs/tags/' + tag, safe='')}&queryOrder=queueTimeDescending&{API}"
         )
         return list(self._call(url).get("value", []))
 
     def build_artifacts(self, project: str, build: int) -> list[dict[str, Any]]:
         """Return a build's artifacts."""
-        url = f"{self.collection}/{quote(project)}/_apis/build/builds/{build}/artifacts?{API}"
+        url = f"{self.collection}/{part(project)}/_apis/build/builds/{build}/artifacts?{API}"
         return list(self._call(url).get("value", []))
 
     def _container(self, container: int, path: str) -> str:
@@ -497,7 +510,7 @@ class Client:
 
     def repository_list(self, project: str) -> list[tuple[str, str]]:
         """Return each repository of the project with its default branch, one with none left out."""
-        found = self._call(f"{self.collection}/{quote(project)}/_apis/git/repositories?{API}")
+        found = self._call(f"{self.collection}/{part(project)}/_apis/git/repositories?{API}")
         return [
             (str(r["name"]), str(r["defaultBranch"]).removeprefix("refs/heads/"))
             for r in found.get("value", [])
@@ -540,7 +553,7 @@ class Client:
     def branch_builds(self, project: str, definition: int, branch: str) -> list[int]:
         """Return the ids of a pipeline's builds of a branch, newest first."""
         url = (
-            f"{self.collection}/{quote(project)}/_apis/build/builds?definitions={definition}"
+            f"{self.collection}/{part(project)}/_apis/build/builds?definitions={definition}"
             f"&branchName={quote('refs/heads/' + branch, safe='')}"
             f"&queryOrder=queueTimeDescending&$top=10&{API}"
         )
@@ -566,7 +579,7 @@ class Client:
     def checks(self, project: str, kind: str, resource: str) -> list[dict[str, Any]]:
         """Return the checks on a resource of a kind, such as a repository, with their settings."""
         url = (
-            f"{self.collection}/{quote(project)}/_apis/pipelines/checks/configurations"
+            f"{self.collection}/{part(project)}/_apis/pipelines/checks/configurations"
             f"?resourceType={kind}&resourceId={resource}&$expand=settings&api-version=7.0-preview.1"
         )
         return list(self._call(url).get("value", []))
@@ -574,7 +587,7 @@ class Client:
     def add_check(self, project: str, body: dict[str, Any]) -> None:
         """Make a check on the resource the body names."""
         url = (
-            f"{self.collection}/{quote(project)}/_apis/pipelines/checks/configurations"
+            f"{self.collection}/{part(project)}/_apis/pipelines/checks/configurations"
             "?api-version=7.0-preview.1"
         )
         self._call(url, body, "POST")
@@ -582,14 +595,14 @@ class Client:
     def update_check(self, project: str, body: dict[str, Any]) -> None:
         """Save a check the server has again, with the settings the body gives."""
         url = (
-            f"{self.collection}/{quote(project)}/_apis/pipelines/checks/configurations/{body['id']}"
+            f"{self.collection}/{part(project)}/_apis/pipelines/checks/configurations/{body['id']}"
             "?api-version=7.0-preview.1"
         )
         self._call(url, body, "PATCH")
 
     def build_definition_id(self, project: str, name: str) -> int | None:
         """Return the id of the pipeline of that name, or None where the project has none."""
-        url = f"{self.collection}/{quote(project)}/_apis/build/definitions?name={quote(name)}&{API}"
+        url = f"{self.collection}/{part(project)}/_apis/build/definitions?name={quote(name)}&{API}"
         for found in self._call(url).get("value", []):
             if str(found.get("name", "")).casefold() == name.casefold():
                 return int(found["id"])
@@ -627,7 +640,7 @@ class Client:
     def queue_id(self, project: str, pool: str) -> int | None:
         """Return the id of the project's queue for the agent pool, or None where it has none."""
         url = (
-            f"{self.collection}/{quote(project)}/_apis/distributedtask/queues"
+            f"{self.collection}/{part(project)}/_apis/distributedtask/queues"
             f"?queueName={quote(pool)}&{API}"
         )
         for found in self._call(url).get("value", []):
@@ -641,7 +654,7 @@ class Client:
         if found is None:
             return None
         return self._call(
-            f"{self.collection}/{quote(project)}/_apis/build/definitions/{found}?{API}"
+            f"{self.collection}/{part(project)}/_apis/build/definitions/{found}?{API}"
         )
 
     def create_definition(
@@ -659,17 +672,17 @@ class Client:
             "queue": {"id": queue},
             "triggers": [FILE_TRIGGER],
         }
-        url = f"{self.collection}/{quote(project)}/_apis/build/definitions?{API}"
+        url = f"{self.collection}/{part(project)}/_apis/build/definitions?{API}"
         return int(self._call(url, body)["id"])
 
     def update_definition(self, project: str, definition: dict[str, Any]) -> None:
         """Save the pipeline as given, over the one of its id."""
-        url = f"{self.collection}/{quote(project)}/_apis/build/definitions/{definition['id']}?{API}"
+        url = f"{self.collection}/{part(project)}/_apis/build/definitions/{definition['id']}?{API}"
         self._call(url, definition, method="PUT")
 
     def _grant(self, project: str, queue: int) -> str:
         return (
-            f"{self.collection}/{quote(project)}/_apis/pipelines/pipelinePermissions/queue/{queue}"
+            f"{self.collection}/{part(project)}/_apis/pipelines/pipelinePermissions/queue/{queue}"
             "?api-version=7.0-preview.1"
         )
 
@@ -687,7 +700,7 @@ class Client:
     ) -> dict[str, Any] | None:
         """Return the newest finished build of a repository's branch by any pipeline, or None."""
         url = (
-            f"{self.collection}/{quote(project)}/_apis/build/builds?repositoryId={repository_id}"
+            f"{self.collection}/{part(project)}/_apis/build/builds?repositoryId={repository_id}"
             f"&repositoryType=TfsGit&branchName={quote('refs/heads/' + branch, safe='')}"
             f"&statusFilter=completed&queryOrder=finishTimeDescending&$top=1&{API}"
         )
@@ -696,12 +709,12 @@ class Client:
 
     def timeline(self, project: str, build: int) -> list[dict[str, Any]]:
         """Return the records of a build's timeline: its stages, jobs, and steps."""
-        url = f"{self.collection}/{quote(project)}/_apis/build/builds/{build}/timeline?{API}"
+        url = f"{self.collection}/{part(project)}/_apis/build/builds/{build}/timeline?{API}"
         return list(self._call(url).get("records", []))
 
     def build_log(self, project: str, build: int, log: int) -> str:
         """Return the text of one of a build's logs."""
-        url = f"{self.collection}/{quote(project)}/_apis/build/builds/{build}/logs/{log}?{API}"
+        url = f"{self.collection}/{part(project)}/_apis/build/builds/{build}/logs/{log}?{API}"
         return self._send(Request(url), "text/plain").decode("utf-8", "replace")
 
     def project_names(self) -> list[str]:
@@ -711,22 +724,22 @@ class Client:
 
     def definitions(self, project: str) -> list[dict[str, Any]]:
         """Return the summary of each pipeline of a project."""
-        url = f"{self.collection}/{quote(project)}/_apis/build/definitions?{API}"
+        url = f"{self.collection}/{part(project)}/_apis/build/definitions?{API}"
         return list(self._call(url).get("value", []))
 
     def definition(self, project: str, definition_id: int) -> dict[str, Any]:
         """Return a whole pipeline: its repository, its file, and its process."""
-        url = f"{self.collection}/{quote(project)}/_apis/build/definitions/{definition_id}?{API}"
+        url = f"{self.collection}/{part(project)}/_apis/build/definitions/{definition_id}?{API}"
         return self._call(url)
 
     def build_definition_name(self, project: str, definition_id: int) -> str:
         """Return the name of the pipeline the build definition is."""
-        url = f"{self.collection}/{quote(project)}/_apis/build/definitions/{definition_id}?{API}"
+        url = f"{self.collection}/{part(project)}/_apis/build/definitions/{definition_id}?{API}"
         return str(self._call(url)["name"])
 
     def project_process(self, project: str) -> str:
         """Return the id of the process the project is on."""
-        url = f"{self.collection}/_apis/projects/{quote(project)}?includeCapabilities=true&{API}"
+        url = f"{self.collection}/_apis/projects/{part(project)}?includeCapabilities=true&{API}"
         return str(self._call(url)["capabilities"]["processTemplate"]["templateTypeId"])
 
     def _process(self, process: str) -> str:

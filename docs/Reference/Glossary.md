@@ -26,11 +26,13 @@ These words name what the kit is for: only approved changes get into a build, ev
 | ATC export | A file ATC writes in a run with what it found of one kind, such as the verification of each requirement. The collect reads the exports of a run into the store |
 | Baseline | A set of approved items at a known point. The kit's baseline is a release. Decisions on [Concepts](../User-Guide/cm-kit/Concepts.md) says more |
 | Batch | The files of one transfer, approved together |
+| Bill of materials | A list of the packages a release is built from and the files it delivers, each file with its hash. The media build writes it. Its short name is SBOM. Build Terms on [Concepts](../User-Guide/cm-kit/Concepts.md) says more |
 | Blocking category | A category of scan finding that stops a release. The settings file names them |
 | Branch check | The list `cm change list` shows, read before integration testing |
 | Branch list | The table of commits the branch check shows |
 | Branch policy | A rule the server applies before a pull request can complete into a branch, such as a reviewer's approval |
 | Bravo | The closed network the development is on. Each program, kit, and manual it installs comes from Alpha in a transfer. See [Closed Network](../Installation/Closed-Network.md) |
+| Build | One run of a pipeline on a build agent, which makes the program from the code and ends as passed or failed |
 | Build service | The account the project's pipelines run as, `<project> Build Service (<collection>)` |
 | Bundle | One file with a repository's source and history as of a tag, which Git writes and can clone from |
 | Bundle file | The file ATC's store step writes beside a run's exports. It names each export file of the run. Its name ends `warehouse-export-bundle.export.json` |
@@ -52,6 +54,7 @@ These words name what the kit is for: only approved changes get into a build, ev
 | DBUT | A developer based unit test, in ATC's words. It is one of the test types a test's file states, and a test of this type stands apart from the test cases, which an `RBUT` test names |
 | Decisions file | The file `cm governance decisions` writes, with the integration branch's governance decisions. A build reads it as `cm-decisions.json` at the top of the repository |
 | Default repository | The repository a cm-kit command reads when `--repository` is left out. The settings file names it on the `code` section's `default` line, or it is the one repository the file lists. See Code Repositories Section on [Settings File](Settings-File.md) |
+| Definition of done | The list of what a change needs before review, which a template file puts in each pull request's description |
 | Definitive media library | The DML, the folders where the team keeps the controlled copy of each version it delivers and each piece of software it receives. Release Kinds on [Concepts](../User-Guide/cm-kit/Concepts.md) lays them out |
 | Deliverable | A document owed by a due day |
 | Derived requirement | ATC's word for a high level or a low level requirement that starts its own trace. Its heading starts with `Derived`, and its `Derived Rationale` line says why it is there, in place of a requirement above it. [ATC Artifacts](ATC-Artifacts.md) shows one under Requirements |
@@ -83,6 +86,7 @@ These words name what the kit is for: only approved changes get into a build, ev
 | Manifest | The file a transfer request writes, with the transfer's facts and its items. It travels with the files |
 | Manual verification | A file ATC reads in which a person records that a requirement was verified by demonstration, inspection, or analysis. The test trace reads `yes` under `By hand` for such a requirement |
 | Media | The files of a release as it ships, on a disc or another medium, which the kit records each with its hash. On the transfer pages, the disc or drive the files of a transfer move on |
+| Media build | The build that writes a release's media. It starts when the release's tag is pushed, and runs the release check first |
 | Migration | One numbered change to the store's tables. A kit runs each migration the store lacks, in order, and the store lists each one it had. Store Format on [Concepts](../User-Guide/cm-kit/Concepts.md) says more |
 | Module | A part of the kit that serves one part of the team's work. Its name is the first word of its commands |
 | Off branch | The audit's status for a commit a release adds that is not on the integration branch of the tag's repository. The audit counts it apart and does not fail for it |
@@ -105,6 +109,7 @@ These words name what the kit is for: only approved changes get into a build, ev
 | Register | To write an approved document revision, or a shared service, into the store from its sheet |
 | **Release** | A build you ship, marked by a tag in the repository. Release Kinds on [Concepts](../User-Guide/cm-kit/Concepts.md) says more |
 | Release audit | The check of each commit a release adds against the rule, which `cm release audit` runs |
+| Release check | The step of a media build that stops the build while a finding of the release is open, or its baseline is not confirmed. `cm pipeline release-check` runs it |
 | Release type | The kind of a release, read from its tag's name by the forms the settings file states |
 | Report file | A file a command writes under `output/reports`. A report you hand on is a CSV file with the table the command showed, and a load's report is a JSON file |
 | Report period | An acceptance whose effectivity is a period ending on a day. Through that day the gate reports a flagged commit and the build goes on. From the next day the gate stops the build on a flagged commit again |

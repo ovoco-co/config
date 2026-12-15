@@ -8,6 +8,7 @@ import re
 from collections.abc import Mapping
 from dataclasses import dataclass, field
 from pathlib import Path
+from urllib.parse import quote, unquote
 
 HOME = "Manual.md"
 FOLDER = "manual"
@@ -71,7 +72,8 @@ def fill(
 ) -> tuple[list[str], set[str], set[str]]:
     """Fill each line; in a shell block a filled word with a space becomes one quoted word.
 
-    Also returns the placeholders filled and those left.
+    A word that is an address, one with the collection in it, takes each value encoded, so a
+    name with a space reads %20 there. Also returns the placeholders filled and those left.
     """
     used: set[str] = set()
     left: set[str] = set()
@@ -84,10 +86,15 @@ def fill(
         left.add(name)
         return match.group(0)
 
+    def encoded(match: re.Match[str]) -> str:
+        value = swap(match)
+        return quote(unquote(value), safe=":/") if match.group(1) in known else value
+
     def word(text: str, first: bool) -> str:
         end = text[-1] if text[-1:] in (";", ",") else ""
         body = text[: len(text) - len(end)]
-        filled = PLACEHOLDER.sub(swap, body)
+        in_address = "<collection>" in body
+        filled = PLACEHOLDER.sub(encoded if in_address else swap, body)
         acted_on = any(c in filled for c in " &;`") or (shell == "bash" and "\\" in filled)
         if shell is None or filled == body or not acted_on or '"' in body or "'" in body:
             return filled + end

@@ -34,4 +34,4 @@ The platform module's chapter is for the platform team's computers.
 
 ## First Use
 
-Once the pages of Installation and Configuration are done, do three sections in this order: Work Item Load on [Records](User-Guide/cm-kit/Records.md), then Branch List on [Change Control](User-Guide/cm-kit/Change-Control.md), then Control Change on [Governance](User-Guide/cm-kit/Governance.md). Read them in the filled manual from there on. See [Filled Manuals](Installation/Filled-Manuals.md).
+Once the kit is installed and its token is stored, follow [First Change](Introduction/First-Change.md). It gives the steps in order, from the first loads to one change that reads `authorized`, with the page and the section for each. Read the pages in the filled manual from there on. See [Filled Manuals](Installation/Filled-Manuals.md).

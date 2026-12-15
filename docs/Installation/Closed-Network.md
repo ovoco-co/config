@@ -263,7 +263,7 @@ sha256sum <arrival-folder>/<manifest-file-name>
 
 Do this on Bravo.
 
-Set up the computer and the kits from the files, in this order. Do [Computer](Computer.md) first, with the installers in `<arrival-folder>\installers`, and leave out the clones of the kits. Then do [Kits](Kits.md), from Wheel Folders On Bravo, and then [Workspaces](Workspaces.md). Then go on to Transfer Record, below, with the kit the transfer brought, and after it do [Filled Manuals](Filled-Manuals.md) and go on from [Accounts](Accounts.md).
+Set up the computer and the kits from the files, in this order. Paths on [Installation](../Installation.md) gives the same order with the sections to read on each page. Do [Computer](Computer.md) first, with the installers in `<arrival-folder>\installers`, and leave out the clones of the kits. Then do [Kits](Kits.md), from Wheel Folders On Bravo, and then [Workspaces](Workspaces.md). Then go on to Transfer Record, below, with the kit the transfer brought, and after it do [Filled Manuals](Filled-Manuals.md) and go on from [Accounts](Accounts.md).
 
 ## Transfer Record
 

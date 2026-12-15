@@ -1,136 +1,295 @@
 # Server Project
 
-Set up the project on Azure DevOps Server so the kits can read the team's work from it. Two kit commands do most of the work. `cm project setup` adds the states, fields, approval rule, groups, and permissions the settings file needs, and `cm pipeline policies --write` adds the branch policies. Each first shows what the server has, and leaves the server as it was. With `--write`, each adds what is missing and leaves alone what is there. You add the people and take away the rights the team keeps from them on the server's web pages. The configuration management lead does this with the project administrator, after [Installation](../Installation.md). After this page, the server has each state, field, group, permission, and policy the kits read, and `cm pipeline policies` shows each policy `present`.
+Set up the project on Azure DevOps Server, so the kit can read the team's work from it. The project administrator does this with the configuration management lead, once for each network's project. Do it after [Tokens](../Installation/Tokens.md) and before [Pipelines](Pipelines.md).
 
-The project administrator does this once for each domain's project, with the configuration management lead, after [Tokens](../Installation/Tokens.md), before [Pipelines](Pipelines.md). Do it again when the settings file names another state, field, group, repository, or policy. [Server Requirements](../Reference/Server-Requirements.md) lists what the kit expects of the project and why. [Glossary](../Reference/Glossary.md) gives the server's words this page uses, such as process and branch policy.
+Two commands do most of the work, from what your settings file says. Each shows what the server has first, and adds only when you give `--write`. You add the people, and take away a few rights, on the server's own pages.
+
+Do the sections in this order.
+
+1. Project Setup makes what the kit reads on the project, such as the approved state and the groups.
+2. Permissions takes away the rights the kit leaves with their holders.
+3. Policies makes the branch policies.
+4. Build Authorization checks what a build's own token can reach.
+5. Increment Iterations gives each program increment its days. Do it where the team plans by increments.
+6. Wiki shows the manual on the server. Do it where the team reads the manual there.
+7. Policy Check keeps the policies' reading as evidence.
+
+After this page, `cm project setup` shows each row `present`. `cm pipeline policies` shows each policy `present` but the build's, which waits for Pipelines. Do the page again when the settings file names another state, field, group, repository, or policy.
+
+[Server Requirements](../Reference/Server-Requirements.md) lists what the kit expects of the project and why. [Glossary](../Reference/Glossary.md) gives the server's words this page uses, such as process and branch policy.
 
 ## Before You Begin
 
-- Membership of the project's Project Administrators group, which makes groups and changes members, policies, and permissions, and of Project Collection Administrators, which changes the process. To see your groups, open the collection's home page, select Collection Settings, then Security, and each group's Members tab.
+- Membership of the project's Project Administrators group, which makes groups and changes members, policies, and permissions. To see your groups, open the collection's home page, select Collection Settings, then Security, and each group's Members tab.
+- Membership of Project Collection Administrators, where the project needs a process of its own. See Own Process.
 - A token of your own account with the scopes Work Items (Read and write), Project and Team (Read), Code (Read and write), Build (Read), Identity (Read and manage), and Security (Manage), set in the terminal. See [Tokens](../Installation/Tokens.md). A token made for the loads lacks some of them. Keep this one in the terminal, and revoke it when the page is done.
 - A terminal in cm-kit's workspace folder, whose settings file has the `work_tracking` section and the `code` section. See [Workspaces](../Installation/Workspaces.md).
-- For Policies and Policy Check, the settings file's `policies` section, and each repository's `build` line, which names the pipeline that validates its pull requests. See Policies. Where the pipeline engineer has not made a pipeline yet, the line has the name it will have, and its row reads `absent` until the pipeline exists. Policy Check alone reads the server, so a token with the scopes Code (Read), Build (Read), and Identity (Read) is enough for it. The check reads the reviewer groups' names, and the server refuses a token that lacks Identity (Read).
-
-## Groups
-
-### Group Names
-
-The kit makes each group the settings file names that the project lacks. Where the team has a group by another name, put its name on the line in `<workspace-folder>\settings.toml`. Ask the lead which names to use. Where the lead keeps the names in the third column, leave the lines out.
-
-| Group | Line | Name where the line is absent | Its members |
-| --- | --- | --- | --- |
-| Product owners | `approver_group` in the `work_tracking` section | `Product Owners` | The people who approve changes. `cm project setup` adds a rule that only this group can move a change into the approved state |
-| Team lead group | `team_lead_group` in the `code` section | `Team Leads` | The team leads. The kit reads their approval of each pull request |
-| Project lead group | `project_lead_group` in the `code` section | `Project Leads` | The project leads |
-| Tag groups | `tag_groups` in the `code` section, a list | `["Build Engineers", "Configuration Management"]` | The build engineers, the lead, and the analysts, who tag releases. The kit gives each group `Read` and `Create tag` on each repository |
-| DBA group | The `group` line of a `policies.required_reviewers` section, under Policies | Named by the line alone | The database administrators, two at least, so one can approve the other's script |
-| Decision group | The same, as `<decision-group>` | Named by the line alone | The chief engineer, and each person the team names to decide with the chief engineer. Its vote approves each change to the decisions file |
-
-The server shows a group's name two ways, `Team Leads` on the group's page and `[<project>]\Team Leads` in a policy and a vote. The settings file takes either.
-
-### Members
-
-The kit makes the groups, and you add their members. Open the project, select Project settings at the bottom left, then Permissions. Some versions of the server name that page Security, under General. Open each group the kit made, select its Members tab, then Add, and add each person the lead names. Add the members the lead names afterward the same way.
-
-A person's own vote on their pull request does not count, so a group that approves pull requests needs a member besides the author. A person in a group the kit made is a member of Contributors through it. Add each other person who works in the repositories, such as a developer or a reviewer, to Contributors itself, under Project settings, then Permissions, then Contributors, then Members, then Add. A person outside the project's groups cannot open a Feature or vote on a pull request.
 
 ## Project Setup
 
-### Project Reading
+`cm project setup` reads your settings file, and adds to the project what the file names. Choose the lines first. Then run the command. It shows what the project lacks first, and adds only when you tell it to.
 
-This run only reads the server.
+### Settings Choices
+
+Each thing the command makes comes from a line of `settings.toml`. Set the lines you want before you run the command. Where you leave a line out, the kit uses the default given here. [Full Settings File](../Reference/Full-Settings-File.md) shows each line in its section.
+
+#### Approved State
+
+The approved state means the product owner approved a change. The line is `approved_state` in the `work_tracking` section, and the default is `Approved`. The command adds the state to each work item type that can be a change. Those types are the ones on the `change_types` line, which is `Feature` by default, and the Bug.
+
+#### Withdrawn States
+
+A withdrawn state ends an approval when a change is moved to it. The line is `withdrawn_states` in the `work_tracking` section, and the default is `["Removed"]`. The command adds each state to the same types.
+
+#### Approval Rule
+
+The rule lets the members of one group alone move a change into the approved state. The line is `approver_group` in the `work_tracking` section, and the default is `Product Owners`. The server then refuses the move by a person outside the group.
+
+#### Groups
+
+The command makes each group the project lacks, and puts each one in the project's Contributors group. The server refuses the vote of a person outside Contributors. Where the team has a group by another name, put that name on the group's line.
+
+- The product owners approve changes. The line is `approver_group` in the `work_tracking` section, and the default is `Product Owners`.
+- The team leads approve pull requests, and the kit reads each approval. The line is `team_lead_group` in the `code` section, and the default is `Team Leads`.
+- The project leads approve pull requests too. The line is `project_lead_group` in the `code` section, and the default is `Project Leads`.
+- The tag groups tag releases. The line is `tag_groups` in the `code` section, a list, and the default is `["Build Engineers", "Configuration Management"]`.
+- A reviewer group approves each change to some files, as the DBA group does for the database scripts. The line is `group` in a `policies.required_reviewers` section, and it has no default. Such a group needs two members at least, so one can approve the other's change.
+- The decision group approves each change to the decisions file. It is the chief engineer and each person the team names to decide with the chief engineer. Its line is a `group` line too, in a `policies.required_reviewers` section of its own.
+
+The server shows a group's name two ways, `Team Leads` on the group's page and `[<project>]\Team Leads` in a policy and a vote. The settings file takes either.
+
+#### Fields
+
+The command makes each field these lines name, on the work item type that uses it.
+
+- The fields a change request's values go into are on the Feature. Their lines are under `intake.fields`, each with the Feature's field on its right.
+- The design document field names a Feature's design document. The line is `design_document_field` in the `work_tracking` section.
+- The requirement field names a work item's requirements, as ATC spells them. The line is `requirement_field` in the `atc` section.
+- The service field names the service of a service request. The lines are `service_field` and `change_field` in the `service` section.
+
+Add the `intake`, the `atc`, or the `service` section to the settings file before you run the command. The command makes no field for a section the file lacks.
+
+The command makes a field whose reference name starts with `Custom.`, such as `Custom.ChangeRequestNumber`. It makes it as a text field, on the work item's page, in a group named Configuration management. A field with another reference name has to be on the server already, and its row reads `absent` until it is.
+
+#### Repository Rights
+
+The command gives each tag group `Read` and `Create tag` on each repository the settings file names. A group in Contributors has `Read` through Contributors, so the command gives it `Create tag` alone. The command also gives the project's build service `Read` and `Contribute to pull requests`, so a build can link a pull request and post the gate's status on it.
+
+#### Repository's Own Settings
+
+The groups, the states, and the approval rule belong to the project. The repositories in the project share them. If your repositories are in two projects, the command makes the same groups in both.
+
+You can set these for one repository. Put the line in that repository's table in the settings file.
+
+- The people who may approve its changes. Add an `approvers` line with their names. The kit then counts an approval for that repository only from a person on the line. A change that another person approved reads `unapproved` there. If you leave the line out, the kit uses the `approvers` line of the `work_tracking` section.
+- Its pipeline. Add a `build` line. See Pipeline Names.
+
+```toml
+[code.repositories."<repository>"]
+integration_branch = "<integration-branch>"
+approvers = ['SITE\pat.lee', "L. Park"]
+```
+
+You set these once, for the repositories together.
+
+- The approver group. The server has one approval rule for the project, so the `approver_group` line is in the `work_tracking` section.
+- The lead groups and the tag groups. Their lines are in the `code` section. The command gives the tag groups their rights on each repository in the file.
+- The reviewers of a pull request. The `policies` section applies to each repository in the file. To have a group review some files alone, name the files' paths. See File Reviewers.
+
+### Setup Run
+
+1. Set the token for this work in the terminal. See Before You Begin.
+
+2. Show what the project lacks. This run only reads the server.
+
+   PowerShell:
+
+   ```powershell
+   cm project setup
+   ```
+
+   Git Bash:
+
+   ```bash
+   cm project setup
+   ```
+
+   The first line names the process and the projects on it, such as `Process Agile Enhanced, on the projects <project>, Other`. A table follows for the work item types, with their states, fields, and rule. Then comes one for the groups, and one for the repository permissions. A row reads `present`, `absent`, or `different`, and its Detail column says what differs.
+
+3. Read the first line before you go on to step 4. A state or a field you add reaches each project that line names. Where it names a project that is to stay as it is, do Own Process first.
+
+4. Add what is missing.
+
+   PowerShell:
+
+   ```powershell
+   cm project setup --write
+   ```
+
+   Git Bash:
+
+   ```bash
+   cm project setup --write
+   ```
+
+   Each row that read `absent` reads `added`. A row that reads `different` stays as it is, and the command exits 1 while one is left.
+
+5. Add the people to the groups. See Members.
+
+6. Take away the rights the kit left with their holders. See Permissions.
+
+7. Run the command of step 2 again. Each row reads `present`, and the command exits 0.
+
+Do the steps again when the settings file names another state, field, group, or repository.
+
+### One Project (only when the settings file names repositories of more than one project)
+
+The command runs once for each project the repositories are in. Each project's part opens with a line `Project <project>`, and the command exits with the highest code of the parts. Give `--project` before the module to read one project alone.
 
 PowerShell:
 
 ```powershell
-cm project setup
+cm --project <project> project setup
 ```
 
 Git Bash:
 
 ```bash
-cm project setup
+cm --project <project> project setup
 ```
 
-The first line names the process and the projects on it, such as `Process Agile Enhanced, on the projects <project>, Other`. The tables below it each have a Result column that reads `present` where the server has the item, `absent` where it lacks it, and `different` where it has it another way, and a Detail column that says what differs. The command exits 0 when each row reads `present`, and 1 otherwise.
+The first line names that project's process, and the rows are that project's alone. Add `--write` at the end to add to that project alone.
 
-| Table | Its rows |
-| --- | --- |
-| The first, with a Type column | Each work item type the settings file needs, and on each type the states, fields, and approval rule, such as `State Approved` or `Rule on Approved` |
-| Groups | Each group the settings file names, and its membership of the project's Contributors group. The server refuses the vote of a person outside Contributors, so the kit puts each group in Contributors |
-| Repository permissions | For each repository the settings file names, the permissions the tag groups, the build service, and Contributors need. A row also names a group or person with a right the team keeps from them, which reads `different` |
+### Own Process (only when the first line names another project or a system process)
 
-Where the settings file names repositories of more than one project, the command runs once for each project. Each project's part starts with a line `Project <project>`, then that project's first line and tables, and the command exits with the highest code of the parts. To run one project alone, give `--project` before the module, as `cm --project <project> project setup`.
+The command adds a state and a field to the process, and a process can serve more than one project. Each project on the process gets them. The process also has one approval rule, which names one project's group. For each other project on it, the rule's row reads `different` and stays so.
 
-Where the first line names other projects, a state or field you add reaches them too. Where they are not to have it, give this project an inherited process of its own first, as the next paragraph gives, and run the command again.
+A process the server ships, such as Agile, takes no change. The command then shows `uses the system process <process>, which takes no change`.
 
-Where the command shows `uses the system process <process>, which takes no change`, give the project an inherited process. Select Collection Settings at the bottom left of the collection's home page, then Process. Select the three dots beside the process the message names, then Create inherited process, type a name such as `<project> process`, and select Create process. Then select the process the message names, open its Projects tab, select the three dots beside your project, then Change process, choose the inherited process, and select Save. Run the command again.
+In both cases, give the project an inherited process of its own. You need membership of Project Collection Administrators.
 
-### Project Changes
+1. On the collection's home page, select Collection Settings at the bottom left, then Process.
 
-PowerShell:
+2. Select the three dots beside the system process your project was made from, such as Agile, then Create inherited process.
 
-```powershell
-cm project setup --write
-```
+3. Type a name, such as `<project> process`, and select Create process.
 
-Git Bash:
+4. Select the process your project is on, and open its Projects tab.
 
-```bash
-cm project setup --write
-```
+5. Select the three dots beside your project, then Change process.
 
-Each row that read `absent` now reads `added`. Rows that read `different` stay as they are, and the command exits 1 while one is left. The next two steps settle the people and the rights the kit leaves. See Troubleshooting for the other rows.
+6. Choose the inherited process you made, and select Save.
 
-The kit makes these.
+7. Run the command of step 2 of Setup Run again. The first line names the process you made, and your project alone.
 
-| What | How the kit makes it |
-| --- | --- |
-| Groups | First, so the approval rule can name the product owners' group in the same run. Each group's description names the settings line it serves |
-| Fields | As text fields, on the work item's page in a group named Configuration management. A rich text field the collection has, such as the Proposed Fix and the Workaround the `svd` section asks for, goes in a group of its own named for it, since the server gives each rich text field a group of its own |
-| Approval rule | The server refuses a move into the approved state by a person outside the product owners' group |
-| Build service rights | `Read` and `Contribute to pull requests` on each repository, so a build links a pull request and posts the gate's status on it |
+Where the menu of step 2 has no Create inherited process, the collection keeps its processes as XML files. The command cannot change such a process. Ask the collection's administrator how the project's work item types are changed there.
 
-A permission a group takes through another group reads `present`, and the kit leaves it. A group in Contributors has `Read` that way, so the kit gives a tag group `Create tag` alone.
+### Members
 
-### Change Record Type
+The kit makes the groups, and you add their members. Add each person the lead names to each group the kit made. Added Member under Server Groups on [People Sync](../Maintenance/People-Sync.md) gives each click. Add the members the lead names afterward the same way.
 
-Add the work item type the change records take. The configuration management lead names the type and its fields.
+A person's own vote on their pull request does not count, so a group that approves pull requests needs a member besides the author. A person in a group the kit made is a member of Contributors through it. Add each other person who works in the repositories, such as a developer or a reviewer, to Contributors itself, by the same steps. A person outside the project's groups cannot open a Feature or vote on a pull request.
 
 ## Permissions
 
-A release tag comes from the tag groups alone, and the kit leaves each holder's rights as they are. A Repository permissions row that reads `different` for `Create tag` or `Force push` names a holder with a right the team keeps from it. A list whose rows each read other than `different` means the tag groups alone hold either right, so go on to the bypass rights below.
+Take away the rights the kit reports and leaves with their holders. A release tag comes from the tag groups alone, and the kit takes no right from a holder. The project administrator does this once, after Setup Run.
 
-The row's Detail column says where to take the right away.
+### Tag Rights
 
-- On the repository, which gives it. Open Project settings, then Repositories, select the repository, then Security.
-- On All Repositories, where the project's level gives it. Open Project settings, then Repositories, select All Repositories at the top of the list, then Security.
+The server gives `Create tag` to the project's Contributors, Build Administrators, Project Administrators, and build service when it makes the project. It gives `Force push` to the person who made a repository. Each such holder has a Repository permissions row that reads `different`.
 
-The server gives a project's Contributors, Build Administrators, Project Administrators, and build service `Create tag` on All Repositories when it makes the project. The person who made a repository has `Force push` on that repository.
+1. Show the rows.
 
-The page lists the groups and the people on the left. Select the holder the row names. The holder's permissions show on the right, each with a list beside it that reads Allow, Deny, or Not set. Choose Not set in the list beside the permission. The page saves the choice at once and shows a green check mark beside the list.
+   PowerShell:
 
-![The All Repositories Security page, with Contributors selected on the left and Create tag at Not set on the right](../../src/setup/examples/screenshots/all-repositories-security-create-tag-not-set.png)
+   ```powershell
+   cm project setup
+   ```
 
-Leave the bin icon beside the holder's name alone. It takes away each permission the holder has on that page, `Read` among them. Where you selected it by mistake, run `cm project setup --write`, which gives back the permissions the kit checks.
+   Git Bash:
 
-A right set to Not set on the repository's own page stays in force where All Repositories gives it, so set it where the Detail column says. Leave it at Not set rather than Deny. A build engineer is also in Contributors, and a Deny for Contributors stops the build engineer too.
+   ```bash
+   cm project setup
+   ```
 
-Give `Bypass policies when completing pull requests` and `Bypass policies when pushing` to as few people as you can, since they skip the branch policies. `cm project setup` lists each holder of either right in a row that reads `held`, with the place the right is set, as in this example. A `held` row does not fail the check, since a team may want a person with the right.
+   Each row that reads `different` names a holder with `Create tag` or `Force push`.
+
+   ```text
+   Repository    Holder                 Permission  Result     Detail
+   <repository>  Contributors           Create tag  different  set it to Not set on All Repositories, where the project's level gives it
+   <repository>  <name>                 Force push  different  set it to Not set on the repository, which gives it
+   ```
+
+2. Read the row's Detail column. It names the page the right is set on, All Repositories or the repository.
+
+3. Open that page. Open Project settings at the bottom left, then Repositories. The page that opens has the heading All Repositories. For All Repositories, select its Security tab. For the repository, select the repository in the list, then its Security tab.
+
+4. Select the holder the row names, in the list on the left. Leave the bin icon beside the holder's name alone. It takes away each permission the holder has on that page, `Read` among them.
+
+5. Choose Not set in the list beside the permission, on the right. The page names the second permission `Force push (rewrite history, delete branches and tags)`. The page saves the choice at once, and shows a green check mark beside the list. Choose Not set and not Deny. A build engineer is in Contributors too, and a Deny for Contributors stops the build engineer.
+
+   ![The All Repositories Security page, with Contributors selected on the left and Create tag at Not set on the right](../../src/setup/examples/screenshots/all-repositories-security-create-tag-not-set.png)
+
+6. Do steps 2 to 5 for each row that reads `different`.
+
+7. Show the rows again, with the command of step 1. The `Create tag` row of each tag group reads `absent`. The group had the right through Contributors until you took it from Contributors.
+
+8. Give the right to the tag groups themselves.
+
+   PowerShell:
+
+   ```powershell
+   cm project setup --write
+   ```
+
+   Git Bash:
+
+   ```bash
+   cm project setup --write
+   ```
+
+   The `Create tag` row of each tag group reads `added`.
+
+9. Show the rows once more, with the command of step 1. Each row reads `present`, and the command exits 0.
+
+A right set to Not set on the repository's own page stays in force where All Repositories gives it. So set it on the page the Detail column names.
+
+Where you selected the bin icon by mistake, run `cm project setup --write`. It gives back the permissions the kit checks.
+
+### Bypass Rights
+
+`Bypass policies when completing pull requests` and `Bypass policies when pushing` skip the branch policies. Give them to as few people as you can. The command lists each holder of either right in a row that reads `held`, with the page the right is set on.
 
 ```text
 Repository    Holder                            Permission                    Result  Detail
 <repository>  [<project>]\Build Administrators  Bypass policies when pushing  held    set it to Not set on the repository, which gives it
 ```
- Read the rows, and take the right from a holder who should not have it. A Project Collection Administrator keeps these rights whatever this page says. [Server Requirements](../Reference/Server-Requirements.md) lists the permissions by role under Permissions, for a role this page does not name.
 
-Run `cm project setup` again. A tag group took `Create tag` through Contributors until you took it from Contributors, so its row now reads `absent`. Run `cm project setup --write`, which gives it to the tag group itself, and the row reads `added`. Run `cm project setup` again. Each row reads `present`.
+1. Read each row that reads `held`, and decide with the lead which holders keep the right.
+
+2. Take the right from each other holder, by steps 2 to 5 of Tag Rights.
+
+A `held` row does not fail the check, since a team can want a person with the right. A Project Collection Administrator keeps these rights whatever the project's pages say. [Server Requirements](../Reference/Server-Requirements.md) lists the permissions by role under Permissions, for a role this page does not name.
 
 ## Policies
 
-### Pipeline Names
+`cm pipeline policies` compares the branch policies on the server with the `policies` section of your settings file. With `--write` it adds each policy a branch lacks. State the policies first, then run the command. The same policies apply on the integration branch of each repository the settings file names.
 
-Name the pull request pipeline each repository is to have. With the split layout, the repository's team writes the `build` line under `repository` in its `cm-repository.toml`. With one settings file, open `settings.toml` in a text editor, and add a `build` line to each repository's table under `code.repositories`, with the pipeline's name in place of `<pipeline>`, such as `<repository> pull request build`. The pipelines need not exist yet. [Pipelines](Pipelines.md) makes each one under this name.
+### Policy Choices
+
+Add the `policies` section at the end of `settings.toml`. The section with no line under it asks for the policies the kit relies on. [Settings File](../Reference/Settings-File.md) gives each line under Policies Section.
+
+```toml
+[policies]
+```
+
+#### Reviewer Count
+
+The section asks for one approval, from a reviewer other than the author. It asks for the votes to be cleared on each push, and for a work item linked to each pull request. The lines are `minimum_approver_count`, `creator_vote_counts`, `reset_on_source_push`, and `block_last_pusher_vote`. Leave a line out where the policy is to have its default.
+
+#### Pipeline Names
+
+Name the pull request pipeline each repository is to have, on its `build` line. With a single settings file, the line is in the repository's table under `code.repositories`. With the split layout, the repository's team writes it under `repository` in its `cm-repository.toml`. `<pipeline>` is the pipeline's name, such as `<repository> pull request build`.
 
 ```toml
 [code.repositories."<repository>"]
@@ -138,17 +297,23 @@ integration_branch = "<integration-branch>"
 build = "<pipeline>"
 ```
 
-Give each repository a pipeline of its own, with a name of its own. Each repository's pipeline runs from the pipeline file in that repository.
+Give each repository a pipeline of its own, with a name of its own. The pipeline need not exist yet. [Pipelines](Pipelines.md) makes it under this name.
 
-### Policies Section
+#### Lead Groups
 
-Add the `policies` section at the end of `settings.toml`. The section asks the server for one approval from a reviewer other than the author, with the votes cleared on each push, and a work item linked to each pull request. The same policies apply on each repository's integration branch, each with its own pipeline.
+Add a `policies.required_reviewers` section for the team lead group and one for the project lead group, each with its `group` line alone. The server then records which group a lead's vote counts for, and `cm pipeline audit` reads each lead's approval from that. Without the two sections, the audit shows `team lead approval missing` and `project lead approval missing` on a pull request both leads approved.
 
 ```toml
-[policies]
+[[policies.required_reviewers]]
+group = "Team Leads"
+
+[[policies.required_reviewers]]
+group = "Project Leads"
 ```
 
-On Bravo, where the database scripts and the decisions file are, add a required reviewer for each. The DBA group reviews the scripts' folder. The decision group approves each change to the decisions file the builds read.
+#### File Reviewers
+
+A `policies.required_reviewers` section with a `filename_patterns` line asks for a group's review of the files it names. On Bravo, where the database scripts and the decisions file are, add one for each. The DBA group reviews the scripts' folder. The decision group approves each change to the decisions file the builds read.
 
 ```toml
 [[policies.required_reviewers]]
@@ -160,7 +325,17 @@ group = "<decision-group>"
 filename_patterns = ["/cm-decisions.json"]
 ```
 
-Where the team requires a merge type, add its lines. This example allows a squash merge alone. [Settings File](../Reference/Settings-File.md) gives each line under Policies Section. Leave out a line where the policy is to have the value in its `Default` column.
+On Bravo, add one for each pipeline file too. The gate runs from the pull request pipeline's file, so a change to that file can take the gate out of the build. With the section, the configuration management group sees such a change before it completes. `<pipeline-file>` is the name of a pipeline file at the top of the repository.
+
+```toml
+[[policies.required_reviewers]]
+group = "Configuration Management"
+filename_patterns = ["/<pipeline-file>"]
+```
+
+#### Merge Types
+
+Add the merge lines where the team requires a merge type. This example allows a squash merge alone. The check passes over a merge type whose line you leave out.
 
 ```toml
 allow_squash = true
@@ -169,103 +344,86 @@ allow_rebase = false
 allow_rebase_merge = false
 ```
 
-Where a reviewer group reviews each pull request, such as the team lead group, add a `policies.required_reviewers` section with its `group` line alone, leaving `filename_patterns` out. Add one for the team lead group and one for the project lead group. The server then records which group a lead's vote counts for, and `cm pipeline audit` reads the team lead's and the project lead's approval from that. Until the two sections are there, the audit shows `team lead approval missing` and `project lead approval missing` on a pull request both leads approved.
+### Policy Run
 
-```toml
-[[policies.required_reviewers]]
-group = "Team Leads"
+1. Set a token with the scopes Code (Read and write), Build (Read), and Identity (Read) in the terminal. See Scopes on [Tokens](../Installation/Tokens.md).
 
-[[policies.required_reviewers]]
-group = "Project Leads"
-```
+2. Show what each branch has. This run only reads the server.
 
-### Reviewer For The Pipeline Files
+   PowerShell:
 
-Do this on Bravo.
+   ```powershell
+   cm pipeline policies
+   ```
 
-The gate runs from the pull request pipeline's file, so a change to that file can take the gate out of the build. Require the configuration management group's review of the pipeline files, so a change to them is seen before it completes. `<pipeline-file>` is the name of a pipeline file at the top of the repository. Add a section for each.
+   Git Bash:
 
-```toml
-[[policies.required_reviewers]]
-group = "Configuration Management"
-filename_patterns = ["/<pipeline-file>"]
-```
+   ```bash
+   cm pipeline policies
+   ```
 
-`cm pipeline policies` also reads the gate step in the pipeline file the Build policy names, and its `Gate step` row reads `absent` or `continues on error` where a change took the gate out.
+   The first line reads `As of`, then the time the kit read the server. A row follows for each policy the section asks for, on each repository's integration branch. The minimum number of reviewers, the work item linking, and the build always have a row. A `Gate step` row follows for each repository. A policy the branch has and the section leaves out reads `not stated`. The last line gives the evidence file, `output/evidence/policies-` and the time.
 
-### Policy Reading
+   ```text
+   Repository    Policy                           Result  Detail
+   <repository>  Minimum number of reviewers      absent
+   <repository>  Work item linking                absent
+   <repository>  Build <pipeline>                 absent
+   <repository>  Required reviewers Team Leads    absent
+   <repository>  Gate step                        absent  no pipeline <pipeline>
+   ```
 
-Do this on both networks.
+3. Add what is missing.
 
-PowerShell:
+   PowerShell:
 
-```powershell
-cm pipeline policies
-```
+   ```powershell
+   cm pipeline policies --write
+   ```
 
-Git Bash:
+   Git Bash:
 
-```bash
-cm pipeline policies
-```
+   ```bash
+   cm pipeline policies --write
+   ```
 
-The first line reads `As of`, then the time the kit read the server. The table has a row for each policy the `policies` section asks for, on the integration branch of each repository the settings file names. The minimum number of reviewers, the work item linking, and the build always have a row.
+   Each row that read `absent` reads `added`. The `Build` row and the `Gate step` row stay `absent`, and the command exits 1, since the pull request pipeline does not exist yet. [Pipelines](Pipelines.md) makes the pipeline, and has you run the command again.
 
-Where the settings file has a branching scheme, the table also has rows for each protected branch. Each such row ends in `on` and the branch, as in `Minimum number of reviewers on main`. The rows are the minimum number of reviewers and the work item linking, since a branch with either policy takes a push from a pull request alone. A row for a name that ends in `*` reads `present` under one policy of the server that matches by the start of the name. See Branching Scheme on [Repositories](Repositories.md). Then comes a `Gate step` row for each repository, then a row for each other policy on the branch, which reads `not stated`. The last line gives the path of the evidence file, `output/evidence/policies-` and the time.
+4. Settle each row that reads `different`. See Different Policy. The command leaves such a policy as the server has it.
 
-### Missing Policies
+5. Show the policies again, with the command of step 2. Each row but `Build` and `Gate step` reads `present`.
 
-PowerShell:
+### Protected Branches (only when the settings file has a branching scheme)
 
-```powershell
-cm pipeline policies --write
-```
+The table also has rows for each protected branch of the scheme. Each such row ends in `on` and the branch, as in `Minimum number of reviewers on main`. The rows are the minimum number of reviewers and the work item linking, since a branch with either policy takes a push from a pull request alone. With `--write`, the kit adds a protected branch's rows on that branch, or on each branch whose name starts as its item does. A row for a name that ends in `*` reads `present` under one policy of the server that matches by the start of the name. See Branching Scheme on [Repositories](Repositories.md).
 
-Git Bash:
+### Different Policy (only when a row reads `different`)
 
-```bash
-cm pipeline policies --write
-```
+The row's Detail column names the value that differs. Change the policy on the server, by these steps. Or change the settings file's line, where the server's value is the one the team wants.
 
-Each row that read `absent` reads `added`. The kit adds the integration branch's rows on that branch alone. It adds a protected branch's rows on that branch, or on each branch whose name starts as its item does. The `Build` row and the `Gate step` row stay `absent`, and the command exits 1. The pull request pipeline does not exist yet. [Pipelines](Pipelines.md) makes the pipeline and runs the command again.
+1. Open Project settings, then Repositories, and select the repository.
 
-A row that read `different` stays as the server has it. Change it on the server. Or change the settings file's line, to keep the server's value. See Different Policy.
+2. Select Policies, then the branch under Branch Policies.
 
-### Different Policy
+3. Change the box of the policy the row names. The page saves each value as you leave its box.
 
-Change a policy on the branch's policies page. The page saves each value as you leave its box.
+4. For a required reviewer, select its row under Automatically included reviewers. The row shows the policy's message in place of the group's name, such as `A team lead approves each pull request`. Change the box in the panel that opens, such as Allow requestors to approve their own changes, and select Save in the panel.
 
-Open Project settings, then Repositories, and select the repository. Select Policies, then the branch under Branch Policies. Change the box of the policy the row names.
-
-A required reviewer's policy has a panel of its own. Its row is under Automatically included reviewers. The row shows the policy's message in place of the group's name, such as `A team lead approves each pull request`.
-
-Select the row. Change the box in the panel that opens, such as Allow requestors to approve their own changes. Select Save in the panel.
-
-Read the policies again.
-
-PowerShell:
-
-```powershell
-cm pipeline policies
-```
-
-Git Bash:
-
-```bash
-cm pipeline policies
-```
-
-The row you changed reads `present`.
+5. Show the policies again, with the command of step 2 of Policy Run. The row you changed reads `present`.
 
 ## Build Authorization
 
-### Job Authorization Scope
+A build signs in to the server with a token of its own. Two settings of the project decide what that token can reach. A project made on Azure DevOps Server 2020 or after has both on. A project made before may have them off.
 
-Limit each pipeline's build token to the project, so a build cannot reach another project's repositories. The configuration management lead names these settings.
+1. Open Project settings at the bottom left, then Settings under Pipelines.
 
-### Repository Authorization
+2. Check that Limit job authorization scope to current project for non-release pipelines is on. A build then signs in as the project's own build service, `<project> Build Service (<collection>)`, and reaches this project alone.
 
-Allow each pipeline to read the repositories it checks out, and those alone. The configuration management lead names these settings.
+3. Check that Protect access to repositories in YAML pipelines is on. A build then reads only the repositories its pipeline file names.
+
+A setting that the collection's own Settings page has on shows here as on, and cannot be changed on the project's page.
+
+With the first setting on, a build of a repository in one project cannot read a repository of another. So a project whose builds read the settings repository of another project gives its build service the right to read it. See Repository In Another Project on [Workspaces](../Installation/Workspaces.md). `cm project setup` gives the project's build service `Read` and `Contribute to pull requests` on each repository the settings file names.
 
 ## Increment Iterations
 
@@ -275,10 +433,8 @@ Make an iteration for each program increment, with an iteration for each of its 
 
 The increment's iteration is a child of the project's top iteration, and each sprint is a child of the increment's. This example is an increment of six sprints of two weeks each.
 
-| Iteration path | First day | Last day |
-| --- | --- | --- |
-| `<project>\<increment>` | The first day of the first sprint | The last day of the last sprint |
-| `<project>\<increment>\<sprint>` | The sprint's first day | The sprint's last day |
+- The increment's path is `<project>\<increment>`. Its first day is the first day of the first sprint, and its last day is the last day of the last sprint.
+- A sprint's path is `<project>\<increment>\<sprint>`, with the sprint's own first and last days.
 
 `<increment>` is the increment's name, as a Feature's increment field names it. `<sprint>` is a sprint's name, such as `Sprint 1`. Name the increment's iteration as the increment, so the path and the Feature's field read the same.
 
@@ -379,20 +535,22 @@ New: work_item 6, work_item_state 2, iteration 7, work_item_field 0
 
 ## Wiki
 
-Show cm-kit's manual as a wiki in the project, so the team reads it where it works. Publishing a wiki needs permission to create one in the project, which a member of Project Administrators has.
+Show cm-kit's manual as a wiki in the project, so the team reads it where it works. You need the permission to create a wiki in the project, which a member of Project Administrators has.
 
-The server reads the pages from a repository of the project, so put the manual in one first. On Alpha, push the clone of cm-kit to a repository of the project. On Bravo, commit the `docs` folder that came in the first transfer to a repository of the project.
+1. Put the manual in a repository of the project, since the server reads the pages from one. On Alpha, push the clone of cm-kit to a repository of the project. On Bravo, commit the `docs` folder that came in the first transfer to a repository of the project.
 
-Then, on the server, open the project, then Overview, then Wiki, and select Publish code as wiki. In a project that has a wiki already, the choice is in the menu that opens from the wiki's name. The wiki changes each time the `docs` folder changes on the branch you publish.
+2. On the server, open the project, then Overview, then Wiki, and select Publish code as wiki. In a project that has a wiki already, the choice is in the menu that opens from the wiki's name.
 
-| Field | Value to choose |
-| --- | --- |
-| Repository | The repository with the manual |
-| Branch | The branch the team reads the manual from |
-| Folder | `/docs` |
-| Wiki name | A name for the wiki, such as `Kit Manual` |
+3. Fill in the form.
 
-Select Publish. The server opens the wiki on the page named Manual. The wiki follows the `docs` folder on that branch. A file named `.order` in each folder lists that folder's pages in the order the wiki shows them, one filename to a line, with `.md` left off. A page missing from the file comes after the listed ones, so add a line to the file when you add a page.
+   - For Repository, choose the repository with the manual.
+   - For Branch, choose the branch the team reads the manual from.
+   - For Folder, type `/docs`.
+   - For Wiki name, type a name for the wiki, such as `Kit Manual`.
+
+4. Select Publish. The server opens the wiki on the page named Manual.
+
+The wiki follows the `docs` folder on that branch, and changes each time the folder changes there. A file named `.order` in each folder lists that folder's pages in the order the wiki shows them, one filename to a line, with `.md` left off. A page missing from the file comes after the listed ones, so add a line to the file when you add a page.
 
 ## Notice To The Lead (only when another person is the lead)
 
@@ -400,14 +558,9 @@ Where another person is the configuration management lead, tell them the project
 
 ## Policy Check
 
-Check that the server enforces the branch policies the settings file states, on the integration branch of each repository it names, and keep the result as evidence. The configuration management lead does this after a project administrator sets the policies, and again before an audit. This check reads the policies and leaves them as they are. Server Project adds a missing one. [Server Requirements](../Reference/Server-Requirements.md) lists the policies and what each is for.
+Check that the server enforces the branch policies the settings file states, and keep the result as evidence. The configuration management lead does this after Policy Run, and again before an audit. The check reads the policies and leaves them as they are.
 
-This section needs the following.
-
-- The workspace folder with its settings file, and the terminal in that folder. [Workspaces](../Installation/Workspaces.md) says what another terminal needs. The settings file has the `work_tracking` section and the `code` section.
-- A personal access token kept in Credential Manager as `cm-kit/CM_TOKEN`, or as `cm-kit/` and the name the settings file's `token_variable` line gives, with the scopes Code (Read), Build (Read), and Identity (Read). The command reads the policies, the pipeline's name, and the reviewer groups' names. Work Item Load on [Records](../User-Guide/cm-kit/Records.md) shows how to set the variable.
-- The settings file's `policies` section. See Policies.
-- Each repository's `build` line, which names the pipeline that validates its pull requests. See Policies. Where the pipeline engineer has not made a pipeline yet, the line has the name it will have, and its row reads `absent` until the pipeline exists.
+The check needs the settings file's `policies` section and each repository's `build` line. See Policy Choices. It needs a token with the scopes Code (Read), Build (Read), and Identity (Read), since it reads the policies, the pipeline's name, and the reviewer groups' names.
 
 PowerShell:
 
@@ -421,20 +574,33 @@ Git Bash:
 cm pipeline policies
 ```
 
-The first line reads `As of`, then the time the kit read the server. The table has a row for each stated policy of each repository. The kit always checks the minimum number of reviewers, the work item linking, and the build, with the defaults [Settings File](../Reference/Settings-File.md) gives, so those rows appear also for a repository whose settings leave those lines out. Then comes a row `Gate step` for each repository, then a row for each other policy on the branch, which reads `not stated`. The last line gives the path of the evidence file.
-
-The `Gate step` row reads the pipeline file of the pipeline the repository's Build policy names, on the integration branch. Where the settings file has a branching scheme, a row `Gate step on`, then a branch, reads the same file on each release branch and protected branch the server has. A row reads `present` where a step runs `cm pipeline gate`, `continues on error` where that step has `continueOnError: true`, and `absent` when `cm pipeline gate` is missing from each step of the file. A change to the pipeline file that removes the gate, or lets the build go on when the gate fails, shows here. The kit keeps the reading, and `cm release status` gives it as its `Gate` row.
-
 Each stated policy and each gate step reads `present`, and the command exits 0. A row that reads `absent`, `different`, or `continues on error` makes it exit 1. [Reports](../Reference/Reports.md) explains the columns under Policy Check.
 
-| Result | Cause | Fix |
-| --- | --- | --- |
-| `absent` | The branch's policies lack one of the type, by the name [Server Requirements](../Reference/Server-Requirements.md) gives it under Branch Policies. For a build, each Build policy on the branch runs another pipeline than the one the `build` line names. For a required reviewer, each Required reviewers policy on the branch names another group | Have a project administrator add the policy. See [Server Requirements](../Reference/Server-Requirements.md). Where the policy is there, check the line's spelling against the server's Pipelines page or the group's name |
-| `different` | The policy is there, but the `Detail` column names a setting whose value on the server differs from the settings file's, or `isEnabled false` or `isBlocking false` | Have a project administrator set the policy as the settings file states it, turn it on, and make it required. Where the server's value is the one your team wants, change the line in the settings file |
-| `continues on error` | The pipeline's gate step has `continueOnError: true`, so a flagged commit does not stop the build | Have the pipeline engineer remove the line, by a pull request into the integration branch |
-| `not stated` | A policy on the branch that the settings file's lines leave out | The row does not change the exit code. Add a line where the kit is to check the policy |
-
 The folder `output/evidence` has a file named `policies-`, then the time. It names the workspace, the network, and the project, and has the rows, the time the server was read, and the exit code. Keep it with the audit it was run for.
+
+### Gate Step
+
+The `Gate step` row reads the pipeline file of the pipeline the repository's Build policy names, on the integration branch. Where the settings file has a branching scheme, a row `Gate step on`, then a branch, reads the same file on each release branch and protected branch the server has. The row reads `present` where a step runs `cm pipeline gate`. So a change to the pipeline file that removes the gate shows here, and so does one that lets the build go on when the gate fails. The kit keeps the reading, and `cm release status` gives it as its `Gate` row.
+
+### Results
+
+#### Absent
+
+The branch's policies lack one of the type, by the name [Server Requirements](../Reference/Server-Requirements.md) gives it under Branch Policies. For a build, each Build policy on the branch runs another pipeline than the one the `build` line names. For a required reviewer, each Required reviewers policy on the branch names another group. For a gate step, `cm pipeline gate` is missing from each step of the pipeline file.
+
+Add the policy with step 3 of Policy Run. Where the policy is there, check the line's spelling against the server's Pipelines page or the group's name.
+
+#### Different
+
+The policy is there, and the Detail column names a setting whose value on the server differs from the settings file's, or `isEnabled false` or `isBlocking false`. Set the policy as the settings file states it, turn it on, and make it required. See Different Policy. Where the server's value is the one your team wants, change the line in the settings file.
+
+#### Continues On Error
+
+The pipeline's gate step has `continueOnError: true`, so a flagged commit does not stop the build. Have the pipeline engineer remove the line, by a pull request into the integration branch.
+
+#### Not Stated
+
+The branch has a policy that the settings file's lines leave out. The row does not change the exit code. Add a line where the kit is to check the policy.
 
 ## Examples
 
@@ -599,59 +765,206 @@ The other three groups read the same. Under Repository permissions, the build se
 
 ## Check
 
-Run `cm project setup` again. Each row reads `present`, and the command exits 0.
+1. Run `cm project setup`. Each row reads `present`, and the command exits 0.
 
-Have a team member outside the product owners' group open a Feature and set its State to the approved state. The server refuses the save with the message the Troubleshooting table gives. Set the State back.
+2. Have a team member outside the product owners' group open a Feature and set its State to the approved state. The server refuses the save, with the message Troubleshooting gives. Set the State back.
 
-Have a member of the team lead group approve another person's pull request. The server takes the vote, and it counts for the group.
+3. Have a member of the team lead group approve another person's pull request. The server takes the vote, and it counts for the group.
 
-Once [Pipelines](Pipelines.md) has made the pipeline, `cm pipeline policies` reads each row `present` and exits 0. A row that reads `continues on error` is a gate step with `continueOnError: true`, which the pipeline engineer removes by a pull request.
+4. Run `cm pipeline policies`. Each row but `Build` and `Gate step` reads `present`. Those two read `present` once [Pipelines](Pipelines.md) has made the pipeline. See Results under Policy Check for a row that reads otherwise.
 
-Each stated policy and each gate step reads `present`, and the command exits 0. A row that reads `absent`, `different`, or `continues on error` makes it exit 1. [Reports](../Reference/Reports.md) explains the columns under Policy Check.
-
-| Result | Cause | Fix |
-| --- | --- | --- |
-| `absent` | The branch's policies lack one of the type, by the name [Server Requirements](../Reference/Server-Requirements.md) gives it under Branch Policies. For a build, each Build policy on the branch runs another pipeline than the one the `build` line names. For a required reviewer, each Required reviewers policy on the branch names another group | Have a project administrator add the policy. See [Server Requirements](../Reference/Server-Requirements.md). Where the policy is there, check the line's spelling against the server's Pipelines page or the group's name |
-| `different` | The policy is there, but the `Detail` column names a setting whose value on the server differs from the settings file's, or `isEnabled false` or `isBlocking false` | Have a project administrator set the policy as the settings file states it, turn it on, and make it required. Where the server's value is the one your team wants, change the line in the settings file |
-| `continues on error` | The pipeline's gate step has `continueOnError: true`, so a flagged commit does not stop the build | Have the pipeline engineer remove the line, by a pull request into the integration branch |
-| `not stated` | A policy on the branch that the settings file's lines leave out | The row does not change the exit code. Add a line where the kit is to check the policy |
-
-The folder `output/evidence` has a file named `policies-`, then the time. It names the workspace, the network, and the project, and has the rows, the time the server was read, and the exit code. Keep it with the audit it was run for.
+Next, make the computer the builds run on. See [Build Agent](Build-Agent.md), then [Pipelines](Pipelines.md).
 
 ## Troubleshooting
 
-| Message | Cause | Fix |
-| --- | --- | --- |
-| `uses the system process <process>, which takes no change` | The project is on a process the server ships | Give the project an inherited process, and run the command again. See Project Setup. |
-| A rule row reads `absent` with `make the group [<project>]\<group> first` | The group the `approver_group` line names was missing from the project when the run read the process | Run `cm project setup --write` again. The kit made the group in the run before |
-| A rule row reads `different` and names another group | A rule of the process already limits the move to another group | Where that group is the team's approvers, set the `approver_group` line to its name. Otherwise change the rule's group under Collection Settings, then the process, then the work item type, then Rules |
-| A field row reads `absent` with `a field of the server's own; the kit adds none` | The settings file names a field whose reference name does not start with `Custom.` | Run `cm record fields Feature`, which lists each field with its reference name, and correct the line |
-| A Groups row reads `absent` with `the project has no Contributors` | The project's Contributors group was deleted or renamed | Make a group named Contributors with the permissions the Repository permissions rows name, and run the command again |
-| A Repository permissions row reads `absent` with `the server has no user <project> Build Service (<collection>)` | The pipelines run as another build service, such as the collection's | Give that build service `Read` and `Contribute to pull requests` on the repository's Security page |
-| A Repository permissions row reads `different` with `denied on the repository` | A person set Deny for the holder on the repository | Where the team wants the holder to have it, set it to Not set, and run the command again |
-| `Settings file names no policies section` | The `policies` section is missing from the settings file | Add it. See Policies. |
-| `Settings file names no code.repositories.<repository>.build; name the pipeline that validates the repository's pull requests, or give it on the build line of <repository>'s cm-repository.toml in the split layout` | The `build` line is missing from the default repository's table | Add the line with the pipeline's name. See Policies |
-| `Settings file has no line policies.`, then a line's name | A line in the section is misspelled | Compare it with the lines [Settings File](../Reference/Settings-File.md) gives |
-| A policy row reads `absent` with `make the group [<project>]\<group> first` | The group a `required_reviewers` section names is missing from the project | Run `cm project setup --write`, which makes it, and run `cm pipeline policies --write` again |
-| `Repository <repository> has no branch <integration-branch>; check its integration_branch line` | The `integration_branch` line is misspelled, or the branch is gone | Correct the line to the branch's name on the server's Branches page |
-| `refused the credential (403)` on a run with `--write` | Your account lacks the right. A process change needs Project Collection Administrators, and a group, a member, or a permission needs Project Administrators | Have the right added, and run the command again. What the run added before the refusal stays |
-| `refused the credential (401)` | The token expired, or lacks a scope | Make a token with the scopes under Before You Begin, and set the variable again |
-| A tag group's `Create tag` row reads `absent` after you set Contributors to Not set | The tag group had the right through Contributors | Run `cm project setup --write`, which gives it to the tag group |
-| `The warehouse's last facts load`, a time, then `is before` a day | The increment starts after the last facts load | Run the loads again on or after the increment's first day. See Increment Reports on [Metrics](../User-Guide/cm-kit/Metrics.md) |
-| A person cannot vote, push, or tag | Each group the person is in lacks the permission | Add the person to the group. See Groups. |
-| `The field 'State' contains the value 'Approved' that is not in the list of supported values` | The person who saved the change is outside the product owners' group | Add the person to the group, or have a product owner make the move |
-| A Feature's State list leaves out `Approved` | The person who opened the Feature is outside the product owners' group of that project | Add the person to the group, or have a product owner make the move |
-| An open pull request's `Require a merge strategy` row reads rejected | The settings file requires a squash merge, and the merge type is chosen at completion | Choose Squash commit as the merge type when you complete the pull request |
-| A vote given before the voter joined a group does not count for it | The server reads a voter's groups when the vote is cast | Have the voter reset the vote and approve again |
-| The wiki form lacks the Publish button | Your account lacks permission to create a wiki | Ask a project administrator to publish it |
-| The wiki opens on a page other than Manual | The folder in the form was the repository's top folder | Unpublish the wiki from its menu and publish it again with the folder `/docs` |
-| `Settings file names no policies section; state the policies the branch has to have. See Policies Section on Settings File` | The `policies` section is missing from the settings file | Add it, as the steps show |
-| `Settings file names no code.repositories.<repository>.build; name the pipeline that validates the repository's pull requests, or give it on the build line of <repository>'s cm-repository.toml in the split layout` | The `build` line is missing from the default repository's table | Add the line. See Policies. |
-| `Settings file policies.required_reviewers has no line`, then a line's name | A line under `[[policies.required_reviewers]]` is misspelled | Write `group`, and `filename_patterns` where the group reviews some paths alone |
-| `Settings file policies.`, then a line's name and `has to be true or false`, or `has to be a whole number, 1 or more` | The line's value is of the wrong kind, such as `1` for `true` or text in quotation marks | Write the value bare, outside quotation marks, as the table under Policies Section gives |
-| `Repository <repository> has no branch <integration-branch>; check its integration_branch line` | The `integration_branch` line is misspelled, or the branch is gone from the server | Correct the line to the branch's name on the server's Branches page |
-| `<collection> answered 404 for`, then the address and `TF200016` | The project the `project` line names is missing from the server | Correct the `project` line |
-| `<collection> answered 404 for`, then the address and `TF401019` | A repository the settings file names is missing from the project | Correct the `repository` line, or the line under `code.repositories` |
-| `<token-variable> is not set, and Credential Manager has no cm-kit/<token-variable>` | Credential Manager has no token for your account, and the terminal has no variable | Store the token. See Stored Token on [Tokens](../Installation/Tokens.md). |
-| `<collection> refused the credential (401)` | The token expired, or lacks a scope the command needs | Make another token. See [Tokens](../Installation/Tokens.md). |
-| `Could not reach <collection>`, then the reason | The server is not reachable from this computer | Check the `collection` line and the network |
+Find the message or the row you have, by searching the page for its words. Each one has its cause, then what to do.
+
+### Setup Rows
+
+These are rows and messages of `cm project setup`.
+
+#### System Process
+
+`uses the system process <process>, which takes no change`
+
+The project is on a process the server ships. Give the project a process of its own, and run the command again. See Own Process.
+
+#### Rule Before Its Group
+
+A rule row reads `absent` with `make the group [<project>]\<group> first`.
+
+The group the `approver_group` line names was missing from the project when the run read the process. Run `cm project setup --write` again. The kit made the group in the run before.
+
+#### Rule Of Another Group
+
+A rule row reads `different` and names another group.
+
+A rule of the process already limits the move to another group. Where that group is the team's approvers, set the `approver_group` line to its name. Where it is the group of another project on the same process, give this project a process of its own. See Own Process. Otherwise change the rule's group under Collection Settings, then the process, then the work item type, then Rules.
+
+#### Field Of The Server
+
+A field row reads `absent` with `a field of the server's own; the kit adds none`.
+
+The settings file names a field whose reference name does not start with `Custom.`. Run `cm record fields Feature`, which lists each field with its reference name, and correct the line.
+
+#### Contributors Group Missing
+
+A Groups row reads `absent` with `the project has no Contributors`.
+
+The project's Contributors group was deleted or renamed. Make a group named Contributors with the permissions the Repository permissions rows name, and run the command again.
+
+#### Build Service Of The Collection
+
+A Repository permissions row reads `absent` with `the server has no user <project> Build Service (<collection>)`.
+
+The pipelines run as another build service, such as the collection's. Give that build service `Read` and `Contribute to pull requests` on the repository's Security page. See Build Authorization for the setting that decides which build service a build is.
+
+#### Right Denied
+
+A Repository permissions row reads `different` with `denied on the repository`.
+
+A person set Deny for the holder on the repository. Where the team wants the holder to have the right, set it to Not set, and run the command again.
+
+#### Tag Group After Contributors
+
+A tag group's `Create tag` row reads `absent` after you set Contributors to Not set.
+
+The tag group had the right through Contributors. Run `cm project setup --write`, which gives it to the tag group.
+
+#### Change Refused
+
+`refused the credential (403)`, on a run with `--write`
+
+Your account lacks the right. A process change needs Project Collection Administrators. A group, a member, or a permission needs Project Administrators. Have the right added, and run the command again. What the run added before the refusal stays.
+
+### Policy Rows
+
+These are rows and messages of `cm pipeline policies`.
+
+#### Policies Section Missing
+
+`Settings file names no policies section; state the policies the branch has to have. See Policies Section on Settings File`
+
+The `policies` section is missing from the settings file. Add it. See Policy Choices.
+
+#### Build Line Missing
+
+`Settings file names no code.repositories.<repository>.build; name the pipeline that validates the repository's pull requests, or give it on the build line of <repository>'s cm-repository.toml in the split layout`
+
+The `build` line is missing from the default repository's table. Add the line with the pipeline's name. See Pipeline Names.
+
+#### Policy Line Misspelled
+
+`Settings file has no line policies.`, then a line's name
+
+A line in the section is misspelled. Compare it with the lines [Settings File](../Reference/Settings-File.md) gives.
+
+#### Reviewer Line Misspelled
+
+`Settings file policies.required_reviewers has no line`, then a line's name
+
+A line under `[[policies.required_reviewers]]` is misspelled. Write `group`, and `filename_patterns` where the group reviews some paths alone.
+
+#### Value Of Another Kind
+
+`Settings file policies.`, then a line's name and `has to be true or false`, or `has to be a whole number, 1 or more`
+
+The line's value is of another kind than the line takes, such as `1` for `true`, or text in quotation marks. Write the value bare, outside quotation marks. Policies Section on Settings File gives each line's kind.
+
+#### Reviewer Group Missing
+
+A policy row reads `absent` with `make the group [<project>]\<group> first`.
+
+The group a `required_reviewers` section names is missing from the project. Run `cm project setup --write`, which makes it, and run `cm pipeline policies --write` again.
+
+#### Branch Missing
+
+`Repository <repository> has no branch <integration-branch>; check its integration_branch line`
+
+The `integration_branch` line is misspelled, or the branch is gone from the server. Correct the line to the branch's name on the server's Branches page.
+
+#### Merge Type Rejected
+
+An open pull request's `Require a merge strategy` row reads rejected.
+
+The settings file requires a squash merge, and the merge type is chosen at completion. Choose Squash commit as the merge type when you complete the pull request.
+
+### Server Answers
+
+Either command can show these.
+
+#### Token Missing
+
+`<token-variable> is not set, and Credential Manager has no cm-kit/<token-variable>`
+
+Credential Manager has no token for your account, and the terminal has no variable. Store the token. See Stored Token on [Tokens](../Installation/Tokens.md).
+
+#### Token Refused
+
+`<collection> refused the credential (401)`
+
+The token expired, or lacks a scope the command needs. Make a token with the scopes under Before You Begin, and set the variable again. See [Tokens](../Installation/Tokens.md).
+
+#### Project Missing
+
+`<collection> answered 404 for`, then the address and `TF200016`
+
+The project the `project` line names is missing from the server. Correct the `project` line.
+
+#### Repository Missing
+
+`<collection> answered 404 for`, then the address and `TF401019`
+
+A repository the settings file names is missing from the project. Correct the `repository` line, or the line under `code.repositories`.
+
+#### Server Out Of Reach
+
+`Could not reach <collection>`, then the reason
+
+The server is not reachable from this computer. Check the `collection` line and the network.
+
+### People
+
+#### Permission Missing
+
+A person cannot vote, push, or tag.
+
+Each group the person is in lacks the permission. Add the person to the group that has it. See Members.
+
+#### Approval Refused
+
+`The field 'State' contains the value 'Approved' that is not in the list of supported values`
+
+The person who saved the change is outside the product owners' group. Add the person to the group, or have a product owner make the move.
+
+#### Approved State Not Offered
+
+A Feature's State list leaves out `Approved`.
+
+The person who opened the Feature is outside the product owners' group of that project. Add the person to the group, or have a product owner make the move.
+
+#### Vote Before The Group
+
+A vote given before the voter joined a group does not count for it.
+
+The server reads a voter's groups when the vote is cast. Have the voter reset the vote and approve again.
+
+### Other Sections
+
+#### Wiki Button Missing
+
+The wiki form lacks the Publish button.
+
+Your account lacks permission to create a wiki. Ask a project administrator to publish it.
+
+#### Wiki On Another Page
+
+The wiki opens on a page other than Manual.
+
+The folder in the form was the repository's top folder. Unpublish the wiki from its menu, and publish it again with the folder `/docs`.
+
+#### Facts Load Before The Increment
+
+`The warehouse's last facts load`, a time, then `is before` a day
+
+The increment starts after the last facts load. Run the loads again on or after the increment's first day. See Increment Reports on [Metrics](../User-Guide/cm-kit/Metrics.md).

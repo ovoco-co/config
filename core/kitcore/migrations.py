@@ -21,6 +21,7 @@ class Migration[T]:
     run: Callable[[sqlite3.Connection, T], None]
     needed: Callable[[sqlite3.Connection], bool] | None = None
     counted: str = ""
+    counted_one: str = ""
 
 
 class Migrations[T]:

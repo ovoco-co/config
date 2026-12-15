@@ -68,6 +68,7 @@ REPOSITORY_LINES = (
     "area",
     "release",
     "parent_branch",
+    "project",
 )
 
 
@@ -94,6 +95,7 @@ class RepositoryLines:
     area: str = ""
     release: str = ""
     parent_branch: str = ""
+    project: str = ""
 
 
 @dataclass(frozen=True)
@@ -295,7 +297,7 @@ class Settings:
         return [*main, *self.more_repositories.items()]
 
     def project_of(self, repository: str) -> str | None:
-        """Return the project a repository is in: its entry's in the app's list, else the one."""
+        """Return the project a repository is in: the one its table or entry names, else the one."""
         wanted = folded(repository)
         return next(
             (p for r, p in self.repository_projects.items() if folded(r) == wanted), self.project
@@ -726,12 +728,14 @@ def start_text(
     values: dict[str, str],
     manual: dict[str, str] | None = None,
     repositories: list[tuple[str, str, str]] | None = None,
+    projects: dict[str, str] | None = None,
 ) -> str:
     """Return the settings file's text for the start lines and manual lines, one section each.
 
     Outcomes: a table under code.repositories for each repository, with its integration branch
     and its clone where one is given, the repository and branch values the first; a default
-    line where there are two or more.
+    line where there are two or more; a project line in the table of each repository the
+    projects name, which is one in another project than the work tracking section's.
     """
     sections: list[str] = []
     for section in dict.fromkeys(name for name, _ in START_LINES):
@@ -751,6 +755,9 @@ def start_text(
         sections.append(f"[code]\ndefault = {json.dumps(listed[0][0], ensure_ascii=False)}\n")
     for repository, branch, clone in listed:
         lines = [f"integration_branch = {json.dumps(branch, ensure_ascii=False)}\n"]
+        if (projects or {}).get(repository):
+            other = json.dumps((projects or {})[repository], ensure_ascii=False)
+            lines.insert(0, f"project = {other}\n")
         if clone:
             lines.append(f"clone = {json.dumps(clone, ensure_ascii=False)}\n")
         name = json.dumps(repository, ensure_ascii=False)
@@ -796,7 +803,8 @@ def _formatted(data: dict[str, Any], where: str, kind: str) -> dict[str, Any]:
     listed = "repositories" in data
     if kind == "settings" and stated is not None and stated != (2 if listed else 1):
         shown = "it has a repositories section" if listed else "it has no repositories section"
-        raise BadSettingsFile(f"{where} says format {stated}, but {shown}")
+        more = _layout_faults(data) if listed else []
+        raise BadSettingsFile("\n".join([f"{where} says format {stated}, but {shown}", *more]))
     return data
 
 
@@ -913,7 +921,8 @@ def parse_data(data: dict[str, Any], path: Path) -> Settings:
     if address and not _web(address):
         raise BadSettingsFile(
             "Settings file work_tracking.collection has to be a web address that starts with"
-            " http:// or https:// and has no space"
+            " http:// or https:// and has no space. Write %20 for a space in the collection's"
+            " name"
         )
     port = _port("warehouse", warehouse)
     period_days = code.get("report_period_days", 90)
@@ -1081,6 +1090,7 @@ def parse_data(data: dict[str, Any], path: Path) -> Settings:
     made = replace(
         made,
         repository_lines=_lines_of(made, code_form),
+        repository_projects=_table_projects(made.project, code_form),
         code_tables=code_form.tables,
         shown={
             "*": tuple(
@@ -1202,6 +1212,7 @@ def _code_form(data: dict[str, Any], code: dict[str, Any], table: Any, text: Any
             text(section, lines, "area").rstrip("\\"),
             text(section, lines, "release"),
             text(section, lines, "parent_branch"),
+            text(section, lines, "project"),
         )
         if text(section, lines, "build"):
             builds[str(name)] = text(section, lines, "build")
@@ -1302,6 +1313,17 @@ def _lines_of(made: "Settings", form: CodeForm) -> dict[str, RepositoryLines]:
             **found,
         }
     return found
+
+
+def _table_projects(project: str | None, form: CodeForm) -> dict[str, str]:
+    """Return each repository's project where a table of a single file names one, else {}.
+
+    Outcomes: a repository whose table leaves the line out is in the work tracking section's
+    project; a file none of whose tables has the line gives {}, as it did before the line.
+    """
+    if not form.tables or not any(lines.project for lines in form.lines.values()):
+        return {}
+    return {name: lines.project or project or "" for name, lines in form.lines.items()}
 
 
 def _named(made: Settings, builds: dict[str, str]) -> dict[str, str]:
@@ -1555,40 +1577,66 @@ def _project_tables(data: dict[str, Any]) -> dict[str, dict[str, Any]]:
     return tables
 
 
-def _app_placement(data: dict[str, Any]) -> None:
-    """Refuse a line of the app's file that belongs in another file, naming that file."""
-    _project_tables(data)
+def _app_faults(data: dict[str, Any]) -> list[str]:
+    """Return a line for each line of the app's file that belongs in another file."""
+    found: list[str] = []
     for section, lines in data.items():
         if section in ("settings", "repositories", "projects"):
             continue
         if section == "manual":
             name = next(iter(lines), "") if isinstance(lines, dict) else ""
-            raise BadSettingsFile(
+            found.append(
                 f"manual.{name} belongs in {LOCAL_FILE}, not {SETTINGS_FILE}".replace(
                     "manual. ", "manual "
                 )
             )
+            continue
         if section == "branching":
             name = next(iter(lines), "") if isinstance(lines, dict) else ""
-            raise BadSettingsFile(
-                f"branching.{name} belongs in {REPOSITORY_FILE}, not {SETTINGS_FILE}"
-            )
+            found.append(f"branching.{name} belongs in {REPOSITORY_FILE}, not {SETTINGS_FILE}")
+            continue
         if not isinstance(lines, dict):
             continue
         for line in lines:
             if (section, line) in REPOSITORY_HOME:
-                raise BadSettingsFile(
-                    f"{section}.{line} belongs in {REPOSITORY_FILE}, not {SETTINGS_FILE}"
-                )
-            if (section, line) in LOCAL_HOME:
-                raise BadSettingsFile(
-                    f"{section}.{line} belongs in {LOCAL_FILE}, not {SETTINGS_FILE}"
-                )
-            if (section, line) in LIST_HOME:
-                raise BadSettingsFile(
+                found.append(f"{section}.{line} belongs in {REPOSITORY_FILE}, not {SETTINGS_FILE}")
+            elif (section, line) in LOCAL_HOME:
+                found.append(f"{section}.{line} belongs in {LOCAL_FILE}, not {SETTINGS_FILE}")
+            elif (section, line) in LIST_HOME:
+                found.append(
                     f"{section}.{line} belongs in the repositories section of {SETTINGS_FILE},"
                     " one table per repository"
                 )
+    return found
+
+
+def _layout_faults(app: dict[str, Any]) -> list[str]:
+    """Return each misplaced line of the app's file, and the settings repository where unnamed."""
+    found = _app_faults(app)
+    lines = app.get("settings", {})
+    name = lines.get("repository") if isinstance(lines, dict) else None
+    if not isinstance(name, str) or not name.strip():
+        found.append("Settings file names no settings.repository")
+    return found
+
+
+def _app_placement(data: dict[str, Any]) -> None:
+    """Refuse the lines of a table of the app's file that belong in another file, each named."""
+    _project_tables(data)
+    found = _app_faults(data)
+    if found:
+        raise BadSettingsFile("\n".join(found))
+
+
+def _app_layout(app: dict[str, Any]) -> None:
+    """Refuse the app's file for its misplaced lines, each named in the one refusal.
+
+    Outcomes: nothing where each line is in its own file; BadSettingsFile with a line for each
+    misplaced line, and one for the settings repository where the file also leaves it unnamed.
+    """
+    _project_tables(app)
+    if _app_faults(app):
+        raise BadSettingsFile("\n".join(_layout_faults(app)))
 
 
 def _entries(data: dict[str, Any]) -> dict[str, dict[str, Any]]:
@@ -1668,7 +1716,8 @@ def _settings_project(app: dict[str, Any], entries: dict[str, dict[str, Any]]) -
 
 
 def _local_placement(data: dict[str, Any]) -> None:
-    """Refuse a line of the local file outside its own sections and lines."""
+    """Refuse the lines of the local file outside its own sections and lines, each named."""
+    found: list[str] = []
     for section, lines in data.items():
         # the cmdb section is the CMDB module's, kept here on the computer with the CM database
         if section in ("clones", "manual", "workspaces", "cmdb"):
@@ -1678,10 +1727,11 @@ def _local_placement(data: dict[str, Any]) -> None:
             if (section, line) in (("warehouse", "certificate"), ("kit", "wheels")):
                 continue
             if section in KNOWN:
-                raise BadSettingsFile(
-                    f"{section}.{line} belongs in {SETTINGS_FILE}, not {LOCAL_FILE}"
-                )
-            raise BadSettingsFile(f"{LOCAL_FILE} has no line {section}.{line}")
+                found.append(f"{section}.{line} belongs in {SETTINGS_FILE}, not {LOCAL_FILE}")
+            else:
+                found.append(f"{LOCAL_FILE} has no line {section}.{line}")
+    if found:
+        raise BadSettingsFile("\n".join(found))
 
 
 def _cmdb_database(folder: Path, data: dict[str, Any]) -> str:
@@ -2038,7 +2088,7 @@ def load_joined(
     app = _formatted(_toml(path.read_bytes().decode("utf-8-sig"), path), str(path), "settings")
     if not isinstance(app.get("repositories"), dict):
         raise BadSettingsFile(f"{path} lists no repositories, so it is not the app's file")
-    _app_placement(app)
+    _app_layout(app)
     entries = _entries(app)
     settings_repository, settings_branch_line, refuse = _settings_section(app)
     settings_branch = branch_of_settings(app, settings_repository, settings_branch_line)
@@ -2147,7 +2197,7 @@ def read_app(folder: Path) -> dict[str, Any]:
         raise SettingMissing(
             f"{path} is not the app's settings file; it lists no repositories section"
         )
-    _app_placement(app)
+    _app_layout(app)
     _entries(app)
     _settings_section(app)
     return app

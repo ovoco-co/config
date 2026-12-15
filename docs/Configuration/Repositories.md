@@ -1,8 +1,18 @@
 # Repositories
 
-Give each of the team's repositories the same setup, so the kit reads each one the same way. A team that keeps each version line of its product in a repository of its own has several repositories. Each repository gets its own lines in the settings, which name its integration branch and its clone. It also gets its own pull request pipeline, its own policies, and its own decisions. The configuration management lead does this with the project administrator and the pipeline engineer, after [Server Project](Server-Project.md), and again when the team adds a repository. After this page, the kit reads each repository the same way.
+Give each of the team's repositories the same setup, so the kit reads each one the same way. Each repository gets its own lines in the settings, which name its integration branch and its clone. It also gets a pull request pipeline, branch policies, and decisions of its own. The configuration management lead does this with the project administrator and the pipeline engineer, after [Server Project](Server-Project.md).
+
+Do the sections in this order.
+
+1. Settings File Tables. Check that each repository has its table, its clone, and its loads.
+2. Repository File and Branching Scheme. Do Repository File only with the split layout.
+3. Server Setup. The setup and the policy check read each repository.
+4. Filled Manual.
+5. Work For Each Repository. It lists the pages you follow once for each repository.
 
 A team with one repository has one table, which `cm record start` wrote, and skips this page.
+
+To add a repository after the workspace's start, do Added Repository on [Workspaces](../Installation/Workspaces.md) first. It gives the steps, and this page gives the lines.
 
 ## Before You Begin
 
@@ -27,12 +37,31 @@ A team with one repository has one table, which `cm record start` wrote, and ski
 
 List each repository where your settings keep it. Your settings are split when the app's `settings.toml` has a `repositories` section. They are one file when it lacks that section. The split layout keeps each line in the file of the person who owns it.
 
-| Line | Split layout | One settings file |
+| Line | Split layout | Single settings file |
 | --- | --- | --- |
 | The repository's project and integration branch | The repository's table under `repositories` in the app's `settings.toml`, by a pull request into the settings repository | Its table under `code.repositories` in `settings.toml` |
 | Its clone on your computer | A line under `clones` in `<workspace-folder>\cm-local.toml` | A `clone` line in its table |
 | Its pipeline, release branch, approvers, and area | Its own `cm-repository.toml`, on its integration branch. See Repository File | `build`, `release_branch`, `approvers`, and `area` lines in its table |
 | Whether it runs ATC | `runs` under `atc` in its `cm-repository.toml` | An `atc = false` line in its table |
+
+### Single Settings File
+
+With a single settings file, each repository has one table in `settings.toml`, with each of its lines. The `default` line of the `code` section names the repository a command reads when you leave out `--repository`.
+
+```toml
+[code]
+default = "<default-repository>"
+
+[code.repositories."<repository>"]
+integration_branch = "<integration-branch>"
+release_branch = "<release-branch>"
+clone = "<clone-folder>"
+build = "<pipeline>"
+```
+
+Write a clone's folder with forward slashes, as in `C:/cm/projects/<repository>`. Where a repository's changes have their own approvers, such as the product owner of one version line, give them in its `approvers` line, each by account or by the name the server shows. A repository whose table leaves the line out takes the `approvers` line of the `work_tracking` section. For a repository whose `atc` line is false, the unit test audit reads `none` in its pull requests' `ATC` column, and passes that column. Where the project's areas name the repositories' products, give each repository an `area` line, such as `area = '<project>\<repository>'`. The release audit then names the planned changes of a release's own repository that it does not deliver, and a release declares its own product's problems. Code Repositories Section on [Settings File](../Reference/Settings-File.md) gives each line.
+
+### Split Layout
 
 With the split layout, the app's file lists the repository, and `cm-local.toml` gives its clone. The `default` line of the `code` section names the repository a command reads when you leave out `--repository`.
 
@@ -50,24 +79,11 @@ integration_branch = "<integration-branch>"
 "<repository>" = "<clone-folder>"
 ```
 
-The first block goes in the app's `settings.toml`, by a pull request into the settings repository, and the second in `cm-local.toml`. List the settings repository the same way, with its settings branch as `integration_branch`, so the loads read its commits, pull requests, and tags, and the audits check its commits against approved Features. The settings audit and `cm pipeline policies` leave the product checks out for it, since it has no `cm-repository.toml`, ATC gates, or pipeline of its own, and its branch has the settings policies. Where the `settings` section has a `branch` line, it names the same branch, or the settings load refuses. Without that line, the kit takes the branch from this table. With one settings file, the repository's table has its lines in one place.
-
-```toml
-[code]
-default = "<default-repository>"
-
-[code.repositories."<repository>"]
-integration_branch = "<integration-branch>"
-release_branch = "<release-branch>"
-clone = "<clone-folder>"
-build = "<pipeline>"
-```
-
-Write a clone's folder with forward slashes, as in `C:/cm/projects/<repository>`. Where a repository's changes have their own approvers, such as the product owner of one version line, give them in its `approvers` line, each by account or by the name the server shows. A repository whose table leaves the line out takes the `approvers` line of the `work_tracking` section. For a repository whose `atc` line is false, the unit test audit reads `none` in its pull requests' `ATC` column, and passes that column. Where the project's areas name the repositories' products, give each repository an `area` line, such as `area = '<project>\<repository>'`. The release audit then names the planned changes of a release's own repository that it does not deliver, and a release declares its own product's problems. Code Repositories Section on [Settings File](../Reference/Settings-File.md) gives each line.
+The first block goes in the app's `settings.toml`, by a pull request into the settings repository, and the second in `cm-local.toml`. List the settings repository the same way, with its settings branch as `integration_branch`, so the loads read its commits, pull requests, and tags, and the audits check its commits against approved Features. The settings audit and `cm pipeline policies` leave the product checks out for it, since it has no `cm-repository.toml`, ATC gates, or pipeline of its own, and its branch has the settings policies. Where the `settings` section has a `branch` line, it names the same branch, or the settings load refuses. Without that line, the kit takes the branch from this table. With a single settings file, the repository's table has its lines in one place.
 
 ### Repository Clone
 
-Make the clone in the folder the `clones` line names. The files load, the line count, and the decisions file read it. `<collection>` is the collection's address, and `<project>` the project the repository is in.
+Make the clone in the folder the repository's `clone` line names. With the split layout, that is its line under `clones` in `cm-local.toml`. The files load, the line count, and the decisions file read it. `<collection>` is the collection's address, and `<project>` the project the repository is in.
 
 PowerShell:
 
@@ -160,7 +176,7 @@ The rows of the repository's own lines read `cm-repository.toml`, and its branch
 
 ## Branching Scheme
 
-State the team's branching scheme in the `branching` section of the repository's `cm-repository.toml`, or of `settings.toml` with one settings file. The kit reads the branch names from this section: which branches are release branches and which are protected. So another scheme is another section, and the rest of the settings stays as it is. Branching Section on [Settings File](../Reference/Settings-File.md) gives each line.
+State the team's branching scheme in the `branching` section of the repository's `cm-repository.toml`, or of `settings.toml` with a single settings file. The kit reads the branch names from this section: which branches are release branches and which are protected. So another scheme is another section, and the rest of the settings stays as it is. Branching Section on [Settings File](../Reference/Settings-File.md) gives each line.
 
 The diagram shows a scheme with a test branch and a main branch. A feature branch is merged into the integration branch. The integration branch is promoted into `test`, where an engineering release is tagged, and `test` is promoted into `main`, where a final release is tagged. A hotfix is made from `main`, tagged there as a maintenance release, and merged back.
 

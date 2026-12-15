@@ -1,6 +1,6 @@
 # Workspaces
 
-Open a terminal with the kits' commands, make cm-kit's workspace folder and write its settings file, then add the CMDB module's section to it. A workspace folder is the folder cm-kit and its modules read their settings from and write their records in. One workspace serves the whole system on this network, each repository in any project on the server, so make one. See One Workspace For The System on [Concepts](../User-Guide/cm-kit/Concepts.md), and Several Projects below for a repository in another project. It has cm-kit's settings file, its store, `record.db`, and the CMDB module's folder, `cmdb`, with the module's copy of the model and the data files. The configuration management lead does this once on each computer that runs the kits, after [Kits](Kits.md). After this page, cm-kit and the CMDB module find the workspace folder and its settings. The token and the passwords stay in Credential Manager.
+Open a terminal with the kits' commands, make cm-kit's workspace folder and write its settings file, then add the CMDB module's section to it. A workspace folder is the folder cm-kit and its modules read their settings from and write their records in. One workspace serves the whole system on this network, each repository in any project on the server, so make one. See One Workspace For The System on [Concepts](../User-Guide/cm-kit/Concepts.md), and Other Project's Clone below for a repository in another project. It has cm-kit's settings file, its store, `record.db`, and the CMDB module's folder, `cmdb`, with the module's copy of the model and the data files. The configuration management lead does this once on each computer that runs the kits, after [Kits](Kits.md). After this page, cm-kit and the CMDB module find the workspace folder and its settings. The token and the passwords stay in Credential Manager.
 
 Settings Repository, Configuration Change, and Several Projects need the work of later pages, so skip them on the first pass. Do them after [Tokens](Tokens.md), [ATC](../Configuration/ATC.md), and [Pipelines](../Configuration/Pipelines.md). On a computer added once the settings repository exists, clone it in place of cm-kit Workspace. See Second Computer.
 
@@ -41,31 +41,117 @@ Once the workspace folder is a clone of the settings repository, bring the clone
 
 ## cm-kit Workspace
 
-Write cm-kit's settings file and create its store with one command. Give `--clone` once for each of the team's repositories, with the folder of its clone. The kit reads the collection and the project from the clones, and each repository's name and integration branch from its clone's remote and default branch. The kit makes the workspace folder where it is absent.
+Start the workspace with one command. It writes a single settings file and makes the store. Settings Layouts on [Concepts](../User-Guide/cm-kit/Concepts.md) says what a single settings file is.
 
-Name the default repository's clone first. The default repository is the one a command reads when you leave out `--repository`, such as the one most of the work is in. `<default-repository>` is its name. Each clone is in the same project.
+1. Take the workspace folder's repositories from your repository list. See Repository List on [Values](Values.md). The default repository is the one you marked there, and `<default-repository>` is its name.
 
-A repository's integration branch is the branch its pull requests complete into, such as `develop`. `<integration-branch>` is its name. To learn it, open the repository on the server, select Pull requests, then Completed, and read the branch after `into`. Or ask the repository's team.
+2. Take each repository's integration branch from the list. `<integration-branch>` is its name.
+
+3. Run the start command. Give `--clone` and `--repository` once for each repository, with the default repository's first. `<repository>` is the name of another repository.
+
+   PowerShell:
+
+   ```powershell
+   cm --workspace <workspace-folder> record start --network <network> --clone <projects-folder>\<default-repository> --clone <projects-folder>\<repository> --repository <default-repository>=<integration-branch> --repository <repository>=<integration-branch>
+   ```
+
+   Git Bash:
+
+   ```bash
+   cm --workspace <workspace-folder> record start --network <network> --clone <projects-folder>/<default-repository> --clone <projects-folder>/<repository> --repository <default-repository>=<integration-branch> --repository <repository>=<integration-branch>
+   ```
+
+   The kit makes the workspace folder where it is absent, and shows what it wrote.
+
+   ```text
+   Made <workspace-folder>
+   Wrote settings.toml
+     name: <workspace-name>, the folder's name
+     network: <network>, given
+     collection: <collection>, the clone's remote
+     project: <project>, the clone's remote
+     repository: <default-repository>, the clone's remote
+     integration_branch: <integration-branch>, given
+     repository: <repository>, integration_branch <integration-branch>, from its clone
+     manual.kit-env: <kit-env>
+     manual.clone-folder: <clone-folder>
+   Created record.db with <count> record types
+   Fill the manual: cm record manual <docs-folder>
+   ```
+
+   The line `Made` is left out where the folder was there, as it is after First Filled Manual on [Kits](Kits.md). A line that starts `manual.` gives a folder the kit knows for the manual.
+
+4. Check each `integration_branch` the kit shows against step 2. Where you leave `--repository` out, the kit takes the branch the clone started on. That branch is seldom the integration branch.
+
+5. Name the wheel folder in `cm-local.toml`. See Workspace Pin.
+
+6. Count the rows of the store. See Store Check.
+
+The kit reads the collection, the project, and each repository's name from the clones' remotes. A repository with no clone on this computer takes options of its own. See Values You Give. The settings file takes its other sections on the pages that need them. See Folder Kinds.
+
+### Other Project's Clone (only when a clone is in another project)
+
+Give the clone and its branch in step 3 as you give the others. A production repository you read and a copy of it in a project of your own is such a case.
+
+The first clone's project goes on the `project` line of the `work_tracking` section. The kit writes a `project` line in the table of each repository in another project. `<other-project>` is that project's name on the server.
+
+```toml
+[work_tracking]
+collection = "<collection>"
+project = "<project>"
+
+[code]
+default = "<default-repository>"
+
+[code.repositories."<default-repository>"]
+integration_branch = "<integration-branch>"
+clone = "<clone-folder>"
+
+[code.repositories."<repository>"]
+project = "<other-project>"
+integration_branch = "<integration-branch>"
+clone = "<clone-folder>"
+```
+
+In the kit's report, that repository's line names its project.
+
+```text
+  repository: <repository>, in the project <other-project>, integration_branch <integration-branch>, from its clone
+```
+
+The loads read each repository in its own project, and a report covers both projects. Run the loads before the first report. See Work Item Load on [Records](../User-Guide/cm-kit/Records.md) and Loads under Branch List on [Change Control](../User-Guide/cm-kit/Change-Control.md). Then give `--project` before the module to read one project alone.
 
 PowerShell:
 
 ```powershell
-cm --workspace <workspace-folder> record start --network <network> --clone <projects-folder>\<default-repository>
+cm --workspace <workspace-folder> --project <other-project> change list
 ```
 
 Git Bash:
 
 ```bash
-cm --workspace <workspace-folder> record start --network <network> --clone <projects-folder>/<default-repository>
+cm --workspace <workspace-folder> --project <other-project> change list
 ```
 
-Add `--clone <projects-folder>\<repository>` in PowerShell, or `--clone <projects-folder>/<repository>` in Git Bash, to the line for each other repository, with its name in place of `<repository>`. Add `--repository <repository>=<integration-branch>` for each clone whose default branch differs from its repository's integration branch. An integration branch is seldom the branch a clone starts on, so expect to give the option for each repository. The command stops at a clone whose default branch is unrecorded, as with a repository first pushed from it rather than cloned. A team with four repositories, `App`, `Tools`, `Docs`, and `Data`, with `App` the default and `App`'s clone on `main` while its integration branch is `develop`, gives this.
+The kit lists the integration branches of that project's repositories alone.
 
-```text
-cm --workspace C:\cm\projects\cm-workspace record start --network bravo --clone C:\cm\projects\App --clone C:\cm\projects\Tools --clone C:\cm\projects\Docs --clone C:\cm\projects\Data --repository App=develop
+`cm project setup` reads each project of the file, and with `--write` it adds to each. Give `--project` the same way to set up one project alone, such as the copy's project, so the production project stays as it is. See Project Setup on [Server Project](../Configuration/Server-Project.md).
+
+PowerShell:
+
+```powershell
+cm --workspace <workspace-folder> --project <other-project> project setup
 ```
 
-Where the kit made the workspace folder, it shows `Made` and the folder. The folder is there already where First Filled Manual on [Kits](Kits.md) wrote your copy into it. The kit then shows `Wrote settings.toml`, with a line under it for each value it wrote and where the value came from. A line `repository:` follows for each repository after the default, with its integration branch. Lines that start `manual.` follow, which are the folders the kit knows for the manual. Then come `Created record.db with` and the count of record types, and last the command that fills the manual. See [Filled Manuals](Filled-Manuals.md). The kit also writes `workspace.toml` in the folder, though the list of lines leaves it out. See Workspace Pin.
+Git Bash:
+
+```bash
+cm --workspace <workspace-folder> --project <other-project> project setup
+```
+
+The first line names that project's process, and the rows are that project's alone.
+
+The other lines of the `work_tracking` section hold for both projects, such as the line that names the approved state. Where the other project's process names one of them otherwise, that project needs a table of its own. The split layout has such tables. See Several Projects.
 
 ### Workspace Pin
 
@@ -114,7 +200,7 @@ The kit installs the pinned cm-kit version and each module package at the versio
 
 ### Repositories In The Settings File
 
-`cm record start` writes one settings file, with a table for each repository under `code.repositories`, with the same lines for each. Settings Split, below, moves those lines into the split layout's files, and Settings File Tables on [Repositories](../Configuration/Repositories.md) shows where each goes. The `default` line names the default repository where there are two or more.
+`cm record start` writes a single settings file, with a table for each repository under `code.repositories`, with the same lines for each. Settings Split, below, moves those lines into the split layout's files, and Settings File Tables on [Repositories](../Configuration/Repositories.md) shows where each goes. The `default` line names the default repository where there are two or more.
 
 ```toml
 [code]
@@ -180,9 +266,115 @@ The kit shows a table with the columns `Record type` and `Rows`, one row for eac
 
 At the end of Installation each row reads `0`. Later the rows count what the loads and the records brought in.
 
-### Added Repository
+### Added Repository (only when a repository joins after the start)
 
-A repository the team adds after the start gets its lines in the settings files. With one settings file, add its table under `code.repositories` at the end of `settings.toml`. With the split layout, list it under `repositories` in the app's `settings.toml` by a pull request into the settings repository. Then add its clone under `clones` in `cm-local.toml`, and give it its own `cm-repository.toml`. See Settings Repository for the two layouts, and Settings File Tables on [Repositories](../Configuration/Repositories.md) for the lines. Then fill the manual again. See [Filled Manuals](Filled-Manuals.md). Then set up its pipeline. See [Pipelines](../Configuration/Pipelines.md).
+These steps are for a single settings file. `<repository>` is the repository you add.
+
+1. Add the repository to your repository list, with its project and its integration branch. See Repository List on [Values](Values.md).
+
+2. Clone the repository. See Repositories under Clones on [Computer](Computer.md).
+
+3. Add a table for it at the end of `settings.toml`, in a text editor. Add a `project` line to the table where the repository is in another project than the `work_tracking` section's.
+
+   ```toml
+   [code.repositories."<repository>"]
+   integration_branch = "<integration-branch>"
+   clone = "<clone-folder>"
+   ```
+
+4. Show the settings the kit reads for it.
+
+   PowerShell:
+
+   ```powershell
+   cm --workspace <workspace-folder> settings show --repository <repository>
+   ```
+
+   Git Bash:
+
+   ```bash
+   cm --workspace <workspace-folder> settings show --repository <repository>
+   ```
+
+   The first line reads `Repository:` and the repository's name, and the second `Layout: single file`. A misspelled line stops the command, with the line's name.
+
+5. Run the loads.
+
+   PowerShell:
+
+   ```powershell
+   cm --workspace <workspace-folder> record load work-items
+   cm --workspace <workspace-folder> record load code
+   cm --workspace <workspace-folder> record load tags
+   ```
+
+   Git Bash:
+
+   ```bash
+   cm --workspace <workspace-folder> record load work-items
+   cm --workspace <workspace-folder> record load code
+   cm --workspace <workspace-folder> record load tags
+   ```
+
+   The code load's `Read:` line names the repository, with the count of its commits and of its pull requests. Its `New:` line counts what the load added.
+
+6. List the repository's branch.
+
+   PowerShell:
+
+   ```powershell
+   cm --workspace <workspace-folder> change list --repository <repository>
+   ```
+
+   Git Bash:
+
+   ```bash
+   cm --workspace <workspace-folder> change list --repository <repository>
+   ```
+
+   The kit shows each commit of the integration branch, back to its first, each with its status.
+
+7. Fill the manual again. See [Filled Manuals](Filled-Manuals.md).
+
+8. Do Setup Run on [Server Project](../Configuration/Server-Project.md) again. It gives the tag groups their rights on the repository. Then name the repository's pipeline and make it. See Pipeline Names on Server Project, and [Pipelines](../Configuration/Pipelines.md).
+
+With the split layout, do this in place of step 3. List the repository under `repositories` in the app's `settings.toml`, by a pull request into the settings repository. Add its clone under `clones` in `cm-local.toml`, and give the repository its own `cm-repository.toml`. See Settings Repository, and Settings File Tables on [Repositories](../Configuration/Repositories.md).
+
+### Repository History (only when the added repository has commits from before its first pull request)
+
+The loads read the whole history of the integration branch. A commit that came with no pull request has no approved change, so it reads `unauthorized`. The control day settles the commits from before the team worked by pull requests. Each commit dated before that day reads `before control`, and the checks pass it.
+
+1. Find the first pull request's commits in the list of step 6. They are the oldest rows with a number in the `Pull request` column. Read their `Date`.
+
+2. Take the day to the chief engineer, who decides it. See Control Change on [Governance](../User-Guide/cm-kit/Governance.md).
+
+3. Record the day. `<day>` is the day, as year, month, and day with hyphens. `<name>` is the person who decided it, and `<reason>` is the reason in a few words. Add `--dry-run` at the end first. The kit then shows the line and leaves the store as it was.
+
+   PowerShell:
+
+   ```powershell
+   cm --workspace <workspace-folder> governance control <day> --by <name> --reason "<reason>" --repository <repository>
+   ```
+
+   Git Bash:
+
+   ```bash
+   cm --workspace <workspace-folder> governance control <day> --by <name> --reason "<reason>" --repository <repository>
+   ```
+
+   The kit shows the branch, `is controlled from`, the day, and the name.
+
+4. List the branch again, with the command of step 6. Each commit dated before the day reads `before control`.
+
+The control day does not clear a commit that a person pushed straight to the branch on that day or after it. That commit stays `unauthorized`. Do not move the control day to a later day to clear it. A later day also clears the pull requests' commits before it, and they are the commits the rule is there to check.
+
+5. Count the rows that still read `unauthorized`. You need the count before you go to the chief engineer.
+
+6. Take those commits to the chief engineer as one acceptance, or as a few. One acceptance can cover a run of commits. You give the oldest and the newest, and the kit takes the flagged commits between them. It leaves the commits that pass as they are. Add `--dry-run` to see which commits an acceptance would cover. See Proposal under Acceptance on [Governance](../User-Guide/cm-kit/Governance.md).
+
+An acceptance needs a reason, a cause, and a corrective action with an owner and a due day. So put commits with the same cause in one acceptance.
+
+The kit reads the day from the date written in the commit. See [Limits](../Introduction/Limits.md). A build learns the control day from the decisions file. See Decisions File on Governance.
 
 ## CMDB Section
 
@@ -290,7 +482,7 @@ Do this section after [Tokens](Tokens.md), [ATC](../Configuration/ATC.md), and [
 
 Keep the app's settings in the settings repository, a repository of the project that the configuration management group owns. `<settings-project>` is that project's name on the server, most often the project of your clones. The workspace folder is then a clone of it, and each repository keeps its own lines in its own `cm-repository.toml`. The lead does this once. See Settings Files on [Settings File](../Reference/Settings-File.md).
 
-The settings file `cm record start` writes is the single layout: one `settings.toml` with each line. Settings Split makes the split layout, which `cm settings show` calls `joined`. In it, the kit joins the app's `settings.toml`, your `cm-local.toml`, and each repository's `cm-repository.toml`.
+`cm record start` writes a single settings file. Settings Split makes the split layout from it. Settings Layouts on [Concepts](../User-Guide/cm-kit/Concepts.md) says what each layout is.
 
 ### Settings Split
 
@@ -314,7 +506,7 @@ Then move each line to the file of the person who owns it. Settings Files on [Se
 
 - Write `<workspace-folder>\cm-local.toml` with the lines true on your computer alone. Local File on Settings File lists them, with an example of the file.
 - Write each repository's `cm-repository.toml`, in a clone of that repository, with the repository's own lines and a policy for each kind of branch. See Repository File and Branch Policies on Settings File. The repository's team brings it to its integration branch by a pull request. See Repository File on [Repositories](../Configuration/Repositories.md).
-- In `settings.toml`, give the line `format = 2`, and a `repositories` section that lists each repository with its project and its integration branch. Add a `settings` section with the line `repository = "<settings-repository>"`, the settings repository's name. See Settings Section on Settings File. Take out each line you moved.
+- In `settings.toml`, give the line `format = 2`, and a `repositories` section that lists each repository with its project and its integration branch. Add a `settings` section with the line `repository = "<settings-repository>"`, the settings repository's name. See Settings Section on Settings File. Take out each line you moved. Take the `project` line out of the `work_tracking` section too, since each repository's table now gives its project. Move the `manual` section, which the kit wrote, to `cm-local.toml`.
 
 A repository's table in the single file shows how the lines move.
 
@@ -349,7 +541,7 @@ format = 1
 release_branch = "<release-branch>"
 ```
 
-Run `cm settings check`. It names each line that is in the wrong file, with the file the line belongs in. See Line Placement on Settings File. Move each line it names, and run it again until each line is in its own file.
+Run `cm settings check`. It names each line that is in the wrong file, one to a line, with the file the line belongs in. A format line that disagrees with the file comes first. See Line Placement on Settings File. Move each line it names, and run it again. It then goes on to read each repository's file.
 
 ### Workspace Clone
 
@@ -844,6 +1036,8 @@ cm-kit refuses two choices, outside a build. Each refusal exits 2 and leaves eac
 
 One workspace serves each repository the app's settings list, in any project on the server, with one record store. The lead adds another project's repositories to the app's file in the settings repository, by a pull request the configuration management group approves. Do this after Settings Repository.
 
+A single settings file takes a repository of another project too, by a `project` line in its table, and `cm record start` writes the line for a clone of one. See Other Project's Clone. Project Loads and Project Reports, below, hold for both layouts. The rest of this section is for the split layout.
+
 ### Project's Repositories
 
 Add a table under `repositories` for each of the other project's repositories, with that project's name on its `project` line. `<other-project>` is the other project's name on the server.
@@ -1010,6 +1204,55 @@ code.integration_branch: the file has main, start was given DevMaster
 
 In Git Bash, in a second folder made for the run, the command with those two options wrote `integration_branch: DevMaster, given` and `name: Proto, given`. Run again, it showed `is already started; nothing changed`. The folder had `record.db` and `settings.toml`, and `record status` read `0` in each row.
 
+### Production Repository With A Copy
+
+On the development computer, two stand-in repositories took the two parts. `Data-Viewer`, in the project `CM-System`, was the repository that is read. `Proto`, in the project `Proto`, was the copy that is changed. The start ran in a folder made for the run, in PowerShell.
+
+```text
+PS C:\dev\trial> cm --workspace C:\dev\trial\read-and-copy record start --network trial --clone C:\cm\projects\Data-Viewer --clone C:\cm\projects\Proto --repository Data-Viewer=Data-Viewer-Dev --repository Proto=DevMaster
+Made C:\dev\trial\read-and-copy
+Wrote settings.toml
+  name: read-and-copy, the folder's name
+  network: trial, given
+  collection: http://<server>/DefaultCollection, the clone's remote
+  project: CM-System, the clone's remote
+  repository: Data-Viewer, the clone's remote
+  integration_branch: Data-Viewer-Dev, given
+  repository: Proto, in the project Proto, integration_branch DevMaster, from its clone
+```
+
+The settings file had one `project` line under `work_tracking`, with `CM-System`, and one in the table of `Proto`.
+
+```toml
+[work_tracking]
+collection = "http://<server>/DefaultCollection"
+project = "CM-System"
+
+[code]
+default = "Data-Viewer"
+
+[code.repositories."Data-Viewer"]
+integration_branch = "Data-Viewer-Dev"
+clone = "C:\\cm\\projects\\Data-Viewer"
+
+[code.repositories."Proto"]
+project = "Proto"
+integration_branch = "DevMaster"
+clone = "C:\\cm\\projects\\Proto"
+```
+
+`cm record status` read `0` in each row. `cm --project Proto change list` then stopped with `No commits of Proto on DevMaster in the store; run cm record load code`, since no load had run.
+
+The work item load read each project under a line `Project` with its name. The code load read both repositories in one report.
+
+```text
+Read: commit in Data-Viewer 69, pull_request in Data-Viewer 43, commit in Proto 70, pull_request in Proto 72
+```
+
+After the loads, `cm change list` listed both branches, and `cm --project Proto change list` listed the commits of `Proto` alone. `cm project setup` read both projects, each under its `Project` line. `cm --project Proto project setup` opened with `Process Agile Enhanced, on the projects Proto` and read that project alone.
+
+The same start in Git Bash, in a second folder made for the run, wrote the same lines.
+
 ## Check
 
 Run each start command again. cm-kit shows the folder and `is already started; nothing changed`. The CMDB module shows `<workspace-folder>\cmdb is already started; nothing changed`, and exits 0. Each leaves its files as they were. The workspace folder has `settings.toml`, `record.db`, and the `cmdb` folder, with `model` and `AGENTS.md`, and the `cmdb` section is in `cm-local.toml`, or in `settings.toml` in a folder without `cm-local.toml`.
@@ -1024,7 +1267,6 @@ Run each start command again. cm-kit shows the folder and `is already started; n
 | `The cmdb section differs from the values; nothing changed`, then a line for each value | The workspace's `cmdb` section states other values, each named on a line below the message | Give the values the section has, or change the line in the section by hand |
 | `No folder <path>; make it first` | The folder the workspace folder goes in is absent | Make that folder. See Folders on [Computer](Computer.md). |
 | `<clone-folder> is no clone with an origin` | The folder after `--clone` is another folder than a clone, or `origin` is missing from its clone's remotes | Give the folder of the repository's clone |
-| `<clone-folder> is a clone of a repository in <project>; each clone has to be in <project>, the first clone's project` | A clone is of a repository in another project | Start the workspace with the first project's clones. Then add the other project's repositories to the app's file. See Several Projects |
 | `<clone-folder> is a second clone of <repository>; give each repository one clone` | Two folders after `--clone` are clones of one repository | Give each repository's clone once |
 | `--repository <value>: give the repository as <name>=<integration-branch>` | A `--repository` value lacks its name or its branch, beside another repository | Give each as `<name>=<integration-branch>` |
 | `<repository> is given twice; give each repository once` | One repository is given twice, by two values or by a value and a clone | Give each repository once |

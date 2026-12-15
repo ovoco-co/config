@@ -346,6 +346,8 @@ In a build of the integration branch with a flagged commit, the gate's log shows
 
 Bring the governance decisions of an integration branch to its builds. The kit writes them to `cm-decisions.json` at the top of the repository's clone. You commit the file on a branch and bring it to the integration branch with a pull request the chief engineer's group approves. The configuration management lead does this after each decision recorded in the workspace.
 
+You need a decisions file only after the repository has a build that runs the gate. The build is what reads the file. Before that, your workspace has the decisions, and `cm change list` reads them there.
+
 | Decision | Recorded as |
 | --- | --- |
 | A control day | Control Change |
@@ -357,7 +359,7 @@ A build loads a store of its own from the server, and takes its decisions from `
 
 This section needs the following.
 
-- The repository's clone, listed in `cm-local.toml` under `clones` as `"<repository>" = "<clone-folder>"`. Clone a repository that is yet to have one, and add the line. See Local File on [Settings File](../../Reference/Settings-File.md).
+- The repository's clone, named in your settings. With a single settings file, name it on the `clone` line of the repository's table in `settings.toml`. With the split layout, list it in `cm-local.toml` under `clones`, as `"<repository>" = "<clone-folder>"`. Clone a repository that has no clone yet, and add the line. See Code Repositories Section and Local File on [Settings File](../../Reference/Settings-File.md).
 - A pipeline of the repository that runs the gate, with its file on the integration branch. It is the pull request pipeline, with `cm-pipeline.yml` and `cm-repository.toml`. Or it is the ATC build, whose file extends the compliance stage. See [Pipelines](../../Configuration/Pipelines.md) and [ATC](../../Configuration/ATC.md). The server queues the branch's builds once the pipeline's file is on it.
 - The chief engineer's decision recorded in the workspace, with the name of the person who decided.
 - ATC's environment on your account's path, where the developers installed ATC's commit check in the clone. Git runs `atc-lab` at each commit, also at yours. Account Path on [ATC](../../Configuration/ATC.md) gives the command.
@@ -365,7 +367,7 @@ This section needs the following.
 
 ### Feature And Branch
 
-Make the branch in the repository's clone, not in the workspace folder. The workspace folder is a clone of the settings repository, and a branch made there goes to the wrong repository.
+Make the branch in the repository's clone, not in the workspace folder. With the split layout, the workspace folder is a clone of the settings repository, and a branch made there goes to the wrong repository.
 
 The branch is named by the id of a Feature for the kit's own files, with a title such as `Keep the kit's own files in <repository>`. Make the Feature once. The product owner approves it once, and each later decisions file uses it again. See Feature Branch on [Pipelines](../../Configuration/Pipelines.md). `<work-item>` is the Feature's id.
 
@@ -409,7 +411,7 @@ The kit shows `Decisions file:` and the file's path, `<clone-folder>\cm-decision
 
 Before it writes over the clone's `cm-decisions.json`, the kit compares that file with yours. Where the clone's file has a decision your store lacks, such as an acceptance another lead recorded, the kit names each one, leaves the file as it was, and exits 2. Record each decision in your workspace, as the page that records it gives, and run the command again. Where the decision was withdrawn in your workspace, give `--replace` to write over the file.
 
-For a repository missing from the `clones` section of `cm-local.toml`, the kit writes `decisions.json` under `output\decisions\<repository>` in the workspace folder and says where it belongs. List the clone and run the command again, so the file goes into the clone.
+If your settings name no clone for the repository, the kit writes `decisions.json` under `output\decisions\<repository>` in the workspace folder, and says where it belongs. Name the clone, and run the command again, so the file goes into the clone. The kit's message says to list the clone in `cm-local.toml`. That is right for the split layout. With a single settings file, add the `clone` line to the repository's table in `settings.toml`.
 
 ### Commit And Push
 

@@ -1,15 +1,30 @@
 # Build Agent
 
-Give the pipelines a computer to run on. A build agent is the program that takes a pipeline's job from Azure DevOps Server, runs its steps on its own computer, and sends the log back. A pool is a named group of agents, and a pipeline names the pool it runs in. The pipeline engineer does this once for each agent computer, after [Server Project](Server-Project.md) and before [Pipelines](Pipelines.md). After this page, an agent in the pool runs as a service and takes the pipelines' jobs.
+Give the pipelines a computer to run on. A build agent is the program that takes a pipeline's job from Azure DevOps Server, runs its steps on its own computer, and sends the log back. A pool is a named group of agents, and a pipeline names the pool it runs in. The pipeline engineer does this once for each agent computer, after [Server Project](Server-Project.md) and before [Pipelines](Pipelines.md). When you finish, an agent in the pool runs as a service and takes the pipelines' jobs.
 
-On Alpha the agent runs on the CMDB server, beside the kits, and runs the loads, the reports, ATC's change request converter, and the model pull. The loads sign in to the CM database with the kits' Windows service account, so the agent runs as a service under that account. On Bravo the agent runs the pull request builds, ATC, and the gate. Until Information Assurance approves Bravo's build agent, the configuration management lead runs ATC and the loads by hand on a CM workstation, and Bravo's agent waits for that approval.
+Do the sections in this order.
 
-The steps are for a Windows agent, which both domains run.
+1. Programs On The Agent. Check that the computer has each program a build calls.
+2. Pool. Use a pool that has an agent, or make a pool.
+3. Agent Package. Get the package and extract it.
+4. Agent Service. Set the agent up as a service, and check it.
+5. SBOM Tool, only on Bravo.
+6. Pool Permission For A Pipeline, when the first build waits for it.
+7. Check.
+
+To try the pipelines on a development computer, do Agent Run By Hand in place of Agent Service.
+
+The two networks use the agent for different work.
+
+- On Alpha, the agent runs on the CMDB server, beside the kits. It runs the loads, the reports, ATC's change request converter, and the model pull. The loads sign in to the CM database with the kits' Windows service account, so the agent runs as a service under that account.
+- On Bravo, the agent runs the pull request builds, ATC, and the gate. Until Information Assurance approves Bravo's build agent, the configuration management lead runs ATC and the loads by hand on a CM workstation.
+
+The steps are for a Windows agent, which both networks run.
 
 ## Before You Begin
 
 - A computer for the agent that reaches the collection's address, set up so it has the programs the agent's steps call. See [Computer](../Installation/Computer.md).
-- The Administrator role on the agent pool for your account. The role is set under Collection settings, then Agent pools, then the pool, then Security. Make The Pool makes the pool where you need one.
+- The Administrator role on the agent pool for your account. The role is set under Collection settings, then Agent pools, then the pool, then Security. Pool Of Its Own makes the pool where you need one.
 - A personal access token with the scope Agent Pools (Read and manage), for a server that signs you in by token in place of your Windows account. See [Tokens](../Installation/Tokens.md). The agent uses it once, to register. A token acts with its account's rights alone, so the account needs the Administrator role as well.
 
 ## Values

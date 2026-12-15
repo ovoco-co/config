@@ -64,6 +64,7 @@ class Planned:
     sources: dict[str, str] = field(default_factory=dict)
     manual: dict[str, str] = field(default_factory=dict)
     repositories: list[tuple[str, str, str]] = field(default_factory=list)
+    projects: dict[str, str] = field(default_factory=dict)
     made: list[str] = field(default_factory=list)
     kept: list[str] = field(default_factory=list)
     differences: list[Difference] = field(default_factory=list)
@@ -165,19 +166,12 @@ def clones(
     """Return each clone's repository, integration branch, and folder, the first clone's first.
 
     Outcomes: the repositories, each with the branch named for it where one is, else its
-    clone's default branch; Refused for a clone in another project than the first clone's,
-    a second clone of a repository, or a clone with neither branch.
+    clone's default branch; Refused for a second clone of a repository, or a clone with
+    neither branch. A clone may be of a repository in another project than the first clone's.
     """
     named = {settings_module.folded(r): b for r, b in (branches or {}).items()}
     listed: list[tuple[str, str, str]] = []
-    first = found[0]["project"][0] if found else ""
     for values_found, path in zip(found, paths, strict=True):
-        project = values_found["project"][0]
-        if project != first:
-            raise Refused(
-                f"{path} is a clone of a repository in {project}; each clone has to be in"
-                f" {first}, the first clone's project"
-            )
         name = values_found["repository"][0]
         if any(settings_module.folded(name) == settings_module.folded(r) for r, _, _ in listed):
             raise Refused(f"{path} is a second clone of {name}; give each repository one clone")
@@ -189,6 +183,16 @@ def clones(
             raise Refused(no_default(path, name))
         listed.append((name, branch, str(path.resolve())))
     return listed
+
+
+def clone_projects(found: list[dict[str, tuple[str, str]]]) -> dict[str, str]:
+    """Return the project of each clone's repository that is in another than the first clone's."""
+    first = found[0]["project"][0] if found else ""
+    return {
+        values_found["repository"][0]: values_found["project"][0]
+        for values_found in found
+        if values_found["project"][0] != first
+    }
 
 
 def no_default(path: Path, repository: str) -> str:
@@ -247,6 +251,12 @@ def named(given: list[str]) -> list[tuple[str, str, str]]:
     return listed
 
 
+def _in_project(planned: Planned, repository: str) -> str:
+    """Return the words that name a repository's project, for one in another than the first's."""
+    project = planned.projects.get(repository)
+    return f" in the project {project}," if project else ""
+
+
 def once(repositories: list[tuple[str, str, str]]) -> None:
     """Refuse a repository given twice, its name matched as the settings file matches it."""
     for index, (name, _, _) in enumerate(repositories):
@@ -276,6 +286,7 @@ def plan(
     sources: dict[str, str] | None = None,
     manual: dict[str, str] | None = None,
     repositories: list[tuple[str, str, str]] | None = None,
+    projects: dict[str, str] | None = None,
 ) -> Planned:
     """Check the values, the file, the store, and the folder, and return what start would make.
 
@@ -302,11 +313,19 @@ def plan(
         checked.setdefault("name", found.name)
         checked.setdefault("network", found.network)
     try:
-        settings_module.parse(settings_module.start_text(checked, None, repositories), path)
+        settings_module.parse(
+            settings_module.start_text(checked, None, repositories, projects), path
+        )
     except errors as error:
         raise Refused(str(error)) from error
     planned = Planned(
-        folder, chosen, dry_run, dict(sources or {}), dict(manual or {}), list(repositories or [])
+        folder,
+        chosen,
+        dry_run,
+        dict(sources or {}),
+        dict(manual or {}),
+        list(repositories or []),
+        dict(projects or {}),
     )
     if not folder.exists():
         planned.made.append("folder")
@@ -334,7 +353,9 @@ def make(folder: Path, planned: Planned) -> store.Created | store.Existed | None
     folder.mkdir(exist_ok=True)
     wrote = None
     if settings_module.SETTINGS_FILE in planned.made:
-        text_of = settings_module.start_text(planned.values, planned.manual, planned.repositories)
+        text_of = settings_module.start_text(
+            planned.values, planned.manual, planned.repositories, planned.projects
+        )
         wrote = settings_module.write_start(folder, text_of)
     if store.STORE_FILE not in planned.made:
         return None
@@ -371,7 +392,7 @@ def text(planned: Planned, created: store.Created | store.Existed | None, as_jso
                     source = planned.sources.get(line, GIVEN)
                     lines.append(f"  {line}: {planned.values[line]}, {source}")
             lines += [
-                f"  repository: {name}, integration_branch {branch},"
+                f"  repository: {name},{_in_project(planned, name)} integration_branch {branch},"
                 f" {'from its clone' if clone else GIVEN}"
                 for name, branch, clone in planned.repositories[1:]
             ]

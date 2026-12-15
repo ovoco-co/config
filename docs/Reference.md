@@ -6,10 +6,10 @@ The pages of this part are catalogs. Look a command, a settings line, a report, 
 | Page | Contents |
 | --- | --- |
 | [Placeholders](Reference/Placeholders.md) | The values in angle brackets that you replace with your own |
-| [Cheat Sheet](Reference/Cheat-Sheet.md) | The commands of the kit pin and the settings branch, in the order of the work |
 | [Server Requirements](Reference/Server-Requirements.md) | The states, fields, branch policies, and token the kit expects on the server |
 | [Conventions](Reference/Conventions.md) | The names and forms the kit and the server expect, such as a tag's, a branch's, and a pipeline's, with where each is stated |
 | [Settings File](Reference/Settings-File.md) | The lines of `settings.toml`, with the default of each |
+| [Full Settings File](Reference/Full-Settings-File.md) | The whole of a settings file as TOML to copy, with each section and each line |
 | [Commands](Reference/Commands.md) | The kit's commands with their options and exit codes |
 | [Exit Codes](Reference/Exit-Codes.md) | The meaning of the code a command returns |
 | [Reports](Reference/Reports.md) | What a command shows, line by line and column by column |

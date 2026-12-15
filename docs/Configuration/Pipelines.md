@@ -4,6 +4,17 @@ Make the pipelines each domain runs. A pipeline is a set of steps the server run
 
 Each pipeline comes in as a setup change: a Feature the product owner approves, a branch named by its id, and a pull request another account approves.
 
+Do the sections in this order, on Bravo.
+
+1. Feature Branch, Pipeline File, and Pull Request Pipeline. Do the three once for each repository. With a single settings file, Settings Copy is a part of Pipeline File.
+2. Pull Request Templates.
+3. Decisions File.
+4. Deployment Gate, for each pipeline that deploys.
+5. Media Build, for each repository whose releases are built into media.
+6. First Release, when the first release's tag is pushed.
+
+Load Pipeline and Report Pipelines are Alpha's. Their pipeline files are still to come in a kit.
+
 ## Before You Begin
 
 Each section of this page needs these. A section that needs more says so at its start.
@@ -118,6 +129,52 @@ A pull request into a release branch skips the pull request build, since the Bui
 | `<agent-pool>` | The agent pool's name |
 | `<wheel-folder>` | The path of cm-kit's wheel folder on the agent |
 | `CM_TOKEN`, in each `env` block | Leave it, unless the settings file has a `token_variable` line. Then type that line's name |
+
+### Settings Copy (only when you have a single settings file)
+
+A build cannot read the settings file in your workspace folder. With a single settings file, the pipeline file has the build read `settings.toml` at the top of the repository. So put a copy there.
+
+1. Copy the file from your workspace folder to the top of the clone.
+
+   PowerShell:
+
+   ```powershell
+   Copy-Item <workspace-folder>\settings.toml <clone-folder>\settings.toml
+   ```
+
+   Git Bash:
+
+   ```bash
+   cp <workspace-folder>/settings.toml <clone-folder>/settings.toml
+   ```
+
+   The next prompt appears, and the clone has `settings.toml` beside `cm-pipeline.yml`.
+
+2. Commit the copy with the pipeline file. In Pushed Branch, add both.
+
+   PowerShell:
+
+   ```powershell
+   git add cm-pipeline.yml settings.toml
+   ```
+
+   Git Bash:
+
+   ```bash
+   git add cm-pipeline.yml settings.toml
+   ```
+
+3. Do steps 1 and 2 in each repository that gets a build. Each repository with a build has its own copy.
+
+When you change your settings later, bring the change to each copy by a pull request. A build reads the copy on the branch it builds, and not your file. See [Pipeline Changes](../Maintenance/Pipeline-Changes.md), which also names the lines a copy keeps as its own.
+
+A build that reads a copy shows this line and goes on. The line is a note, and the build does not fail on it.
+
+```text
+Settings: this build reads a full copy of the settings file. Split it by hand: see Settings Split on Workspaces.
+```
+
+To have one file that each build reads, move to the split layout. See Layout Choice under Settings Layouts on [Concepts](../User-Guide/cm-kit/Concepts.md).
 
 ### Compliance Stage
 
@@ -247,6 +304,12 @@ Have a reviewer other than you approve it, then select Complete. In the box that
 
 Then run the policy check again. Each row reads `present`, the `Gate step` row among them, and the command exits 0.
 
+#### Integration Branch Build
+
+The completed pull request starts a build of the integration branch, and that build runs the gate. The gate judges the merged commit and each commit beneath it on the branch. A commit pushed to the branch before the first pull request reads `unauthorized`. The build then fails at the gate's step, under the line `Flagged commits beneath it:`.
+
+A build has a store of its own, so it does not know your control day. Record the control day, and bring the decisions file to the branch. The next build of the branch then reads those commits as `before control`. See Decisions File, below.
+
 ### Default Branch
 
 The kit made the pipeline with your branch as its default, since the file was on that branch alone. Set it to the integration branch, so a build you start by hand builds that branch. Open the pipeline, select Edit, then the three dots at the top right, then Triggers. Select the YAML tab, then Get sources. Select the box under Default branch for manual and scheduled builds, select All branches, type the integration branch's name in the filter, and select it. Select the arrow beside Save & queue, then Save, then Save again. Open the pipeline and select Run pipeline: Branch/tag reads the integration branch. Select Cancel.
@@ -370,7 +433,7 @@ Do this on Bravo. Add the gate to each pipeline that deploys, in the repository 
 The section also needs these.
 
 - The work items and the code loaded in your workspace.
-- The repository's pull request build, or the pipeline from [ATC](ATC.md), with `settings.toml` at the top of the repository.
+- The repository's pull request build, or the pipeline from [ATC](ATC.md), with `settings.toml` at the top of the repository. See Settings Copy under Pipeline File.
 - The pipeline that deploys from the integration branch.
 - The build's token, with the scopes Work Items (Read) and Code (Read). See Two Tokens.
 - The id of a commit on the integration branch that a completed pull request brought, for Trial In A Terminal.
@@ -480,7 +543,7 @@ Do this on Bravo. Each repository whose releases are built into media has a medi
 The section also needs these.
 
 - The work items, the code, and the tags loaded in your workspace.
-- The repository's pull request build, with `settings.toml` at the top of the repository. The media build reads that copy of the settings file at the tag's commit.
+- The repository's pull request build, with `settings.toml` at the top of the repository. See Settings Copy under Pipeline File. The media build reads that copy of the settings file at the tag's commit.
 - The decisions file on the integration branch. See Decisions File, above.
 - A build agent at version 3.232.1 or later, which the bill of materials task needs. Agent pools, the pool, the agent, then Capabilities, shows the version on the line `Agent.Version`.
 - Microsoft's `sbom-tool` program in the agent's tools folder, since Bravo's agents do not reach GitHub to download it. See SBOM Tool on [Build Agent](Build-Agent.md).
@@ -825,7 +888,7 @@ The step `Write the software bill of materials` ends as a succeeded step. A warn
 | The Search box at the top of the page fails to find a work item by its id | The server's search extension is not set up | Type the id in the Filter by keyword box above the list of work items |
 | `'py' is not recognized`, in a build | The agent's account lacks Python on its path | Install Python for the whole computer and restart the agent's service |
 | `Could not find a version that satisfies the requirement cm-kit` | The wheel is missing from the agent's wheel folder, or the agent's account cannot read the folder | Copy the wheel there and check the folder's permissions |
-| `No settings file`, in a build | The pipeline file is the one-file layout's form, which reads `settings.toml` at the top of the repository, and the repository lacks it | Write the pipeline file again from the workspace, so it extends the compliance stage. See File under Pipeline File. |
+| `No settings file`, in a build | The pipeline file is the form for a single settings file, which reads `settings.toml` at the top of the repository, and the repository lacks it | With a single settings file, put the copy at the top of the repository. See Settings Copy under Pipeline File. With the split layout, write the pipeline file again from the workspace, so it extends the compliance stage. See File under Pipeline File. |
 | `refused the credential (401)`, in a build | The pipeline lacks the `cm-token` variable, or the build's token expired or lacks a scope | Set the variable with a token that has the scopes under Two Tokens |
 | `CM_TOKEN is not set, and Credential Manager has no cm-kit/CM_TOKEN`, in a build | The step lacks the `env` lines that set `CM_TOKEN` | Print the definition again, which has them |
 | `refused the credential (401)` straight after setup | The pipeline lacks the `cm-token` variable, so the step sent the variable's name in place of a token | Add the variable. See Pull Request Pipeline. |

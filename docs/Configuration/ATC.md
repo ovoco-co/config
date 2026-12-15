@@ -285,11 +285,11 @@ The kit reads a path that leaves out the drive from the workspace folder, so a s
 
 ## ATC Pipeline
 
-With the split layout, where the app's `settings.toml` has a `repositories` section, ATC runs inside the compliance stage, and the stage is the repository's ATC pipeline. Its `cm-pipeline.yml` extends the stage. See File and Compliance Stage on [Pipelines](Pipelines.md). Give the repository `runs = true` under `atc` in its `cm-repository.toml`, and put its test steps under `steps` in `cm-pipeline.yml`. See Test Step. The settings file stays in the settings repository. The sections from Pipeline File to Pull Request Build Replaced are for one settings file, and you leave them out.
+With the split layout, where the app's `settings.toml` has a `repositories` section, ATC runs inside the compliance stage, and the stage is the repository's ATC pipeline. Its `cm-pipeline.yml` extends the stage. See File and Compliance Stage on [Pipelines](Pipelines.md). Give the repository `runs = true` under `atc` in its `cm-repository.toml`, and put its test steps under `steps` in `cm-pipeline.yml`. See Test Step. The settings file stays in the settings repository. The sections from Pipeline File to Pull Request Build Replaced are for a single settings file, and you leave them out.
 
 ### Pipeline File
 
-Do this on Bravo, with one settings file.
+Do this on Bravo, with a single settings file.
 
 Make a Feature and a branch for the ATC pipeline once the configuration's pull request completed, as above. Then read the folder the additions are installed in, and copy the Windows pipeline definition from its `pipeline` folder to the top of the clone. Name the Python of ATC's environment, `<atc-env>`. With the kits' path line, `python` alone is cm-kit's, which lacks the additions.
 
@@ -382,13 +382,13 @@ Write the name a `token_variable` line of the settings file gives in place of `C
 
 ### Test Step
 
-With the split layout, put the step under `steps` in `cm-pipeline.yml`, in place of `[]`. The compliance stage runs it inside ATC's steps, before the trace metrics and the gates. See Compliance Stage on [Pipelines](Pipelines.md). With one settings file, add it to the ATC pipeline's file as below.
+With the split layout, put the step under `steps` in `cm-pipeline.yml`, in place of `[]`. The compliance stage runs it inside ATC's steps, before the trace metrics and the gates. See Compliance Stage on [Pipelines](Pipelines.md). With a single settings file, add it to the ATC pipeline's file as below.
 
 Where the repository has tests, add a step that runs them and writes the results as JUnit XML into the folder the `test_results` entry of `atc_config.yaml` names. Put it before the step named `Build trace metrics, reports, and quality gates`, with the line `continueOnError: true`, so a failing test leaves the build running and ATC's gate reports the failure. Where the developers commit the test results as files, the gates judge those files and not a run, so the pull request template's evidence item says the committed files are the evidence.
 
 ### Pull Request Build Replaced
 
-Do this with one settings file. With the split layout, the repository's `build` line is in its `cm-repository.toml`, and the settings file stays in the settings repository.
+Do this with a single settings file. With the split layout, the repository's `build` line is in its `cm-repository.toml`, and the settings file stays in the settings repository.
 
 The ATC pipeline runs the kit's steps too, so it takes the place of the pull request build. Write its name, such as `<repository> ATC build`, on the `build` line of the repository's table under `code.repositories`, in your settings file and in the clone's copy. Copy your settings file to the top of the clone, and delete the path lines. See Pipeline File on [Pipelines](Pipelines.md).
 
@@ -445,7 +445,7 @@ evidence_store = "<evidence-store>"
 
 #### Requirements Line
 
-Add the `requirements` line for a repository with a folder of ATC's requirement files. With one settings file, it goes under the `evidence_store` line. With the split layout, the app's file refuses it, so it goes under `atc` in the repository's `cm-repository.toml`. `<requirements-folder>` is that folder in a clone on your computer. Its name in the repository differs from one repository to another, such as `high_level_requirements` or `requirements`, so ask the requirements developer for it. The line gives `cm intake list` its `Requirement file` column.
+Add the `requirements` line for a repository with a folder of ATC's requirement files. With a single settings file, it goes under the `evidence_store` line. With the split layout, the app's file refuses it, so it goes under `atc` in the repository's `cm-repository.toml`. `<requirements-folder>` is that folder in a clone on your computer. Its name in the repository differs from one repository to another, such as `high_level_requirements` or `requirements`, so ask the requirements developer for it. The line gives `cm intake list` its `Requirement file` column.
 
 ```toml
 requirements = "<requirements-folder>"
@@ -736,7 +736,7 @@ validate interface control documents.....................................Passed
 
 ## Pipeline Variables
 
-ATC's own pipeline definition, with one settings file, declares these variables. Change one in the file. A pipeline that extends the compliance stage takes these values from elsewhere. The stage takes the evidence store from the `evidence_store` line of the app's settings file. It takes ATC's wheel folder and the export folder from the `atcWheels` and `changeRequestExport` parameters of the repository's `cm-pipeline.yml`. See Compliance Stage on [Pipelines](Pipelines.md).
+ATC's own pipeline definition, with a single settings file, declares these variables. Change one in the file. A pipeline that extends the compliance stage takes these values from elsewhere. The stage takes the evidence store from the `evidence_store` line of the app's settings file. It takes ATC's wheel folder and the export folder from the `atcWheels` and `changeRequestExport` parameters of the repository's `cm-pipeline.yml`. See Compliance Stage on [Pipelines](Pipelines.md).
 
 | Variable | Form | Value |
 | --- | --- | --- |
@@ -1099,12 +1099,12 @@ git restore --staged --worktree <requirement-file>
 | `unrecognized plugin_id` and a name that starts with `lab.` | The additions are missing from ATC's environment | Install them. See [Kits](../Installation/Kits.md). |
 | `did not extract any artifacts. Skipping it` for a folder that has files | The folder in `directory_paths` is mistyped, or the terminal is below the top of the clone | Correct the folder, and run from the top |
 | `is less than the configured threshold`, then `One or more quality gates failed their checks` | A quality gate failed | Failed Run on [Change Control](../Troubleshooting/Change-Control.md) says what each gate asks for |
-| `FAIL: the pipeline variable atcWheels does not name a folder on this agent` | The pipeline's `atcWheels` value is blank, or the path is wrong | For a pipeline that extends the compliance stage, correct the `atcWheels` parameter in the repository's `cm-pipeline.yml`. With one settings file, set the variable on the pipeline |
+| `FAIL: the pipeline variable atcWheels does not name a folder on this agent` | The pipeline's `atcWheels` value is blank, or the path is wrong | For a pipeline that extends the compliance stage, correct the `atcWheels` parameter in the repository's `cm-pipeline.yml`. With a single settings file, set the variable on the pipeline |
 | `No matching distribution found for` and a package's name, in `Install ATC and the additions package` | A wheel is missing from ATC's wheel folder on the agent | Copy the whole folder to the agent again |
 | `No matching distribution found for python-tds`, in `Install the kit from the wheel folder` | cm-kit's wheel folder on the agent lacks the wheel of `python-tds` | Download it into that folder. See [Kits](../Installation/Kits.md). |
 | `The build identity was refused by the policy API, HTTP 401`, or `HTTP 403` | The build service cannot read the repository's policies | Give the project's build service Read on the repository |
 | `Could not record the quality gate outcome` with `403` and `TF401027` | The build service lacks `Contribute to pull requests` | Run `cm project setup --write`, then queue the build again. See [Server Project](Server-Project.md). |
-| `The evidence root does not exist:` and a path | The evidence store's folder is not on the agent, or is a path that leaves out the drive | Make the folder. For a pipeline that extends the compliance stage, correct the `evidence_store` line of the app's settings file to a full path, and write the stage again. With one settings file, correct `evidenceRoot` |
+| `The evidence root does not exist:` and a path | The evidence store's folder is not on the agent, or is a path that leaves out the drive | Make the folder. For a pipeline that extends the compliance stage, correct the `evidence_store` line of the app's settings file to a full path, and write the stage again. With a single settings file, correct `evidenceRoot` |
 | `The evidence root is not writable by this account:` and a path | The agent's service account cannot write to the folder | Give the account Modify on the folder |
 | `The stored set holds 2 exports folders, so it mixes runs` | The agent kept `atc_output` from an earlier build | Add `clean: true` to the checkout step |
 | `Flagged commits beneath it:` at the gate, in the first build of the integration branch, with a row that reads `unauthorized` | The branch has commits pushed outside a pull request, and the decisions file is still to come | Record the control day, and bring the decisions to the builds. See [Pipelines](Pipelines.md). |

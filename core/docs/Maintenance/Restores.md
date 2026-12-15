@@ -78,9 +78,9 @@ mkdir -p <restore-folder>/output && cp -r <backup-folder>/output/. <restore-fold
 
 Git shows `Cloning into` and the folder, and the next prompt appears when each of the other commands ends. Where Git cannot sign in, give it the token. See Token For Git on [Server Connection](../Troubleshooting/Server-Connection.md).
 
-### One Settings File
+### Single Settings File
 
-Make the new folder with its `output` folder when the workspace had one settings file, and copy the store, the settings file, `workspace.toml`, and the `output` folder into it.
+Make the new folder with its `output` folder when the workspace had a single settings file, and copy the store, the settings file, `workspace.toml`, and the `output` folder into it.
 
 PowerShell:
 

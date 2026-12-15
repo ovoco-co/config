@@ -101,11 +101,155 @@ The kit counts an approval where the `approvers` line gives the account of the p
 
 ## Server Groups
 
-Change a group's members on the server, where the load shows an account in a wrong group or a person the project lacks. Open the project, select Project settings at the bottom left, then Permissions. Some versions of the server name that page Security, under General. Open the group, select its Members tab, then Add. In the Add users and groups dialog, type the person's sign-in name, choose the person from the list, and select Save changes. To take a person out, move the mouse over the person's row on the same tab and select Remove. The page takes the row off at once.
+Change a group's members on the server when the load shows an account in a wrong group, or when the project lacks a person. You need membership of Project Administrators.
+
+### Added Member
+
+1. Open the project in your browser, and select Project settings at the bottom left.
+
+2. Under General, select Permissions. If the menu has no Permissions, select Security. The page lists the project's teams and groups.
+
+3. Select the group in the list.
+
+4. Select the Members tab. The tab lists each member's name and account.
+
+5. Select `Add...` above the list. The Add users and groups dialog opens.
+
+6. Type the person's sign-in name in the box. The page lists the accounts that match under the box.
+
+7. Select the person in that list. The person's name is in the box, with an X beside it.
+
+8. Select Save changes. The dialog closes.
+
+9. Select the group in the list again, then the Members tab. The person's row is in the list.
+
+### Removed Member
+
+1. Open the group's Members tab, by steps 1 to 4 of Added Member.
+
+2. Move the mouse over the person's row. Remove shows at the end of the row.
+
+3. Select Remove. The person is out of the group. The row stays in the list in grey, and Remove reads Undo. Select Undo only to put the person back.
+
+4. Select the group in the list again, then the Members tab. The row is gone.
 
 A person who leaves the team comes out of each group the report names for them. Members on [Server Project](../Configuration/Server-Project.md) says which groups a person needs.
 
 Run the load again. The report names the account with the change you made.
+
+## Role Change
+
+Do this when a different person takes over a role. A role is held in one of three places: a group on the server, a line in the settings file, or the name on a recorded decision. Changes already approved and decisions already recorded keep the earlier person's name.
+
+### Group Member
+
+These roles are groups on the server. Each has a line in the settings file that names its group.
+
+- Product owner. The line is `approver_group` in the `work_tracking` section.
+- Team lead. The line is `team_lead_group` in the `code` section.
+- Project lead. The line is `project_lead_group` in the `code` section.
+- A person who tags releases. The line is `tag_groups` in the `code` section.
+- A reviewer of some files. The line is `group` in a `policies.required_reviewers` section.
+
+1. Add the person who takes over to the role's group. See Server Groups.
+
+2. Take the earlier person out of the group.
+
+3. Run the load again.
+
+   PowerShell:
+
+   ```powershell
+   cm record load people
+   ```
+
+   Git Bash:
+
+   ```bash
+   cm record load people
+   ```
+
+   The report names both accounts with the change you made.
+
+The settings file stays as it is, since it names the group and not the person.
+
+### Some Roles Kept (only when the person gives up some of several roles)
+
+Take the person out of the group of each role they give up. Leave the person in the groups of the roles they keep. The load's report lists each account with its groups, so read the person's line to check.
+
+### Approvers Line (only when the settings file names approvers)
+
+Your settings file can name the people who may approve, on an `approvers` line. The line can be in the `work_tracking` section, in a repository's table, or in both. Do this for each `approvers` line that has the earlier person's name.
+
+1. Add the name of the person who takes over to the line.
+
+2. Keep the earlier person's name on the line. The kit counts an approval only from a person on the line. If you take the name off, each change that person approved reads `unapproved`.
+
+   ```toml
+   approvers = ['SITE\pat.lee', 'SITE\k.osei']
+   ```
+
+3. List the branch. The changes the earlier person approved still read `authorized`.
+
+   PowerShell:
+
+   ```powershell
+   cm change list
+   ```
+
+   Git Bash:
+
+   ```bash
+   cm change list
+   ```
+
+The earlier person is out of the group, so the server's approval rule refuses a later approval from them.
+
+The `board` line of the `service` section names the change board's members, and the kit reads it the same way. Add the member who takes over, and keep the earlier member's name.
+
+A build reads the settings file it checks out, and not the one in your workspace folder. Bring the changed line to that file with a pull request, so a build counts the same approvals as you do. See Pipeline File on [Pipelines](../Configuration/Pipelines.md).
+
+### Chief Engineer
+
+The chief engineer is not in a group or on a line. The kit records the name you type after `--by` on each decision. From the next decision on, type the name of the person who takes over. Earlier decisions keep the earlier name.
+
+One person can propose an acceptance and another can approve it. So an acceptance that waits for a decision needs no change.
+
+Give the person who takes over the Decision Form under Chief Engineer on [Roles](../Introduction/Roles.md).
+
+### Other Roles
+
+Each other role is a set of permissions on the server, and the kit does not read who has it. Permissions on [Server Requirements](../Reference/Server-Requirements.md) lists each role, its permissions, and the page where each is set. Give the person who takes over the same permissions. Where the table names a group, add the person to the group.
+
+### Unfinished Work
+
+A corrective action and a finding each have an owner. Check for open work under the earlier person's name.
+
+1. List the acceptances. The `Owner` column has each corrective action's owner, and `Action` reads `open` until it is closed.
+
+   PowerShell:
+
+   ```powershell
+   cm governance settled
+   ```
+
+   Git Bash:
+
+   ```bash
+   cm governance settled
+   ```
+
+2. Tell the chief engineer which open actions the earlier person owns. The kit keeps the owner an acceptance was recorded with. `--reschedule` moves the due day and leaves the owner.
+
+3. To record another owner, withdraw the acceptance and propose it again with that owner. The chief engineer approves it again. Its commits read flagged between the two. See Acceptance on [Governance](../User-Guide/cm-kit/Governance.md).
+
+4. For a finding of a release, run `cm governance assign` again with the owner who takes over. See Baseline Audit on [Releases](../User-Guide/cm-kit/Releases.md).
+
+### Tokens And Accounts
+
+A token acts as the account that made it. A build that uses the earlier person's token fails once that account is closed or the token ends. Make a token from the account that takes over, and give it to the pipeline. See Two Tokens on [Pipelines](../Configuration/Pipelines.md).
+
+The build agent's service runs as a Windows account. If it runs as the earlier person's own account, have it run as another account. See [Build Agent](../Configuration/Build-Agent.md).
 
 ## CMDB Workbook
 

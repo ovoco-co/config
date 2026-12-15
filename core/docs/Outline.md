@@ -128,15 +128,18 @@ Manual\
 │   │   ├── Records
 │   │   ├── Settings In The Repository
 │   │   └── Still To Be Proved
-│   └── First-Run.md                                         repository to checked branch              cm-kit
-│       ├── Kit Install
-│       ├── Workspace
-│       ├── Loads
-│       ├── Branch List
-│       └── Next Tasks
+│   ├── First-Run.md                                         repository to checked branch              cm-kit
+│   │   ├── Kit Install
+│   │   ├── Workspace
+│   │   ├── Loads
+│   │   ├── Branch List
+│   │   └── Next Tasks
+│   └── First-Change.md                                      installed kit to a first change           cm-kit
+│       └── Path
 ├── Installation.md                                          the part's opening page                   kit-core
 ├── Installation\                                            new computer to working kits
 │   ├── Values.md                                            values set once                           kit-core
+│   │   ├── Repository List
 │   │   ├── Values From Other People
 │   │   ├── Folders
 │   │   ├── Settings File Lines
@@ -186,10 +189,11 @@ Manual\
 │   │   ├── Database Login
 │   │   └── Groups
 │   ├── Tokens.md                                            credentials                               kit-core
+│   │   ├── Token Choice
 │   │   ├── Scopes
 │   │   ├── Token
 │   │   ├── Token Check
-│   │   └── CMDB Password
+│   │   └── CMDB Password (only where the CMDB module signs in with a SQL login)
 │   └── Closed-Network.md                                    Bravo's files by transfer                 cm-kit: transfer
 │       ├── Files Folder
 │       ├── Downloads
@@ -200,7 +204,6 @@ Manual\
 ├── Configuration.md                                         the part's opening page                   kit-core
 ├── Configuration\                                           server, builds, databases, set up once
 │   ├── Server-Project.md                                    project, groups, policies                 cm-kit: project
-│   │   ├── Groups
 │   │   ├── Project Setup
 │   │   ├── Permissions
 │   │   ├── Policies
@@ -426,10 +429,10 @@ Manual\
 │   ├── Glossary.md                                          the words of every kit, the roles         kit-core
 │   ├── Folder-Layout.md                                     folders of the kits and workspaces        kit-core
 │   ├── cm-kit\                                              cm-kit catalogs
-│   │   ├── Cheat-Sheet.md                                   pin and settings branch commands          cm-kit
 │   │   ├── Commands.md                                      commands, options, exit codes             cm-kit
 │   │   ├── Exit-Codes.md                                    exit code meanings                        cm-kit
 │   │   ├── Settings-File.md                                 settings lines                            cm-kit: settings
+│   │   ├── Full-Settings-File.md                            the whole settings file to copy           cm-kit: settings
 │   │   ├── Reports.md                                       command output                            cm-kit
 │   │   ├── Records.md                                       record types, fields                      cm-kit: record
 │   │   ├── Work-Metrics.md                                  work metric rules                         cm-kit: status
@@ -615,6 +618,7 @@ Manual\
 │   │   ├── Load
 │   │   ├── Differences
 │   │   ├── Server Groups
+│   │   ├── Role Change
 │   │   └── CMDB Workbook
 │   └── Monitoring.md                                        signs read on a schedule                  kit-core
 │       ├── Signs
@@ -678,6 +682,7 @@ Each table gives a part's pages, with the kind, the readers, and the objective. 
 | Traceability | Explanation | Lead, analyst | Follow a customer request to the build that delivered it |
 | Limits | Explanation | Lead | Say what each check proves and what it does not |
 | First Run | Tutorial | Lead, pipeline engineer | Take one repository from a kit install to a checked branch |
+| First Change | How-to | Lead, project administrator | Take a project from an installed kit to one change that reads authorized, by the pages in order |
 
 ### Installation
 

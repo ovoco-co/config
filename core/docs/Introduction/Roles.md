@@ -1,6 +1,6 @@
 # Roles
 
-Each role that works with the system has a section below. Starting Point says what the role already knows and can do, and what it wants from the system, so each page can say what its reader brings. Your Work says what the role does. Handed To You and Handed On name what passes between the role and others. Read By The Kit says what the kits take from the role's work. Where a section says the kit, it means cm-kit. [Glossary](../Reference/Glossary.md) lists each role in its Roles table, and [Manual](../Manual.md) names each role's first page under First Page For Each Reader. [Exchanges](../Reference/Exchanges.md) describes each handoff between roles in one place.
+Each role that works with the system has a section below. When a different person takes over a role, see Role Change on [People Sync](../Maintenance/People-Sync.md). Starting Point says what the role already knows and can do, and what it wants from the system, so each page can say what its reader brings. Your Work says what the role does. Handed To You and Handed On name what passes between the role and others. Read By The Kit says what the kits take from the role's work. Where a section says the kit, it means cm-kit. [Glossary](../Reference/Glossary.md) lists each role in its Roles table, and [Manual](../Manual.md) names each role's first page under First Page For Each Reader. [Exchanges](../Reference/Exchanges.md) describes each handoff between roles in one place.
 
 ## Project Administrator
 
@@ -37,7 +37,7 @@ You write and run the server's YAML pipelines and keep a build agent. Building A
 
 You set up the build agent and the pipelines. [Build Agent](../Configuration/Build-Agent.md) and [Pipelines](../Configuration/Pipelines.md) have the steps, and [ATC](../Configuration/ATC.md) adds ATC to the pipeline. You also build your ATC's wheel from your clone of ATC and the program's patches, and make ATC's wheel folder. [Kits](../Installation/Kits.md) has the steps, under ATC Wheel Folder.
 
-For ATC's evidence, the store step writes to the folder the lead names. Where the pipeline extends the compliance stage, the stage takes the folder from the `evidence_store` line of the app's settings file, so the lead changes it there and writes the stage again. With one settings file, you set the store step's `evidenceRoot` variable to that folder, and to the restored store's path after a restore. Where the lead's computer cannot open that folder, you bring the lead its contents before a collect. Evidence Store on [ATC](../Configuration/ATC.md) explains how the folder and the settings file go together.
+For ATC's evidence, the store step writes to the folder the lead names. Where the pipeline extends the compliance stage, the stage takes the folder from the `evidence_store` line of the app's settings file, so the lead changes it there and writes the stage again. With a single settings file, you set the store step's `evidenceRoot` variable to that folder, and to the restored store's path after a restore. Where the lead's computer cannot open that folder, you bring the lead its contents before a collect. Evidence Store on [ATC](../Configuration/ATC.md) explains how the folder and the settings file go together.
 
 ### Handed To You
 
@@ -54,7 +54,7 @@ For ATC's evidence, the store step writes to the folder the lead names. Where th
 
 ### Read By The Kit
 
-The kit reads the pipeline's name from the build validation policy. It reads the token the pipeline's `env` line passes from its `cm-token` variable to the variable the settings file's `token_variable` line names, which is `CM_TOKEN` unless the line names another. With the split layout, it reads `settings.toml` and `workspace.toml` from the settings repository, at the tag the pipeline file's `ref:` line names, and `cm-repository.toml` from the top of the integration branch. With one settings file, it reads `settings.toml` at the top of the repository. It also reads the evidence store.
+The kit reads the pipeline's name from the build validation policy. It reads the token the pipeline's `env` line passes from its `cm-token` variable to the variable the settings file's `token_variable` line names, which is `CM_TOKEN` unless the line names another. With the split layout, it reads `settings.toml` and `workspace.toml` from the settings repository, at the tag the pipeline file's `ref:` line names, and `cm-repository.toml` from the top of the integration branch. With a single settings file, it reads `settings.toml` at the top of the repository. It also reads the evidence store.
 
 ## Requirements Developer
 

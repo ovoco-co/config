@@ -85,7 +85,10 @@ def start(args: argparse.Namespace) -> tuple[int, str]:
     if named and not paths:
         repositories = [named[0], *repositories]
     record_start.once(repositories)
-    planned = record_start.plan(folder, chosen, args.dry_run, sources, manual, repositories)
+    projects = record_start.clone_projects(found)
+    planned = record_start.plan(
+        folder, chosen, args.dry_run, sources, manual, repositories, projects
+    )
     if planned.differences:
         raise Failure(record_start.refusal(planned))
     created = None if args.dry_run or planned.already else record_start.make(folder, planned)

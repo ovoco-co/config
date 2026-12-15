@@ -235,7 +235,25 @@ A Feature that `cm intake create` makes has a title, which is the change request
 
 The product owner approves each Feature, from an account other than the one that made it.
 
-Open the project. Select Boards, then Work items. Type the Feature's id in the Filter by keyword box above the list, and select the Feature's title in the row left. Read the Description. Open the Development group's branch link, select Files, choose the requirements developer's branch, and read the requirement file's safety and security lines. In the State box at the top left, choose the approved state, such as `Approved`. Select Save. The History tab shows `changed state from New to Approved`, with the time and the product owner's name.
+1. Open the project in your browser. Select Boards in the left bar, then Work items.
+
+2. Clear the Filter by keyword box above the list, and type the Feature's id. The box keeps the text of your last visit. The list has the Feature's row alone.
+
+3. Select the Feature's title in the row. The Feature opens.
+
+4. Read the Description.
+
+5. Read the requirement file's safety and security lines, once the file is on the branch. Open the Development group's branch link, select Files, and choose the requirements developer's branch.
+
+6. Select the State box at the top left, and choose the approved state, such as `Approved`.
+
+7. Select Save at the top right.
+
+8. Select the History tab, the clock beside Details. It shows your name and `changed state from New to Approved`.
+
+#### State List With No Approved State
+
+The State box of step 6 lists the states your account may move the Feature to. A list with no approved state means your account is outside the group the project's approval rule names. Ask the project administrator to add your account to that group. See Server Groups on [People Sync](../../Maintenance/People-Sync.md).
 
 ### Requirement Field
 
@@ -368,7 +386,7 @@ generic:
 | `requirement_id_regex` | Matches a requirement reference in the export. `<requirement-id-pattern>` is a regular expression that matches the identifiers of the requirement files in the repository, such as `SRS-\\d{4}` for identifiers like `SRS-0101`. The converter traces each reference the pattern matches, and passes over the other references |
 | `unallocated_id_regex` | Matches a reference to a requirement whose number the customer's tracker is yet to give. `<unallocated-id-pattern>` is a regular expression for that form, such as `SRS-NEW\\b` |
 
-Tell the pipeline engineer that the export folder is in the repository, at `requirements/cr-exports`. With one settings file, ATC's pipeline definition has a step named `Convert the change request export`, which runs this same plugin once its `changeRequestExport` variable names that folder, and the build then shows the conversion's report in that step's log on each run. A pipeline that extends the compliance stage takes the folder from the `changeRequestExport` parameter of the repository's `cm-pipeline.yml` in its place, and runs the same step. Until the pipeline engineer has set it, run the converter by hand. See Converter Run. [ATC](../../Configuration/ATC.md) lists the variable.
+Tell the pipeline engineer that the export folder is in the repository, at `requirements/cr-exports`. With a single settings file, ATC's pipeline definition has a step named `Convert the change request export`, which runs this same plugin once its `changeRequestExport` variable names that folder, and the build then shows the conversion's report in that step's log on each run. A pipeline that extends the compliance stage takes the folder from the `changeRequestExport` parameter of the repository's `cm-pipeline.yml` in its place, and runs the same step. Until the pipeline engineer has set it, run the converter by hand. See Converter Run. [ATC](../../Configuration/ATC.md) lists the variable.
 
 ### Converter Run
 

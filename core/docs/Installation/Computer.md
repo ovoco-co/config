@@ -1,6 +1,22 @@
 # Computer
 
-Get a Windows computer ready for the kits and ATC. The configuration management lead does this once on each computer that runs the kits. After this page, a terminal finds Python and Git, PowerShell runs the kits' scripts, and the folders and clones are in place. On Alpha this is the first page. On Bravo it comes after the receiver copied and checked the files of the first transfer, since the installers are among them. See [Closed Network](Closed-Network.md). A developer does the programs, Git, and the repository's clone, and leaves the kits to the configuration management lead. A build agent is set up on [Build Agent](../Configuration/Build-Agent.md).
+Get a Windows computer ready for the kits and ATC. The configuration management lead does this once on each computer that runs the kits. When you finish, a terminal finds Python and Git, PowerShell runs the kits' scripts, and the folders and clones are in place.
+
+Do the sections in this order.
+
+1. Programs, then Program Install. Install Python and Git, and check each one.
+2. Sign-In, then Git Identity.
+3. Execution Policy. If the computer's policy stays at `Restricted`, do Execution Policy By Window as well.
+4. Folders.
+5. Clones.
+6. Check.
+
+Some readers do less.
+
+- On Alpha, this is the first page after [Values](Values.md).
+- On Bravo, the installers come in the first transfer. Do this page once the receiver's copy of those files is checked. See [Closed Network](Closed-Network.md). Skip Kits under Clones, since Bravo installs the kits from wheel folders.
+- A developer does Program Install, Sign-In, Git Identity, and Repositories under Clones. The configuration management lead does the rest.
+- A build agent has a page of its own. See [Build Agent](../Configuration/Build-Agent.md).
 
 ## Values
 
@@ -234,6 +250,8 @@ git clone <collection>/<project>/_git/<repository> <projects-folder>/<repository
 
 Git shows `Cloning into`, then the clone's folder, then its progress. Git Credential Manager signs in with your Windows account, so the clone runs to its end with the prompt for a password left out. Where the server's address starts with `http`, Git also shows a warning line about it and goes on. On a computer that lacks Git Credential Manager, pass a token in the command's header, and the token stays out of the clone's settings. See Token For Git on [Server Connection](../Troubleshooting/Server-Connection.md).
 
+An address has no space in it. Where the project's or the repository's name has a space, write `%20` in its place in the address, such as `My%20Project` for the project `My Project`. Put the clone's folder in quotation marks where its name has a space. The filled manual gives the command so. In the settings file and on a `cm` command, type the name with its space.
+
 Git leaves the clone on the repository's default branch. A task that commits starts a branch of its own first. A developer checks out the branch the work goes on before changing a file. See Branch Checkout under Developer Work on [Development](../User-Guide/cm-kit/Development.md).
 
 ## Execution Policy By Window
@@ -350,6 +368,8 @@ git -C <projects-folder>/<repository> status
 ```
 
 Git shows `On branch`, then the branch's name, then whether the clone is up to date with the server. Git adds that line for a branch that follows a server branch. Run `git branch -u origin/<branch>` in the clone, with the branch's name in place of `<branch>`, to make it follow the server's branch. Git shows `set up to track` and the server's branch.
+
+Next, get the wheel folders the kits install from. See [Package Source](Package-Source.md), then [Kits](Kits.md). On Bravo, the transfer brought the wheel folders, so go to Wheel Folders On Bravo on [Kits](Kits.md).
 
 ## Troubleshooting
 

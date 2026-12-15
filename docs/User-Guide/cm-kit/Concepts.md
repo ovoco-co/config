@@ -20,11 +20,59 @@ A configuration item is identified by its Name in the CMDB module's records, and
 
 cm-kit keeps one workspace for the whole system on a network. The system is what the configuration management group controls, the app in the settings files. Its workspace's settings list each repository the kit reads, in any project on the server, and its store, `record.db`, keeps the records of all of them together. So a status report, a release audit, or a trace report reads one record of the whole system, whichever project a change was made in.
 
-A project is where the server keeps work items and repositories, and it is not a unit of the kit. A repository in another project joins the system through the settings repository, by a pull request the configuration management group approves. See Several Projects on [Workspaces](../../Installation/Workspaces.md).
+A project is where the server keeps work items and repositories, and it is not a unit of the kit. A repository in another project joins the system by its `project` line. With a single settings file, the line is in the repository's table, and `cm record start` writes it. With the split layout, the line is in the app's list, changed through the settings repository by a pull request the configuration management group approves. See Other Project's Clone and Several Projects on [Workspaces](../../Installation/Workspaces.md). Settings Layouts, below, says what the two layouts are.
 
 Each network has a workspace of its own, since its records stay on that network. Alpha has one, and Bravo has another. A transfer moves files between them.
 
 A second workspace folder on one network is one made before the system's settings listed its project's repositories. `cm record join` copies its records into the system's store, and its loads then run from the system's workspace. See Other Project's Store on [Workspaces](../../Installation/Workspaces.md). Until it is joined, `cm-local.toml` names it under `workspaces`, so `cm settings check` reports its pin, and Workspace Upgrade on [Upgrades](../../Maintenance/Upgrades.md) has you upgrade it too.
+
+### Settings Layouts
+
+The kit reads its settings in one of two layouts. A command reads the same lines from either. The names say where the settings are kept, and not how many repositories you have. Either layout lists as many repositories as you have.
+
+#### Single Settings File
+
+One file has each line of the settings. It is `settings.toml`, in the workspace folder. `cm record start` writes it, with the line `format = 1` at its top. Each repository has a table under `code.repositories`. You change the file in a text editor, and the next command reads the change. `cm settings show --repository <repository>` names this layout `single file`.
+
+#### Split Layout
+
+The lines are in files of these kinds, and each kind has its own owner.
+
+- The app's `settings.toml` is at the top of the settings repository. The configuration management group owns it.
+- A repository's `cm-repository.toml` is on its integration branch. The repository's team owns it.
+- `cm-local.toml` is in your workspace folder. It has the lines true on your computer alone, such as the folder of a clone.
+
+The app's file has the line `format = 2` at its top. It lists each repository under `repositories`, and its `settings` section names the settings repository. A change to the app's file or to a repository's file goes through a pull request. A build reads both files from the server. `cm settings show --repository <repository>` names this layout `joined`.
+
+#### Layout In Use
+
+Open `settings.toml` in your workspace folder, and find the table of one repository.
+
+- A table named `code.repositories`, then the repository's name, is a single settings file. The file's format line reads `format = 1`.
+- A table named `repositories`, then the repository's name, is the split layout. The file's format line reads `format = 2`.
+
+A file written by an earlier release of the kit can lack the format line, so go by the table's name.
+
+The kit says it too. Run `cm settings show --repository <repository>`, with a repository's name. Its second line reads `Layout: single file` or `Layout: joined`.
+
+#### Layout Choice
+
+A workspace starts with a single settings file.
+
+Stay with a single settings file in these cases.
+
+- One person runs the loads and the reports from one computer.
+- You are still working the settings out, such as on a copy of a production repository in another project.
+
+A change is then an edit in a text editor, and the next command reads it.
+
+Move to the split layout when one of these is true.
+
+- More than one person changes the settings. The app's file is then in a repository on the server, and a change to it goes through a pull request that a second person approves.
+- The builds gate on the settings, and a change to a line the gate reads has to be reviewed. Each build then reads the one app's file on the server.
+- Each repository's team is to own its own lines. A repository's pipeline, release branch, and approvers are then in a file on its own branch, and its team changes them by a pull request.
+
+The split layout needs a settings repository on the server. It also needs a second member of the configuration management group, to approve a change to the app's file. See Settings Repository on [Workspaces](../../Installation/Workspaces.md).
 
 ### Workspace Folder
 
@@ -367,6 +415,147 @@ While an approved or closed acceptance covers a commit, the commit reads `accept
 #### Report Period
 
 A report period is an acceptance whose effectivity is a period ending on a day. Through that day, the gate reports a flagged commit and the build goes on. After it, the gate stops on the commit again. The deployment gate stops in any period. Report Period on [Governance](Governance.md) gives the steps.
+
+### Build Terms
+
+The build pages use these words. This part says what each one is, and why it is there.
+
+#### Build
+
+A build is the server making your program from the code. The server runs it on a computer named a build agent. The steps of a build are in a file in your repository, the pipeline file. A build starts when a developer opens a pull request. Another starts when a reviewer completes it. A build ends as passed or failed.
+
+#### Gate
+
+The gate is one step of a build. It can stop the build.
+
+Your team has a rule. The product owner approves a change before it goes into the program. Most changes follow the rule. A developer opens a pull request, and the pull request names a Feature the product owner approved.
+
+A person can also push a commit straight to the branch and skip the pull request. That commit is unapproved. The build's other steps pass, and the commit is in the program you ship.
+
+The gate stops the build on that commit. It reads the commit the build started from, and the commits under it on the branch. It checks that an approved change is behind every one.
+
+When the check passes for every commit, the gate passes and the build goes on. When it fails for one commit, the gate fails and the build stops. The gate shows the commit it stopped on.
+
+```text
+fc265764  L. Park  2026-12-15T03:47:38Z  unauthorized
+```
+
+The line says commit `fc265764` is unapproved. A person then decides what to do with that commit. See Deployment Gate on [Pipelines](../../Configuration/Pipelines.md).
+
+#### Evidence File
+
+An evidence file is the gate's written record of one run. It names the commit the build started from, and gives the time of the run. It lists the commits the gate read, with the result for every one. The gate writes one file for one run. The build keeps the file with its other results.
+
+The file is there for an audit. An auditor asks how you know a build was checked. You show the file of that build.
+
+#### Decisions File
+
+A build reads your decisions from the decisions file. Its name is `cm-decisions.json`, and it is at the top of the repository.
+
+You record some decisions in your workspace. One is the control day, the first day the rule applies to a branch. Another is an acceptance, with which the chief engineer passes a commit.
+
+A build runs on the build agent, with a store of its own, apart from your workspace. So a build reads your decisions from this file alone. With the file on the branch, the gate reads a settled commit as settled. Until the file is there, the gate stops on that commit. See Decisions File on [Governance](Governance.md).
+
+#### Release Check
+
+The release check is a step like the gate, in the build of a release. It decides whether the release may ship.
+
+It runs before the build writes a file that ships. It stops the build in two cases. In the first, the release has an open finding. A finding is an unapproved commit in the release. In the second, the release's baseline is still unconfirmed.
+
+So the files you deliver come from a release that is ready.
+
+#### Confirmed Baseline
+
+A baseline is a release at one known point. It has a tag, the commits under the tag, and the approved changes behind them. A confirmed baseline is one a person checked, with every finding settled.
+
+The configuration management lead confirms a baseline with `cm release confirm`. The kit records the confirmation once the findings are settled. The release check reads the confirmation, and the build goes on once it is there. See Baseline Audit on [Releases](Releases.md).
+
+#### Media Build
+
+The media is the set of files you deliver for a release, such as an installer. The media build is the build that writes those files.
+
+It starts when a build engineer pushes a release's tag. It runs the release check first, and writes the media after the check passes. Its steps are in a file of its own, `cm-media.yml`. See Media Build on [Pipelines](../../Configuration/Pipelines.md).
+
+#### Bill Of Materials
+
+A bill of materials is a list of what a release is made of. It names the packages the release is built from, and the files the release delivers. Beside a file is its hash, a short code worked out from the file's contents. A file that changes by one letter gets another hash.
+
+The media build writes the list. A person can then compare a copy of the media with the list, file by file. A changed file shows in that comparison. The short name for the list is SBOM, for software bill of materials.
+
+#### Definition Of Done
+
+The definition of done is a short list of what a change needs before review. The tests pass. The change names its Feature. The developer updated the documents.
+
+The list is in a template file in the repository. When a developer opens a pull request, the server puts the list in the pull request's description. The developer checks the items. The team lead reads them before approving. `cm pipeline audit` reads the checked items and the open items for an audit. See Pull Request Templates on [Pipelines](../../Configuration/Pipelines.md).
+
+### Trace Terms
+
+A team that runs ATC writes these. This part says what each one is, and why the team writes it.
+
+#### Trace
+
+A trace is a written link from one thing to another. A requirement names the requirement above it. The code names the requirement it delivers. A test case names the requirement it tests.
+
+ATC reads the links and checks that the chain is whole. The chain runs from a requirement, to the code, to a test, to the test's result.
+
+The chain is there for an audit. An auditor picks a requirement and asks two questions. Which code delivers it? Which test shows that it works? With the links written, ATC answers both from the files.
+
+#### Requirement
+
+A requirement is one sentence that says what the program shall do. The requirements developer writes it in a requirement file, which is a Markdown file in the repository.
+
+A requirement has a level. ATC has three: system requirement, high level requirement, and low level requirement. A requirement names the one above it as its parent.
+
+A requirement's heading gives its level and its identifier. Its `Trace Parent` line names the requirement one level above.
+
+```markdown
+### Low Level Requirement (CR1001-LLR-1)
+
+- `Name` Threat level comparison
+- `Relations`
+  - `Trace Parent` CR1001-HLR-1
+- `Body` The route filter shall drop a route whose threat level exceeds the selected level.
+```
+
+This one is `CR1001-LLR-1`. Its parent is `CR1001-HLR-1`. See Requirements on [ATC Artifacts](../../Reference/ATC-Artifacts.md), which gives the other lines.
+
+#### Derived Requirement
+
+Most requirements have a parent. A derived requirement is the top of its own chain.
+
+A team writes one for a need that comes from outside the requirements above it. In the example, a change request states the need. The team writes the requirement from the change request, and says so in the rationale.
+
+A derived requirement has two marks. Its heading starts with the word `Derived`. It has a `Derived Rationale` line, which says why the requirement is there. That line stands in place of the parent.
+
+```markdown
+### Derived High Level Requirement (CR1001-HLR-1)
+
+- `Name` Route filter
+- `Derived Rationale` Stated by the change request.
+- `Body` The planner shall filter routes by the selected threat level.
+```
+
+The requirements developer decides which requirements are derived. A trace report lists a requirement with the words `states no parent`. The requirements developer then adds the parent, or marks the requirement as derived and writes its rationale. ATC stops on a derived requirement that lacks the rationale line, with `Missing Derived Rationale`.
+
+An auditor reads the rationale to learn why the team wrote the requirement. See Trace Reports In An Audit, below, and [Trace Reports](Trace-Reports.md).
+
+#### Trace Comment
+
+A trace comment is a comment in the code that names a requirement. The developer puts one before the code that delivers the requirement, and one after it.
+
+```csharp
+/// @RequirementSourceStart CR1001-LLR-1
+return routeLevel <= selectedLevel;
+/// @RequirementSourceEnd CR1001-LLR-1
+```
+
+ATC reads the two comments and links the code between them to `CR1001-LLR-1`. That is the link from a requirement to its code. With it, the trace report shows the requirement as coded. See Code And Trace Comment on [Development](Development.md).
+
+#### Test Case
+
+A test case is a file that says how one requirement is tested. It gives the inputs to try and the result to expect. Its `Requirement` line names the requirement.
+
+A test in the code is a test procedure. Its `@testCaseId` comment names the test case. A test run writes a results file, and ATC ties a result to its procedure by the test's name. So ATC shows, for one requirement, the tests that check it and whether they passed. See Test Cases on [ATC Artifacts](../../Reference/ATC-Artifacts.md).
 
 ### Checks
 

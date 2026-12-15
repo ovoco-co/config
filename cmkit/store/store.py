@@ -274,9 +274,15 @@ def _no_control_commit(db: sqlite3.Connection, counts: dict[int, int]) -> None:
 MIGRATIONS: Migrations[dict[int, int]] = Migrations(
     [
         Migration(1, "record tables", True, _record_tables),
-        Migration(2, "later keys", False, _later_keys, _keys_differ, "keys changed"),
+        Migration(2, "later keys", False, _later_keys, _keys_differ, "keys changed", "key changed"),
         Migration(
-            3, "no control commit", False, _no_control_commit, _control_commit_rows, "rows dropped"
+            3,
+            "no control commit",
+            False,
+            _no_control_commit,
+            _control_commit_rows,
+            "rows dropped",
+            "row dropped",
         ),
     ],
     "cm-kit",
@@ -563,7 +569,8 @@ def upgrade_text(path: Path, result: Upgrade) -> str:
     lines.append(f"Backed up to {result.backup}")
     for m in result.migrations:
         count = result.counts.get(m.number)
-        said = f": {count} {m.counted}" if count and m.counted else ""
+        counted = m.counted_one if count == 1 and m.counted_one else m.counted
+        said = f": {count} {counted}" if count and counted else ""
         lines.append(f"Ran migration {m.number}, {m.name}{said}")
     lines += [f"Added table {t}" for t in result.tables]
     lines += [f"Added column {c}" for c in result.columns]

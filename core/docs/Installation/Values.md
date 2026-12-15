@@ -1,8 +1,45 @@
 # Values
 
-Gather the values the Installation and Configuration pages ask for before you start, so each page has its answers when you reach it. The configuration management lead does this first, on Alpha and on Bravo, and asks each person the table names. After this page, you have each value or the name of the person who owes it, and you know where each one goes.
+Gather the values the Installation and Configuration pages ask for before you start, so each page has its answers when you reach it. The configuration management lead does this first, on Alpha and on Bravo. Start with Repository List, which you write yourself. Then ask each person the table names. After this page, you have each value or the name of the person who owes it, and you know where each one goes.
 
 A command in this manual has placeholders in angle brackets, such as `<project>`, for your own values. You type each value once, in a settings file. The kit then writes a copy of the manual with your value in each command, ready to copy and paste. See [Filled Manuals](Filled-Manuals.md).
+
+## Repository List
+
+Write this list before you open another page. The pages after this one say "each repository" and "each workspace folder", and they mean the ones on your list.
+
+1. Write the name of each repository you will work with, as the server shows it. Keep a space in a name as it is.
+
+2. Beside each repository, write its project.
+
+3. Beside each repository, write its integration branch, the branch its pull requests complete into. To learn it, open the repository on the server, and select Pull requests, then Completed. Read the branch after `into`.
+
+4. Mark the repository you will read most. It is the default repository, the one a command reads when you leave out `--repository`.
+
+5. Write your workspace folder. One workspace folder serves each repository on the list, whatever its project. Write a second folder only for repositories whose records stay apart, such as a copy you keep for trials.
+
+6. Beside each workspace folder, write the repositories it reads.
+
+A finished list reads so.
+
+```text
+Workspace folder C:\cm\projects\cm-workspace
+  App         project Product   integration branch develop   the default repository
+  Tools       project Product   integration branch main
+  Field Data  project Field     integration branch develop
+
+Workspace folder C:\cm\projects\trial-workspace
+  App Copy    project CM Work   integration branch develop   the default repository
+```
+
+The list gives these values to the pages after this one.
+
+- `<default-repository>` is the repository you marked, and `<repository>` is each other one.
+- `<project>` is the default repository's project, and `<other-project>` is the project of a repository in another one.
+- `<integration-branch>` is a repository's own branch.
+- `<workspace-folder>` is the first folder, and `<other-workspace-folder>` is a second one.
+
+[Computer](Computer.md) clones each repository on the list. [Workspaces](Workspaces.md) starts each workspace folder from its repositories, with the default repository first.
 
 ## Values From Other People
 
@@ -42,7 +79,7 @@ The table lists the values that stay the same from one run to the next, in the o
 | `<requirement-id-pattern>` | A regular expression that matches the identifiers of the requirement files in the repository, such as `SRS-\\d{4}` | The requirements developer, from the identifiers in the repository's requirement files | [ATC](../Configuration/ATC.md) |
 | `<unallocated-id-pattern>` | A regular expression that matches a reference to a requirement that waits for its number, such as `SRS-NEW\\b` | The requirements developer, from the form the customer's tracker uses for such a reference | [ATC](../Configuration/ATC.md) |
 | `<evidence-store>` | The folder ATC's store step keeps each run in | The pipeline engineer, and the lead writes it on the `evidence_store` line of the app's `settings.toml` | [ATC](../Configuration/ATC.md) |
-| `<requirements-folder>` | The folder ATC writes its requirement files to. `atc_config.yaml` names it on the `directory_paths` line under `adaption`, then `requirements`. Where the file names a folder for each level, it is the high level one | The pipeline engineer. With the split layout, the repository's team writes it under `atc` in its `cm-repository.toml`, and with one settings file the lead writes it there | [ATC](../Configuration/ATC.md) |
+| `<requirements-folder>` | The folder ATC writes its requirement files to. `atc_config.yaml` names it on the `directory_paths` line under `adaption`, then `requirements`. Where the file names a folder for each level, it is the high level one | The pipeline engineer. With the split layout, the repository's team writes it under `atc` in its `cm-repository.toml`, and with a single settings file the lead writes it there | [ATC](../Configuration/ATC.md) |
 | `<authority-name>` | The name of the authority that signed the SQL Server's certificate. Windows lists it among the trusted root authorities | The DBA group | [CM Tables](../Configuration/CM-Tables.md) |
 | `<database-certificate>` | The file of the certificate of the authority that signed the SQL Server's certificate, in Base-64 form | The database designer saves it, and the lead writes it in the settings file | [CM Tables](../Configuration/CM-Tables.md) |
 
@@ -58,7 +95,7 @@ A value reaches the filled manual from one of four places.
 | --- | --- |
 | The default folder layout | Each folder placeholder, unless the `manual` section gives the folder. See [Folder Layout](../Reference/Folder-Layout.md) |
 | A section of the settings that the kit reads for its own work, such as `work_tracking`, `warehouse`, or a repository's own settings | The values the kit works with, such as the collection's address and each repository's name and branch. Values The Settings File States on [Filled Manuals](Filled-Manuals.md) lists each one |
-| The `manual` section | A folder you keep outside the default layout, and a value that this section alone states. With the settings split among files, the section is in `cm-local.toml`. With one settings file, it is in `settings.toml`. See Section's File on [Filled Manuals](Filled-Manuals.md) |
+| The `manual` section | A folder you keep outside the default layout, and a value that this section alone states. With the settings split among files, the section is in `cm-local.toml`. With a single settings file, it is in `settings.toml`. See Section's File on [Filled Manuals](Filled-Manuals.md) |
 | The terminal | A token or a password, which you set in the terminal alone. See [Tokens](Tokens.md) |
 
 Give the `manual` section a line for each value the first two places leave over. The lines to add, with the values of the first table they take, are under Lines To Add on [Filled Manuals](Filled-Manuals.md). Then fill the manual again.
@@ -116,6 +153,8 @@ A settings line would fill: database (designs.<database>), database-certificate 
 The `The reader's` line named the values of Values For Each Run, with `cm-kit-address`, `additions-address`, and `default-branch` among them, since the reader gives those three at each run.
 
 ## Check
+
+Your repository list has each repository with its project and its integration branch, and one marked as the default repository. It has each workspace folder with the repositories it reads.
 
 Each row of the first table has an answer, or the name of the person you asked. After [Filled Manuals](Filled-Manuals.md), the report of `cm record manual` names on its `A settings line would fill` line only the values of that table your system leaves unused. `<database-certificate>` is used only where Windows does not trust the SQL Server's certificate, and `<scripts-folder>` only where the settings file has a `designs` section.
 

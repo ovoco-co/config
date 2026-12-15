@@ -196,7 +196,7 @@ cm record load code
 cm pipeline audit
 ```
 
-The audit shows each completed pull request with its approvers, each with the role the server recorded the vote for, and a Finding column. The last line names the CSV file it wrote under `output/reports`. A row reads `team lead approval missing` or `project lead approval missing` where the votes the server recorded leave out that group. See Policies Section on [Server Project](../Configuration/Server-Project.md). The command exits 1 while a row has a finding.
+The audit shows each completed pull request with its approvers, each with the role the server recorded the vote for, and a Finding column. The last line names the CSV file it wrote under `output/reports`. A row reads `team lead approval missing` or `project lead approval missing` where the votes the server recorded leave out that group. See Policy Choices on [Server Project](../Configuration/Server-Project.md). The command exits 1 while a row has a finding.
 
 ## Record Of The Change
 
