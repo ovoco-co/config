@@ -548,11 +548,13 @@ def installs(
 
 @dataclass
 class Changes:
-    """The fact rows a load adds and changes, and the count it leaves as they are."""
+    """The fact rows a load adds, changes, and removes, and the count it leaves as they are."""
 
     added: list[Row] = field(default_factory=list)
     changed: list[Row] = field(default_factory=list)
     unchanged: int = 0
+    # held rows of the export's network and workspace that the export no longer has
+    removed: list[Row] = field(default_factory=list)
 
 
 def changes(
@@ -562,7 +564,8 @@ def changes(
 
     Outcomes: identities match as the warehouse's unique index matches them, text in any capitals
     and with spaces at its end being one value; a row whose identity differs from a held row's
-    only so is a change, which takes the row's spelling; rows of one identity are one, the last.
+    only so is a change, which takes the row's spelling; rows of one identity are one, the last;
+    a held row whose identity the export lacks is removed, since the export is the whole record.
     """
     found = Changes()
     by_key = {_folded(row[c] for c in identity): row for row in rows}
@@ -575,6 +578,7 @@ def changes(
             found.unchanged += 1
         else:
             found.changed.append(row)
+    found.removed = [row for key, row in held_by_key.items() if key not in by_key]
     return found
 
 

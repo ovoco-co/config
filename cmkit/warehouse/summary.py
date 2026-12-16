@@ -44,11 +44,12 @@ def control_message(result: Counts) -> str:
 
 
 def fact_counts(read: int, found: facts.Changes) -> dict[str, int]:
-    """Return a fact's rows read, added, changed, and left unchanged."""
+    """Return a fact's rows read, added, changed, removed, and left unchanged."""
     return {
         "read": read,
         "added": len(found.added),
         "changed": len(found.changed),
+        "removed": len(found.removed),
         "unchanged": found.unchanged,
     }
 
@@ -63,7 +64,7 @@ def fact_lines(
     """Return a line per fact, per Name no dimension has, per dimension, and the types left."""
     lines = [
         f"{table}: {c['read']} read, {c['added']} added, {c['changed']} changed, "
-        f"{c['unchanged']} unchanged"
+        f"{c['removed']} removed, {c['unchanged']} unchanged"
         for table, c in result.items()
     ]
     lines += [f"fact_install: {line}" for line in unknown]
@@ -82,7 +83,8 @@ def fact_dry_run_rows(table: str, found: facts.Changes, identity: tuple[str, ...
         return " ".join(str(row[c]) for c in identity)
 
     lines = [f"{table}: add {named(row)}" for row in found.added]
-    return lines + [f"{table}: change {named(row)}" for row in found.changed]
+    lines += [f"{table}: change {named(row)}" for row in found.changed]
+    return lines + [f"{table}: remove {named(row)}" for row in found.removed]
 
 
 def code_of(unknown: list[str]) -> int:

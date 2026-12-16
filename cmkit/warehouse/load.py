@@ -154,10 +154,10 @@ def change_facts(
     network: str | None = None,
     workspace: str | None = None,
 ) -> None:
-    """Add the fact rows a table lacks, and change those whose values differ.
+    """Add the fact rows a table lacks, change those whose values differ, and remove the rest.
 
-    A row is changed where it is of the export's network and workspace or of none, so a row held
-    with none is given the export's.
+    A row is changed or removed where it is of the export's network and workspace or of none, so
+    a row held with none is given the export's, and another source's rows are never touched.
     """
     name = named(schema, table)
     for row in found.added:
@@ -177,4 +177,12 @@ def change_facts(
             f"WHERE {' AND '.join(f'{quote(c)} = %s' for c in identity)} "
             f"AND {OF_SOURCE.removeprefix('WHERE ')}",
             (*(row[c] for c in others), *(row[c] for c in identity), network, workspace),
+        )
+    for row in found.removed:
+        database.execute(
+            connection,
+            f"DELETE FROM {name} "
+            f"WHERE {' AND '.join(f'{quote(c)} = %s' for c in identity)} "
+            f"AND {OF_SOURCE.removeprefix('WHERE ')}",
+            (*(row[c] for c in identity), network, workspace),
         )

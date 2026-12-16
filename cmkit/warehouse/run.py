@@ -393,18 +393,15 @@ def load_facts(
                     left.append((table, VOTES))
                     continue
                 found_rows = made[table]
-                held = (
-                    load.held_facts(
-                        connection,
-                        schema,
-                        table,
-                        list(found_rows[0]),
-                        identity,
-                        read.network,
-                        read.workspace,
-                    )
-                    if found_rows
-                    else {}
+                # an empty export still reads the held rows' identities, to remove them
+                held = load.held_facts(
+                    connection,
+                    schema,
+                    table,
+                    list(found_rows[0]) if found_rows else list(identity),
+                    identity,
+                    read.network,
+                    read.workspace,
                 )
                 diff = facts.changes(found_rows, held, identity)
                 result[table] = summary.fact_counts(len(found_rows), diff)
@@ -413,6 +410,7 @@ def load_facts(
                     listed[table] = {
                         "add": [[row[c] for c in identity] for row in diff.added],
                         "change": [[row[c] for c in identity] for row in diff.changed],
+                        "remove": [[row[c] for c in identity] for row in diff.removed],
                     }
                 else:
                     load.change_facts(

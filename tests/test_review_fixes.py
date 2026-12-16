@@ -110,3 +110,24 @@ def test_facts_of_one_identity_in_any_capitals_are_one_row() -> None:
 def test_a_fact_held_as_it_is_found_is_unchanged() -> None:
     held = {("Site A", "sys"): _site("Site A", "1.0")}
     assert facts.changes([_site("Site A", "1.0")], held, IDENTITY).unchanged == 1
+
+
+def test_a_held_fact_the_export_no_longer_has_is_removed() -> None:
+    held = {
+        ("Site A", "sys"): _site("Site A", "1.0"),
+        ("Site B", "sys"): _site("Site B", "1.0"),
+    }
+    found = facts.changes([_site("Site A", "1.0")], held, IDENTITY)
+    assert [row["site_key"] for row in found.removed] == ["Site B"]
+    assert found.unchanged == 1
+
+
+def test_an_empty_export_removes_every_held_fact() -> None:
+    held = {("Site A", "sys"): _site("Site A", "1.0")}
+    assert len(facts.changes([], held, IDENTITY).removed) == 1
+
+
+def test_a_fact_in_other_capitals_is_changed_not_removed() -> None:
+    held = {("Site A", "sys"): _site("Site A", "1.0")}
+    found = facts.changes([_site("SITE A", "1.0")], held, IDENTITY)
+    assert found.removed == []

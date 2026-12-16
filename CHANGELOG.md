@@ -5,6 +5,13 @@ that leave the kit's behavior as it was are in the commit history, not here.
 
 ## Unreleased
 
+### Restructure, phase 5: the review's defects (part 7)
+- `cm warehouse facts` removes a fact row the export no longer has, such as a site system taken
+  off the expected-releases sheet, a fixed design finding, or a deleted tag. Such rows used to
+  stay forever and be counted in the metrics. Only rows of the export's own network and
+  workspace are removed. A fact table the export doesn't have at all is left as it was. Each
+  fact's line counts the rows removed, and `--dry-run` lists them.
+
 ### Restructure, phase 5: the review's defects (part 6)
 - A SQL login (`authentication = "sql"`) to the warehouse, a design database or the CM database
   is refused when its section has no `certificate` line. Without a certificate the kit asked
