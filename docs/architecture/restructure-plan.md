@@ -219,10 +219,18 @@ The largest phase, done one module at a time so the kit works after each step:
 6. **The store goes**: `record.db`, `cm record create` and `join`, the store's migrations, and
    the store format in the pin.
 
+### Phase 11: running the kit on Kubernetes (proposed)
+The design, tier by tier, is in `kubernetes.md`. It comes after the manual, once the kit's
+shape is final:
+- an image built from the wheels;
+- a Helm chart with the schema Job and one CronJob for each scheduled command;
+- KEDA-scaled build agents;
+- a CI run of the chart against a kind cluster with SQL Server.
+
 ## Order from here
 4b (done), then 9 (system of record), then 7 (settings), then 8 (the outside world),
 then 10 (the CMDB in the kit's shape, was "the CMDB naming"; see `phase-10-cmdb-shape.md`),
-then 6 (the manual). What's done is recorded in `phases-done.md`. Phase 9 comes before 7 because the workspace stops
+then 6 (the manual), then 11 (Kubernetes). What's done is recorded in `phases-done.md`. Phase 9 comes before 7 because the workspace stops
 holding data, which simplifies the settings.
 
 ### Phase 6: the manual
