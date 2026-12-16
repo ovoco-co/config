@@ -7,6 +7,7 @@ from pathlib import Path
 
 from cmkit import settings as settings_module
 from cmkit import sheet
+from cmkit.database import records
 from cmkit.intake import export
 from cmkit.store import store
 
@@ -31,6 +32,23 @@ class Report:
     def flagged(self) -> bool:
         """Return whether the report lists a skip or an unresolved reference."""
         return bool(self.skipped or self.unresolved)
+
+
+# A converted change request's values, in the order the conversion makes them; feature_id,
+# which intake's create gives it, is no part of a conversion.
+CONVERTED = (
+    "number",
+    "title",
+    "type",
+    "reference",
+    "source_key",
+    "converted",
+    "fields",
+    "category",
+    "description",
+    "requirement_id",
+    "repository",
+)
 
 
 def _ids(items: list[str]) -> str:
@@ -107,14 +125,21 @@ def run(
     documents = export.read(export_folder)
     report = Report(dry_run=dry_run)
     seen: set[str] = set()
-    with store.connect(folder) as db:
+    with store.connect(folder):
+        facts = records.current().facts
         existing = {
-            row[0]: row[1:]
-            for row in db.execute(
-                "SELECT number, title, type, reference, source_key, fields, COALESCE(category, ''),"
-                " COALESCE(description, ''), COALESCE(requirement_id, ''),"
-                " COALESCE(repository, '') FROM change_request"
+            r["number"]: (
+                r["title"],
+                r["type"],
+                r["reference"],
+                r["source_key"],
+                r["fields"],
+                r["category"] or "",
+                r["description"] or "",
+                r["requirement_id"] or "",
+                r["repository"] or "",
             )
+            for r in facts.rows("change_request")
         }
         rows: list[tuple[object, ...]] = []
         for doc in documents:
@@ -197,21 +222,14 @@ def run(
                     )
                 )
         if not dry_run:
-            db.executemany(
-                "INSERT INTO change_request"
-                " (number, title, type, reference, source_key, converted, fields, category,"
-                " description, requirement_id, repository) VALUES (?,?,?,?,?,?,?,?,?,?,?)"
-                " ON CONFLICT(number) DO UPDATE SET title=excluded.title, type=excluded.type,"
-                " reference=excluded.reference, source_key=excluded.source_key,"
-                " converted=excluded.converted, fields=excluded.fields,"
-                " category=excluded.category, description=excluded.description,"
-                " requirement_id=excluded.requirement_id, repository=excluded.repository",
-                rows,
-            )
-            db.execute(
-                "INSERT INTO load_run (loader, started, finished, counts, dry_run)"
-                " VALUES (?,?,?,?,0)",
-                (LOADER, _now(), _now(), json.dumps({"converted": len(report.converted)})),
-            )
-            db.commit()
+            for row in rows:
+                values: dict[str, object] = dict(zip(CONVERTED, row, strict=True))
+                if values["number"] in existing:
+                    held = values.pop("number")
+                    facts.update("change_request", {"number": held}, values)
+                else:
+                    facts.add("change_request", [values])
+            session = records.current()
+            session.load_runs.record(LOADER, _now(), _now(), {"converted": len(report.converted)})
+            session.commit()
     return report

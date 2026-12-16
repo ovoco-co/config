@@ -95,7 +95,10 @@ def changes(settings: settings_module.Settings, folder: Path, tag: str) -> Trace
         scanned = {s.commit_id for s in records.current().code.scans()}
         references = {
             str(number): str(reference or "")
-            for number, reference in db.execute("SELECT number, reference FROM change_request")
+            for number, reference in (
+                (r["number"], r["reference"])
+                for r in records.current().facts.rows("change_request")
+            )
         }
         files = _files(db, added, made)
         runs = traces.release_runs(db, tag)

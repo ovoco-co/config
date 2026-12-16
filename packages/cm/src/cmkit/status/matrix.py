@@ -118,9 +118,10 @@ def changes(
             str(number),
             str(recorded or "") or category(str(mapped or ""), settings.category_field),
         )
-        for number, mapped, feature, recorded in db.execute(
-            "SELECT number, fields, feature_id, category FROM change_request"
-            " WHERE feature_id IS NOT NULL"
+        for number, mapped, feature, recorded in (
+            (r["number"], r["fields"], r["feature_id"], r["category"])
+            for r in records.current().facts.rows("change_request")
+            if r["feature_id"] is not None
         )
     }
     stated = {

@@ -557,7 +557,10 @@ In this order, each with its records' tables in one migration:
   others did: its loader, its readers and the export, one branch at a time.
   - **4d (objectives and people, done):** their loaders keep the rows through `FactRows`, with
     their runs; nothing else reads them but the export.
-  - **4e on:** intake's change requests; the pipeline's gate records; ATC's records; the
+  - **4e (change requests, done):** intake's convert updates a request in place, keeping its
+    Feature, or adds it; create records each Feature's id and commits at once, since the
+    Feature now exists on the server. Every reader asks `FactRows`.
+  - **4f on:** the pipeline's gate records; ATC's records; the
     release's audits, media, scans, design and bills of materials; installs; documents'
     reviews, submissions and bundles; the excerpt's map and lists.
 
