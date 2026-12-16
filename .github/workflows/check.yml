@@ -28,7 +28,7 @@ jobs:
           python -m mypy
           python -m mypy --config-file packages/cmdb/pyproject.toml packages/cmdb/src/cmdbkit
       - name: Layers
-        run: python -c "import sys; from pathlib import Path; from cmkit import layers; f = layers.check(Path('packages/cm/src/cmkit')); print(chr(10).join(f) or 'layers ok'); sys.exit(1 if f else 0)"
+        run: python tools/check_layers.py
       - name: Tests
         run: python -m pytest -q -p no:cacheprovider tests
       - name: Command reference

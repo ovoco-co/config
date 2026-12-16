@@ -62,8 +62,15 @@ flowchart TB
 
 ## The steps
 
-1. **10.1 The layer check in kit-core**, run on both packages. Give `cmdbkit` its table of
-   layers, and fix anything that imports upward.
+1. **10.1 The layer check in kit-core (done).** `kitcore/layers.py` holds the check any
+   package runs with its own table; `cmkit/layers.py` keeps its table and its rule for the
+   units that reach the server or SQL Server; `cmdbkit/layers.py` states the CMDB module's
+   six layers; `tools/check_layers.py` runs both for the gate and CI. **Design call: a
+   ratchet.** The CMDB module's units import each other in six pairs today (attest and
+   records, attest and workbooks, records and workbooks, sets and records, sets and tables,
+   workbooks and sources). `ALLOWED` names those pairs, so the gate passes and fails on any
+   new one, and a listed pair that no longer imports is a fault too, so the list can only
+   shrink as 10.2 to 10.4 untangle them. Pairs are listed rather than lines, which move.
 2. **10.2 One noun at a time:** move each noun to its subpackage with `handlers.py` and
    `run.py`, and register its verbs in `cli.py` lazily. The reference must not change.
 3. **10.3 Remove `dispatch`** once every noun has moved.

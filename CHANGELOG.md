@@ -5,6 +5,10 @@ that leave the kit's behavior as it was are in the commit history, not here.
 
 ## Unreleased
 
+### Phase 10, step 10.1: the layer check covers the CMDB module
+- The gate checks the CMDB module's layers as it does cm-kit's (`tools/check_layers.py`);
+  the imports it has yet to untangle are listed, and a new one fails the gate.
+
 ### Phase 8, step 8.4: sign in with Entra ID or the pipeline's token
 - `work_tracking.auth = "entra"` signs in with a Microsoft Entra ID token from the Azure CLI
   (`az login`, or a service principal or managed identity); `"pipeline"` uses the run's
