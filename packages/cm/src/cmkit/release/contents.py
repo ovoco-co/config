@@ -1,7 +1,6 @@
 """The changes a release installs since the release before it."""
 
 from dataclasses import dataclass, field
-from pathlib import Path
 from typing import Any
 
 from cmkit import settings as settings_module
@@ -44,7 +43,7 @@ def span(tag: str, since: str | None) -> tuple[str | None, set[str]]:
     return earlier, history.added(tag, earlier, reach)
 
 
-def rows(settings: settings_module.Settings, folder: Path, tag: str, since: str | None) -> Report:
+def rows(settings: settings_module.Settings, tag: str, since: str | None) -> Report:
     """Return one row per change the added commits were made for, in id order.
 
     Outcomes: a promotion's pull request left out, and a merge back's tied to its own merge
@@ -109,9 +108,7 @@ class FileReport:
     unread: list[str] = field(default_factory=list)
 
 
-def file_rows(
-    settings: settings_module.Settings, folder: Path, tag: str, since: str | None
-) -> FileReport:
+def file_rows(settings: settings_module.Settings, tag: str, since: str | None) -> FileReport:
     """Return one row per change and file the release's added commits altered, in change order.
 
     Outcomes: each change's files from its added commits, a path once with its latest change;

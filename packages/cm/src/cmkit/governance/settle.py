@@ -257,7 +257,6 @@ def _reporting(path: Path, until: Any, given: list[dict[str, Any]]) -> None:
 
 def export(
     settings: settings_module.Settings,
-    folder: Path,
     at: str,
     repository: str = "",
     target: Path | None = None,

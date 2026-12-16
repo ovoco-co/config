@@ -1,7 +1,6 @@
 """One change with its pull requests, votes, and commits."""
 
 from dataclasses import dataclass, field
-from pathlib import Path
 
 from cmkit import settings as settings_module
 from cmkit.change import listing, rule
@@ -80,7 +79,7 @@ def files_of(commits: list[str]) -> tuple[list[FileChange], list[str]]:
     return sorted(latest.values(), key=lambda f: f.path), unread
 
 
-def change(settings: settings_module.Settings, folder: Path, work_item_id: int) -> Change:
+def change(settings: settings_module.Settings, work_item_id: int) -> Change:
     """Return the change with its pull requests, raising NotAChange or NotInStore."""
     items, titles, _ = listing.facts()
     if work_item_id not in items:

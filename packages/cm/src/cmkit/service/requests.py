@@ -1,6 +1,5 @@
 """Check the service requests and changes against the register and the board."""
 
-from pathlib import Path
 from typing import Any
 
 from cmkit import settings as settings_module
@@ -38,7 +37,7 @@ def finding(
     return ""
 
 
-def rows(settings: settings_module.Settings, folder: Path) -> list[dict[str, Any]]:
+def rows(settings: settings_module.Settings) -> list[dict[str, Any]]:
     """Return each service request and service change with its service and its finding."""
     settings.require_service()
     kinds = {
@@ -95,6 +94,6 @@ def flagged(rows: list[dict[str, Any]]) -> bool:
     return any(r["Finding"] for r in rows)
 
 
-def as_of(folder: Path) -> str:
+def as_of() -> str:
     """Return the moment the list describes: the work item load's, the services read now."""
     return moment.of("work-items")

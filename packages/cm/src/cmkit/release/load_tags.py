@@ -196,9 +196,7 @@ def _keep_deliveries(settings: settings_module.Settings | None = None) -> None:
     )
 
 
-def load(
-    settings: settings_module.Settings, reader: TagReader, folder: Path, dry_run: bool
-) -> Report:
+def load(settings: settings_module.Settings, reader: TagReader, dry_run: bool) -> Report:
     """Read each repository's tags, and write each tag once with the commits it reaches.
 
     Outcomes: a tag the store lacks is written with its commits; a stored tag on the same
@@ -381,7 +379,7 @@ def command(settings: settings_module.Settings, dry_run: bool, as_json: bool) ->
     try:
         if layout.store(settings.folder).is_file():
             store.create(settings.folder)
-        result = load(settings, Client(collection, token), settings.folder, dry_run)
+        result = load(settings, Client(collection, token), dry_run)
     except (
         CredentialRefused,
         Unreachable,

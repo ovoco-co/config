@@ -58,7 +58,6 @@ def _replace(
     table: str,
     columns: list[str],
     path: Path,
-    folder: Path,
     dry_run: bool,
     unique: bool,
     optional: tuple[str, ...] = (),
@@ -101,10 +100,10 @@ def _replace(
     return report
 
 
-def load_map(settings: settings_module.Settings, path: Path, folder: Path, dry_run: bool) -> Loaded:
+def load_map(settings: settings_module.Settings, path: Path, dry_run: bool) -> Loaded:
     """Make the component map equal to the sheet's valid rows, in the sheet's order.
 
     Outcomes: each line kept with its repository, blank where the sheet has no Repository
     column or the cell is empty.
     """
-    return _replace("map", "component_map", MAP_COLUMNS, path, folder, dry_run, False, MAP_OPTIONAL)
+    return _replace("map", "component_map", MAP_COLUMNS, path, dry_run, False, MAP_OPTIONAL)

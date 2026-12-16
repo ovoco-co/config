@@ -1,6 +1,5 @@
 """Compare what each site system should run with its latest install."""
 
-from pathlib import Path
 from typing import Any
 
 from cmkit import settings as settings_module
@@ -38,7 +37,7 @@ def difference(expected: tuple[str, str] | None, installed: tuple[str, str] | No
     return MATCHES
 
 
-def rows(settings: settings_module.Settings, folder: Path, every: bool) -> Report:
+def rows(settings: settings_module.Settings, every: bool) -> Report:
     """Return one row per site system that differs, or per site system when every is set."""
     as_of = min(moment.of(loader) for loader in LOADS)
     latest: dict[tuple[str, str], tuple[str, str, str, str, str]] = {}

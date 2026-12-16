@@ -94,24 +94,24 @@ def test_collect_keeps_each_run_and_its_evidence_once(
     held: FakeRecords, store_root: Path, tmp_path: Path
 ) -> None:
     settings = _settings(store_root, tmp_path)
-    first = atc.collect(settings, tmp_path, "2026-12-03T10:00:00Z", False)
+    first = atc.collect(settings, "2026-12-03T10:00:00Z", False)
     assert (first.new, len(first.evidence)) == (2, 2)
-    again = atc.collect(settings, tmp_path, "2026-12-03T11:00:00Z", False, reload=True)
+    again = atc.collect(settings, "2026-12-03T11:00:00Z", False, reload=True)
     assert (again.already, again.again) == (2, 2)
     assert len(held.facts.rows("atc_verification")) == 2
     assert held.load_runs.latest("collect") == "2026-12-03T11:00:00Z"
     assert atc.of_commit(A, "main") == ("passed", "101", "2.4.1")
     assert atc.of_pull_requests() == {5: "passed"}
-    assert [r["Build"] for r in atc.rows(settings, tmp_path, False)] == ["102", "101"]
+    assert [r["Build"] for r in atc.rows(settings, False)] == ["102", "101"]
 
 
 def test_a_run_moved_to_another_folder_takes_its_evidence_along(
     held: FakeRecords, store_root: Path, tmp_path: Path
 ) -> None:
     settings = _settings(store_root, tmp_path)
-    atc.collect(settings, tmp_path, "2026-12-03T10:00:00Z", False)
+    atc.collect(settings, "2026-12-03T10:00:00Z", False)
     (store_root / "r1").rename(store_root / "moved")
-    moved = atc.collect(settings, tmp_path, "2026-12-03T11:00:00Z", False)
+    moved = atc.collect(settings, "2026-12-03T11:00:00Z", False)
     assert (moved.new, moved.already) == (0, 2)
     assert held.facts.rows("atc_verification", {"folder": "r1"}) == []
     assert len(held.facts.rows("atc_verification", {"folder": "moved"})) == 1
@@ -120,7 +120,7 @@ def test_a_run_moved_to_another_folder_takes_its_evidence_along(
 def test_the_traces_read_a_release_runs_and_the_latest_traced_design(
     held: FakeRecords, store_root: Path, tmp_path: Path
 ) -> None:
-    atc.collect(_settings(store_root, tmp_path), tmp_path, "2026-12-03T10:00:00Z", False)
+    atc.collect(_settings(store_root, tmp_path), "2026-12-03T10:00:00Z", False)
     held.tags.put(Tag("v1", "App", A, 1, "Lead", "2026-12-01T10:00:00Z", "Release", None), [A])
     assert traces.release_runs("v1") == [traces.Run("r1", "101", 1)]
     assert matrix.latest("atc_design", ("design_element",), traced=True) == {

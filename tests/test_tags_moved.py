@@ -60,19 +60,19 @@ def held(monkeypatch: pytest.MonkeyPatch) -> Iterator[FakeRecords]:
 
 
 def test_the_tag_load_keeps_tags_their_reach_and_its_run(held: FakeRecords, tmp_path: Path) -> None:
-    result = load_tags.load(SETTINGS, Reader(), tmp_path, dry_run=False)
+    result = load_tags.load(SETTINGS, Reader(), dry_run=False)
     assert result.new == {"tag": 2, "tag_commit": 3}
     reach, marks = history.read()
     assert marks == {"v1.0": A, "v1.1": B} and reach["v1.1"] == {A, B}
     assert history.tag_row("v1.0", "repository") == ("App",)
     assert held.load_runs.latest("tags") == result.finished
-    again = load_tags.load(SETTINGS, Reader(), tmp_path, dry_run=False)
+    again = load_tags.load(SETTINGS, Reader(), dry_run=False)
     assert again.new == {"tag": 0, "tag_commit": 0}
 
 
 def test_a_tag_absent_from_the_server_is_taken_out(held: FakeRecords, tmp_path: Path) -> None:
     held.tags.put(Tag("v0.9", "App", A), [A])
-    result = load_tags.load(SETTINGS, Reader(), tmp_path, dry_run=False)
+    result = load_tags.load(SETTINGS, Reader(), dry_run=False)
     assert result.absent == ["v0.9"] and held.tags.get("v0.9") is None
 
 
@@ -82,7 +82,7 @@ def test_a_missing_tag_is_refused_where_one_is_required(held: FakeRecords) -> No
 
 
 def test_the_export_writes_the_tag_facts(held: FakeRecords, tmp_path: Path) -> None:
-    load_tags.load(SETTINGS, Reader(), tmp_path, dry_run=False)
+    load_tags.load(SETTINGS, Reader(), dry_run=False)
     store.create(tmp_path)
     written = export.write(tmp_path, tmp_path / "out", ["tag", "tag_commit"], "app", "local")
     assert {w.file: w.rows for w in written} == {"tag.csv": 2, "tag_commit.csv": 3}

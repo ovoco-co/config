@@ -62,7 +62,7 @@ def interfaces_of(found: set[str], known: list[tuple[str, str, str]]) -> list[st
     return sorted(name for name, a, b in known if a in found or b in found)
 
 
-def rows(settings: settings_module.Settings, folder: Path, change_id: int) -> Listed:
+def rows(settings: settings_module.Settings, change_id: int) -> Listed:
     """Return the components and interfaces of a change, with the files that fit no pattern.
 
     Outcomes per file: counted for its component, or named as unmapped. A marked component is
@@ -77,7 +77,7 @@ def rows(settings: settings_module.Settings, folder: Path, change_id: int) -> Li
         m.component: f"not affected: {m.reason} ({m.marked_by})"
         for m in records.current().excerpt_marks.on_change(_collection(settings), change_id)
     }
-    change = show.change(settings, folder, change_id)
+    change = show.change(settings, change_id)
     commits = {
         commit for pr in change.pull_requests if pr.status == "completed" for commit in pr.commits
     }
@@ -144,7 +144,7 @@ def produce(settings: settings_module.Settings, folder: Path, listed: Listed, at
     return path
 
 
-def spelled(folder: Path, component: str) -> str | None:
+def spelled(component: str) -> str | None:
     """Return a component of the map or an interface of the sheet as spelled there, or None."""
     names = [(str(r["component"]),) for r in records.current().facts.rows("component_map")]
     names += [(name,) for name, _, _ in _interfaces()]
@@ -204,14 +204,12 @@ def clear(settings: settings_module.Settings, change_id: int, component: str) ->
     return gone
 
 
-def check(
-    settings: settings_module.Settings, folder: Path, tag: str, since: str | None
-) -> list[dict[str, Any]]:
+def check(settings: settings_module.Settings, tag: str, since: str | None) -> list[dict[str, Any]]:
     """Return each change a release installs with the state of its latest component list.
 
     Outcomes per change: produced; unmapped files, when its latest list named one; not produced.
     """
-    installed = contents.rows(settings, folder, tag, since)
+    installed = contents.rows(settings, tag, since)
     produced = sorted(records.current().facts.rows("excerpt"), key=lambda r: int(r["id"]))
     latest = {int(r["change_id"]): (str(r["produced_at"]), int(r["unmapped"])) for r in produced}
     result = []

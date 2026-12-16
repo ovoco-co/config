@@ -56,8 +56,8 @@ def impacts(settings: settings_module.Settings, service: str, as_json: bool) -> 
 
 def asks(settings: settings_module.Settings, as_json: bool) -> tuple[int, str]:
     """List the service requests and changes with their findings; exit 1 when one has one."""
-    rows = _guard(settings, lambda: requests.rows(settings, settings.folder))
-    as_of = _guard(settings, lambda: requests.as_of(settings.folder))
+    rows = _guard(settings, lambda: requests.rows(settings))
+    as_of = _guard(settings, lambda: requests.as_of())
     path = csvfile.write(
         settings.output_folder,
         "requests",

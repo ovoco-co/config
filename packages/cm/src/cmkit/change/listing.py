@@ -1,7 +1,6 @@
 """The branch list: one row per commit with its status."""
 
 from collections.abc import Sequence
-from pathlib import Path
 from typing import Any
 
 from cmkit import branching
@@ -259,16 +258,13 @@ def accepted_commits(line: Line) -> set[str]:
     return set(acceptances.in_effect(records.current().acceptances.on_branch(*line)))
 
 
-def rows(
-    settings: settings_module.Settings, folder: Path, repository: str | None = None
-) -> list[dict[str, Any]]:
+def rows(settings: settings_module.Settings, repository: str | None = None) -> list[dict[str, Any]]:
     """Return one row per commit on a repository's integration branch, newest first."""
-    return rows_of(settings, folder, repository)
+    return rows_of(settings, repository)
 
 
 def rows_of(
     settings: settings_module.Settings,
-    folder: Path,
     repository: str | None = None,
     own: bool = False,
 ) -> list[dict[str, Any]]:
@@ -329,7 +325,7 @@ def branches_kept(repository: str) -> list[str]:
     return sorted({c.branch for c in records.current().code.commits(repository) if c.branch})
 
 
-def rows_on(settings: settings_module.Settings, folder: Path, branch: str) -> list[dict[str, Any]]:
+def rows_on(settings: settings_module.Settings, branch: str) -> list[dict[str, Any]]:
     """Return one row per commit kept on a release or protected branch, newest first.
 
     Outcomes: each commit of the settings' repository that the store keeps on the branch,
@@ -369,9 +365,7 @@ def covering(line: Line) -> dict[str, str]:
     return {commit[:8]: held for commit, held in found.items()}
 
 
-def each(
-    settings: settings_module.Settings, folder: Path
-) -> list[tuple[str, str, list[dict[str, Any]]]]:
+def each(settings: settings_module.Settings) -> list[tuple[str, str, list[dict[str, Any]]]]:
     """Return each repository's name, integration branch, and rows, in the settings file's order.
 
     Outcomes: a repository with no commit on its branch gives no rows, and the others are read;
@@ -380,7 +374,7 @@ def each(
     found = []
     for name, branch in settings.repositories():
         try:
-            listed = rows(settings, folder, name)
+            listed = rows(settings, name)
         except NoCommits:
             listed = []
         found.append((name, branch, listed))
@@ -389,7 +383,6 @@ def each(
 
 def beside(
     settings: settings_module.Settings,
-    folder: Path,
     rows: list[dict[str, Any]],
     repository: str | None = None,
 ) -> list[dict[str, Any]]:
@@ -397,7 +390,7 @@ def beside(
 
     Outcomes: each row gains Own status and Acceptance, the acceptance in effect covering it.
     """
-    own = {r["Commit"]: r["Status"] for r in rows_of(settings, folder, repository, own=True)}
+    own = {r["Commit"]: r["Status"] for r in rows_of(settings, repository, own=True)}
     named = settings.as_code(repository) if repository else settings
     held = covering(line_of(named))
     return [

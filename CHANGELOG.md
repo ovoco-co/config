@@ -5,6 +5,10 @@ that leave the kit's behavior as it was are in the commit history, not here.
 
 ## Unreleased
 
+### Phase 9, step 6c: functions stop asking for the workspace folder they didn't use
+- Sixty functions lose a folder argument they kept only to find record.db; no command's
+  behaviour changes.
+
 ### Phase 9, step 6b: no command but the store's own opens record.db
 - Only `cm record create`, `join` and `export` open record.db now; every report, check and
   load works from the CM database alone.

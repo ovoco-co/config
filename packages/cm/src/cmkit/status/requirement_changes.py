@@ -1,6 +1,5 @@
 """A release's requirement changes, each with the change request it was made under."""
 
-from pathlib import Path
 from typing import Any
 
 from cmkit import settings as settings_module
@@ -75,7 +74,7 @@ def _requests(
     return rows
 
 
-def changes(settings: settings_module.Settings, folder: Path, tag: str) -> Trace:
+def changes(settings: settings_module.Settings, tag: str) -> Trace:
     """Return the requirement files a release changed and the change requests it installs.
 
     Outcomes per requirement file a commit of the release changed: `no change request` where a

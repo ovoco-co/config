@@ -172,7 +172,7 @@ def decision_fault(cells: dict[str, str]) -> str | None:
     return None
 
 
-def load(settings: settings_module.Settings, path: Path, folder: Path, dry_run: bool) -> Loaded:
+def load(settings: settings_module.Settings, path: Path, dry_run: bool) -> Loaded:
     """Make the submission rows equal to the sheet's valid rows."""
     started = now()
     rows = sheet.read(path, SHEET, OPTIONAL)
@@ -245,9 +245,7 @@ def load(settings: settings_module.Settings, path: Path, folder: Path, dry_run: 
     return report
 
 
-def deliveries(
-    settings: settings_module.Settings, folder: Path, contract: str | None = None
-) -> Report:
+def deliveries(settings: settings_module.Settings, contract: str | None = None) -> Report:
     """Return each submission of a contract, or of every contract, with its status, by due day."""
     as_of = moment.of(LOADER)
     chosen = sheet.key(contract) if contract else None

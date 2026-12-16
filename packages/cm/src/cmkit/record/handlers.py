@@ -147,7 +147,7 @@ def find(args: argparse.Namespace) -> tuple[int, str]:
     checksum = record_find.checksum_of(args.value)
     if checksum is None:
         raise Failure(f"{args.value} is neither a file nor a SHA-256 checksum")
-    found = record_find.matches(s, s.folder, checksum)
+    found = record_find.matches(s, checksum)
     code = 0 if found else 1
     if args.json:
         listed = [{"kind": m.kind, "record": m.record} for m in found]

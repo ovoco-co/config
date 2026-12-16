@@ -642,7 +642,9 @@ In small parts, the kit working after each:
   unused-argument rule found them, a round at a time, since each removal freed its callers'),
   and with it the last opens of record.db outside the store's own commands: `cm record
   create`, `join` and `export`.
-- **6c:** the arguments that named the workspace folder only to find record.db go.
+- **6c (done):** the arguments that named the workspace folder only to find record.db went:
+  sixty, in four rounds, each call found by its import rather than its name alone, so two
+  functions of one name in different modules were never confused.
 - **6d:** the store itself, as below.
 
 Removed:

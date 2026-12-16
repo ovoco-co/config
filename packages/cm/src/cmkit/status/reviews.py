@@ -1,6 +1,5 @@
 """The peer review report: each completed pull request with its votes."""
 
-from pathlib import Path
 from typing import Any
 
 from cmkit import settings as settings_module
@@ -25,7 +24,7 @@ COLUMNS = [
 ]
 
 
-def rows(settings: settings_module.Settings, folder: Path) -> Report:
+def rows(settings: settings_module.Settings) -> Report:
     """Return one row per completed pull request into the integration branch, newest first."""
     settings.require_repository()
     as_of = moment.of(LOAD)

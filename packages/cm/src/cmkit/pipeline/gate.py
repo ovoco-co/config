@@ -92,15 +92,13 @@ def run(
     applied = settle.apply(settings, folder)
     loads: dict[str, Any] = {}
     if load:
-        loads["work-items"] = asdict(load_work_items.load(settings, reader, folder, dry_run=False))
+        loads["work-items"] = asdict(load_work_items.load(settings, reader, dry_run=False))
         alone = replace(settings, more_repositories={})
         loads["code"] = asdict(
-            load_code.load(
-                alone, reader, folder, dry_run=False, completed_only=in_build, protected=True
-            )
+            load_code.load(alone, reader, dry_run=False, completed_only=in_build, protected=True)
         )
-        loads["linked"] = load_work_items.load_linked(settings, reader, folder)
-    own_rows = listing.rows(settings, folder)
+        loads["linked"] = load_work_items.load_linked(settings, reader)
+    own_rows = listing.rows(settings)
     rows = {r["Commit"]: r for r in own_rows}
     branch = settings.integration_branch
     repository = settings.require_repository()
@@ -113,7 +111,7 @@ def run(
             on = other
             break
     if on != branch:
-        rows |= {r["Commit"]: r for r in listing.rows_on(settings, folder, on)}
+        rows |= {r["Commit"]: r for r in listing.rows_on(settings, on)}
     problem = settle.unfound(commit, whole, on)
     if not whole and len(commit) >= 8 and scheme.protected:
         problem = (
@@ -151,7 +149,7 @@ def run(
     elif code == 1 and period and period[1] < today:
         ended = f"{period[0]} ended {period[1]}"
     recorded = f"{row['Status']}, {len(flagged)} flagged beneath" if flagged else row["Status"]
-    beside = listing.beside(settings, folder, [row, *flagged])
+    beside = listing.beside(settings, [row, *flagged])
     ran_at = _now()
     flags.note(listing.line_of(settings), own_rows, ran_at)
     stamp = ran_at.replace("-", "").replace(":", "").replace("T", "-").rstrip("Z")
@@ -218,7 +216,7 @@ def run(
                 applied.file,
                 *(
                     f"  {part}: {text}"
-                    for part, text in policy.lines(folder, listing.line_of(settings), today)
+                    for part, text in policy.lines(listing.line_of(settings), today)
                 ),
             ]
         )

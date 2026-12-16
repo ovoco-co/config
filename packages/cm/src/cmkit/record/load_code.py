@@ -2,7 +2,6 @@
 
 import re
 from datetime import UTC, datetime
-from pathlib import Path
 from typing import Any, Protocol
 
 from kitcore import credentials
@@ -169,7 +168,6 @@ def _closed(
 def load(
     settings: settings_module.Settings,
     reader: CodeReader,
-    folder: Path,
     dry_run: bool,
     completed_only: bool = False,
     protected: bool = False,
@@ -477,7 +475,7 @@ def command(settings: settings_module.Settings, dry_run: bool, as_json: bool) ->
     try:
         if layout.store(settings.folder).is_file():
             store.create(settings.folder)
-        result = load(settings, client, settings.folder, dry_run)
+        result = load(settings, client, dry_run)
     except (
         CredentialRefused,
         Unreachable,

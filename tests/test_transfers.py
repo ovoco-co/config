@@ -101,7 +101,7 @@ def test_a_receipt_is_numbered_listed_and_found(
     assert receipts.rows()[0]["Items"] == 1
     sha = made.items[0]["sha256"]
     store.create(tmp_path)
-    assert [m.kind for m in find.matches(settings, tmp_path, sha)] == ["receipt item"]
+    assert [m.kind for m in find.matches(settings, sha)] == ["receipt item"]
 
 
 def test_a_build_records_no_transfer() -> None:

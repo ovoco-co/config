@@ -50,7 +50,7 @@ def _count(counted: Counter[str]) -> str:
 def release(settings: settings_module.Settings, folder: Path, tag: str) -> list[dict[str, str]]:
     """Return the measures of the commits the release adds since the release before it."""
     line = listing.line_of(settings)
-    audited = audit.rows(settings, folder, tag, None)
+    audited = audit.rows(settings, tag, None)
     shorts = {str(r["Commit"]) for r in audited.rows}
     flags = [
         (f.commit_id[:8], str(f.first_flagged_at), f.settled_at, str(f.settled_as or ""))
@@ -108,7 +108,7 @@ def trend(settings: settings_module.Settings, folder: Path) -> list[dict[str, st
     named = [t.name for t in records.current().tags.tags() if t.repository.casefold() == own]
     rows = []
     for tag in sorted(named, key=lambda t: (len(reach.get(t, set())), t)):
-        flagged = audit.rows(settings, folder, tag, None).flagged
+        flagged = audit.rows(settings, tag, None).flagged
         found = len(findings.rows(settings, folder, tag, None).rows)
         rows.append({"Release": tag, "Flagged": str(flagged), "Findings": str(found)})
     if len(rows) > 1:

@@ -94,9 +94,7 @@ class Loaded:
     written: bool = False
 
 
-def load(
-    settings: settings_module.Settings, path: Path, folder: Path, dry_run: bool, at: str
-) -> Loaded:
+def load(settings: settings_module.Settings, path: Path, dry_run: bool, at: str) -> Loaded:
     """Keep the sheet's objectives as one load, with its time, beside the earlier loads.
 
     Outcomes: the store's missing tables made, each row written with the load's time, and the
@@ -154,7 +152,7 @@ def command(
         raise Failure("Give the objectives sheet: cm record load objectives <sheet>")
     at = datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
     try:
-        made = load(settings, Path(path), settings.folder, dry_run, at)
+        made = load(settings, Path(path), dry_run, at)
     except (sheet.NoFile, sheet.NoColumn, store.NotAStore, store.StoreBusy) as error:
         raise Failure(str(error)) from error
     code = 1 if made.skipped else 0

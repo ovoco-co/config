@@ -30,13 +30,13 @@ def test_media_is_recorded_in_place_of_the_earlier_record(
     (media / "b.iso").write_bytes(b"b")
     (media / "a.zip").write_bytes(b"a")
     settings: Any = None
-    shipping.record_media(settings, tmp_path, "v1", media, "2026-12-02T10:00:00Z", False)
+    shipping.record_media(settings, "v1", media, "2026-12-02T10:00:00Z", False)
     (media / "b.iso").unlink()
-    shipping.record_media(settings, tmp_path, "v1", media, "2026-12-03T10:00:00Z", False)
-    assert [m["Item"] for m in shipping.media(tmp_path, "v1")] == ["a.zip"]
-    assert shipping.recorded_at(tmp_path, "v1") == "2026-12-03T10:00:00Z"
+    shipping.record_media(settings, "v1", media, "2026-12-03T10:00:00Z", False)
+    assert [m["Item"] for m in shipping.media("v1")] == ["a.zip"]
+    assert shipping.recorded_at("v1") == "2026-12-03T10:00:00Z"
     with pytest.raises(history.NoTag):
-        shipping.record_media(settings, tmp_path, "v9", media, "2026-12-03T10:00:00Z", False)
+        shipping.record_media(settings, "v9", media, "2026-12-03T10:00:00Z", False)
 
 
 def test_a_bill_of_materials_is_kept_whole_and_read_back_in_order(
@@ -49,13 +49,13 @@ def test_a_bill_of_materials_is_kept_whole_and_read_back_in_order(
     ]
     bill.files = [("b.dll", "1"), ("a.dll", "2"), ("b.dll", "3")]
     bill.advisories = [sbom.Advisory("zlib", "1.3", "CVE-1", "high", "Overflow")]
-    sbom.record(tmp_path, "v1", bill, "bill.spdx.json", "2026-12-02T10:00:00Z", False)
-    found = sbom.recorded(tmp_path, "v1")
+    sbom.record("v1", bill, "bill.spdx.json", "2026-12-02T10:00:00Z", False)
+    found = sbom.recorded("v1")
     assert found is not None and found.source == "bill.spdx.json"
     assert [p.name for p in found.bill.packages] == ["Alpha", "zlib"]
     assert found.bill.files == [("a.dll", "2"), ("b.dll", "3")]
     assert [a.identifier for a in found.bill.advisories] == ["CVE-1"]
-    assert sbom.recorded(tmp_path, "v2") is None
+    assert sbom.recorded("v2") is None
 
 
 def test_a_design_reading_and_its_findings_replace_the_earlier_ones(
@@ -65,22 +65,18 @@ def test_a_design_reading_and_its_findings_replace_the_earlier_ones(
         design.DesignObject("table", "", "Orders", ""),
         design.DesignObject("column", "Orders", "Id", "int"),
     ]
-    assert (
-        design.keep(tmp_path, "Sales", "designed", "v1", one, "2026-12-02T10:00:00Z", False)
-        is False
-    )
-    assert design.keep(tmp_path, "Sales", "designed", "v1", one[:1], "2026-12-03T10:00:00Z", False)
-    assert design.kept(tmp_path, "Sales", "designed", "v1") == one[:1]
+    assert design.keep("Sales", "designed", "v1", one, "2026-12-02T10:00:00Z", False) is False
+    assert design.keep("Sales", "designed", "v1", one[:1], "2026-12-03T10:00:00Z", False)
+    assert design.kept("Sales", "designed", "v1") == one[:1]
     design.keep_findings(
-        tmp_path,
         "v1",
         "Sales",
         "plan",
         [design.Finding("D2", "late", ""), design.Finding("D1", "x", "7")],
         "2026-12-03T10:00:00Z",
     )
-    assert [f.id for f in design.findings_of(tmp_path, "v1")] == ["D1", "D2"]
-    assert design.found_at_of(tmp_path, "v1") == {
+    assert [f.id for f in design.findings_of("v1")] == ["D1", "D2"]
+    assert design.found_at_of("v1") == {
         "D1": "2026-12-03T10:00:00Z",
         "D2": "2026-12-03T10:00:00Z",
     }

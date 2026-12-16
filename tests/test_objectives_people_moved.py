@@ -25,7 +25,7 @@ def test_the_objectives_load_keeps_each_row_with_its_run(held: FakeRecords, tmp_
         "PI 1,App,Ship login,yes,8\nPI 1,App,Ship audit,no,5\n",
         encoding="utf-8",
     )
-    made = load_objectives.load(None, sheet, tmp_path, False, "2026-12-15T10:00:00Z")  # type: ignore[arg-type]
+    made = load_objectives.load(None, sheet, False, "2026-12-15T10:00:00Z")  # type: ignore[arg-type]
     assert made.written and made.read == {"PI 1": 2}
     kept = held.facts.rows("pi_objective")
     assert [(r["id"], r["objective"], r["committed"]) for r in kept] == [

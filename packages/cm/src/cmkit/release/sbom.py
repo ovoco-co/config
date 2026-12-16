@@ -4,7 +4,6 @@ import hashlib
 import json
 import re
 from dataclasses import dataclass, field
-from pathlib import Path
 from typing import Any, Protocol
 
 from cmkit.database import records
@@ -194,7 +193,7 @@ def read(data: bytes) -> Bill:
     return bill
 
 
-def record(folder: Path, tag: str, bill: Bill, source: str, at: str, dry_run: bool) -> None:
+def record(tag: str, bill: Bill, source: str, at: str, dry_run: bool) -> None:
     """Record the tag's bill of materials in place of an earlier one.
 
     Outcomes: the four records replaced; nothing written on a dry run; history.NoTag for a tag
@@ -267,7 +266,7 @@ def record(folder: Path, tag: str, bill: Bill, source: str, at: str, dry_run: bo
     session.commit()
 
 
-def recorded(folder: Path, tag: str) -> Recorded | None:
+def recorded(tag: str) -> Recorded | None:
     """Return the tag's recorded bill of materials, or None where none is recorded."""
     facts = records.current().facts
     heads = facts.rows("release_sbom", {"tag": tag})
@@ -474,7 +473,7 @@ def values_of(tag: str) -> list[tuple[str, str, str, str]]:
     ]
 
 
-def media_of(folder: Path, tag: str) -> list[tuple[str, str]]:
+def media_of(tag: str) -> list[tuple[str, str]]:
     """Return the tag's recorded media files with their hashes."""
     found = records.current().facts.rows("release_media", {"tag": tag})
     return [(str(r["path"]), str(r["sha256"])) for r in sorted(found, key=lambda r: str(r["path"]))]

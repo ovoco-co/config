@@ -61,7 +61,7 @@ def _fault(cells: dict[str, str]) -> str | None:
     return None if valid else f"date {cells['Date']} is not year-month-day"
 
 
-def load(settings: settings_module.Settings, path: Path, folder: Path, dry_run: bool) -> Report:
+def load(settings: settings_module.Settings, path: Path, dry_run: bool) -> Report:
     """Write each install in the table, keyed by site, system, date, and release.
 
     Outcomes per row: new; already loaded, when the stored install is the same; corrected, when
@@ -151,7 +151,7 @@ def load(settings: settings_module.Settings, path: Path, folder: Path, dry_run: 
     return report
 
 
-def rows(folder: Path, site: str | None) -> list[dict[str, Any]]:
+def rows(site: str | None) -> list[dict[str, Any]]:
     """Return the installs newest first, for one site when a site is named."""
     names = (
         "date",

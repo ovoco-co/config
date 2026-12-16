@@ -55,7 +55,7 @@ def test_compare_names_what_differs_from_the_cmdb(held: FakeRecords, tmp_path: P
     )
     held.load_runs.record("installs", "t", "2026-12-02T00:00:00Z", {})
     settings: Any = None
-    found = compare.rows(settings, tmp_path, every=False)
+    found = compare.rows(settings, every=False)
     assert [(r["Site"], r["System"]) for r in found.rows] == [
         ("North", "Server 1"),
         ("South", "Server 3"),

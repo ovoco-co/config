@@ -3,7 +3,6 @@
 import json
 from dataclasses import asdict, dataclass, field
 from datetime import UTC, datetime
-from pathlib import Path
 from typing import Any, Protocol
 
 from kitcore import credentials
@@ -154,9 +153,7 @@ def read(reader: PeopleReader, project: str) -> tuple[int, dict[str, str], dict[
     return len(groups), names, held
 
 
-def load(
-    settings: settings_module.Settings, reader: PeopleReader, folder: Path, dry_run: bool
-) -> Report:
+def load(settings: settings_module.Settings, reader: PeopleReader, dry_run: bool) -> Report:
     """Read the accounts in the project's groups, and leave the store with that reading.
 
     Outcomes: an account the store lacks is written and named added; an account whose groups or
@@ -217,7 +214,7 @@ def command(settings: settings_module.Settings, dry_run: bool, as_json: bool) ->
     try:
         if layout.store(settings.folder).is_file():
             store.create(settings.folder)
-        result = load(settings, Client(collection, token), settings.folder, dry_run)
+        result = load(settings, Client(collection, token), dry_run)
     except (
         CredentialRefused,
         Unreachable,

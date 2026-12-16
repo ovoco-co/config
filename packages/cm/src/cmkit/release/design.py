@@ -140,7 +140,6 @@ def counts(found: Sequence[DesignObject]) -> str:
 
 
 def keep(
-    folder: Path,
     database: str,
     side: str,
     tag: str,
@@ -172,12 +171,12 @@ def _require_tag(tag: str) -> None:
         raise history.NoTag(f"Tag {tag} is not in the store; run cm record load tags")
 
 
-def require_tag(folder: Path, tag: str) -> None:
+def require_tag(tag: str) -> None:
     """Raise NoTag where the store has no tag of the name, before a database is read for it."""
     _require_tag(tag)
 
 
-def kept(folder: Path, database: str, side: str, tag: str) -> list[DesignObject]:
+def kept(database: str, side: str, tag: str) -> list[DesignObject]:
     """Return the reading kept for a database, a side, and a tag, in the order it was read."""
     rows = records.current().facts.rows(
         "design_object", {"database": database, "side": side, "release": tag}
@@ -231,9 +230,9 @@ def _keyed(reading: Sequence[DesignObject]) -> dict[tuple[str, str, str], Design
     return {_key(o.object_type, o.parent_object, o.object_name): o for o in reading}
 
 
-def reading(folder: Path, database: str, side: str, tag: str) -> list[DesignObject]:
+def reading(database: str, side: str, tag: str) -> list[DesignObject]:
     """Return the reading kept for a database, side, and tag, or raise Refused naming it missing."""
-    found = kept(folder, database, side, tag)
+    found = kept(database, side, tag)
     if not found:
         raise Refused(
             f"No {side} reading of {database} at {tag}; run"
@@ -242,10 +241,10 @@ def reading(folder: Path, database: str, side: str, tag: str) -> list[DesignObje
     return found
 
 
-def compare(folder: Path, database: str, tag: str) -> list[Difference]:
+def compare(database: str, tag: str) -> list[Difference]:
     """Return the differences between the kept readings, or raise Refused naming one missing."""
-    designed = reading(folder, database, "designed", tag)
-    return differences(designed, reading(folder, database, "delivered", tag))
+    designed = reading(database, "designed", tag)
+    return differences(designed, reading(database, "delivered", tag))
 
 
 def evidence(out: Path, database: str, tag: str, found: Sequence[Difference], ran_at: str) -> Path:
@@ -381,10 +380,10 @@ def audited(
 
 
 def release_commits(
-    settings: settings_module.Settings, folder: Path, tag: str, since: str | None
+    settings: settings_module.Settings, tag: str, since: str | None
 ) -> tuple[str | None, list[tuple[str, str]]]:
     """Return the release before, and the whole id and change of each commit audited on branch."""
-    report = audit.rows(settings, folder, tag, since)
+    report = audit.rows(settings, tag, since)
     _, added = contents.span(tag, report.since)
     whole = {commit[:8]: commit for commit in added}
     return report.since, [
@@ -511,9 +510,7 @@ def check_findings(database: str, found: Sequence[Difference]) -> list[Finding]:
     )
 
 
-def keep_findings(
-    folder: Path, tag: str, database: str, source: str, found: Sequence[Finding], at: str
-) -> None:
+def keep_findings(tag: str, database: str, source: str, found: Sequence[Finding], at: str) -> None:
     """Keep a run's findings in place of the earlier ones of its tag, database, and source."""
     session = records.current()
     where = {"tag": tag, "database": database, "source": source}
@@ -528,13 +525,13 @@ def keep_findings(
     session.commit()
 
 
-def found_at_of(folder: Path, tag: str) -> dict[str, str]:
+def found_at_of(tag: str) -> dict[str, str]:
     """Return when each design finding kept for a tag was last found, by its id."""
     rows = records.current().facts.rows("design_finding", {"tag": tag})
     return {str(r["finding"]): str(r["found_at"]) for r in rows}
 
 
-def findings_of(folder: Path, tag: str) -> list[Finding]:
+def findings_of(tag: str) -> list[Finding]:
     """Return the design findings kept for a tag, in id order."""
     rows = sorted(
         records.current().facts.rows("design_finding", {"tag": tag}),

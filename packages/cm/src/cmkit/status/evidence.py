@@ -45,7 +45,6 @@ class Assembled:
 
 def rows(
     settings: settings_module.Settings,
-    folder: Path,
     deliverable: str,
     contract: str | None = None,
     order: str | None = None,

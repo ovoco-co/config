@@ -1,6 +1,5 @@
 """The change status report and the approved changes report."""
 
-from pathlib import Path
 from typing import Any
 
 from cmkit import settings as settings_module
@@ -65,7 +64,6 @@ def _counts(items: rule.Items, settings: settings_module.Settings) -> tuple[Any,
 
 def rows(
     settings: settings_module.Settings,
-    folder: Path,
     kind: str | None = None,
     state: str | None = None,
 ) -> Report:
@@ -115,14 +113,12 @@ def rows(
     return report
 
 
-def approved(
-    settings: settings_module.Settings, folder: Path, iteration: str | None = None
-) -> Report:
+def approved(settings: settings_module.Settings, iteration: str | None = None) -> Report:
     """Return the changes in the approved state whose approval counts, oldest approval first.
 
     With an iteration, only the changes whose iteration path is under it.
     """
-    full = rows(settings, folder, state=settings.approved_state)
+    full = rows(settings, state=settings.approved_state)
     standing = [r for r in full.rows if r["Approved at"]]
     if iteration is not None:
         paths = item_paths.iterations()
@@ -132,7 +128,7 @@ def approved(
     return Report(full.as_of, full.load, [{c: r[c] for c in APPROVED_COLUMNS} for r in ordered])
 
 
-def planned(settings: settings_module.Settings, folder: Path, iteration: str) -> Report:
+def planned(settings: settings_module.Settings, iteration: str) -> Report:
     """Return the changes planned for the iteration, in id order.
 
     Outcomes: a change under the iteration has a row, with its change request's number where
