@@ -54,26 +54,15 @@ def fact_counts(read: int, found: facts.Changes) -> dict[str, int]:
     }
 
 
-def fact_lines(
-    result: Counts,
-    unknown: list[str],
-    not_loaded: list[str],
-    dimensions: Counts | None = None,
-    left: list[tuple[str, str]] | None = None,
-) -> list[str]:
-    """Return a line per fact, per Name no dimension has, per dimension, and the types left."""
+def fact_lines(result: Counts, unknown: list[str], dimensions: Counts | None = None) -> list[str]:
+    """Return a line per fact, per Name no dimension has, and per dimension."""
     lines = [
         f"{table}: {c['read']} read, {c['added']} added, {c['changed']} changed, "
         f"{c['removed']} removed, {c['unchanged']} unchanged"
         for table, c in result.items()
     ]
     lines += [f"fact_install: {line}" for line in unknown]
-    lines += dimension_lines(dimensions or {})
-    lines += [
-        f"{table}: left as it was, since the export has no {source} records"
-        for table, source in left or []
-    ]
-    return lines + ([f"Not loaded: {', '.join(not_loaded)}"] if not_loaded else [])
+    return lines + dimension_lines(dimensions or {})
 
 
 def fact_dry_run_rows(table: str, found: facts.Changes, identity: tuple[str, ...]) -> list[str]:

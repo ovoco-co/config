@@ -2,7 +2,6 @@
 
 import argparse
 import os
-from pathlib import Path
 
 from cmkit import api
 from cmkit.warehouse import run as warehouse_run
@@ -27,10 +26,8 @@ def dimensions(args: argparse.Namespace) -> tuple[int, str]:
 
 
 def facts(args: argparse.Namespace) -> tuple[int, str]:
-    """Load the facts from the record export."""
-    return warehouse_run.load_facts(
-        api.settings_of(args), Path(args.source), args.dry_run, os.environ, args.json
-    )
+    """Load the facts from the CM database's records."""
+    return warehouse_run.load_facts(api.settings_of(args), args.dry_run, os.environ, args.json)
 
 
 def control(args: argparse.Namespace) -> tuple[int, str]:

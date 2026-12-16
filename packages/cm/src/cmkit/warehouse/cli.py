@@ -31,10 +31,7 @@ def add_verbs(verbs: Any) -> dict[str, str]:
         "dimensions", help="bring the dimensions to the CM tables, keeping their history"
     )
     dimensioned.add_argument("--dry-run", action="store_true", help="print the changes, make none")
-    facted = verbs.add_parser(
-        "facts", help="load the changes and the installs from the record export"
-    )
-    facted.add_argument("--from", dest="source", required=True, help="the export's folder")
+    facted = verbs.add_parser("facts", help="load the facts from the CM database's records")
     facted.add_argument("--dry-run", action="store_true", help="print the changes, make none")
     verbs.add_parser("control", help="print each loader's last run in the warehouse")
     placed = verbs.add_parser("settings", help="add the warehouse section to the settings file")

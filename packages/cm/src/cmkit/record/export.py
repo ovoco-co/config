@@ -103,7 +103,7 @@ def text_of(db: sqlite3.Connection, record_type: types.RecordType) -> tuple[str,
     return out.getvalue(), len(rows)
 
 
-def _moved_rows(name: str) -> list[tuple[Any, ...]] | None:
+def rows_of(name: str) -> list[tuple[Any, ...]] | None:
     """Return a moved fact type's rows from the CM database, in its fields' order, or None.
 
     Work item facts are kept in the CM database (Phase 9, step 4a); record.db's tables for them
@@ -166,7 +166,7 @@ def write(folder: Path, out: Path, names: list[str], workspace: str, network: st
     with store.connect(folder) as db:
         out.mkdir(parents=True, exist_ok=True)
         for record_type in record_types:
-            moved = _moved_rows(record_type.name)
+            moved = rows_of(record_type.name)
             if moved is None:
                 text, rows = text_of(db, record_type)
             else:

@@ -217,7 +217,8 @@ The largest phase, done one module at a time so the kit works after each step:
    requests, gate records, ATC, the release's records, installs, documents, the excerpt)
    through one `FactRows` port.
 5. **The warehouse** is built inside SQL Server from those tables; the CSV export as an
-   internal hop goes.
+   internal hop goes (5a, done: the facts load reads the CM database; 5b: its rules move
+   into set-based SQL).
 6. **The store goes**: `record.db`, `cm record create` and `join`, the store's migrations, and
    the store format in the pin.
 
