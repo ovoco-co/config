@@ -101,7 +101,12 @@ flowchart LR
      `ADO_COLLECTION`, `ADO_PROJECT`, `ADO_REPOSITORY`, `CM_TOKEN`), shown to the reader in
      `text` blocks so the test doesn't run them; the output a page shows is checked where it
      names something that changes, such as the latest migration, by a unit test.
-   - **6.3b and 6.3c:** recording a first decision; a first release audit.
+   - **6.3b Your first decision (done):** `tutorials/first-decision.md` records the control
+     day with `cm governance control`: a dry run, the decision, and the policy read back.
+     **Design call:** each tutorial starts from an empty folder and sets its workspace up
+     again in its first step, so it runs alone, in the test and for a reader, rather than
+     depending on the tutorial before it.
+   - **6.3c:** a first release audit.
 4. **6.4 The how-to guides**, one job per page, written and run.
 5. **6.5 The explanation pages**, drawing on `docs/architecture/` without copying it.
 6. **6.6 `README.md`**, short, pointing to the manual's index. The packages'
