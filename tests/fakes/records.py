@@ -3,6 +3,7 @@
 from fakes.acceptances import FakeAcceptances
 from fakes.closed_releases import FakeClosedReleases
 from fakes.controls import FakeControls
+from fakes.findings import FakeFindings
 
 
 class FakeRecords:
@@ -12,6 +13,7 @@ class FakeRecords:
         self.acceptances = FakeAcceptances()
         self.controls = FakeControls()
         self.closed_releases = FakeClosedReleases()
+        self.findings = FakeFindings()
         self.commits = 0
 
     def commit(self) -> None:

@@ -299,7 +299,13 @@ flowchart LR
     `in_repository`, `put`) and the rule `newest`, in `cmkit/database/closed_releases.py`.
     The tag load now asks only for the repositories it loaded: in a CM database that several
     teams share, comparing every close by tag name alone would be wrong.
-  - **2a-vi, 2a-vii:** findings, then commit flags, the same way.
+  - **2a-vi (findings, done):** the `Findings` port (`get`, `of_release`, `in_repository`,
+    `put`) in `cmkit/database/findings.py`.
+    **Design call:** findings are kept for the repository the settings name, and the table's
+    key is (repository, tag, finding). Migration 2 was corrected in place rather than amended
+    by a migration 3: no CM database outside CI has run it, and the kit has no users yet. From
+    the first real `cm database upgrade` on, migrations are never edited, only added.
+  - **2a-vii:** commit flags, the same way.
 
   It covers finding, control_change, commit_acceptance, closed_release, acceptance,
   and the bookkeeping commit_flag. Repositories `Findings`, `Acceptances`, `Controls`,

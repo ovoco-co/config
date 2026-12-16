@@ -11,6 +11,7 @@ from typing import Any
 from cmkit.database.acceptances import Acceptance, Covered
 from cmkit.database.closed_releases import ClosedRelease
 from cmkit.database.controls import Control
+from cmkit.database.findings import Finding
 from cmkit.errors import Failure
 
 ACCEPTANCE_FIELDS = (
@@ -199,6 +200,49 @@ class FileClosedReleases:
         raise ReadOnly("A build closes no release; close it in a workspace")
 
 
+FINDING_FIELDS = ("owner", "due", "accepted_by", "accepted_at", "reason", "updated_at")
+
+
+class FileFindings:
+    """The findings the decisions file gives, release by release, read-only."""
+
+    def __init__(self, repository: str, releases: list[dict[str, Any]]) -> None:
+        """Keep the file's finding records, as `cm governance decisions` wrote them."""
+        self._repository = repository
+        self._held = sorted(
+            (
+                Finding(
+                    repository,
+                    str(release["tag"]),
+                    str(f["commit_id"]),
+                    **{k: f.get(k) or None for k in FINDING_FIELDS},
+                )
+                for release in releases
+                for f in release.get("findings") or []
+            ),
+            key=lambda f: (f.tag, f.finding),
+        )
+
+    def _ours(self, repository: str) -> bool:
+        return repository.casefold() == self._repository.casefold()
+
+    def get(self, repository: str, tag: str, finding: str) -> Finding | None:
+        """Return the file's record of the finding, or None."""
+        return next((f for f in self.of_release(repository, tag) if f.finding == finding), None)
+
+    def of_release(self, repository: str, tag: str) -> list[Finding]:
+        """Return the file's records of the release, when the repository is the file's."""
+        return [f for f in self._held if f.tag == tag] if self._ours(repository) else []
+
+    def in_repository(self, repository: str) -> list[Finding]:
+        """Return the file's records, when the repository is the file's."""
+        return list(self._held) if self._ours(repository) else []
+
+    def put(self, finding: Finding) -> None:
+        """Refuse: a build records no finding."""
+        raise ReadOnly("A build records no finding; record it in a workspace")
+
+
 class FileRecords:
     """The decisions file's records, for the rest of a build's command."""
 
@@ -207,11 +251,13 @@ class FileRecords:
         acceptances: FileAcceptances,
         controls: FileControls,
         closed_releases: FileClosedReleases,
+        findings: FileFindings,
     ) -> None:
         """Keep the file's repositories."""
         self.acceptances = acceptances
         self.controls = controls
         self.closed_releases = closed_releases
+        self.findings = findings
 
     def commit(self) -> None:
         """Do nothing: the file's records are read-only, so there's nothing to keep."""

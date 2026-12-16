@@ -10,6 +10,8 @@ from kitcore import account
 from cmkit import settings as settings_module
 from cmkit import sheet
 from cmkit.api import moment
+from cmkit.database import records
+from cmkit.database.findings import Finding
 from cmkit.errors import Failure
 from cmkit.release import audit, design
 from cmkit.store import store
@@ -59,12 +61,15 @@ def _short(key: str) -> str:
     return key if "/" in key else key[:8]
 
 
-def _recorded(db: Any, tag: str) -> dict[str, tuple[str, str, str, str]]:
+def _repository(settings: settings_module.Settings) -> str:
+    """Return the repository the findings are kept for: the one the settings name."""
+    return settings.require_repository()
+
+
+def _recorded(repository: str, tag: str) -> dict[str, tuple[str, str, str, str]]:
     return {
-        _short(str(commit)): (owner or "", due or "", accepted_by or "", reason or "")
-        for commit, owner, due, accepted_by, reason in db.execute(
-            "SELECT commit_id, owner, due, accepted_by, reason FROM finding WHERE tag = ?", (tag,)
-        )
+        _short(f.finding): (f.owner or "", f.due or "", f.accepted_by or "", f.reason or "")
+        for f in records.current().findings.of_release(repository, tag)
     }
 
 
@@ -78,8 +83,7 @@ def rows(settings: settings_module.Settings, folder: Path, tag: str, since: str 
         day = found_at.get(kept.id, "")[:10]
         flagged[kept.id] = {"Status": f"{kept.detail}, found {day}", "Change": kept.change}
         statuses[kept.id] = flagged[kept.id]
-    with store.connect(folder) as db:
-        recorded = _recorded(db, tag)
+    recorded = _recorded(_repository(settings), tag)
     report = Report(tag, audited.since, audited.as_of)
     for commit in [*flagged, *(c for c in recorded if c not in flagged)]:
         owner, due, accepted_by, reason = recorded.get(commit, ("", "", "", ""))
@@ -124,17 +128,21 @@ def _finding(
     raise Refused(f"{what} is not a finding of the audit of {tag}")
 
 
-def _write(folder: Path, tag: str, commit: str, changes: Mapping[str, str | None], at: str) -> None:
-    with store.connect(folder) as db:
-        db.execute(
-            "INSERT OR IGNORE INTO finding (tag, commit_id, updated_at) VALUES (?,?,?)",
-            (tag, commit, at),
-        )
-        sets = ", ".join(f"{name} = ?" for name in changes)
-        db.execute(
-            f"UPDATE finding SET {sets}, updated_at = ? WHERE tag = ? AND commit_id = ?",
-            (*changes.values(), at, tag, commit),
-        )
+def _write(
+    settings: settings_module.Settings,
+    tag: str,
+    commit: str,
+    changes: Mapping[str, str | None],
+    at: str,
+) -> None:
+    session = records.current()
+    repository = _repository(settings)
+    held = session.findings.get(repository, tag, commit) or Finding(repository, tag, commit)
+    for name, value in changes.items():
+        setattr(held, name, value)
+    held.updated_at = at
+    session.findings.put(held)
+    session.commit()
 
 
 def assign(
@@ -155,7 +163,7 @@ def assign(
     short = _finding(settings, folder, tag, since, commit)
     if not dry_run:
         _write(
-            folder,
+            settings,
             tag,
             short,
             {"owner": owner, "due": due, "assigned_account": account.signed_in()},
@@ -184,7 +192,7 @@ def accept(
             "reason": reason,
             "accepted_account": account.signed_in(),
         }
-        _write(folder, tag, short, accepted, at)
+        _write(settings, tag, short, accepted, at)
     return short
 
 
@@ -199,13 +207,10 @@ def withdraw(
 ) -> str:
     """Remove a finding's acceptance, so it is open again; Refused when it has none."""
     short = _finding(settings, folder, tag, since, commit)
-    with store.connect(folder) as db:
-        had = db.execute(
-            "SELECT accepted_by FROM finding WHERE tag = ? AND commit_id = ?", (tag, short)
-        ).fetchone()
-    if not had or not had[0]:
+    had = records.current().findings.get(_repository(settings), tag, short)
+    if not had or not had.accepted_by:
         raise Refused(f"Finding {short} of {tag} has no acceptance to withdraw")
     if not dry_run:
         gone = {"accepted_by": None, "accepted_at": None, "reason": None, "accepted_account": None}
-        _write(folder, tag, short, gone, at)
+        _write(settings, tag, short, gone, at)
     return short
