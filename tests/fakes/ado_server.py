@@ -320,7 +320,8 @@ def demo(fake: FakeAdo, repository: str = "app") -> FakeAdo:
 
     The first commit came before the control day. The two after it each came through a
     completed pull request linked to a change (a Feature, and a Bug with no parent) that a
-    person moved to Approved; the tag v1.0 is on the newest.
+    person moved to Approved; the tag v1.0 is on the newest. Then a fix was pushed straight to
+    the branch, with no pull request, and tagged v1.1: the commit an audit of v1.1 flags.
     """
     fake.repositories = [repository]
     fake.commits = [
@@ -329,6 +330,7 @@ def demo(fake: FakeAdo, repository: str = "app") -> FakeAdo:
         Commit(
             "c" * 40, "Merged PR 2: Fix the ledger rounding", ("b" * 40,), at="2026-01-07T10:00:00Z"
         ),
+        Commit("d" * 40, "Fix the invoice total", ("c" * 40,), at="2026-01-08T16:00:00Z"),
     ]
     fake.pull_requests = [
         PullRequest(
@@ -345,7 +347,7 @@ def demo(fake: FakeAdo, repository: str = "app") -> FakeAdo:
             closed="2026-01-07T10:00:00Z",
         ),
     ]
-    fake.tags = {"v1.0": "c" * 40}
+    fake.tags = {"v1.0": "c" * 40, "v1.1": "d" * 40}
     fake.work_items = [
         WorkItem(101, "Feature", "Bill a customer"),
         WorkItem(102, "Bug", "The ledger rounds half down"),

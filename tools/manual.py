@@ -28,6 +28,7 @@ FENCE = re.compile(r"^```(\w*)\s*$")
 LINK = re.compile(r"(?<!!)\[[^\]]*\]\(([^)\s]+)\)")
 EXPORT = re.compile(r"^export (\w+)=(.*)$")
 SETTING = re.compile(r"^\$env:(\w+)\s*=\s*(.*)$")
+EXITS = re.compile(r"^# exits (\d+)\b")
 
 
 @dataclass(frozen=True)
@@ -63,11 +64,15 @@ def _unquoted(value: str) -> str:
 def statement(language: str, line: str) -> tuple[str, ...] | None:
     """Return what one runnable line says, the same for both shells, or None for a fault.
 
-    Outcomes: a blank line or comment says nothing (an empty tuple); a variable set says
+    Outcomes: a blank line or comment says nothing (an empty tuple), but `# exits <code>`, the
+    exit code the next command means to have, says ("exits", code); a variable set says
     ("set", name, value); a `cm` command says ("cm", its words), with `$env:NAME` read as
     `$NAME`; anything else, or a line continued onto the next, is None.
     """
     text = line.strip()
+    exits = EXITS.match(text)
+    if exits:
+        return ("exits", exits.group(1))
     if not text or text.startswith("#"):
         return ()
     if text.endswith(("\\", "`")):
@@ -167,19 +172,24 @@ def run_page(
 ) -> list[tuple[str, int]]:
     """Run a page's bash blocks in order: set each variable, run each `cm` command.
 
-    Each command's `$NAME` is read from the variables so far. Returns each command with its
-    exit code; the caller runs the page in the folder and environment it means.
+    Each command's `$NAME` is read from the variables so far. Returns each command with 0 where
+    it exited as the page means (0, or the code a `# exits <code>` line before it names), else
+    1; the caller runs the page in the folder and environment it means.
     """
     ran = []
+    meant = 0
     for block in blocks_of(page.read_text(encoding="utf-8")):
         if block.language != "bash":
             continue
         for found in said(block):
-            if found[0] == "set":
+            if found[0] == "exits":
+                meant = int(found[1])
+            elif found[0] == "set":
                 environ[found[1]] = expanded(found[2], environ)
             else:
                 words = shlex.split(expanded(found[1], environ))[1:]
-                ran.append((found[1], main(words)))
+                ran.append((found[1], 0 if main(words) == meant else 1))
+                meant = 0
     return ran
 
 

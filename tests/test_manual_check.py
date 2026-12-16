@@ -98,3 +98,12 @@ def test_the_first_tutorial_names_the_kit_s_latest_migration() -> None:
     page = (TOP / "docs/manual/tutorials/first-workspace.md").read_text(encoding="utf-8")
     assert f"Ran migration {latest.number}, {latest.name}" in page
     assert f"records is at migration {latest.number}; cm-kit knows {latest.number}" in page
+
+
+def test_a_page_states_the_exit_a_command_means_to_have(tmp_path: Path) -> None:
+    tool = _tool()
+    assert tool.statement("bash", "# exits 1: the audit fails") == ("exits", "1")
+    page = _page(tmp_path, TWINNED.replace("cm database status", "# exits 1\ncm database status"))
+    assert tool.block_faults(page) == []
+    assert [code for _, code in tool.run_page(page, {}, lambda _: 1)] == [0]
+    assert [code for _, code in tool.run_page(page, {}, lambda _: 0)] == [1]
