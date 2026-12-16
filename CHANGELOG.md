@@ -7,7 +7,7 @@ that leave the kit's behavior as it was are in the commit history, not here.
 
 ### Restructure, phase 5: the review's defects (part 1)
 - `cm warehouse facts` no longer fails on every run once an Azure DevOps area path has changed
-  only in capitals, such as `Proj	eam` to `Proj\Team`. The area path dimension keeps one
+  only in capitals, such as `Proj\team` to `Proj\Team`. The area path dimension keeps one
   row under the latest spelling. Any dimension given two records with one natural key keeps
   the last.
 - `cm warehouse facts` no longer reports story points as changed on every run when the
