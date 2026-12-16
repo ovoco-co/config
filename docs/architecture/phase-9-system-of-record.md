@@ -37,7 +37,7 @@ flowchart LR
 
 ## What moves: the record types by module and kind
 
-From the code (`cmkit/store/types/`). An asterisk marks a type the export writes only when
+From the code (`cmkit/database/types/`, `cmkit/store/types/` when this was written). An asterisk marks a type the export writes only when
 asked.
 
 | Module | Decisions | Copies of the CMDB | Facts | Bookkeeping |
@@ -645,7 +645,10 @@ In small parts, the kit working after each:
 - **6c (done):** the arguments that named the workspace folder only to find record.db went:
   sixty, in four rounds, each call found by its import rather than its name alone, so two
   functions of one name in different modules were never confused.
-- **6d:** the store itself, as below.
+- **6d-i (done):** what outlives record.db leaves `cmkit/store/`: the record types, which
+  name the facts' fields and made migration 10, move to `cmkit/database/types/`, and the
+  `--project` scope to `cmkit/scope.py`.
+- **6d-ii:** the store itself, as below.
 
 Removed:
 - `record.db`;

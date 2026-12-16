@@ -23,8 +23,9 @@ if TYPE_CHECKING:
     from _typeshed import SupportsLenAndGetItem
 
 from cmkit import __version__, layout
+from cmkit.database import types
 from cmkit.errors import Failure
-from cmkit.store import types
+from cmkit.scope import Scope, chosen_scope
 
 STORE_FILE = layout.STORE_FILE
 _SQL_TYPES = {"integer": "INTEGER", "real": "REAL", "text": "TEXT"}
@@ -48,29 +49,6 @@ class StoreBusy(Failure):
 
 class ScopedWrite(Failure):
     """A command wrote to a store shown for one project."""
-
-
-@dataclass(frozen=True)
-class Scope:
-    """One project and its repositories, the records a report reads under --project."""
-
-    project: str
-    repositories: tuple[str, ...]
-
-
-_SCOPE: list[Scope] = []
-
-
-def scope(chosen: Scope | None) -> None:
-    """Show each store opened from now on for the project chosen, or for every project."""
-    _SCOPE.clear()
-    if chosen is not None:
-        _SCOPE.append(chosen)
-
-
-def chosen_scope() -> Scope | None:
-    """Return the project each store opened now is shown for, or None for every project."""
-    return _SCOPE[0] if _SCOPE else None
 
 
 def _quoted(text: str) -> str:
@@ -511,8 +489,9 @@ def connect(folder: Path, timeout: float = 30.0) -> sqlite3.Connection:
     except LaterFormat as error:
         db.close()
         raise LaterStore(str(error)) from error
-    if _SCOPE:
-        _show_scope(db, _SCOPE[0])
+    chosen = chosen_scope()
+    if chosen:
+        _show_scope(db, chosen)
     return db
 
 

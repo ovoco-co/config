@@ -10,7 +10,7 @@ numbered keeps the id, which the adapter numbers within the workspace.
 import sys
 from pathlib import Path
 
-from cmkit.store.types import RECORD_TYPES, RecordType
+from cmkit.database.types import RECORD_TYPES, RecordType
 
 MOVED = {"work-items", "code", "files", "tags"}
 TYPES = {"integer": "bigint", "real": "float", "text": "nvarchar(max)"}

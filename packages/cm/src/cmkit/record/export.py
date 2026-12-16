@@ -13,10 +13,11 @@ from typing import Any
 from kitcore import formats as kitformats
 
 from cmkit import __version__, checksum, layout
-from cmkit.database import fact_rows, records
+from cmkit import scope as scope_module
+from cmkit.database import fact_rows, records, types
 from cmkit.database.work_items import under
 from cmkit.errors import Failure
-from cmkit.store import store, types
+from cmkit.store import store
 
 MANIFEST = "manifest.json"
 
@@ -131,7 +132,7 @@ def rows_of(name: str) -> list[tuple[Any, ...]] | None:
         fields = [f.name for f in fact_rows.kind_of(name).fields]
         return [tuple(r.get(f) for f in fields) for r in records.current().facts.rows(name)]
     held = records.current().work_items
-    scope = store.chosen_scope()
+    scope = scope_module.chosen_scope()
     project = scope.project if scope else None
     latest = held.latest()
     kept = {

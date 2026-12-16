@@ -19,9 +19,9 @@ from cmkit import (
     settings,
 )
 from cmkit import pin as pin_module
+from cmkit import scope as scope_module
 from cmkit.database import records
 from cmkit.errors import Failure
-from cmkit.store import store
 
 DESCRIPTION = (
     "cm keeps the configuration management record from the systems developers already use."
@@ -229,7 +229,7 @@ def main(argv: list[str] | None = None) -> int:
         print(f"Could not finish: {message_of(error)}", file=sys.stderr)
         return 2
     finally:
-        store.scope(None)
+        scope_module.scope(None)
     code, text = result
     if text:
         print(text)

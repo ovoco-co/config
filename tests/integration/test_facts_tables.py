@@ -8,7 +8,7 @@ from kitcore import schema_migrations, sqlserver
 from kitcore.sqlserver import Place
 
 from cmkit.database import schema
-from cmkit.store.types import RECORD_TYPES
+from cmkit.database.types import RECORD_TYPES
 
 FACTS = [
     "closed_commit",

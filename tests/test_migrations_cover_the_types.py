@@ -8,7 +8,7 @@ against it. A field renamed on purpose is named here with its new column.
 import re
 
 from cmkit.database import schema
-from cmkit.store.types import RECORD_TYPES
+from cmkit.database.types import RECORD_TYPES
 
 RENAMED = {("finding", "commit_id"): "finding"}
 

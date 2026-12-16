@@ -12,10 +12,10 @@ from typing import Any
 from kitcore import credentials
 
 from cmkit import csvfile, moment, output, settings, sheet, table
+from cmkit import scope as scope_module
 from cmkit.ado import Client, Unreachable
 from cmkit.errors import Failure
 from cmkit.report import Report
-from cmkit.store import store
 
 __all__ = [
     "Report",
@@ -101,7 +101,7 @@ def settings_of(args: argparse.Namespace) -> settings.Settings:
     if names and found.layout == "joined" and found.project != project:
         found = joined_settings(folder, names[0])
     narrowed = found.within(project)
-    store.scope(store.Scope(project, tuple(names)))
+    scope_module.scope(scope_module.Scope(project, tuple(names)))
     return narrowed
 
 

@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 
 from cmkit import api, extensions, layout, settings, table
+from cmkit.database import types as record_types
 from cmkit.errors import Failure
 from cmkit.record import export as record_export
 from cmkit.record import fields as record_fields
@@ -14,7 +15,6 @@ from cmkit.record import load_code, load_files, load_objectives, load_people, lo
 from cmkit.record import model as record_model
 from cmkit.record import start as record_start
 from cmkit.store import store
-from cmkit.store import types as record_types
 
 
 def _forward(folder: Path, s: settings.Settings) -> None:

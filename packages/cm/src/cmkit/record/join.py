@@ -9,8 +9,9 @@ from pathlib import Path
 
 from cmkit import layout, output
 from cmkit import settings as settings_module
+from cmkit.database import types
 from cmkit.errors import Failure
-from cmkit.store import store, types
+from cmkit.store import store
 
 
 class Refused(Failure):
