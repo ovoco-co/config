@@ -1,6 +1,6 @@
 """The record types the record module owns."""
 
-from cmkit.store.types.model import Field, RecordType
+from cmkit.database.types.model import Field, RecordType
 
 TYPES: tuple[RecordType, ...] = (
     RecordType(

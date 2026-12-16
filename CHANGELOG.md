@@ -5,6 +5,10 @@ that leave the kit's behavior as it was are in the commit history, not here.
 
 ## Unreleased
 
+### Phase 9, step 6d-i: the record types and the project scope leave the store
+- `cmkit.store.types` is `cmkit.database.types`, and the `--project` scope is `cmkit.scope`;
+  nothing a command does changes.
+
 ### Phase 9, step 6c: functions stop asking for the workspace folder they didn't use
 - Sixty functions lose a folder argument they kept only to find record.db; no command's
   behaviour changes.

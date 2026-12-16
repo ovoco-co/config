@@ -18,6 +18,7 @@ LAYERS: dict[str, int] = {
     "output": 0,
     "pin": 0,
     "report": 0,
+    "scope": 0,
     "configuration": 0,
     "database": 0,
     "settings": 0,

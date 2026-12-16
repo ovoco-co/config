@@ -23,6 +23,7 @@ from typing import Any, Protocol
 
 from kitcore import sqlserver
 
+from cmkit import scope as scope_module
 from cmkit.database.acceptances import Acceptances, SqlServerAcceptances
 from cmkit.database.closed_releases import ClosedReleases, SqlServerClosedReleases
 from cmkit.database.cmdb import Cmdb, SqlServerCmdb
@@ -47,7 +48,6 @@ from cmkit.database.unit import SqlServerUnitOfWork
 from cmkit.database.work_items import ScopedWorkItems, WorkItems
 from cmkit.database.work_items_sqlserver import SqlServerWorkItems
 from cmkit.errors import Failure
-from cmkit.store import store
 
 
 class Records(Protocol):
@@ -349,7 +349,7 @@ class SqlServerRecords:
         if self._work_items is None:
             collection = collection_of(self._settings().require_work_tracking()[0])
             self._work_items = SqlServerWorkItems(self._connection(), collection)
-        scope = store.chosen_scope()
+        scope = scope_module.chosen_scope()
         return ScopedWorkItems(self._work_items, scope.project) if scope else self._work_items
 
     @property
@@ -361,14 +361,14 @@ class SqlServerRecords:
         if self._code is None:
             collection = collection_of(self._settings().require_work_tracking()[0])
             self._code = SqlServerCode(self._connection(), collection)
-        scope = store.chosen_scope()
+        scope = scope_module.chosen_scope()
         return ScopedCode(self._code, scope.repositories) if scope else self._code
 
     @property
     def tags(self) -> Tags:
         """Return the tag facts, for the workspace's repositories or the project's chosen."""
         found = self._settings()
-        scope = store.chosen_scope()
+        scope = scope_module.chosen_scope()
         names = scope.repositories if scope else tuple(r for r, _ in found.repositories())
         collection = collection_of(found.require_work_tracking()[0])
         return SqlServerTags(self._connection(), collection, names)
@@ -380,7 +380,7 @@ class SqlServerRecords:
         Outcomes: shown for the repositories a command's --project chose, as record.db is.
         """
         found = SqlServerFactRows(self._connection(), self._settings().name)
-        scope = store.chosen_scope()
+        scope = scope_module.chosen_scope()
         if scope is None:
             return found
         return ScopedFactRows(found, scope.repositories, lambda: {t.name for t in self.tags.tags()})

@@ -3,7 +3,7 @@
 import json
 from dataclasses import asdict
 
-from cmkit.store.types import (
+from cmkit.database.types import (
     document,
     excerpt,
     install,
@@ -12,7 +12,7 @@ from cmkit.store.types import (
     record,
     release,
 )
-from cmkit.store.types.model import ACRONYMS, OWNERS, Field, RecordType
+from cmkit.database.types.model import ACRONYMS, OWNERS, Field, RecordType
 
 __all__ = [
     "ACRONYMS",

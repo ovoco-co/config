@@ -4,7 +4,7 @@ The work item, code and tag facts each have a port of their own. The rest, the f
 from sheets, files and the kit's own runs (ATC records, install reports, document reviews,
 submissions, the release's media, scans and bills of materials, and the like), are each read
 in a place or two, so they share this one: rows of a record type, as the record type in
-`cmkit.store.types` states them. They are the workspace's own, so the port is opened for one
+`cmkit.database.types` states them. They are the workspace's own, so the port is opened for one
 workspace and answers for it alone. Values are kept as the kit writes them; the warehouse
 types them.
 
@@ -21,7 +21,7 @@ from typing import Any, Protocol
 
 from kitcore import sqlserver
 
-from cmkit.store.types import RECORD_TYPES, RecordType
+from cmkit.database.types import RECORD_TYPES, RecordType
 
 Row = dict[str, Any]
 KINDS = {kind.name: kind for kind in RECORD_TYPES}
