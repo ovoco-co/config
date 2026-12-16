@@ -5,6 +5,14 @@ that leave the kit's behavior as it was are in the commit history, not here.
 
 ## Unreleased
 
+### Phase 6, step 6.3a: the first tutorial
+- `docs/manual/tutorials/first-workspace.md`: a workspace, its CM database, and the kit's
+  tables, each command run in CI against SQL Server and a fake Azure DevOps server.
+- `cm record start` with no repository says to name one, where it named a settings file that
+  didn't exist; in a started folder it says the folder is started. Its next steps begin with
+  `cm database settings`, which writes the database section, where they said to edit
+  `settings.toml` by hand.
+
 ### Phase 6, step 6.2: the manual's commands run, and its links checked
 - `tools/manual.py` checks the manual's command blocks (each bash block with a PowerShell twin
   saying the same) and every link between the docs' pages; an integration test runs each

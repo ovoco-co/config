@@ -88,6 +88,20 @@ flowchart LR
    and `CM_DATABASE_PASSWORD`, which the test sets for its server. The fake Azure DevOps
    server joins when the first page needs it, in 6.3 or 6.4.
 3. **6.3 The tutorials**, written and run.
+   - **6.3a Your first workspace (done):** `tutorials/first-workspace.md` starts a workspace,
+     names the CM database, and builds and checks its tables, run in CI against SQL Server and
+     `tests/fakes/ado_server.py`, a fake Azure DevOps server on this computer that answers a
+     project's repositories and a repository's files, and records any other request so a
+     page asking more fails its test. Writing it found two faults of `cm record start`, now
+     fixed: in an empty folder with no repository it named a settings file that didn't exist,
+     and in a started folder it said that folder's file had no repositories section; and its
+     next step said to edit `settings.toml` by hand where `cm database settings` does it.
+     **Design calls:** the reader's values are variables a page asks for and the test sets
+     (`SQL_SERVER`, `SQL_PORT`, `SQL_USER`, `SQL_DATABASE`, `CM_DATABASE_PASSWORD`,
+     `ADO_COLLECTION`, `ADO_PROJECT`, `ADO_REPOSITORY`, `CM_TOKEN`), shown to the reader in
+     `text` blocks so the test doesn't run them; the output a page shows is checked where it
+     names something that changes, such as the latest migration, by a unit test.
+   - **6.3b and 6.3c:** recording a first decision; a first release audit.
 4. **6.4 The how-to guides**, one job per page, written and run.
 5. **6.5 The explanation pages**, drawing on `docs/architecture/` without copying it.
 6. **6.6 `README.md`**, short, pointing to the manual's index. The packages'

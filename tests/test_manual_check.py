@@ -89,3 +89,12 @@ def test_the_runner_sets_variables_and_runs_each_cm_command_in_order(tmp_path: P
 
 def test_the_manual_as_it_stands_passes() -> None:
     assert _tool().main() == 0
+
+
+def test_the_first_tutorial_names_the_kit_s_latest_migration() -> None:
+    from cmkit.database import schema
+
+    latest = schema.MIGRATIONS[-1]
+    page = (TOP / "docs/manual/tutorials/first-workspace.md").read_text(encoding="utf-8")
+    assert f"Ran migration {latest.number}, {latest.name}" in page
+    assert f"records is at migration {latest.number}; cm-kit knows {latest.number}" in page

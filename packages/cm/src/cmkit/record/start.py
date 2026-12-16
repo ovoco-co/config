@@ -153,6 +153,19 @@ def values(given: dict[str, str | None]) -> dict[str, str]:
     return chosen
 
 
+def unnamed(folder: Path, new: bool) -> str:
+    """Return why a start that names no repository is refused, for a new or a started folder."""
+    if new:
+        return (
+            "Name a repository: --repository <name>=<integration-branch> with --collection and"
+            " --project, or --clone <folder> of one"
+        )
+    return (
+        f"{folder} is already started; give its repository again to check it, or a new one"
+        " to add it"
+    )
+
+
 def clones(
     found: list[dict[str, tuple[str, str]]],
     paths: list[Path],
@@ -359,15 +372,12 @@ def text(planned: Planned, as_json: bool) -> str:
 
 
 def _next_steps(planned: Planned) -> list[str]:
-    """Return what to do after start: put the token where the kit reads it, then load."""
-    variable = planned.values.get("token_variable")
-    if not variable:
-        return [
-            "Next: add the server and the CM database to settings.toml, then run"
-            " cm database upgrade and cm record load work-items"
-        ]
+    """Return what to do after start: name the CM database, put the token in place, then load."""
+    variable = planned.values.get("token_variable") or "CM_TOKEN"
     return [
-        f"Next: set {variable} to a personal access token, or store it in Credential Manager"
+        "Next: cm database settings --server <server> --cm-database <name>, to name the CM"
+        " database",
+        f"Then: set {variable} to a personal access token, or store it in Credential Manager"
         f" as cm-kit/{variable}",
         "Then: cm database upgrade, then cm record load work-items, cm record load code,"
         " cm record load tags",

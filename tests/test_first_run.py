@@ -69,9 +69,22 @@ def test_workspace_option_reads_another_folder(
 def test_start_ends_with_the_next_steps(capsys: pytest.CaptureFixture[str]) -> None:
     assert cli.main(START) == 0
     out = capsys.readouterr().out
-    assert "Next: set CM_TOKEN" in out
+    assert "Next: cm database settings --server <server>" in out
+    assert "Then: set CM_TOKEN" in out
     assert "cm record load work-items" in out
     assert "manual" not in out
+
+
+def test_start_with_no_repository_says_to_name_one(
+    isolated: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    assert cli.main(["record", "start", "--name", "tutorial"]) == 2
+    assert "Name a repository: --repository <name>=<integration-branch>" in capsys.readouterr().err
+    assert not (isolated / "settings.toml").exists()
+    assert cli.main(START) == 0
+    capsys.readouterr()
+    assert cli.main(["record", "start"]) == 2
+    assert "is already started; give its repository again" in capsys.readouterr().err
 
 
 def test_a_section_the_kit_has_not_is_refused(isolated: Path) -> None:
