@@ -1,6 +1,5 @@
 """Each move from one state to another, against the moves its list allows."""
 
-
 from cmdbkit.model import Model
 from cmdbkit.records.files import Finding, Found, Record
 

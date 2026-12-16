@@ -11,11 +11,12 @@ from typing import Any
 from kitcore import sqlserver as database
 from kitcore.sqlserver import Place
 
-from cmkit import extensions, output, table
+from cmkit import extensions, output
 from cmkit import settings as settings_module
 from cmkit import workspace as workspace_module
 from cmkit.errors import Failure
 from cmkit.settings import Settings
+from cmkit.table import render as render_table
 from cmkit.warehouse import (
     catalog,
     compare,
@@ -369,13 +370,15 @@ def load_facts(
         made["fact_submission"] = facts.submissions(
             read.records["submission"], read.run, read.network, read.workspace
         )
-        for table, made_by, type_name in (
+        for fact_table, made_by, type_name in (
             ("fact_release_scan", facts.release_scans, "release_scan"),
             ("fact_design_finding", facts.design_findings, "design_finding"),
             ("fact_design_reading", facts.design_readings, "design_object"),
             ("fact_site_expected", facts.site_expected, "site_expected"),
         ):
-            made[table] = made_by(read.records[type_name], read.run, read.network, read.workspace)
+            made[fact_table] = made_by(
+                read.records[type_name], read.run, read.network, read.workspace
+            )
         made["fact_install"], unknown = facts.installs(
             read.records["install"], versions, read.run, read.network, read.workspace
         )
@@ -416,7 +419,7 @@ def load_facts(
                     load.change_facts(
                         connection, schema, table, diff, identity, read.network, read.workspace
                     )
-            records = {
+            path_records = {
                 "dim_iteration": facts.iteration_records(
                     read.records["iteration"], found.increments
                 ),
@@ -427,9 +430,9 @@ def load_facts(
                     left.append((dimension.table, dimension.source))
                     continue
                 current = history.of_projects(
-                    load.current_rows(connection, schema, dimension), records[dimension.table]
+                    load.current_rows(connection, schema, dimension), path_records[dimension.table]
                 )
-                changes = history.changes(dimension, records[dimension.table], current)
+                changes = history.changes(dimension, path_records[dimension.table], current)
                 opened[dimension.table] = summary.dimension_counts(changes)
                 if not dry_run:
                     load.add_unknown(connection, schema, dimension.table)
@@ -489,7 +492,7 @@ def control(found: Settings, environ: Mapping[str, str], as_json: bool = False) 
         return 0, json.dumps({"database": found.warehouse_database, "rows": rows}, indent=2)
     if not rows:
         return 0, f"No load has run in {found.warehouse_database}"
-    return 0, table.render(rows, limits={"Message": 60})
+    return 0, render_table(rows, limits={"Message": 60})
 
 
 def _section(given: list[tuple[str, Any]]) -> str:

@@ -123,7 +123,10 @@ def main(argv: list[str]) -> int:
     if args.check:
         held = args.page.read_text(encoding="utf-8") if args.page.is_file() else ""
         if held != made:
-            print(f"{args.page} differs from the parser; run tools/command_reference.py", file=sys.stderr)
+            print(
+                f"{args.page} differs from the parser; run tools/command_reference.py",
+                file=sys.stderr,
+            )
             return 1
         return 0
     args.page.parent.mkdir(parents=True, exist_ok=True)

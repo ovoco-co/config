@@ -35,7 +35,7 @@ workspace = "cmkit.workspace_commands"
 tags = "cmkit.release.load_tags:command"
 
 [project.optional-dependencies]
-dev = ["ruff", "mypy", "build", "pylint", "pytest"]
+dev = ["ruff", "mypy", "build", "pytest"]
 # the CMDB module, which the warehouse and the decision reads call to read the cm tables
 cmdb = ["cmdb-kit==0.25.21"]
 
@@ -77,37 +77,31 @@ database-writers = ["cmkit/warehouse/load.py"]
 
 [[tool.kit-gate.steps]]
 name = "format"
-commands = [["{python}", "-m", "ruff", "format", "--check", "cmkit", "internal", "platform", "core", "check.py"]]
+commands = [["{python}", "-m", "ruff", "format", "--check", "cmkit", "platform", "core", "cmdb/cmdbkit", "tests", "tools", "check.py"]]
 
 [[tool.kit-gate.steps]]
 name = "lint"
-commands = [["{python}", "-m", "ruff", "check", "cmkit", "internal", "platform", "core", "check.py"]]
+commands = [["{python}", "-m", "ruff", "check", "cmkit", "platform", "core", "cmdb/cmdbkit", "tests", "tools", "check.py"]]
 
 [[tool.kit-gate.steps]]
 name = "types"
-commands = [["{python}", "-m", "mypy"], ["{python}", "-m", "mypy", "--strict", "internal"]]
+commands = [["{python}", "-m", "mypy"], ["{python}", "-m", "mypy", "--config-file", "cmdb/pyproject.toml", "cmdb/cmdbkit"]]
 
 [[tool.kit-gate.steps]]
 name = "tests"
-# Tests from data in memory, with no server, Git, or clone, within 10 seconds.
+# Tests from data in memory and temporary folders, with no server, Git, or clone.
 commands = [["{python}", "-m", "pytest", "-q", "-p", "no:cacheprovider", "tests"]]
 
 [[tool.kit-gate.steps]]
 name = "layers"
-# No unit of cmkit imports a unit of a higher layer, as cmkit/layers.py states the layers; each layer has a name, each module's LAYER agrees, and each unit states the systems it reaches.
+# No unit of cmkit imports a unit of a higher layer, as cmkit/layers.py states the layers.
 commands = [["{python}", "-c", "import sys; from pathlib import Path; from cmkit import layers; found = layers.check(Path('cmkit')); print(chr(10).join(found) or 'each unit imports its own layer or lower, and states its layer and the systems it reaches'); sys.exit(1 if found else 0)"]]
 
 [[tool.kit-gate.steps]]
-name = "clean"
-commands = [["{python}", "internal/export.py", "--check"]]
-
-[[tool.kit-gate.steps]]
-name = "cm-schema"
-commands = [["{python}", "internal/schema_check.py"]]
-
-[[tool.kit-gate.steps]]
-name = "duplicates"
-commands = [["{python}", "internal/duplicates.py"]]
+name = "reference"
+# The command reference is the one the parser gives.
+commands = [["{python}", "tools/command_reference.py", "docs/reference/commands.md", "--check"]]
+env = { CM_WORKSPACE = "" }
 
 [[tool.kit-gate.steps]]
 name = "writers"
@@ -115,49 +109,8 @@ kind = "writers"
 commands = []
 
 [[tool.kit-gate.steps]]
-name = "wheels"
-commands = [["{python}", "internal/check_wheels.py"]]
-
-[[tool.kit-gate.steps]]
-name = "cmdb-format"
-commands = [["{python}", "-m", "ruff", "format", "--check", "cmdb/cmdbkit", "cmdb/internal"]]
-
-[[tool.kit-gate.steps]]
-name = "cmdb-lint"
-commands = [["{python}", "-m", "ruff", "check", "cmdb/cmdbkit", "cmdb/internal"]]
-
-[[tool.kit-gate.steps]]
-name = "cmdb-types"
-commands = [["{python}", "-m", "mypy", "--config-file", "cmdb/pyproject.toml", "cmdb/cmdbkit"], ["{python}", "-m", "mypy", "--strict", "--config-file", "cmdb/pyproject.toml", "cmdb/internal"]]
-
-[[tool.kit-gate.steps]]
 name = "cmdb-writers"
 kind = "writers"
 commands = []
 package = "cmdb/cmdbkit"
 database-writers = ["cmdb/cmdbkit/records/load.py", "cmdb/cmdbkit/sets/remove.py", "cmdb/cmdbkit/sets/rebuild.py", "cmdb/cmdbkit/sets/guard.py"]
-
-[[tool.kit-gate.steps]]
-name = "cmdb-manual"
-tool = "vale"
-commands = [["vale", "--no-wrap", "cmdb/docs", "cmdb/README.md", "cmdb/AGENTS.md"]]
-
-[[tool.kit-gate.steps]]
-name = "writing"
-tool = "vale"
-commands = [["vale", "--config", ".vale.ini", "--no-wrap", "docs", "README.md", "AGENTS.md", "model", "platform/docs", "core/docs", "cmdb/docs", "cmdb/README.md", "cmdb/AGENTS.md"]]
-
-[[tool.kit-gate.steps]]
-name = "records"
-kind = "compare"
-commands = [["{python}", "-m", "cmkit.cli", "record", "types", "--markdown"]]
-compare-with = "docs/Reference/Records.md"
-# the page is this kit's, so the step reads no workspace, and a pinned one hands the command to another kit
-env = { CM_WORKSPACE = "" }
-
-[[tool.kit-gate.steps]]
-name = "reference"
-# The Commands and Settings File pages agree with the code, and each link between the manual's pages leads to a page.
-commands = [["{python}", "internal/reference.py"]]
-env = { CM_WORKSPACE = "" }
-

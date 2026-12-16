@@ -1,6 +1,5 @@
 """The marking of a whole, at least as restrictive as each of its parts."""
 
-
 from cmdbkit.records.files import Finding, Found, Record
 from cmdbkit.tables.plan import typed_of
 

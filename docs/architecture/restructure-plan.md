@@ -2,9 +2,13 @@
 
 Status: proposed 2026-12-15. Owner: systems architect (Claude).
 
-This plan fixes how ovoco-config (cm-kit) is put together. It doesn't change what the kit
-does for the people who run it. Every phase leaves the kit working, with every check passing,
-before the next phase starts.
+This plan fixes how ovoco-config (cm-kit) is put together. Every phase leaves the kit working,
+with every check passing, before the next phase starts.
+
+**No one runs the kit yet.** So there's no backward compatibility to keep: no old settings
+files, stores, pins or install paths are in use. The plan removes compatibility code rather than
+adding any, and it changes what the kit does wherever that makes it better. Each change is
+listed in `CHANGELOG.md`.
 
 ## What to keep
 
@@ -59,8 +63,11 @@ before the next phase starts.
 - Remove `cm record manual`, `cmkit/record/manual.py`, `kitcore/manual.py`, and the `[manual]`
   settings section.
 - Remove the manual lines `start` writes and prints, and the CMDB adopt step that uses them.
-- A settings file that still has `[manual]` is read without error and reported as retired. This
-  follows the existing `RETIRED_REPOSITORY_SECTIONS` pattern.
+### Phase 1b: remove compatibility code
+- Remove store migrations from earlier formats. The store starts at one baseline format, and
+  migrations are added again only once someone runs the kit.
+- Remove the retired-section handling (`RETIRED_REPOSITORY_SECTIONS` and the like), and any
+  code path that exists only to read an older layout or an older pin.
 
 ### Phase 2: one shape for every module
 Each module package becomes:
@@ -73,8 +80,8 @@ Each module package becomes:
 
 - Settings and workspace become packages, `cmkit/settings/` and `cmkit/workspace/`, in the
   same shape.
-- The entry point names (`cm.modules`) stay. Only their targets change, and old targets keep
-  working for one release through re-exports.
+- The entry point group names (`cm.modules`, `cm.loaders`) stay, and their targets move with
+  the files. No re-exports.
 
 ### Phase 3: split the large files
 - `cmkit/settings.py` splits into `model.py` (data classes), `layouts.py` (one-file and split
@@ -106,6 +113,5 @@ The gate checks that the reference matches the code.
 ## Rules for every change
 - Each phase is its own commit, or series of commits, on a branch, and the gate passes before
   it merges.
-- No behavior change for people running the kit, except removing the manual fill. Command
-  names, arguments, exit codes and settings files stay as they are.
-- Settings files written by 0.25.x keep loading.
+- Behavior may change where that makes the kit better. Every such change is listed in
+  `CHANGELOG.md`, with the reason.
