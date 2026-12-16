@@ -8,7 +8,7 @@ from typing import Any
 
 from cmkit import output
 from cmkit import settings as settings_module
-from cmkit.release import baseline, contents, shipping
+from cmkit.release import baseline, contents, shipping, values
 from cmkit.store import store
 
 TAILORED = "This paragraph has been tailored out."
@@ -272,12 +272,8 @@ def gather(settings: settings_module.Settings, folder: Path, tag: str) -> Inputs
     """Return what the SVD of a release reads, from the store and the sections folder."""
     report = contents.rows(settings, folder, tag, None)
     declared = baseline.declaration(settings, folder, tag)
+    rows = values.of_release(tag)
     with store.connect(folder) as db:
-        rows = db.execute(
-            "SELECT part, name, value, detail, record FROM release_value WHERE tag = ?"
-            " ORDER BY part, name",
-            (tag,),
-        ).fetchall()
         fixes = _latest_fields(db, settings.proposed_fix_field)
         workarounds = _latest_fields(db, settings.workaround_field)
     sections_folder = (

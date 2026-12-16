@@ -8,7 +8,7 @@ from pathlib import Path
 from typing import Any, Protocol
 
 from cmkit.errors import Failure
-from cmkit.release import history
+from cmkit.release import history, values
 from cmkit.store import store
 
 VERSIONS = {"SPDX-2.2": "2.2", "SPDX-2.3": "2.3"}
@@ -424,17 +424,13 @@ def against_media(
     return rows
 
 
-def values_of(folder: Path, tag: str) -> list[tuple[str, str, str, str]]:
+def values_of(tag: str) -> list[tuple[str, str, str, str]]:
     """Return the tag's component and supplied rows of the release values."""
-    with store.connect(folder) as db:
-        return [
-            (str(p), str(n), str(v or ""), str(d or ""))
-            for p, n, v, d in db.execute(
-                "SELECT part, name, value, detail FROM release_value WHERE tag = ?"
-                " AND part IN ('component', 'supplied') ORDER BY part, name",
-                (tag,),
-            )
-        ]
+    return [
+        (part, name, value, detail)
+        for part, name, value, detail, _ in values.of_release(tag)
+        if part in ("component", "supplied")
+    ]
 
 
 def media_of(folder: Path, tag: str) -> list[tuple[str, str]]:

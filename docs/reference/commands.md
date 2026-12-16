@@ -566,19 +566,6 @@ cm release confirm [-h] --by BY --reason REASON [--dry-run] tag
 | `--reason` `<reason>` | required | the reason, in a few words |
 | `--dry-run` | option | check, write nothing |
 
-### `cm release values`
-
-Load the CMDB's values of each release's SVD.
-
-```text
-cm release values [-h] [--dry-run] path
-```
-
-| Argument | Kind | Meaning |
-| --- | --- | --- |
-| `<path>` | required | the release values sheet, release-values.csv |
-| `--dry-run` | option | check, write nothing |
-
 ### `cm release sbom`
 
 Record a release's bill of materials.

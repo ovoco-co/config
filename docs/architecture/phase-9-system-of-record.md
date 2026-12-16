@@ -443,7 +443,15 @@ and the copy can't fall behind the CMDB.
 - **3e (expected installs, done):** `cm install compare` reads what each site system should
   run from the CMDB; `cm install expect` and record.db's `site_expected` are removed. The
   compare is as of the installs load, since the CMDB is read when asked.
-- **3f:** release values.
+- **3f (release values, done):** the SVD and the SBOM's check read a release's values from
+  the CMDB; `cm release values` and record.db's `release_value` are removed.
+
+**Step 3 is done.** No copy of the CMDB is left in `record.db`. It holds only facts (47
+types, steps 4 and 5) and bookkeeping (`load_run` and `closed_commit`, step 6). Every command
+that used to load one of the CMDB's sheets is gone: `cm excerpt interfaces`, `cm service
+register`, `cm document cdrls`, `cm install expect` and `cm release values`. `cm document
+register` stays, registering the CMDB's revisions. `cm cmdb exchange write` still writes the
+sheets, for people who want the files, but cm-kit no longer reads them.
 
 ### Step 4: facts, loader by loader
 In this order, each with its records' tables in one migration:

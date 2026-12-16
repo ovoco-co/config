@@ -116,30 +116,6 @@ TYPES: tuple[RecordType, ...] = (
         ),
     ),
     RecordType(
-        name="release_value",
-        kind="copy",
-        description="One value of a release's Software Version Description, from the CMDB.",
-        loader="release",
-        key=("tag", "part", "name"),
-        fields=(
-            Field("tag", "text", "The release's tag. With `part` and `name`, the key."),
-            Field("part", "text", "field, component, document, or supplied."),
-            Field(
-                "name",
-                "text",
-                "A field's name, a component's or supplied product's name, or a document's number.",
-            ),
-            Field(
-                "value",
-                "text",
-                "A field's value, a supplied product's version, or a document's revision.",
-            ),
-            Field("detail", "text", "A document's type and title, or a supplied product's origin."),
-            Field("record", "text", "The CMDB type and attribute the value came from."),
-            Field("loaded_at", "text", "When the sheet was loaded."),
-        ),
-    ),
-    RecordType(
         name="release_sbom",
         description="A release's software bill of materials, as the pipeline wrote it.",
         loader="release",
