@@ -5,6 +5,10 @@ that leave the kit's behavior as it was are in the commit history, not here.
 
 ## Unreleased
 
+### Phase 11, step 11.5: run the kit on Kubernetes; Phase 11 done
+- `docs/manual/how-to/run-on-kubernetes.md`: the secrets, the settings, the image, the chart,
+  a job run by hand, a new version, and the build agents.
+
 ### Phase 11, step 11.4: the build agents
 - The chart's `agents` values add a KEDA ScaledJob of build agents, one per build waiting in
   the pool, off unless enabled.

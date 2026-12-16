@@ -48,6 +48,9 @@ def test_the_page_s_commands_run(
     monkeypatch: pytest.MonkeyPatch,
     capsys: pytest.CaptureFixture[str],
 ) -> None:
+    blocks = MANUAL.blocks_of(page.read_text(encoding="utf-8"))
+    if not any(b.language == "bash" for b in blocks):
+        pytest.skip(f"{page.name} gives no cm command to run: its commands are another tool's")
     host, _, port = os.environ.get("CM_TEST_SQLSERVER", "").partition(":")
     fake = demo(FakeAdo())
     monkeypatch.chdir(tmp_path)

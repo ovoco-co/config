@@ -37,6 +37,7 @@ tutorials in order.
 - [Move records between networks](how-to/move-records-between-networks.md)
 - [Start the CMDB and cut over](how-to/start-the-cmdb.md)
 - [Upgrade the kit](how-to/upgrade-the-kit.md)
+- [Run the kit on Kubernetes](how-to/run-on-kubernetes.md)
 
 ## Reference
 
