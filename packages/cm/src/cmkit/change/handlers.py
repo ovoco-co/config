@@ -7,17 +7,14 @@ from cmkit import api, settings, table
 from cmkit.change import flags as change_flags
 from cmkit.change import listing as change_listing
 from cmkit.change import show as change_show
-from cmkit.store import store
 
 
 def _change_list_each(s: settings.Settings, as_json: bool) -> tuple[int, str]:
     """List each repository's integration branch, and exit 1 where any has a flagged commit."""
     listed = change_listing.each(s, s.folder)
     code = 1 if any(change_listing.flagged(rows) for _, _, rows in listed) else 0
-    with store.connect(s.folder) as db:
-        for name, branch, rows in listed:
-            line = change_listing.Line(name, branch)
-            change_flags.note(db, line, rows, api.now())
+    for name, branch, rows in listed:
+        change_flags.note(change_listing.Line(name, branch), rows, api.now())
     if as_json:
         body = [
             {"Repository": name, "Branch": branch, **row}
@@ -41,8 +38,7 @@ def list_changes(args: argparse.Namespace) -> tuple[int, str]:
     rows = change_listing.rows(s, s.folder, args.repository)
     code = 1 if change_listing.flagged(rows) else 0
     line = change_listing.line_of(s.as_code(args.repository))
-    with store.connect(s.folder) as db:
-        change_flags.note(db, line, rows, api.now())
+    change_flags.note(line, rows, api.now())
     if args.json:
         return code, json.dumps(change_listing.beside(s, s.folder, rows, args.repository), indent=2)
     return code, table.render(rows, limits={"Title": 32})

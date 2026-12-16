@@ -366,9 +366,7 @@ def decide(
     records.current().acceptances.update(held)
     records.current().commit()
     if disposition == APPROVED:
-        judged = listing.rows(settings, folder)
-        with store.connect(folder) as db:
-            flags.note(db, line, judged, at)
+        flags.note(line, listing.rows(settings, folder), at)
 
 
 def reschedule(

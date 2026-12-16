@@ -54,16 +54,12 @@ def release(settings: settings_module.Settings, folder: Path, tag: str) -> list[
     line = listing.line_of(settings)
     audited = audit.rows(settings, folder, tag, None)
     shorts = {str(r["Commit"]) for r in audited.rows}
+    flags = [
+        (f.commit_id[:8], str(f.first_flagged_at), f.settled_at, str(f.settled_as or ""))
+        for f in records.current().commit_flags.on_branch(*line)
+        if f.commit_id[:8] in shorts
+    ]
     with store.connect(folder) as db:
-        flags = [
-            (str(c)[:8], str(first), settled, str(as_ or ""))
-            for c, first, settled, as_ in db.execute(
-                "SELECT commit_id, first_flagged_at, settled_at, settled_as FROM commit_flag"
-                f" WHERE {listing.ON_LINE}",
-                line,
-            )
-            if str(c)[:8] in shorts
-        ]
         reported = _report_days(db, line, audited.since, tag)
     settled = [_days(first, str(at)) for _, first, at, _ in flags if at]
     status = {str(r["Commit"]): str(r["Status"]) for r in audited.rows}

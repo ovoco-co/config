@@ -6,7 +6,6 @@ from dataclasses import asdict
 from cmkit.store.types import (
     document,
     excerpt,
-    governance,
     install,
     intake,
     pipeline,
@@ -38,7 +37,6 @@ RECORD_TYPES: tuple[RecordType, ...] = (
     *transfer.TYPES,
     *excerpt.TYPES,
     *service.TYPES,
-    *governance.TYPES,
 )
 
 

@@ -155,8 +155,7 @@ def run(
     recorded = f"{row['Status']}, {len(flagged)} flagged beneath" if flagged else row["Status"]
     beside = listing.beside(settings, folder, [row, *flagged])
     ran_at = _now()
-    with store.connect(folder) as db:
-        flags.note(db, listing.line_of(settings), own_rows, ran_at)
+    flags.note(listing.line_of(settings), own_rows, ran_at)
     stamp = ran_at.replace("-", "").replace(":", "").replace("T", "-").rstrip("Z")
     evidence_folder = output.folder(settings.output_folder) / "evidence"
     evidence_folder.mkdir(exist_ok=True)

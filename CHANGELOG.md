@@ -5,6 +5,12 @@ that leave the kit's behavior as it was are in the commit history, not here.
 
 ## Unreleased
 
+### Phase 9, step 2a-vii: commit flags live in the CM database
+- When a commit was first flagged and when it settled are kept in the CM database. `cm change
+  list`, the release audit and approving an acceptance note them there, and the release's
+  measures read them there. A build notes them for its own run only.
+- `record.db` now holds no governance record.
+
 ### Phase 9, step 2a-vi: findings live in the CM database
 - Recording a finding's owner and due day, accepting it, and withdrawing its acceptance keep
   the record in the CM database, under the repository the settings name. The release's
