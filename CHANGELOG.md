@@ -5,6 +5,14 @@ that leave the kit's behavior as it was are in the commit history, not here.
 
 ## Unreleased
 
+### Restructure, phase 5: the review's defects (part 5)
+- `cm cmdb sets amend` and `cm cmdb records load` treat a record renamed in the data files as a
+  rename. That's a record whose Name differs only in capitals, or whose identity is the same
+  under a new Name. The held row keeps its id and takes the new Name, so the records that refer
+  to it still do. Such an amend used to add a second row, collide with the old one on the Name
+  or identity index, and roll back. The dry run reported it as fine. The amend now lists each
+  rename as `<table> <old>: renamed <new>`.
+
 ### Restructure, phase 5: the review's defects (part 4)
 - `cm cmdb sets amend` can remove records that share an identity of optional references, such
   as two Actual Resource Relationships of one kind. Before a delete, it used to set every

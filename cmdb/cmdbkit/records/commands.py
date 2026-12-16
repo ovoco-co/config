@@ -67,7 +67,13 @@ def prepare(
         )
     wanted = rows.wanted(found_model, found_records)
     have = held.read(connection, found_plan)
-    return Prepared(found_model, found_plan, wanted, have, changes.changes(wanted, have.rows))
+    return Prepared(
+        found_model,
+        found_plan,
+        wanted,
+        have,
+        changes.changes(wanted, have.rows, plan.identities(found_plan)),
+    )
 
 
 def change_lines(database_name: str, prepared: Prepared, removing: bool = False) -> list[str]:
@@ -81,6 +87,11 @@ def change_lines(database_name: str, prepared: Prepared, removing: bool = False)
         linked = sum(len(v) for k, v in found.links.items() if prepared.wanted.sources[k] == table)
         if added or changed or linked:
             lines.append(f"{table}: added {added}, changed {changed}, links {linked}")
+    lines += [
+        f"{table} {old}: renamed {name}"
+        for table, names in found.renamed.items()
+        for name, old in names.items()
+    ]
     word = "removed" if removing else "not in the files"
     lines += [
         f"{table} {name}: {word}" for table, names in found.unrecorded.items() for name in names

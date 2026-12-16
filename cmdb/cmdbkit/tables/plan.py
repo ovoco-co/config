@@ -242,3 +242,13 @@ def plan(model: Model) -> Plan:
         found.tables.append(table_of(model, type_name))
         found.tables += links_of(model, type_name)
     return found
+
+
+def identities(found: Plan) -> dict[str, tuple[str, ...]]:
+    """Return each type table's identity columns, as its identity index holds them."""
+    return {
+        table.name: index.columns
+        for table in found.tables
+        for index in table.indexes
+        if index.name == f"ux_{table.name}__identity"
+    }

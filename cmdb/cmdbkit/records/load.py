@@ -110,6 +110,10 @@ def values_pass(
     rows, targets = wanted.rows[table], wanted.targets[table]
     first = [c for c in next(iter(rows.values()), {}) if c not in targets or c in early]
     ran = 0
+    for name, old in found.renamed.get(table, {}).items():
+        ids[table][name] = ids[table].pop(old)
+        update(connection, table, ids[table][name], ["name"], (name,))
+        ran += 1
     for name in found.added.get(table, []):
         ids[table][name] = insert(
             connection, table, name, first, resolved(rows[name], first, targets, ids)
