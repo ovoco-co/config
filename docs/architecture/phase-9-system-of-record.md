@@ -174,18 +174,15 @@ flowchart LR
     contract --> file["DecisionsFileAcceptances<br/>builds, read-only (2a-iii)"]
 ```
 
-### Builds: an open point, settled before step 6
+### Builds: settled in step 4's design
 
-A pipeline's gate runs on a build agent that may not reach the CM database. Today the build
-fills a temporary `record.db`:
-- the decisions come from the decisions file (`cm pipeline decisions`);
-- the commits come from Azure DevOps (`cm record load code`).
-
-Once `record.db` goes, a build needs both without it:
-- **Decisions:** an adapter over the decisions file, read-only, from step 2a-iii.
-- **Facts:** step 4 must settle this. The likely answer is an in-memory adapter of the facts
-  ports, filled from Azure DevOps for the length of the run, which is the same shape as the
-  fakes. The ports make that possible, but it isn't decided until step 4.
+A pipeline's gate runs on a build agent that may not reach the CM database.
+- **Decisions:** the decisions file's read-only records, from step 2a-iii.
+- **Facts:** the build loads them itself from Azure DevOps, as it always has, but into an
+  **in-memory** adapter of the facts ports that lasts for the run. That's the same shape as
+  the fakes the tests use. The loaders write through the ports, so the composition root
+  decides where the facts go: SQL Server for a workspace or a scheduled job, memory for a
+  build. See "Step 4's design" below.
 
 ### The records schema's tables
 
@@ -452,6 +449,38 @@ that used to load one of the CMDB's sheets is gone: `cm excerpt interfaces`, `cm
 register`, `cm document cdrls`, `cm install expect` and `cm release values`. `cm document
 register` stays, registering the CMDB's revisions. `cm cmdb exchange write` still writes the
 sheets, for people who want the files, but cm-kit no longer reads them.
+
+### Step 4's design
+
+**Design calls, made before step 4 starts.**
+
+1. **Facts get a schema of their own, `facts`, beside `records`.** A fact is a copy of
+   something Azure DevOps, the build or a scanner holds: it can be loaded again. A record is
+   a decision that exists nowhere else. Keeping them apart lets the CM database give them
+   different care: a scheduled job's service account may write `facts` but not `records`,
+   and a restore can reload facts rather than lose decisions. The migrations stay one
+   numbered sequence.
+2. **Readers ask questions, not tables.** Today a module passes a SQLite connection to a
+   helper such as `listing.facts(db)` and runs SQL against it. Each such helper becomes a
+   method of a facts port that answers the question ("the latest revision of each work
+   item"), with a SQL Server adapter that does the join in T-SQL and an in-memory adapter.
+   The SQL stays inside the adapters, so no module writes SQL for two dialects.
+3. **Loaders write through the same ports.** A load reads Azure DevOps and writes rows
+   through the port in one unit of work: by key for small loads, through a `#staging` table
+   and one `MERGE` for large ones. In a build the same loader writes to memory.
+4. **One fact family at a time,** in the order below, each switched whole: its tables, its
+   loader, every reader. `load_run` moves with the first, work items.
+
+```mermaid
+flowchart LR
+    ado["Azure DevOps"] --> loader["cm record load work-items"]
+    loader -->|"through the facts port"| port{{"WorkItems port"}}
+    port -.->|"a workspace or a scheduled job"| sql[("CM database<br/>facts schema")]
+    port -.->|"a build"| mem["memory, for the run"]
+    port -.->|"unit tests"| fake["fake"]
+    sql --> readers["the change listing, the gate,<br/>release audit, status reports"]
+    mem --> readers
+```
 
 ### Step 4: facts, loader by loader
 In this order, each with its records' tables in one migration:
