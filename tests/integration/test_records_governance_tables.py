@@ -18,7 +18,11 @@ TABLES = [
     "declared_problem",
     "finding",
     "problem_declaration",
+    "receipt",
+    "receipt_item",
     "release_decision",
+    "transfer",
+    "transfer_item",
 ]
 DECISIONS = {
     "acceptance",
@@ -27,7 +31,11 @@ DECISIONS = {
     "control_change",
     "finding",
     "problem_declaration",
+    "receipt",
+    "receipt_item",
     "release_decision",
+    "transfer",
+    "transfer_item",
 }
 
 
@@ -38,7 +46,7 @@ def records(place: Place, database: str) -> Any:
         yield connection
 
 
-def test_migrations_2_and_3_make_the_decision_tables(records: Any) -> None:
+def test_the_migrations_make_the_decision_tables(records: Any) -> None:
     rows = sqlserver.query(
         records,
         "SELECT t.name, t.temporal_type FROM sys.tables t JOIN sys.schemas s"
@@ -113,3 +121,23 @@ def test_two_repositories_may_decide_the_same_tag(records: Any) -> None:
         )
     held = sqlserver.query(records, "SELECT COUNT(*) FROM [records].[release_decision];")
     assert held[0][0] == 2
+
+
+def test_a_transfer_in_an_unknown_state_is_refused(records: Any) -> None:
+    with pytest.raises(sqlserver.Refusal), sqlserver.transaction(records):
+        sqlserver.execute(
+            records,
+            "INSERT INTO [records].[transfer] ([reference], [state]) VALUES (%s, %s);",
+            ("unclass-1", "lost"),
+        )
+
+
+def test_an_item_not_listed_keeps_an_empty_hash_empty(records: Any) -> None:
+    sqlserver.execute(
+        records,
+        "INSERT INTO [records].[transfer_item] ([reference], [path], [sha256], [result])"
+        " VALUES (%s, %s, %s, %s);",
+        ("unclass-1", "extra.bin", "", "not listed"),
+    )
+    held = sqlserver.query(records, "SELECT [sha256] FROM [records].[transfer_item];")
+    assert held == [("",)]

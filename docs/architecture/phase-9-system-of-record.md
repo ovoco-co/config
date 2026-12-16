@@ -354,6 +354,11 @@ flowchart LR
   **2b is done:** `record.db` holds no release decision.
 - **2c transfer:** transfer, transfer_item, receipt, receipt_item. `cm transfer request`,
   `approve`, `receive`, `receipt`, `list` and `show`.
+  - **2c-i (done):** the four tables, as migration 4, all temporal. A reference names its
+    network, so these need no repository. A transfer's state and results are checked by the
+    table, and hashes are `varchar(64)`, not `char(64)`, so an item not listed keeps its empty
+    hash empty rather than 64 spaces.
+  - **2c-ii:** the ports and every caller, on the records session.
 - **2d excerpt:** excerpt_mark. `cm excerpt mark`.
 
 ### Step 3: the copies become reads of the CMDB
