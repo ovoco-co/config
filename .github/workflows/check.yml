@@ -37,6 +37,8 @@ jobs:
         run: python tools/command_reference.py docs/manual/reference/commands.md --check
       - name: Settings reference
         run: python tools/settings_reference.py docs/manual/reference --check
+      - name: Manual
+        run: python tools/manual.py
       - name: Tables reference
         run: python tools/table_reference.py docs/manual/reference/tables.md --check
 

@@ -74,7 +74,19 @@ flowchart LR
    the kit's own form of `CREATE TABLE`, and a test fails if it reads fewer tables than the
    migrations make. The CMDB's columns carry the model's descriptions; the kit's don't, as
    its migrations have none (a column description is for the explanation pages to give).
-2. **6.2 The test that runs the manual's command blocks**, and the link check.
+2. **6.2 The test that runs the manual's command blocks**, and the link check. **(done)**
+   `tools/manual.py` (a gate and CI step) checks each tutorial and how-to page: every `bash`
+   block is followed by a `powershell` block that says the same, and both hold only what a
+   test can run (comments, variables set, and `cm` commands, one to a line; a block to be read
+   and not run is fenced as `text`). It also checks every local link and heading anchor in
+   `docs/` and `README.md`. `tests/integration/test_manual_commands.py` runs each page's
+   `bash` blocks in order, in an empty folder with a database of its own. **Design calls:**
+   the blocks are `bash` and `powershell` rather than `console`, since the team reads both
+   shells and the twin check keeps them from drifting; the runner calls `cm`'s `main` in the
+   test's process rather than a shell, so it runs the same on Windows and Linux; a page leaves
+   the server, the database and the password to the reader, as `SQL_SERVER`, `SQL_DATABASE`
+   and `CM_DATABASE_PASSWORD`, which the test sets for its server. The fake Azure DevOps
+   server joins when the first page needs it, in 6.3 or 6.4.
 3. **6.3 The tutorials**, written and run.
 4. **6.4 The how-to guides**, one job per page, written and run.
 5. **6.5 The explanation pages**, drawing on `docs/architecture/` without copying it.

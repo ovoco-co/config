@@ -5,6 +5,11 @@ that leave the kit's behavior as it was are in the commit history, not here.
 
 ## Unreleased
 
+### Phase 6, step 6.2: the manual's commands run, and its links checked
+- `tools/manual.py` checks the manual's command blocks (each bash block with a PowerShell twin
+  saying the same) and every link between the docs' pages; an integration test runs each
+  tutorial's and how-to guide's commands against SQL Server.
+
 ### Phase 6, step 6.1: the generated reference, under the manual
 - The reference pages moved from `docs/reference/` to `docs/manual/reference/`, the JSON
   Schemas with them: a settings file's `#:schema` line, where one is written, names the new
