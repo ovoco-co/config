@@ -98,6 +98,26 @@ flowchart TB
    imports it. A missing `--from` for `sets reconcile` is refused with a message, where an
    `assert` stopped it before.
 4. **10.4 Repositories and the unit of work** for the CMDB's database access, with fakes.
+   - **10.4a The unit of work (done):** `sets/work.py`'s `writing(connection)` holds the four
+     write paths' shared lines: the transaction, the count of statements run, and the stamp
+     of the database's last write before the commit. **Design call:** the stamp runs inside
+     the transaction where anything ran, or always for a rebuild and for an add after
+     cutover, as before; it lives in `sets`, beside the guard that reads the stamp, so the
+     records' writes import downward. A fake connection tests the commit, the rollback and
+     the stamp; the SQL Server integration tests check the writes are unchanged.
+
+   ```mermaid
+   flowchart LR
+     load[records load] --> W[work.writing]
+     add[records add] --> W
+     amend[sets amend] --> W
+     rebuild --> W
+     W --> T[one transaction: rows, then the stamp, then commit]
+   ```
+
+   - **10.4b The repositories:** the reads of held rows, the guard's times and the listing
+     behind protocols with fakes, so `records`, `sets` and `tables` are unit-tested without
+     a server.
 5. **10.5 `access.py` as a protocol**, with cm-kit's reads typed against it.
 
 ## How each step is checked

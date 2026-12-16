@@ -11,7 +11,7 @@ from cmdbkit.names import name_of
 from cmdbkit.records import add, approvals, changes, check, files, held, load, rows
 from cmdbkit.records import attestation as attest
 from cmdbkit.report import FOUND, OK, show
-from cmdbkit.sets import export, guard
+from cmdbkit.sets import export, guard, work
 from cmdbkit.tables import compare, listing, plan
 from cmdbkit.workbooks import provenance, questions, teams
 from cmdbkit.workbooks.run import entries_of
@@ -285,12 +285,12 @@ def load_records(
         prepared = prepare(connection, found, found_model, found_records)
         ran = 0
         if not dry_run:
-            with database.transaction(connection):
-                ran = load.apply(
-                    connection, found_model, prepared.wanted, prepared.held, prepared.changes
+            with work.writing(connection) as writes:
+                ran = writes.wrote(
+                    load.apply(
+                        connection, found_model, prepared.wanted, prepared.held, prepared.changes
+                    )
                 )
-                if ran:
-                    database.run(connection, [guard.stamp_statement()])
     lines = change_lines(found.database, prepared)
     show(
         as_json,
@@ -380,9 +380,8 @@ def add_records(
                 )
                 if refusal:
                     raise settings.Refused(refusal)
-                with database.transaction(connection):
+                with work.writing(connection, always=True):
                     insert_added(connection, found_model, existing, have, planned.added)
-                    database.run(connection, [guard.stamp_statement()])
             else:
                 add.write_together(
                     found.data_folder,

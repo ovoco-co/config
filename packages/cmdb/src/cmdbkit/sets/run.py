@@ -12,7 +12,7 @@ from cmdbkit.names import name_of, quote
 from cmdbkit.records import held, load
 from cmdbkit.records import run as records
 from cmdbkit.report import FOUND, OK, show
-from cmdbkit.sets import approved, export, guard, manifest, rebuild, reconcile, remove
+from cmdbkit.sets import approved, export, guard, manifest, rebuild, reconcile, remove, work
 from cmdbkit.tables import compare, listing, plan
 
 
@@ -89,15 +89,15 @@ def amend(
             removal = remove.statements(
                 found_model, prepared.plan, prepared.held, found_changes.unrecorded
             )
-            with database.transaction(connection):
-                ran = load.apply(
-                    connection, found_model, prepared.wanted, prepared.held, found_changes
+            with work.writing(connection) as writes:
+                writes.wrote(
+                    load.apply(
+                        connection, found_model, prepared.wanted, prepared.held, found_changes
+                    )
                 )
                 for text, values in removal:
-                    database.execute(connection, text, values)
-                ran += len(removal)
-                if ran:
-                    database.run(connection, [guard.stamp_statement()])
+                    writes.execute(text, values)
+                ran = writes.written
     lines = records.change_lines(found.database, prepared, removing=True)
     show(
         as_json,
@@ -270,9 +270,12 @@ def rebuild_database(
         )
     with database.connect(signed, found.database, environ, autocommit=False) as connection:
         prepared = records.prepare(connection, found, found_model, found_records)
-        with database.transaction(connection):
-            load.apply(connection, found_model, prepared.wanted, prepared.held, prepared.changes)
-            database.run(connection, [guard.stamp_statement()])
+        with work.writing(connection, always=True) as writes:
+            writes.wrote(
+                load.apply(
+                    connection, found_model, prepared.wanted, prepared.held, prepared.changes
+                )
+            )
     lines = [
         f"{found.database}: dropped with {dropped} statements, built with {built}",
         *records.change_lines(found.database, prepared),
