@@ -27,6 +27,7 @@ from cmkit.database.closed_releases import ClosedReleases, SqlServerClosedReleas
 from cmkit.database.commit_flags import CommitFlags, SqlServerCommitFlags
 from cmkit.database.controls import Controls, SqlServerControls
 from cmkit.database.findings import Findings, SqlServerFindings
+from cmkit.database.release_decisions import ReleaseDecisions, SqlServerReleaseDecisions
 from cmkit.database.unit import SqlServerUnitOfWork
 from cmkit.errors import Failure
 
@@ -57,6 +58,11 @@ class Records(Protocol):
     @property
     def commit_flags(self) -> CommitFlags:
         """Return the commit flags."""
+        ...
+
+    @property
+    def release_decisions(self) -> ReleaseDecisions:
+        """Return the release decisions."""
         ...
 
     def commit(self) -> None:
@@ -127,6 +133,7 @@ class SqlServerRecords:
         self._closed: SqlServerClosedReleases | None = None
         self._findings: SqlServerFindings | None = None
         self._flags: SqlServerCommitFlags | None = None
+        self._decisions: SqlServerReleaseDecisions | None = None
 
     def _connection(self) -> Any:
         if self._unit is None:
@@ -176,6 +183,13 @@ class SqlServerRecords:
             self._flags = SqlServerCommitFlags(self._connection())
         return self._flags
 
+    @property
+    def release_decisions(self) -> SqlServerReleaseDecisions:
+        """Return the release decisions, opening the CM database if this is the first use."""
+        if self._decisions is None:
+            self._decisions = SqlServerReleaseDecisions(self._connection())
+        return self._decisions
+
     def commit(self) -> None:
         """Commit what the command changed, if it opened the database at all."""
         if self._unit is not None:
@@ -191,3 +205,4 @@ class SqlServerRecords:
             self._closed = None
             self._findings = None
             self._flags = None
+            self._decisions = None

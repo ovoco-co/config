@@ -13,6 +13,7 @@ from cmkit.database.closed_releases import ClosedRelease
 from cmkit.database.commit_flags import CommitFlag
 from cmkit.database.controls import Control
 from cmkit.database.findings import Finding
+from cmkit.database.release_decisions import BASELINE_CONFIRMED, ReleaseDecision
 from cmkit.errors import Failure
 
 ACCEPTANCE_FIELDS = (
@@ -244,6 +245,46 @@ class FileFindings:
         raise ReadOnly("A build records no finding; record it in a workspace")
 
 
+class FileReleaseDecisions:
+    """The baseline confirmations the decisions file gives, read-only.
+
+    The file carries each release's confirmation alone: a build checks the baseline, and
+    promotes nothing and excepts no scan.
+    """
+
+    def __init__(self, repository: str, releases: list[dict[str, Any]]) -> None:
+        """Keep the file's confirmations, as `cm governance decisions` wrote them."""
+        self._repository = repository
+        self._held = [
+            ReleaseDecision(
+                repository,
+                str(release["tag"]),
+                BASELINE_CONFIRMED,
+                decided_by=held.get("by"),
+                text=held.get("reason"),
+                decided_at=held.get("at"),
+                commit_id=held.get("commit"),
+            )
+            for release in sorted(releases, key=lambda r: str(r["tag"]))
+            if (held := release.get("confirmation"))
+        ]
+
+    def _ours(self, repository: str) -> bool:
+        return repository.casefold() == self._repository.casefold()
+
+    def of_release(self, repository: str, tag: str) -> list[ReleaseDecision]:
+        """Return the file's confirmation of the release, when the repository is the file's."""
+        return [d for d in self.in_repository(repository) if d.tag == tag]
+
+    def in_repository(self, repository: str) -> list[ReleaseDecision]:
+        """Return the file's confirmations, when the repository is the file's."""
+        return list(self._held) if self._ours(repository) else []
+
+    def put(self, decision: ReleaseDecision) -> None:
+        """Refuse: a build records no release decision."""
+        raise ReadOnly("A build records no release decision; record it in a workspace")
+
+
 class BuildCommitFlags:
     """The flags a build notes, kept for its command alone: a build's flags measure nothing."""
 
@@ -270,12 +311,14 @@ class FileRecords:
         controls: FileControls,
         closed_releases: FileClosedReleases,
         findings: FileFindings,
+        release_decisions: FileReleaseDecisions,
     ) -> None:
         """Keep the file's repositories."""
         self.acceptances = acceptances
         self.controls = controls
         self.closed_releases = closed_releases
         self.findings = findings
+        self.release_decisions = release_decisions
         self.commit_flags = BuildCommitFlags()
 
     def commit(self) -> None:

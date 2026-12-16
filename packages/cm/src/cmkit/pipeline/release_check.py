@@ -88,7 +88,7 @@ def run(
         loads["linked"] = load_work_items.load_linked(settings, reader, folder)
         loads["tags"] = asdict(load_tags.load(settings, reader, folder, dry_run=False))
     report = findings.rows(settings, folder, tag, None)
-    standing = baseline.confirmation(folder, tag)
+    standing = baseline.confirmation(settings, folder, tag)
     code, said = verdict(report, standing)
     ran_at = _now()
     stamp = ran_at.replace("-", "").replace(":", "").replace("T", "-").rstrip("Z")

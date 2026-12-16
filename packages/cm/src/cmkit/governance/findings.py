@@ -13,7 +13,7 @@ from cmkit.api import moment
 from cmkit.database import records
 from cmkit.database.findings import Finding
 from cmkit.errors import Failure
-from cmkit.release import audit, design
+from cmkit.release import audit, baseline, design
 from cmkit.store import store
 
 COLUMNS = ["Commit", "Status", "Change", "Owner", "Due", "Disposition", "Accepted by", "Reason"]
@@ -61,9 +61,9 @@ def _short(key: str) -> str:
     return key if "/" in key else key[:8]
 
 
-def _repository(settings: settings_module.Settings) -> str:
-    """Return the repository the findings are kept for: the one the settings name."""
-    return settings.require_repository()
+def _repository(settings: settings_module.Settings, folder: Path, tag: str) -> str:
+    """Return the repository the release's findings are kept for: the tag's."""
+    return baseline.repository_of(settings, folder, tag)
 
 
 def _recorded(repository: str, tag: str) -> dict[str, tuple[str, str, str, str]]:
@@ -83,7 +83,7 @@ def rows(settings: settings_module.Settings, folder: Path, tag: str, since: str 
         day = found_at.get(kept.id, "")[:10]
         flagged[kept.id] = {"Status": f"{kept.detail}, found {day}", "Change": kept.change}
         statuses[kept.id] = flagged[kept.id]
-    recorded = _recorded(_repository(settings), tag)
+    recorded = _recorded(_repository(settings, folder, tag), tag)
     report = Report(tag, audited.since, audited.as_of)
     for commit in [*flagged, *(c for c in recorded if c not in flagged)]:
         owner, due, accepted_by, reason = recorded.get(commit, ("", "", "", ""))
@@ -130,13 +130,14 @@ def _finding(
 
 def _write(
     settings: settings_module.Settings,
+    folder: Path,
     tag: str,
     commit: str,
     changes: Mapping[str, str | None],
     at: str,
 ) -> None:
     session = records.current()
-    repository = _repository(settings)
+    repository = _repository(settings, folder, tag)
     held = session.findings.get(repository, tag, commit) or Finding(repository, tag, commit)
     for name, value in changes.items():
         setattr(held, name, value)
@@ -164,6 +165,7 @@ def assign(
     if not dry_run:
         _write(
             settings,
+            folder,
             tag,
             short,
             {"owner": owner, "due": due, "assigned_account": account.signed_in()},
@@ -192,7 +194,7 @@ def accept(
             "reason": reason,
             "accepted_account": account.signed_in(),
         }
-        _write(settings, tag, short, accepted, at)
+        _write(settings, folder, tag, short, accepted, at)
     return short
 
 
@@ -207,10 +209,10 @@ def withdraw(
 ) -> str:
     """Remove a finding's acceptance, so it is open again; Refused when it has none."""
     short = _finding(settings, folder, tag, since, commit)
-    had = records.current().findings.get(_repository(settings), tag, short)
+    had = records.current().findings.get(_repository(settings, folder, tag), tag, short)
     if not had or not had.accepted_by:
         raise Refused(f"Finding {short} of {tag} has no acceptance to withdraw")
     if not dry_run:
         gone = {"accepted_by": None, "accepted_at": None, "reason": None, "accepted_account": None}
-        _write(settings, tag, short, gone, at)
+        _write(settings, folder, tag, short, gone, at)
     return short

@@ -1,6 +1,8 @@
 """Findings on the records session: the contract on the fake, recording, and a build's file."""
 
 from collections.abc import Callable, Iterator
+from pathlib import Path
+from typing import Any
 
 import pytest
 from contracts import findings as contract
@@ -34,9 +36,14 @@ def test_the_fake_keeps_the_contract(check: Callable[[Findings], None]) -> None:
     check(FakeFindings())
 
 
-def test_writing_a_finding_keeps_what_was_there_and_commits(held: FakeRecords) -> None:
-    findings._write(Settings(), "v1.0", "abcd1234", {"owner": "Dev", "due": "2027-01-31"}, "t1")  # type: ignore[arg-type]
-    findings._write(Settings(), "v1.0", "abcd1234", {"accepted_by": "Lead", "reason": "ok"}, "t2")  # type: ignore[arg-type]
+def test_writing_a_finding_keeps_what_was_there_and_commits(
+    held: FakeRecords, tmp_path: Path
+) -> None:
+    settings: Any = Settings()
+    assigned = {"owner": "Dev", "due": "2027-01-31"}
+    findings._write(settings, tmp_path, "v1.0", "abcd1234", assigned, "t1")
+    accepted = {"accepted_by": "Lead", "reason": "ok"}
+    findings._write(settings, tmp_path, "v1.0", "abcd1234", accepted, "t2")
     kept = held.findings.get("app", "v1.0", "abcd1234")
     assert kept is not None
     assert (kept.owner, kept.accepted_by, kept.updated_at) == ("Dev", "Lead", "t2")
@@ -71,10 +78,6 @@ def test_export_writes_the_repository_s_findings_by_release(held: FakeRecords) -
     held.findings.put(Finding("app", "v1.0", "abcd1234", owner="Dev"))
     held.findings.put(Finding("other", "v1.0", "ffff0000", owner="Dev"))
 
-    class Db:
-        def execute(self, *_: object) -> list[object]:
-            return []
-
-    releases = settle._releases(Db(), "app")
+    releases = settle._releases("app")
     assert [r["tag"] for r in releases] == ["v1.0"]
     assert [f["commit_id"] for f in releases[0]["findings"]] == ["abcd1234"]
