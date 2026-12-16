@@ -64,6 +64,7 @@ name = "reference"
 commands = [
     ["{python}", "tools/command_reference.py", "docs/manual/reference/commands.md", "--check"],
     ["{python}", "tools/table_reference.py", "docs/manual/reference/tables.md", "--check"],
+    ["{python}", "tools/manual.py"],
 ]
 env = { CM_WORKSPACE = "" }
 
