@@ -10,7 +10,8 @@ version of it, so a changed decision never loses what it said before.
 
 The **control day** is the first day the kit's rule governs a branch: from that day, every
 commit on the integration branch must come through an approved pull request, or be accepted
-by a person who says why. Commits before it are history the rule doesn't judge.
+by a person who says why. Commits before it are history the rule doesn't judge. You record
+the day once it has come, so it's today or a day before; the kit refuses a day still to come.
 
 ```mermaid
 flowchart LR
@@ -49,17 +50,17 @@ Every command that records a decision takes `--dry-run`, which checks what you g
 nothing. Say who decided, why, and the part of the CM plan that names the day:
 
 ```bash
-cm governance control 2027-01-04 --by "Morgan Lee" --reason "The first release baseline" --plan "CM plan 4.2" --dry-run
+cm governance control 2026-01-05 --by "Morgan Lee" --reason "The first release baseline" --plan "CM plan 4.2" --dry-run
 ```
 
 ```powershell
-cm governance control 2027-01-04 --by "Morgan Lee" --reason "The first release baseline" --plan "CM plan 4.2" --dry-run
+cm governance control 2026-01-05 --by "Morgan Lee" --reason "The first release baseline" --plan "CM plan 4.2" --dry-run
 ```
 
 **Check:** the command says what it would record, and that it wrote nothing:
 
 ```text
-main is controlled from 2027-01-04, decided by Morgan Lee
+main is controlled from 2026-01-05, decided by Morgan Lee
 Dry run: nothing written
 ```
 
@@ -68,11 +69,11 @@ Dry run: nothing written
 Run it again without `--dry-run`:
 
 ```bash
-cm governance control 2027-01-04 --by "Morgan Lee" --reason "The first release baseline" --plan "CM plan 4.2"
+cm governance control 2026-01-05 --by "Morgan Lee" --reason "The first release baseline" --plan "CM plan 4.2"
 ```
 
 ```powershell
-cm governance control 2027-01-04 --by "Morgan Lee" --reason "The first release baseline" --plan "CM plan 4.2"
+cm governance control 2026-01-05 --by "Morgan Lee" --reason "The first release baseline" --plan "CM plan 4.2"
 ```
 
 **Check:** the same line, with no dry-run line after it. The decision is now a row of
@@ -95,7 +96,7 @@ cm governance control
 
 ```text
 Policy in effect on main
-Control: from 2027-01-04, decided by Morgan Lee; plan CM plan 4.2
+Control: from 2026-01-05, decided by Morgan Lee; plan CM plan 4.2
 Report period: none
 Closed release: none
 Acceptances: none

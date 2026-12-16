@@ -40,7 +40,11 @@ MANUAL = _tool()
 
 @pytest.mark.parametrize("page", MANUAL.pages(), ids=lambda p: p.stem)
 def test_the_page_s_commands_run(
-    page: Path, database: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    page: Path,
+    database: str,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
 ) -> None:
     host, _, port = os.environ.get("CM_TEST_SQLSERVER", "").partition(":")
     fake = FakeAdo()
@@ -59,13 +63,22 @@ def test_the_page_s_commands_run(
             "CM_TOKEN": "a-token-the-fake-server-takes",
         }
 
+        printed: list[str] = []
+
         def run(argv: list[str]) -> int:
             for name, value in held.items():
                 monkeypatch.setenv(name, value)
-            return cli.main(argv)
+            code = cli.main(argv)
+            out, err = capsys.readouterr()
+            printed.append(out + err)
+            return code
 
         ran = MANUAL.run_page(page, held, run)
-    failed = [command for command, code in ran if code != 0]
+    failed = [
+        (command, said) for (command, code), said in zip(ran, printed, strict=True) if code != 0
+    ]
     assert ran, f"{page.name} runs no command"
-    assert not failed, f"{page.name}: {failed[0]} exited other than 0"
+    if failed:
+        command, said = failed[0]
+        pytest.fail(f"{page.name}: {command} exited other than 0, saying:\n{said}")
     assert not fake.unanswered, f"{page.name} asked the fake server for {fake.unanswered}"
