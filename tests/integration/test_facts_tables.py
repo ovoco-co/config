@@ -8,6 +8,7 @@ from kitcore import schema_migrations, sqlserver
 from kitcore.sqlserver import Place
 
 from cmkit.database import schema
+from cmkit.store.types import RECORD_TYPES
 
 FACTS = [
     "closed_commit",
@@ -44,7 +45,14 @@ def test_the_migrations_make_the_facts(facts: Any) -> None:
         "SELECT t.name FROM sys.tables t JOIN sys.schemas s ON s.schema_id = t.schema_id"
         " WHERE s.name = 'facts' ORDER BY t.name;",
     )
-    assert [r[0] for r in rows] == FACTS
+    made = [r[0] for r in rows]
+    assert set(FACTS) <= set(made)
+    remaining = {
+        t.name
+        for t in RECORD_TYPES
+        if t.kind == "fact" and t.loader not in {"work-items", "code", "files", "tags"}
+    }
+    assert remaining <= set(made)
 
 
 def test_two_collections_may_hold_the_same_work_item(facts: Any) -> None:

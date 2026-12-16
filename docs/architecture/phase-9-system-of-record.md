@@ -546,6 +546,16 @@ In this order, each with its records' tables in one migration:
   hold the same name. Migration 7's `work_item_release` was corrected in place to be keyed
   by repository too, so two workspaces in one collection don't replace each other's.
 
+- **4d onward: the rest of the facts share one port.** **Design call:** the thirty fact types
+  left after work items, code and tags are each read in a place or two, most loaded from
+  sheets, files and the kit's own runs. A port each would be thirty near-copies, so they
+  share `FactRows` (`cmkit/database/fact_rows.py`): rows of a record type, as its record type
+  states them, for the workspace. Migration 10 makes their tables, written once by
+  `tools/fact_tables.py` from the record types: each type's fields, the workspace, and a
+  unique key of the workspace and the type's key. Values stay as the kit writes them (text
+  for text); the warehouse types them in step 5. Each family then moves on this port as the
+  others did: its loader, its readers and the export, one branch at a time.
+
 The work-item loader also moves to the reporting revisions API, with backoff and
 `Retry-After` (Phase 8 and research section 7), since this is the load Microsoft names as the
 one that triggers rate limits.

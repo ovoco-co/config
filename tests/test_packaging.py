@@ -28,3 +28,4 @@ def test_the_cm_package_ships_each_migration_of_the_records_schema() -> None:
     assert len(schema.MIGRATIONS[6].statements) == 15
     assert len(schema.MIGRATIONS[7].statements) == 18
     assert len(schema.MIGRATIONS[8].statements) == 4
+    assert len(schema.MIGRATIONS[9].statements) == 62
