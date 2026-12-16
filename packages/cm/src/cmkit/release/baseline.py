@@ -44,7 +44,7 @@ class Confirmation:
     commit: str = ""
 
 
-def tag_commit(db: Any, tag: str) -> str:
+def tag_commit(tag: str) -> str:
     """Return the commit the tag names in the store; NoTag when the store has no such tag."""
     found = history.tag_row(tag, "commit_id")
     if not found:
@@ -69,8 +69,7 @@ def confirmation(settings: settings_module.Settings, folder: Path, tag: str) -> 
     Outcomes: withdrawn where the tag now names another commit than the one confirmed.
     """
     store.create(folder)
-    with store.connect(folder) as db:
-        now = tag_commit(db, tag)
+    now = tag_commit(tag)
     held = records.current().release_decisions.of_release(repository_of(settings, folder, tag), tag)
     found = of_kind(held, CONFIRMED)
     if found is None:
@@ -239,9 +238,8 @@ def declaration(settings: settings_module.Settings, folder: Path, tag: str) -> D
     again took the place of; NoTag for a tag the store lacks.
     """
     store.create(folder)
-    with store.connect(folder) as db:
-        tag_commit(db, tag)
-        now = _states_now()
+    tag_commit(tag)
+    now = _states_now()
     held = records.current().problem_declarations.of_release(
         repository_of(settings, folder, tag), tag
     )

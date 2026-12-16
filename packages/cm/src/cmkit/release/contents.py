@@ -8,7 +8,6 @@ from cmkit import settings as settings_module
 from cmkit.change import listing, rule, show
 from cmkit.database import records
 from cmkit.release import history
-from cmkit.store import store
 
 LOADS = ("tags", "work-items", "code")
 COLUMNS = [
@@ -37,7 +36,7 @@ class Report:
     rows: list[dict[str, Any]] = field(default_factory=list)
 
 
-def span(db: Any, tag: str, since: str | None) -> tuple[str | None, set[str]]:
+def span(tag: str, since: str | None) -> tuple[str | None, set[str]]:
     """Return the earlier tag, named or found, and the commits the release adds."""
     reach, marks = history.read()
     history.added(tag, since, reach)
@@ -53,23 +52,22 @@ def rows(settings: settings_module.Settings, folder: Path, tag: str, since: str 
     approvers of the tag's repository, the code section's where the settings file lacks it.
     """
     settings.require_repository()
-    with store.connect(folder) as db:
-        as_of = history.as_of(LOADS)
-        earlier, added = span(db, tag, since)
-        items, titles, _ = listing.facts()
-        (stored,) = history.require_tag_row(tag, "repository")
-        if stored and settings.branch_of(stored) is not None:
-            settings = settings.as_code(stored)
-        approvals = listing.approved(db, settings)
-        prs, brought = listing.pull_requests(settings=settings)
-        numbers = {
-            int(feature): number
-            for number, feature in (
-                (r["number"], r["feature_id"])
-                for r in records.current().facts.rows("change_request")
-                if r["feature_id"] is not None
-            )
-        }
+    as_of = history.as_of(LOADS)
+    earlier, added = span(tag, since)
+    items, titles, _ = listing.facts()
+    (stored,) = history.require_tag_row(tag, "repository")
+    if stored and settings.branch_of(stored) is not None:
+        settings = settings.as_code(stored)
+    approvals = listing.approved(settings)
+    prs, brought = listing.pull_requests(settings=settings)
+    numbers = {
+        int(feature): number
+        for number, feature in (
+            (r["number"], r["feature_id"])
+            for r in records.current().facts.rows("change_request")
+            if r["feature_id"] is not None
+        )
+    }
     ties = rule.tie(prs, brought)
     commits: dict[int, int] = {}
     pull_requests: dict[int, set[int]] = {}
@@ -120,25 +118,22 @@ def file_rows(
     the added commits whose files the files load has not read are listed once.
     """
     settings.require_repository()
-    with store.connect(folder) as db:
-        as_of = history.as_of(LOADS)
-        earlier, added = span(db, tag, since)
-        items, _, _ = listing.facts()
-        prs, brought = listing.pull_requests(settings=settings)
-        ties = rule.tie(prs, brought)
-        commits: dict[int, list[str]] = {}
-        for commit_id in sorted(added):
-            tied = [prs[i] for i in ties.get(commit_id, []) if prs[i].status == "completed"]
-            for change in {
-                c for pr in tied for c in rule.changes_of(pr, items, settings.change_types)
-            }:
-                commits.setdefault(change, []).append(commit_id)
-        report = FileReport(tag, earlier, as_of)
-        for change in sorted(commits):
-            files, unread = show.files_of(commits[change])
-            report.rows += [
-                {"Change": change, "Path": f.path, "Change kind": f.change, "Commit": f.commit[:8]}
-                for f in files
-            ]
-            report.unread += [c for c in unread if c not in report.unread]
+    as_of = history.as_of(LOADS)
+    earlier, added = span(tag, since)
+    items, _, _ = listing.facts()
+    prs, brought = listing.pull_requests(settings=settings)
+    ties = rule.tie(prs, brought)
+    commits: dict[int, list[str]] = {}
+    for commit_id in sorted(added):
+        tied = [prs[i] for i in ties.get(commit_id, []) if prs[i].status == "completed"]
+        for change in {c for pr in tied for c in rule.changes_of(pr, items, settings.change_types)}:
+            commits.setdefault(change, []).append(commit_id)
+    report = FileReport(tag, earlier, as_of)
+    for change in sorted(commits):
+        files, unread = show.files_of(commits[change])
+        report.rows += [
+            {"Change": change, "Path": f.path, "Change kind": f.change, "Commit": f.commit[:8]}
+            for f in files
+        ]
+        report.unread += [c for c in unread if c not in report.unread]
     return report

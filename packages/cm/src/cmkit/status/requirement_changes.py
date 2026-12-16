@@ -9,7 +9,6 @@ from cmkit.database import records
 from cmkit.release import contents, history
 from cmkit.status import matrix, traces
 from cmkit.status.traces import Table, Trace
-from cmkit.store import store
 
 ENDING = ".req.md"
 FILE_COLUMNS = ["File", "Commits", "Changes", "Change requests", "Status"]
@@ -36,7 +35,7 @@ def _join(values: list[Any]) -> str:
     return ", ".join(str(value) for value in dict.fromkeys(values) if value not in ("", None))
 
 
-def _files(db: Any, added: set[str], made: dict[str, matrix.Change]) -> list[dict[str, Any]]:
+def _files(added: set[str], made: dict[str, matrix.Change]) -> list[dict[str, Any]]:
     """Return a row for each requirement file the commits changed, in path order."""
     found: dict[str, list[str]] = {}
     for commit, path in sorted(
@@ -87,33 +86,31 @@ def changes(settings: settings_module.Settings, folder: Path, tag: str) -> Trace
     change request`, a change request reads `not in the run`, a commit of the release is not
     scanned, or no run is loaded; NoLoad; NoTag.
     """
-    with store.connect(folder) as db:
-        as_of = history.as_of(traces.LOADS)
-        earlier, added = contents.span(db, tag, None)
-        _, installed = matrix.changes(db, settings, tag)
-        made = {commit: change for change in installed for commit in change.commits}
-        scanned = {s.commit_id for s in records.current().code.scans()}
-        references = {
-            str(number): str(reference or "")
-            for number, reference in (
-                (r["number"], r["reference"])
-                for r in records.current().facts.rows("change_request")
+    as_of = history.as_of(traces.LOADS)
+    earlier, added = contents.span(tag, None)
+    _, installed = matrix.changes(settings, tag)
+    made = {commit: change for change in installed for commit in change.commits}
+    scanned = {s.commit_id for s in records.current().code.scans()}
+    references = {
+        str(number): str(reference or "")
+        for number, reference in (
+            (r["number"], r["reference"]) for r in records.current().facts.rows("change_request")
+        )
+    }
+    files = _files(added, made)
+    runs = traces.release_runs(tag)
+    parents: dict[str, list[str]] | None = None
+    if runs:
+        parents = {}
+        for name, parent in (
+            (r["requirement"], r["parent"])
+            for r in records.current().facts.rows(
+                "atc_requirement_parent", {"folder": runs[-1].folder}
             )
-        }
-        files = _files(db, added, made)
-        runs = traces.release_runs(tag)
-        parents: dict[str, list[str]] | None = None
-        if runs:
-            parents = {}
-            for name, parent in (
-                (r["requirement"], r["parent"])
-                for r in records.current().facts.rows(
-                    "atc_requirement_parent", {"folder": runs[-1].folder}
-                )
-            ):
-                listed = parents.setdefault(sheet.key(str(name)), [])
-                if parent and str(parent) not in listed:
-                    listed.append(str(parent))
+        ):
+            listed = parents.setdefault(sheet.key(str(name)), [])
+            if parent and str(parent) not in listed:
+                listed.append(str(parent))
     requests = _requests(installed, references, parents)
     unscanned = len(added - scanned)
     none = sum(1 for row in files if row["Status"] == NONE)

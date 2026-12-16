@@ -13,7 +13,6 @@ from cmkit.api import csvfile
 from cmkit.database import records
 from cmkit.errors import Failure
 from cmkit.release import audit, contents, history, scripts
-from cmkit.store import store
 
 KINDS = ("table", "column", "key", "function", "stored procedure")
 BYTES_PER_CHARACTER = {
@@ -386,8 +385,7 @@ def release_commits(
 ) -> tuple[str | None, list[tuple[str, str]]]:
     """Return the release before, and the whole id and change of each commit audited on branch."""
     report = audit.rows(settings, folder, tag, since)
-    with store.connect(folder) as db:
-        _, added = contents.span(db, tag, report.since)
+    _, added = contents.span(tag, report.since)
     whole = {commit[:8]: commit for commit in added}
     return report.since, [
         (whole[str(r["Commit"])], str(r["Change"]))

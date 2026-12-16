@@ -4,14 +4,12 @@ import statistics
 from collections import Counter
 from datetime import date, datetime, timedelta
 from pathlib import Path
-from typing import Any
 
 from cmkit import settings as settings_module
 from cmkit.change import listing
 from cmkit.database import records
 from cmkit.governance import acceptance, findings
 from cmkit.release import audit, history
-from cmkit.store import store
 
 ARRIVE = "Do commits arrive under approved changes?"
 SETTLE = "How quickly is a departure settled?"
@@ -25,7 +23,7 @@ def _days(start: str, end: str) -> float:
     return (moment(end) - moment(start)).total_seconds() / 86400
 
 
-def _report_days(db: Any, line: listing.Line, since: str | None, tag: str) -> int:
+def _report_days(line: listing.Line, since: str | None, tag: str) -> int:
     """Return the days of an approved report period after the earlier release, through this one."""
     dates = {t.name: str(t.tagged_at or "")[:10] for t in records.current().tags.tags()}
     end = date.fromisoformat(dates[tag])
@@ -59,8 +57,7 @@ def release(settings: settings_module.Settings, folder: Path, tag: str) -> list[
         for f in records.current().commit_flags.on_branch(*line)
         if f.commit_id[:8] in shorts
     ]
-    with store.connect(folder) as db:
-        reported = _report_days(db, line, audited.since, tag)
+    reported = _report_days(line, audited.since, tag)
     settled = [_days(first, str(at)) for _, first, at, _ in flags if at]
     status = {str(r["Commit"]): str(r["Status"]) for r in audited.rows}
     corrected = sum(1 for c, _, _, _ in flags if status.get(c) == "authorized")

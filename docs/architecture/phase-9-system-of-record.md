@@ -638,8 +638,10 @@ In small parts, the kit working after each:
 - **6a (done):** every loader's runs are in the CM database, so `moment.of` and
   `history.as_of` read them there alone and take no connection; the commands that opened
   record.db only for them no longer open it.
-- **6b:** the functions that still take a connection they no longer use lose it, and with it
-  the last opens of record.db outside the store's own commands.
+- **6b (done):** the functions that still took a connection they no longer used lost it (ruff's
+  unused-argument rule found them, a round at a time, since each removal freed its callers'),
+  and with it the last opens of record.db outside the store's own commands: `cm record
+  create`, `join` and `export`.
 - **6c:** the arguments that named the workspace folder only to find record.db go.
 - **6d:** the store itself, as below.
 

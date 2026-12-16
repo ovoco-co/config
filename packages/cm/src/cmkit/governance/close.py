@@ -141,7 +141,6 @@ class TagReader(Protocol):
 
 
 def fault(
-    db: Any,
     branch: str,
     repository: str,
     reader: TagReader | None,

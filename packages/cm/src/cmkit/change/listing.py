@@ -13,7 +13,6 @@ from cmkit.change import approval, rule
 from cmkit.database import acceptances, records
 from cmkit.database.code import same
 from cmkit.errors import Failure
-from cmkit.store import store
 
 
 class NoWorkItems(Failure):
@@ -57,7 +56,7 @@ def facts() -> tuple[rule.Items, dict[int, str], rule.Approvals]:
     return items, titles, approvals
 
 
-def approved(db: Any, settings: settings_module.Settings) -> rule.Approvals:
+def approved(settings: settings_module.Settings) -> rule.Approvals:
     """Return each work item with a standing approval by a person who may approve.
 
     A person may approve where the approvers line names their display name or their account.
@@ -293,25 +292,23 @@ def rows_of(
             )
         branch = named
         settings = settings.as_code(repository)
-    with store.connect(folder) as db:
-        commits = commits_on(named_repository, branch)
-        if not commits:
-            raise NoCommits(
-                f"No commits of {named_repository} on {branch} in the store;"
-                " run cm record load code"
-            )
-        items, titles, _ = facts()
-        approvals = approved(db, settings)
-        if not items:
-            raise NoWorkItems("No work items in the store; run cm record load work-items")
-        prs, brought = pull_requests(named_repository, settings)
-        promoted = promotion_merges(settings)
-        line = Line(str(named_repository), branch)
-        control = controlled_from(line)
-        accepted = accepted_commits(line)
-        closed = set() if own else closed_commits(line)
-        if own:
-            accepted = set()
+    commits = commits_on(named_repository, branch)
+    if not commits:
+        raise NoCommits(
+            f"No commits of {named_repository} on {branch} in the store; run cm record load code"
+        )
+    items, titles, _ = facts()
+    approvals = approved(settings)
+    if not items:
+        raise NoWorkItems("No work items in the store; run cm record load work-items")
+    prs, brought = pull_requests(named_repository, settings)
+    promoted = promotion_merges(settings)
+    line = Line(str(named_repository), branch)
+    control = controlled_from(line)
+    accepted = accepted_commits(line)
+    closed = set() if own else closed_commits(line)
+    if own:
+        accepted = set()
     return judge(
         commits,
         items,
@@ -342,16 +339,15 @@ def rows_on(settings: settings_module.Settings, folder: Path, branch: str) -> li
     """
     repository = settings.require_repository()
     integration = settings.integration_branch
-    with store.connect(folder) as db:
-        commits = commits_on(repository, branch)
-        items, titles, _ = facts()
-        approvals = approved(db, settings)
-        prs, brought = pull_requests(repository, settings)
-        promoted = promotion_merges(settings)
-        line = Line(repository, integration)
-        control = controlled_from(line)
-        accepted = accepted_commits(line)
-        closed = closed_commits(line)
+    commits = commits_on(repository, branch)
+    items, titles, _ = facts()
+    approvals = approved(settings)
+    prs, brought = pull_requests(repository, settings)
+    promoted = promotion_merges(settings)
+    line = Line(repository, integration)
+    control = controlled_from(line)
+    accepted = accepted_commits(line)
+    closed = closed_commits(line)
     return judge(
         commits,
         items,

@@ -6,7 +6,6 @@ from typing import Any
 from cmkit import settings as settings_module
 from cmkit.change import listing
 from cmkit.database import records
-from cmkit.store import store
 
 
 def _file(settings: settings_module.Settings, folder: Path, number: str) -> Path:
@@ -20,28 +19,25 @@ def rows(settings: settings_module.Settings, folder: Path) -> list[dict[str, Any
 
     With atc.requirements each row also says whether ATC's requirement file is there.
     """
-    with store.connect(folder) as db:
-        approvals = listing.approved(db, settings)
-        result = []
-        states = {r.id: r.state for r in records.current().work_items.latest()}
-        held = sorted(records.current().facts.rows("change_request"), key=lambda r: r["number"])
-        for number, title, feature_id, requirement in (
-            (r["number"], r["title"], r["feature_id"], r["requirement_id"] or "") for r in held
-        ):
-            state = states.get(int(feature_id)) if feature_id is not None else None
-            by, at = (
-                approvals.get(int(feature_id), ("", "")) if feature_id is not None else ("", "")
-            )
-            row = {
-                "Number": number,
-                "Title": title,
-                "Feature": feature_id if feature_id is not None else "",
-                "State": state or "",
-                "Approved by": by,
-                "Approved at": at,
-            }
-            if settings.atc_requirements:
-                found = _file(settings, folder, requirement or number).is_file()
-                row["Requirement file"] = "found" if found else "missing"
-            result.append(row)
-        return result
+    approvals = listing.approved(settings)
+    result = []
+    states = {r.id: r.state for r in records.current().work_items.latest()}
+    held = sorted(records.current().facts.rows("change_request"), key=lambda r: r["number"])
+    for number, title, feature_id, requirement in (
+        (r["number"], r["title"], r["feature_id"], r["requirement_id"] or "") for r in held
+    ):
+        state = states.get(int(feature_id)) if feature_id is not None else None
+        by, at = approvals.get(int(feature_id), ("", "")) if feature_id is not None else ("", "")
+        row = {
+            "Number": number,
+            "Title": title,
+            "Feature": feature_id if feature_id is not None else "",
+            "State": state or "",
+            "Approved by": by,
+            "Approved at": at,
+        }
+        if settings.atc_requirements:
+            found = _file(settings, folder, requirement or number).is_file()
+            row["Requirement file"] = "found" if found else "missing"
+        result.append(row)
+    return result

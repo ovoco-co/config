@@ -10,7 +10,6 @@ from cmkit.change import listing, rule
 from cmkit.change import paths as item_paths
 from cmkit.database import records
 from cmkit.report import Report
-from cmkit.store import store
 
 LOAD = "work-items"
 COLUMNS = [
@@ -38,7 +37,7 @@ APPROVED_COLUMNS = [
 ]
 
 
-def _counts(db: Any, items: rule.Items, settings: settings_module.Settings) -> tuple[Any, Any]:
+def _counts(items: rule.Items, settings: settings_module.Settings) -> tuple[Any, Any]:
     """Return each change's completed pull requests and its commits on each repository's branch."""
     prs, _ = listing.pull_requests(settings=settings)
     pull_requests: dict[int, int] = {}
@@ -75,19 +74,18 @@ def rows(
     Outcomes: a row per change; no row for work under a change; blanks for a change with no
     state row; only the rows of the type or the state asked for; NoLoad with no work-items load.
     """
-    with store.connect(folder) as db:
-        as_of = moment.of(LOAD)
-        items, titles, latest = listing.facts()
-        approvals = listing.approved(db, settings)
-        numbers = {
-            int(feature): number
-            for number, feature in (
-                (r["number"], r["feature_id"])
-                for r in records.current().facts.rows("change_request")
-                if r["feature_id"] is not None
-            )
-        }
-        pull_requests, commits = _counts(db, items, settings)
+    as_of = moment.of(LOAD)
+    items, titles, latest = listing.facts()
+    approvals = listing.approved(settings)
+    numbers = {
+        int(feature): number
+        for number, feature in (
+            (r["number"], r["feature_id"])
+            for r in records.current().facts.rows("change_request")
+            if r["feature_id"] is not None
+        )
+    }
+    pull_requests, commits = _counts(items, settings)
     report = Report(as_of, LOAD)
     for change in sorted(items):
         item_kind, _, item_state = items[change]

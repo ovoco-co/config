@@ -13,7 +13,6 @@ from cmkit.change import listing, rule
 from cmkit.database import records
 from cmkit.release import contents, history
 from cmkit.status.traces import Table, Trace
-from cmkit.store import store
 
 LOADS = (*contents.LOADS, atc.LOADER)
 LOADED = "tags, work-items, code, and collect loads"
@@ -111,9 +110,7 @@ def spellings() -> dict[str, str]:
     return {key: name for key, (_, name) in newest.items()}
 
 
-def changes(
-    db: Any, settings: settings_module.Settings, tag: str
-) -> tuple[str | None, list[Change]]:
+def changes(settings: settings_module.Settings, tag: str) -> tuple[str | None, list[Change]]:
     """Return the earlier tag and the changes a release installs, in id order.
 
     A change has the work items the release's completed pull requests link that lead to it,
@@ -121,7 +118,7 @@ def changes(
     requirement reads as ATC spells it, and as the work item spells it where ATC has none
     of that name.
     """
-    earlier, added = contents.span(db, tag, None)
+    earlier, added = contents.span(tag, None)
     items, titles, _ = listing.facts()
     prs, brought = listing.pull_requests(settings=settings)
     ties = rule.tie(prs, brought)
@@ -196,10 +193,9 @@ def requirements_trace(settings: settings_module.Settings, folder: Path, tag: st
     change that names no requirement; a statement that names each part of the trace with no
     rows; flagged when the release installs no change; NoLoad; NoTag.
     """
-    with store.connect(folder) as db:
-        as_of = history.as_of(LOADS)
-        earlier, found = changes(db, settings, tag)
-        designs = latest("atc_design", ("design_element",), traced=True)
+    as_of = history.as_of(LOADS)
+    earlier, found = changes(settings, tag)
+    designs = latest("atc_design", ("design_element",), traced=True)
     rows = []
     for change in found:
         for name in change.requirements or [""]:
@@ -286,14 +282,11 @@ def matrix(settings: settings_module.Settings, folder: Path, tag: str) -> Trace:
     Outcomes: one row for each change the release installs, in id order; flagged when a list
     has a row; NoLoad; NoTag.
     """
-    with store.connect(folder) as db:
-        as_of = history.as_of(LOADS)
-        earlier, found = changes(db, settings, tag)
-        parents = latest(
-            "atc_requirement_parent", ("parent", "verification_method", "specification")
-        )
-        links = latest("atc_verification", ("test_case", "procedure", "sub_case", "result"))
-        designs = latest("atc_design", ("design_element",), traced=True)
+    as_of = history.as_of(LOADS)
+    earlier, found = changes(settings, tag)
+    parents = latest("atc_requirement_parent", ("parent", "verification_method", "specification"))
+    links = latest("atc_verification", ("test_case", "procedure", "sub_case", "result"))
+    designs = latest("atc_design", ("design_element",), traced=True)
     matrix_rows, lists = rows(found, parents, links, designs)
     statement = (
         f"{_span(tag, earlier)}: {len(found)} changes."
