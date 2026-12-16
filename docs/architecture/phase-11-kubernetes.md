@@ -710,7 +710,13 @@ it. The examples in KEDA's documentation are for Azure DevOps Services.
    built by Microsoft's guide to a self-hosted agent in a container with the kit's wheels
    added, and the chart names it, as its user, tools and base are the program's to choose.
    As step 9 says, the scaler is to be checked against an Azure DevOps Server's version.
-5. **11.5 The how-to guide** in the manual.
+5. **11.5 The how-to guide** in the manual. **(done)** `docs/manual/how-to/run-on-kubernetes.md`:
+   the namespace, the secrets, the settings, the image, the chart, a job run by hand, a new
+   version, and the build agents, each command for bash and PowerShell. **Design call:** its
+   commands are `kubectl`, `helm` and `docker`, not `cm`, so they're shown in `text` blocks and
+   the manual's integration test skips the page, saying why; the chart itself is what CI runs,
+   on kind. The secret's key is `CM_DATABASE_PASSWORD`, the settings' default, where this
+   document's step 2 says `CM_SQL_PASSWORD`.
 
 ### How each is checked
 
