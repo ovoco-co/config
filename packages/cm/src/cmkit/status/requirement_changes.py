@@ -5,6 +5,7 @@ from typing import Any
 
 from cmkit import settings as settings_module
 from cmkit import sheet
+from cmkit.database import records
 from cmkit.release import contents, history
 from cmkit.status import matrix, traces
 from cmkit.status.traces import Table, Trace
@@ -38,7 +39,9 @@ def _join(values: list[Any]) -> str:
 def _files(db: Any, added: set[str], made: dict[str, matrix.Change]) -> list[dict[str, Any]]:
     """Return a row for each requirement file the commits changed, in path order."""
     found: dict[str, list[str]] = {}
-    for commit, path in db.execute("SELECT commit_id, path FROM commit_file ORDER BY path"):
+    for commit, path in sorted(
+        ((f.commit_id, f.path) for f in records.current().code.files()), key=lambda f: f[1]
+    ):
         if commit in added and str(path).lower().endswith(ENDING):
             found.setdefault(str(path), []).append(str(commit))
     rows = []
@@ -89,7 +92,7 @@ def changes(settings: settings_module.Settings, folder: Path, tag: str) -> Trace
         earlier, added = contents.span(db, tag, None)
         _, installed = matrix.changes(db, settings, tag)
         made = {commit: change for change in installed for commit in change.commits}
-        scanned = {str(row[0]) for row in db.execute("SELECT commit_id FROM commit_scan")}
+        scanned = {s.commit_id for s in records.current().code.scans()}
         references = {
             str(number): str(reference or "")
             for number, reference in db.execute("SELECT number, reference FROM change_request")

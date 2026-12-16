@@ -164,6 +164,16 @@ class SqlServerCode:
         """Return the managed repositories, by name."""
         return self._read(ManagedRepository, "managed_repository", order="[name]")
 
+    def all_closed(self) -> list[tuple[str, str, str]]:
+        """Return every branch's closed commits: repository, branch, commit, in that order."""
+        rows = sqlserver.query(
+            self._connection,
+            "SELECT [repository], [branch], [commit_id] FROM [facts].[closed_commit]"
+            " WHERE [collection] = %s ORDER BY [repository], [branch], [commit_id];",
+            (self._collection,),
+        )
+        return [(str(r), str(b), str(c)) for r, b, c in rows]
+
     def respell(self, repository: str) -> None:
         """Write the settings' spelling of the repository on commits and pull requests."""
         for table in ("commit", "pull_request"):

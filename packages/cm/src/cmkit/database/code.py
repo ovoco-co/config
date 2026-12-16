@@ -153,6 +153,10 @@ class Code(Protocol):
         """Return the managed repositories, by name."""
         ...
 
+    def all_closed(self) -> list[tuple[str, str, str]]:
+        """Return every branch's closed commits: repository, branch, commit, in that order."""
+        ...
+
     def respell(self, repository: str) -> None:
         """Write the settings' spelling of the repository on commits and pull requests."""
         ...
@@ -253,6 +257,10 @@ class MemoryCode:
     def repositories(self) -> list[ManagedRepository]:
         """Return the managed repositories, by name."""
         return [self.held_repositories[k] for k in sorted(self.held_repositories)]
+
+    def all_closed(self) -> list[tuple[str, str, str]]:
+        """Return every branch's closed commits: repository, branch, commit, in that order."""
+        return sorted(self.held_closed)
 
     def respell(self, repository: str) -> None:
         """Write the settings' spelling of the repository on commits and pull requests."""
@@ -412,6 +420,10 @@ class ScopedCode:
     def repositories(self) -> list[ManagedRepository]:
         """Return the project's managed repositories."""
         return [r for r in self._inner.repositories() if self._ours(r.name)]
+
+    def all_closed(self) -> list[tuple[str, str, str]]:
+        """Return the project's repositories' closed commits."""
+        return [k for k in self._inner.all_closed() if self._ours(k[0])]
 
     def respell(self, repository: str) -> None:
         """Respell as the facts do."""

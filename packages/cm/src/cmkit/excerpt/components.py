@@ -93,16 +93,14 @@ def rows(settings: settings_module.Settings, folder: Path, change_id: int) -> Li
         commit for pr in change.pull_requests if pr.status == "completed" for commit in pr.commits
     }
     with store.connect(folder) as db:
-        _, unread = show.files_of(db, sorted(commits))
+        _, unread = show.files_of(sorted(commits))
+        code = records.current().code
+        repository_of = {c.id: c.repository for c in code.commits()}
         files = sorted(
             {
-                (str(repository or ""), str(path))
+                (repository_of.get(commit, ""), found.path)
                 for commit in commits
-                for repository, path in db.execute(
-                    'SELECT c.repository, f.path FROM commit_file f LEFT JOIN "commit" c'
-                    " ON c.id = f.commit_id WHERE f.commit_id = ?",
-                    (commit,),
-                )
+                for found in code.files(commit)
             }
         )
     counts: dict[str, int] = {}

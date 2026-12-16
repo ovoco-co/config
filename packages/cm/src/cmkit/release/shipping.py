@@ -303,13 +303,17 @@ def status(settings: settings_module.Settings, folder: Path, tag: str) -> list[d
         marked_repository = db.execute(
             "SELECT repository FROM tag WHERE name = ?", (tag,)
         ).fetchone()
-        tagged = db.execute(
-            'SELECT c.branch, t.repository FROM tag t LEFT JOIN "commit" c'
-            " ON c.id = t.commit_id"
-            " AND c.repository = COALESCE(NULLIF(t.repository, ''), ?) COLLATE NOCASE"
-            " WHERE t.name = ?",
-            (settings.repository or "", tag),
+        marked = db.execute(
+            "SELECT commit_id, repository FROM tag WHERE name = ?", (tag,)
         ).fetchone()
+        tagged = None
+        if marked is not None:
+            owner_of = str(marked[1] or "") or settings.repository or ""
+            branch_of_tag = next(
+                (c.branch for c in records.current().code.commits(owner_of) if c.id == marked[0]),
+                None,
+            )
+            tagged = (branch_of_tag, marked[1])
         on = str((tagged or [""])[0] or "")
         owner = str((tagged or ["", ""])[1] or settings.repository or "")
         if on and on == settings.branch_of(owner):

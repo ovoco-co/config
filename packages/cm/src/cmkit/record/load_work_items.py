@@ -357,10 +357,7 @@ def load_linked(settings: settings_module.Settings, reader: Reader, folder: Path
     for _ in range(ROUNDS):
         kept = facts.revisions()
         held = {r.id for r in kept}
-        with store.connect(folder) as db:
-            linked = {
-                int(row[0]) for row in db.execute("SELECT work_item_id FROM pull_request_work_item")
-            }
+        linked = {w for _, w in session.code.pull_request_work_items()}
         wanted = linked | {r.parent_id for r in kept if r.parent_id is not None}
         absent = sorted(wanted - held - set(loaded))
         if not absent:

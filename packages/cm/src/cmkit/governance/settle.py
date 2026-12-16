@@ -48,12 +48,7 @@ class Applied:
 def matching(db: Any, repository: str, branch: str, commit: str) -> list[str]:
     """Return the ids of the commits on the branch that start with the commit given."""
     return [
-        str(row[0])
-        for row in db.execute(
-            'SELECT id FROM "commit" WHERE branch = ? AND repository = ? COLLATE NOCASE'
-            " AND id LIKE ?",
-            (branch, repository, f"{commit}%"),
-        )
+        c.id for c in records.current().code.commits(repository, branch) if c.id.startswith(commit)
     ]
 
 
@@ -71,7 +66,7 @@ def gated(db: Any, settings: settings_module.Settings, commit: str) -> tuple[lis
     if found:
         return found, branch
     scheme = branching.of(settings, repository)
-    for other in scheme.gated_branches(listing.branches_kept(db, repository)):
+    for other in scheme.gated_branches(listing.branches_kept(repository)):
         found = matching(db, repository, other, commit)
         if found:
             return found, other

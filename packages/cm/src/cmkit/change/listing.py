@@ -327,16 +327,9 @@ def rows_of(
     )
 
 
-def branches_kept(db: Any, repository: str) -> list[str]:
+def branches_kept(repository: str) -> list[str]:
     """Return the branches the store has a commit of the repository on."""
-    return [
-        str(b)
-        for (b,) in db.execute(
-            'SELECT DISTINCT branch FROM "commit" WHERE repository = ? COLLATE NOCASE',
-            (repository,),
-        )
-        if b
-    ]
+    return sorted({c.branch for c in records.current().code.commits(repository) if c.branch})
 
 
 def rows_on(settings: settings_module.Settings, folder: Path, branch: str) -> list[dict[str, Any]]:

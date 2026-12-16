@@ -82,6 +82,7 @@ def closed_commits_and_repositories(code: Code) -> None:
     code.replace_closed("App", "develop", [B, A])
     code.replace_closed("App", "develop", [A])
     assert code.closed("app", "develop") == [A]
+    assert code.all_closed() == [("App", "develop", A)]
     code.put_repositories([ManagedRepository("App", "Proj", "develop", "2026-12-01T00:00:00Z")])
     code.put_repositories([ManagedRepository("App", "Proj", "main", "2026-12-02T00:00:00Z")])
     assert [(r.name, r.integration_branch) for r in code.repositories()] == [("App", "main")]

@@ -132,7 +132,7 @@ def file_rows(
                 commits.setdefault(change, []).append(commit_id)
         report = FileReport(tag, earlier, as_of)
         for change in sorted(commits):
-            files, unread = show.files_of(db, commits[change])
+            files, unread = show.files_of(commits[change])
             report.rows += [
                 {"Change": change, "Path": f.path, "Change kind": f.change, "Commit": f.commit[:8]}
                 for f in files

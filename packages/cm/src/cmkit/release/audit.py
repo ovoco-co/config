@@ -11,6 +11,7 @@ from cmkit import settings as settings_module
 from cmkit.api import csvfile
 from cmkit.change import listing, rule
 from cmkit.change import paths as item_paths
+from cmkit.database import records
 from cmkit.errors import Failure
 from cmkit.release import contents, history
 from cmkit.store import store
@@ -123,11 +124,13 @@ def rows(
                 " name it under code.repositories, or under repositories in the split layout"
             )
         settings = settings.as_code(repository)
-        on_branch = db.execute(
-            'SELECT id, author, author_date FROM "commit"'
-            " WHERE branch = ? AND repository = ? COLLATE NOCASE ORDER BY author_date DESC, id",
-            (branch, repository),
-        ).fetchall()
+        code = records.current().code
+        on_branch = [
+            (c.id, c.author, c.author_date)
+            for c in sorted(
+                code.commits(repository, branch), key=lambda c: (c.author_date or "", c.id)
+            )[::-1]
+        ]
         if not on_branch:
             raise listing.NoCommits(
                 f"No commits of {repository} on {branch} in the store; run cm record load code"
@@ -139,10 +142,8 @@ def rows(
         if released:
             known += [
                 (commit, author, at)
-                for commit, author, at, on in db.execute(
-                    'SELECT id, author, author_date, branch FROM "commit"'
-                    " WHERE repository = ? COLLATE NOCASE",
-                    (repository,),
+                for commit, author, at, on in (
+                    (c.id, c.author, c.author_date, c.branch) for c in code.commits(repository)
                 )
                 if on in released and commit in added
             ]
@@ -208,8 +209,10 @@ def _hotfixes(db: Any, released: list[str], integration: str) -> tuple[set[int],
     """
     hotfixes: set[int] = set()
     merged: set[int] = set()
-    for pr, target, source in db.execute(
-        "SELECT id, target_branch, source_branch FROM pull_request WHERE status = 'completed'"
+    for pr, target, source in (
+        (p.id, p.target_branch, p.source_branch)
+        for p in records.current().code.pull_requests()
+        if p.status == "completed"
     ):
         if target in released and source != integration and source not in released:
             hotfixes.add(int(pr))

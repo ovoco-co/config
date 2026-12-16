@@ -168,7 +168,7 @@ def report(
             for commit, arrival in zip(ids, arrivals, strict=True)
             if commit in added
         ]
-        read = {commit: show.files_of(db, [commit]) for commit, _ in covered}
+        read = {commit: show.files_of([commit]) for commit, _ in covered}
     shown = [arrival for _, arrival in covered]
     tied = {int(a["Change"]) for a in shown if a["Change"] != ""}
     build = _build_list(settings, folder, iteration, items, titles, approvals, paths, tied)
