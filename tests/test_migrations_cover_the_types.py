@@ -17,7 +17,9 @@ def _tables() -> dict[str, set[str]]:
     found: dict[str, set[str]] = {}
     for migration in schema.MIGRATIONS:
         for statement in migration.statements:
-            made = re.match(r"CREATE TABLE \[records\]\.\[(\w+)\] \((.*)\)", statement, re.S)
+            made = re.match(
+                r"CREATE TABLE \[(?:records|facts)\]\.\[(\w+)\] \((.*)\)", statement, re.S
+            )
             if made:
                 found[made.group(1)] = set(re.findall(r"^\s+\[(\w+)\]", made.group(2), re.M))
     return found
@@ -36,4 +38,4 @@ def test_each_table_holds_every_field_of_its_record_type() -> None:
 
 
 def test_the_tables_are_found() -> None:
-    assert {"transfer", "receipt", "finding"} <= set(_tables())
+    assert {"transfer", "receipt", "finding", "work_item", "load_run"} <= set(_tables())

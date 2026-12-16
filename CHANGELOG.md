@@ -5,6 +5,10 @@ that leave the kit's behavior as it was are in the commit history, not here.
 
 ## Unreleased
 
+### Phase 9, step 4a-i: the facts schema and the work item facts' tables
+- `cm database upgrade` adds migration 7: a `facts` schema beside `records`, with the work
+  item facts and the record of each load. Nothing uses them yet.
+
 ### Phase 9, step 3f: release values read from the CMDB; step 3 done
 - The SVD and `cm release sbom --check` read a release's values from the CMDB.
   `cm release values`, which loaded `release-values.csv`, is removed.
