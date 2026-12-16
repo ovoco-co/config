@@ -136,8 +136,17 @@ sequenceDiagram
   - text is `nvarchar(450)` where it's part of a key or index, else `nvarchar(max)`;
   - numbers with fractions are `float`;
   - times are `datetime2`.
-- **Keys:** the record type's key is the primary key. Every constraint and index is named
-  (`pk_`, `ux_`, `ix_`, `fk_`, `df_`, `ck_`).
+- **Keys:** a surrogate `id bigint IDENTITY` is each table's primary key, and the record
+  type's key is a unique index (`ux_<table>__key`).
+  - Design call, made in step 2a: repository, branch and tag together pass SQL Server's
+    900-byte limit for a clustered key. A nonclustered unique index allows 1,700 bytes.
+  - Temporal tables need a primary key anyway.
+  - Every constraint and index is named (`pk_`, `ux_`, `ix_`, `fk_`, `df_`, `ck_`).
+- **Migrations are `.sql` files**, one per migration, in `cmkit/database/migrations/`
+  (`0002_governance_records.sql` and so on), shipped as package data. Statements are separated
+  by `GO` lines, as in SQL Server's own tools. A migration's file never changes once released.
+- **Days a person gives are `date`, and times are `datetime2`.** The database then refuses a
+  value that isn't one, as well as the code. The repositories convert at the boundary.
 - **Facts carry their source in their key.** A work item, commit or pull request is keyed by
   the `collection` it came from as well as its own key. Then repositories in several
   collections share one database without their ids meeting. This is what lets one workspace
@@ -212,7 +221,13 @@ flowchart LR
 `cm database status` and `upgrade`), with unit tests and SQL Server integration tests.
 
 ### Step 2: decisions, the records that exist nowhere else
-- **2a governance:** finding, control_change, commit_acceptance, closed_release, acceptance,
+- **2a governance**, in parts:
+  - **2a-i (done):** the six tables, as migration 2, tested against SQL Server: temporal
+    history kept, a non-date refused, the key unique.
+  - **2a-ii onward:** one repository at a time, each switching its callers over, starting with
+    the acceptances.
+
+  It covers finding, control_change, commit_acceptance, closed_release, acceptance,
   and the bookkeeping commit_flag. Repositories `Findings`, `Acceptances`, `Controls`,
   `ClosedReleases` and `Flags`; the decision tables temporal; `cm governance assign`,
   `accept`, `control`, `settle`, `close` and `decisions` through the unit of work.
