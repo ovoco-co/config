@@ -62,7 +62,7 @@ SETTINGS_LINES = (
 Reader = Callable[[str, str, str], str | None]
 
 
-APP_ALONE = ("workspace", "settings", "repositories", "projects", "warehouse", "output")
+APP_ALONE = ("workspace", "settings", "repositories", "projects", "database", "warehouse", "output")
 
 
 SERVER_LINES = (("work_tracking", "collection"), ("work_tracking", "token_variable"))
@@ -431,9 +431,9 @@ def joined(
         pattern = own.get("branching", {}).get("work_item_in_branch")
         if pattern is not None:
             data["branching"] = {"work_item_in_branch": pattern}
-    certificate = local.get("warehouse", {}).get("certificate")
+    certificate = local.get("database", {}).get("certificate")
     if certificate is not None:
-        data.setdefault("warehouse", {})["certificate"] = certificate
+        data.setdefault("database", {})["certificate"] = certificate
     return data
 
 

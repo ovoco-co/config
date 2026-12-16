@@ -352,12 +352,12 @@
       },
       "additionalProperties": false
     },
-    "warehouse": {
+    "database": {
       "type": "object",
       "properties": {
         "server": {
           "type": "string",
-          "description": "The SQL Server of the CM database and the warehouse"
+          "description": "The SQL Server of the CM database, and of the warehouse"
         },
         "port": {
           "type": "integer",
@@ -380,12 +380,18 @@
         "password_variable": {
           "type": "string",
           "description": "The variable that holds the SQL login's password",
-          "default": "CM_WAREHOUSE_PASSWORD"
+          "default": "CM_DATABASE_PASSWORD"
         },
         "cm_database": {
           "type": "string",
           "description": "The CM database: the CMDB, the records and the facts"
-        },
+        }
+      },
+      "additionalProperties": false
+    },
+    "warehouse": {
+      "type": "object",
+      "properties": {
         "database": {
           "type": "string",
           "description": "The warehouse's database, where it isn't the CM database"

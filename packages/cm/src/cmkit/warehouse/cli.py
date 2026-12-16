@@ -34,22 +34,9 @@ def add_verbs(verbs: Any) -> dict[str, str]:
     facted = verbs.add_parser("facts", help="load the facts from the CM database's records")
     facted.add_argument("--dry-run", action="store_true", help="print the changes, make none")
     verbs.add_parser("control", help="print each loader's last run in the warehouse")
-    placed = verbs.add_parser("settings", help="add the warehouse section to the settings file")
-    placed.add_argument("--server", required=True, help="the SQL Server's name or address")
-    placed.add_argument("--cm-database", required=True, help="the database of the CM tables")
-    placed.add_argument("--port", type=int, help="the SQL Server's port, 1433 when left out")
-    placed.add_argument("--authentication", choices=("sql", "windows"), help="the way to sign in")
-    placed.add_argument("--user", help="the SQL login, for a sql sign-in")
-    placed.add_argument("--password-variable", help="the variable that holds the password")
-    placed.add_argument("--database", help="the warehouse database, the CM database when left out")
-    placed.add_argument("--schema", help="the warehouse's schema, wh when left out")
-    placed.add_argument(
-        "--certificate", help="the file of the authority's certificate that signed the server's"
-    )
     return {
         "tables": "cmkit.warehouse.handlers:tables",
         "dimensions": "cmkit.warehouse.handlers:dimensions",
         "facts": "cmkit.warehouse.handlers:facts",
         "control": "cmkit.warehouse.handlers:control",
-        "settings": "cmkit.warehouse.handlers:settings",
     }

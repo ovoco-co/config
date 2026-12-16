@@ -34,7 +34,7 @@ def test_a_project_may_set_a_rule_and_not_the_server() -> None:
     by_name = {line.name: line for line in lines.LINES}
     assert by_name["work_tracking.approved_state"].project
     assert not by_name["work_tracking.collection"].project
-    assert not by_name["warehouse.server"].project
+    assert not by_name["database.server"].project
 
 
 def test_a_file_s_faults_are_named_together(tmp_path: Path) -> None:
@@ -71,7 +71,7 @@ def test_a_joined_line_is_read_and_in_no_file_s_schema() -> None:
 
 def test_a_line_s_home_comes_from_the_table() -> None:
     assert lines.home_of("branching.release_branches", lines.APP) == lines.REPOSITORY
-    assert lines.home_of("warehouse.certificate", lines.APP) == lines.LOCAL
+    assert lines.home_of("database.certificate", lines.APP) == lines.LOCAL
     assert lines.home_of("code.clone", lines.APP) == f"the clones section of {lines.LOCAL}"
     assert lines.home_of("workspace.name", lines.REPOSITORY) == lines.APP
     assert lines.home_of("svd.title", lines.REPOSITORY) is None

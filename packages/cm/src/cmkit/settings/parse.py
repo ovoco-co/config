@@ -126,6 +126,7 @@ def parse_data(data: dict[str, Any], path: Path) -> Settings:
     atc = table("atc")
     branching = table("branching")
     warehouse = table("warehouse")
+    database = table("database")
     document = table("document")
     named = table("specifications", atc, "atc.")
     specifications = {str(name): texts("atc.specifications", named, name) for name in named}
@@ -144,7 +145,7 @@ def parse_data(data: dict[str, Any], path: Path) -> Settings:
             " http:// or https:// and has no space. Write %20 for a space in the collection's"
             " name"
         )
-    port = _port("warehouse", warehouse)
+    port = _port("database", database)
     period_days = code.get("report_period_days", 90)
     if isinstance(period_days, bool) or not isinstance(period_days, int) or period_days < 1:
         raise BadSettingsFile(
@@ -153,7 +154,7 @@ def parse_data(data: dict[str, Any], path: Path) -> Settings:
     rebuildable = warehouse.get("rebuildable", False)
     if not isinstance(rebuildable, bool):
         raise BadSettingsFile("Settings file warehouse.rebuildable has to be true or false")
-    sign_in = _sign_in("warehouse", text("warehouse", warehouse, "authentication"))
+    sign_in = _sign_in("database", text("database", database, "authentication"))
     designs = {}
     for name in table("designs"):
         section = f"designs.{name}"
@@ -185,11 +186,11 @@ def parse_data(data: dict[str, Any], path: Path) -> Settings:
             folders,
         )
     code_form = _code_form(data, code, table, text)
-    cm_database = text("warehouse", warehouse, "cm_database")
+    cm_database = text("database", database, "cm_database")
     in_cmdb = _cmdb_database(path.parent, data)
     if cm_database and in_cmdb and cm_database.casefold() != in_cmdb.casefold():
         raise BadSettingsFile(
-            f"warehouse.cm_database names {cm_database} and cmdb.database names {in_cmdb};"
+            f"database.cm_database names {cm_database} and cmdb.database names {in_cmdb};"
             " name the CM database once, in the cmdb section"
         )
     cm_database = cm_database or in_cmdb
@@ -277,19 +278,17 @@ def parse_data(data: dict[str, Any], path: Path) -> Settings:
         atc_requirement_field=text("atc", atc, "requirement_field"),
         atc_sources_folders=texts("atc", atc, "sources_folders"),
         atc_specifications=specifications,
-        warehouse_server=text("warehouse", warehouse, "server"),
-        warehouse_port=port,
-        warehouse_authentication=sign_in,
-        warehouse_user=text("warehouse", warehouse, "user"),
-        warehouse_password_variable=text("warehouse", warehouse, "password_variable")
-        or "CM_WAREHOUSE_PASSWORD",
-        warehouse_cm_database=cm_database,
+        database_server=text("database", database, "server"),
+        database_port=port,
+        database_authentication=sign_in,
+        database_user=text("database", database, "user"),
+        database_password_variable=text("database", database, "password_variable")
+        or "CM_DATABASE_PASSWORD",
+        cm_database=cm_database,
         warehouse_database=text("warehouse", warehouse, "database") or cm_database,
         warehouse_schema=text("warehouse", warehouse, "schema") or "wh",
         warehouse_rebuildable=rebuildable,
-        warehouse_certificate=_certificate(
-            path.parent, text("warehouse", warehouse, "certificate")
-        ),
+        database_certificate=_certificate(path.parent, text("database", database, "certificate")),
         warehouse_rebuild_user=text("warehouse", warehouse, "rebuild_user"),
         warehouse_rebuild_password_variable=text(
             "warehouse", warehouse, "rebuild_password_variable"

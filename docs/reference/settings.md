@@ -67,12 +67,12 @@ to an editor that reads them, such as VS Code with Even Better TOML.
 | `atc.sources_folders` | list of text |  | yes | The folders ATC traces source files under |
 | `atc.specifications` | table of lists of text |  | yes | Each specification with the paragraphs it has |
 | `atc.minimum_gates` | integer |  | yes | The fewest gates an ATC run has to pass |
-| `warehouse.server` | text |  |  | The SQL Server of the CM database and the warehouse |
-| `warehouse.port` | integer | `1433` |  | The SQL Server's port |
-| `warehouse.authentication` | sql or windows | `"sql"` |  | How to sign in to the SQL Server |
-| `warehouse.user` | text |  |  | The SQL login, for a sql sign-in |
-| `warehouse.password_variable` | text | `"CM_WAREHOUSE_PASSWORD"` |  | The variable that holds the SQL login's password |
-| `warehouse.cm_database` | text |  |  | The CM database: the CMDB, the records and the facts |
+| `database.server` | text |  |  | The SQL Server of the CM database, and of the warehouse |
+| `database.port` | integer | `1433` |  | The SQL Server's port |
+| `database.authentication` | sql or windows | `"sql"` |  | How to sign in to the SQL Server |
+| `database.user` | text |  |  | The SQL login, for a sql sign-in |
+| `database.password_variable` | text | `"CM_DATABASE_PASSWORD"` |  | The variable that holds the SQL login's password |
+| `database.cm_database` | text |  |  | The CM database: the CMDB, the records and the facts |
 | `warehouse.database` | text |  |  | The warehouse's database, where it isn't the CM database |
 | `warehouse.schema` | text | `"wh"` |  | The warehouse's schema |
 | `warehouse.rebuildable` | true or false | `false` |  | Whether the warehouse's tables may be dropped and made again |
@@ -151,7 +151,7 @@ to an editor that reads them, such as VS Code with Even Better TOML.
 
 | Line | Type | Default | Per project | Meaning |
 | --- | --- | --- | --- | --- |
-| `warehouse.certificate` | path |  |  | The certificate of the authority that signed the server's; "none" accepts an unencrypted connection |
+| `database.certificate` | path |  |  | The certificate of the authority that signed the server's; none accepts an unencrypted connection |
 | `clones.<repository>` | path |  |  | Where a repository is cloned on this computer |
 | `workspaces.<workspace>` | path |  |  | Another workspace's folder on this computer |
 | `kit.wheels` | path |  |  | The folder of the kit's wheels on this computer |

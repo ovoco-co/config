@@ -239,18 +239,18 @@ class Settings:
     atc_requirement_field: str = ""
     atc_sources_folders: list[str] = field(default_factory=list)
     atc_specifications: dict[str, list[str]] = field(default_factory=dict)
-    warehouse_server: str = ""
-    warehouse_port: int = 1433
-    warehouse_authentication: str = "sql"
-    warehouse_user: str = ""
-    warehouse_password_variable: str = "CM_WAREHOUSE_PASSWORD"
-    warehouse_cm_database: str = ""
+    database_server: str = ""
+    database_port: int = 1433
+    database_authentication: str = "sql"
+    database_user: str = ""
+    database_password_variable: str = "CM_DATABASE_PASSWORD"
+    cm_database: str = ""
     warehouse_database: str = ""
     warehouse_schema: str = "wh"
     warehouse_rebuildable: bool = False
     warehouse_rebuild_user: str = ""
     warehouse_rebuild_password_variable: str = "CM_WAREHOUSE_REBUILD_PASSWORD"
-    warehouse_certificate: str = ""
+    database_certificate: str = ""
     document_contract: str = ""
     policies: Policies | None = None
     code_clone: str = ""
@@ -436,14 +436,19 @@ class Settings:
 
     @property
     def warehouse_place(self) -> Place:
-        """Return the warehouse's SQL Server and sign-in."""
+        """Return the warehouse's SQL Server and sign-in: the CM database's, which it's on."""
+        return self.cm_database_place
+
+    @property
+    def cm_database_place(self) -> Place:
+        """Return the CM database's SQL Server and sign-in, which the database section states."""
         return Place(
-            self.warehouse_server,
-            self.warehouse_port,
-            self.warehouse_authentication,
-            self.warehouse_user,
-            self.warehouse_password_variable,
-            self.warehouse_certificate,
+            self.database_server,
+            self.database_port,
+            self.database_authentication,
+            self.database_user,
+            self.database_password_variable,
+            self.database_certificate,
         )
 
     def require_design(self, name: str) -> DesignDatabase:
@@ -469,28 +474,24 @@ class Settings:
             raise SettingMissing(f"Settings file names no designs.{name}.folders")
         return found.folders
 
-    @property
-    def cm_database_place(self) -> Place:
-        """Return the CM database's SQL Server and sign-in, which the warehouse section states."""
-        return self.warehouse_place
-
     def require_cm_database(self) -> str:
         """Return the CM database's name, or raise SettingMissing naming the first absent line."""
-        if not self.warehouse_server:
-            raise SettingMissing("Settings file names no warehouse.server")
-        if not self.warehouse_cm_database:
-            raise SettingMissing("Settings file names no cmdb.database or warehouse.cm_database")
-        if self.warehouse_authentication == "sql" and not self.warehouse_user:
-            raise SettingMissing("Settings file names no warehouse.user")
-        return self.warehouse_cm_database
+        if not self.database_server:
+            raise SettingMissing("Settings file names no database.server")
+        if not self.cm_database:
+            raise SettingMissing("Settings file names no database.cm_database or cmdb.database")
+        if self.database_authentication == "sql" and not self.database_user:
+            raise SettingMissing("Settings file names no database.user")
+        return self.cm_database
 
     def require_warehouse(self) -> None:
         """Raise SettingMissing naming the first absent line the warehouse commands need."""
-        for line in ("server", "cm_database"):
-            if not getattr(self, f"warehouse_{line}"):
-                raise SettingMissing(f"Settings file names no warehouse.{line}")
-        if self.warehouse_authentication == "sql" and not self.warehouse_user:
-            raise SettingMissing("Settings file names no warehouse.user")
+        if not self.database_server:
+            raise SettingMissing("Settings file names no database.server")
+        if not self.cm_database:
+            raise SettingMissing("Settings file names no database.cm_database or cmdb.database")
+        if self.database_authentication == "sql" and not self.database_user:
+            raise SettingMissing("Settings file names no database.user")
 
     def require_policies(self) -> Policies:
         """Return the stated policies, or raise SettingMissing naming the section or its build."""

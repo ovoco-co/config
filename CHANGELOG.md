@@ -5,6 +5,13 @@ that leave the kit's behavior as it was are in the commit history, not here.
 
 ## Unreleased
 
+### Phase 7, step 7.4: the database section
+- The CM database is named once, in `[database]`: `server`, `port`, `authentication`, `user`,
+  `password_variable` (default `CM_DATABASE_PASSWORD`) and `cm_database`; its `certificate`
+  goes in `cm-local.toml`'s `[database]`. `[warehouse]` keeps `database`, `schema` and the
+  rebuild login.
+- `cm database settings` writes the section (it was `cm warehouse settings`).
+
 ### Phase 7, step 7.2b: which file a line belongs in, from the table
 - The reference page and the editor's schemas place `branching.*` and `atc.requirements` in
   `cm-repository.toml` and `warehouse.certificate` in `cm-local.toml`, as the kit reads them;

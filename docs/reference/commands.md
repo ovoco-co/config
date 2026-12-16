@@ -31,7 +31,7 @@ Every command also takes the global options before the module name:
 - [`status`](#status): the status reports, read from the store
 - [`project`](#project): the project's process on the server
 - [`warehouse`](#warehouse): the warehouse's tables, dimensions, and facts
-- [`database`](#database): the kit's records schema in the CM database
+- [`database`](#database): the CM database: its settings and the kit's records schema
 - [`cmdb`](#cmdb): the CM database and its records (cmdb-kit 0.25.21)
 - [`platform`](#platform): the platform team's baselines, fielded and lab (cm-kit-platform 0.25.21)
 
@@ -1582,29 +1582,9 @@ Print each loader's last run in the warehouse.
 cm warehouse control [-h]
 ```
 
-### `cm warehouse settings`
-
-Add the warehouse section to the settings file.
-
-```text
-cm warehouse settings [-h] --server SERVER --cm-database CM_DATABASE [--port PORT] [--authentication {sql,windows}] [--user USER] [--password-variable PASSWORD_VARIABLE] [--database DATABASE] [--schema SCHEMA] [--certificate CERTIFICATE]
-```
-
-| Argument | Kind | Meaning |
-| --- | --- | --- |
-| `--server` `<server>` | required | the SQL Server's name or address |
-| `--cm-database` `<cm-database>` | required | the database of the CM tables |
-| `--port` `<port>` | option | the SQL Server's port, 1433 when left out |
-| `--authentication` `<authentication>` | option | the way to sign in One of: `sql`, `windows`. |
-| `--user` `<user>` | option | the SQL login, for a sql sign-in |
-| `--password-variable` `<password-variable>` | option | the variable that holds the password |
-| `--database` `<database>` | option | the warehouse database, the CM database when left out |
-| `--schema` `<schema>` | option | the warehouse's schema, wh when left out |
-| `--certificate` `<certificate>` | option | the file of the authority's certificate that signed the server's |
-
 ## database
 
-The kit's records schema in the cm database.
+The cm database: its settings and the kit's records schema.
 
 ### `cm database status`
 
@@ -1629,6 +1609,24 @@ cm database upgrade [-h] [--dry-run]
 | Argument | Kind | Meaning |
 | --- | --- | --- |
 | `--dry-run` | option | list the migrations it would run, run none |
+
+### `cm database settings`
+
+Add the database section: the CM database's server and name.
+
+```text
+cm database settings [-h] --server SERVER --cm-database CM_DATABASE [--port PORT] [--authentication {sql,windows}] [--user USER] [--password-variable PASSWORD_VARIABLE] [--certificate CERTIFICATE]
+```
+
+| Argument | Kind | Meaning |
+| --- | --- | --- |
+| `--server` `<server>` | required | the SQL Server's name or address |
+| `--cm-database` `<cm-database>` | required | the CM database's name |
+| `--port` `<port>` | option | the SQL Server's port, 1433 when left out |
+| `--authentication` `<authentication>` | option | the way to sign in One of: `sql`, `windows`. |
+| `--user` `<user>` | option | the SQL login, for a sql sign-in |
+| `--password-variable` `<password-variable>` | option | the variable that holds the password |
+| `--certificate` `<certificate>` | option | the file of the authority's certificate that signed the server's |
 
 ## cmdb
 

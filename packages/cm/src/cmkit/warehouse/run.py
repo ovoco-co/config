@@ -1,18 +1,15 @@
 """The `cm warehouse` commands: the tables, the dimensions, and the facts."""
 
 import json
-import tomllib
 from collections.abc import Mapping
 from dataclasses import asdict, replace
 from datetime import datetime
-from pathlib import Path
 from typing import Any
 
 from kitcore import sqlserver as database
 from kitcore.sqlserver import Place
 
-from cmkit import extensions, layout, output
-from cmkit import settings as settings_module
+from cmkit import extensions, output
 from cmkit.errors import Failure
 from cmkit.settings import Settings
 from cmkit.table import render as render_table
@@ -33,9 +30,7 @@ from cmkit.warehouse import (
 def cm_listing(found: Settings, environ: Mapping[str, str]) -> catalog.Listing:
     """Return what the CM database has in the schema of the CM tables, through the CMDB module."""
     access = extensions.cmdb_access()
-    with database.connect(
-        found.warehouse_place, found.warehouse_cm_database, environ
-    ) as connection:
+    with database.connect(found.warehouse_place, found.cm_database, environ) as connection:
         listing: catalog.Listing = access.tables(connection)
         return listing
 
@@ -193,9 +188,7 @@ def cm_records(
     """Return each dimension's records, read from the CM tables through the CMDB module."""
     access = extensions.cmdb_access()
     found_records: dict[str, list[records.Row]] = {}
-    with database.connect(
-        found.warehouse_place, found.warehouse_cm_database, environ
-    ) as connection:
+    with database.connect(found.warehouse_place, found.cm_database, environ) as connection:
         names: dict[str, dict[int, str]] = {}
         for dimension in planned.dimensions:
             targets = {t for a in dimension.attributes for _, t in a.targets}
@@ -467,71 +460,6 @@ def control(found: Settings, environ: Mapping[str, str], as_json: bool = False) 
     return 0, render_table(rows, limits={"Message": 60})
 
 
-def _section(given: list[tuple[str, Any]]) -> str:
-    """Return a warehouse section with each line given a value."""
-    lines = [
-        f"{key} = {value if isinstance(value, int) else json.dumps(value)}"
-        for key, value in given
-        if value is not None
-    ]
-    return "\n".join(["[warehouse]", *lines])
-
-
-def _write_joined(
-    found: Settings,
-    path: Path,
-    before: str,
-    server: str,
-    cm_database: str,
-    port: int | None,
-    authentication: str | None,
-    user: str | None,
-    password_variable: str | None,
-    database_name: str | None,
-    schema: str | None,
-    certificate: str | None,
-) -> tuple[int, str]:
-    """Write the app's warehouse section, and the certificate into the local file."""
-    local_path = layout.local_file(found.folder)
-    local_before = local_path.read_text(encoding="utf-8") if local_path.is_file() else None
-    if certificate is not None and local_before and "warehouse" in tomllib.loads(local_before):
-        raise Failure(
-            f"{local_path.name} has a warehouse section already; change its lines in a text editor"
-        )
-    app = _section(
-        [
-            ("server", server),
-            ("port", port),
-            ("authentication", authentication),
-            ("user", user),
-            ("password_variable", password_variable),
-            ("cm_database", cm_database),
-            ("database", database_name),
-            ("schema", schema),
-        ]
-    )
-    path.write_text(before.rstrip("\n") + "\n\n" + app + "\n", encoding="utf-8", newline="\n")
-    shown = [f"Added to {path}:", app]
-    if certificate is not None:
-        local = _section([("certificate", certificate)])
-        start = (local_before or "").rstrip("\n")
-        local_path.write_text(
-            (start + "\n\n" if start else "") + local + "\n", encoding="utf-8", newline="\n"
-        )
-        shown += [f"Added to {local_path}:", local]
-    try:
-        settings_module.load_joined(found.folder, lambda *_: None).require_warehouse()
-    except (settings_module.BadSettingsFile, settings_module.SettingMissing) as error:
-        path.write_text(before, encoding="utf-8", newline="\n")
-        if local_before is None:
-            local_path.unlink(missing_ok=True)
-        else:
-            local_path.write_text(local_before, encoding="utf-8", newline="\n")
-        raise Failure(f"{error}; the settings files are as they were") from error
-    shown.append("Bring the app's file to the settings repository by a pull request, and tag it.")
-    return 0, "\n".join(shown)
-
-
 def rebuild_place(found: Settings) -> Place:
     """Return the warehouse's server and sign-in for a drop, with the rebuild login where named."""
     if not found.warehouse_rebuild_user:
@@ -541,65 +469,3 @@ def rebuild_place(found: Settings) -> Place:
         user=found.warehouse_rebuild_user,
         password_variable=found.warehouse_rebuild_password_variable,
     )
-
-
-def write_settings(
-    found: Settings,
-    server: str,
-    cm_database: str,
-    port: int | None = None,
-    authentication: str | None = None,
-    user: str | None = None,
-    password_variable: str | None = None,
-    database_name: str | None = None,
-    schema: str | None = None,
-    certificate: str | None = None,
-) -> tuple[int, str]:
-    """Add the warehouse section to the settings file, and leave the files as they were on a fault.
-
-    With the split layout, the certificate is a path on this computer, so it goes into the
-    warehouse section of the local file, and the rest into the app's file.
-    """
-    path = layout.settings_file(found.folder)
-    before = path.read_text(encoding="utf-8")
-    if "warehouse" in tomllib.loads(before):
-        raise Failure(f"{path} has a warehouse section already; change its lines in a text editor")
-    if settings_module.is_app_file(before):
-        return _write_joined(
-            found,
-            path,
-            before,
-            server,
-            cm_database,
-            port,
-            authentication,
-            user,
-            password_variable,
-            database_name,
-            schema,
-            certificate,
-        )
-    given: list[tuple[str, Any]] = [
-        ("server", server),
-        ("port", port),
-        ("authentication", authentication),
-        ("user", user),
-        ("password_variable", password_variable),
-        ("cm_database", cm_database),
-        ("database", database_name),
-        ("schema", schema),
-        ("certificate", certificate),
-    ]
-    lines = [
-        f"{key} = {value if isinstance(value, int) else json.dumps(value)}"
-        for key, value in given
-        if value is not None
-    ]
-    section = "\n".join(["[warehouse]", *lines])
-    path.write_text(before.rstrip("\n") + "\n\n" + section + "\n", encoding="utf-8", newline="\n")
-    try:
-        settings_module.load_app(found.folder).require_warehouse()
-    except (settings_module.BadSettingsFile, settings_module.SettingMissing) as error:
-        path.write_text(before, encoding="utf-8", newline="\n")
-        raise Failure(f"{error}; the settings file is as it was") from error
-    return 0, f"Added to {path}:\n{section}"
