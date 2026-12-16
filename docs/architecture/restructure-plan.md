@@ -170,12 +170,14 @@ server is given. It covers:
   row that still names a removed row until the amend moves it. The load now finds renames and
   updates the held row in place, tested in `tests/integration/test_cmdb_amend.py`.
 
-### Phase 7: one settings layout, collections per repository (proposed)
-See `settings-layouts.md`. In short: keep the split layout and remove the one-file layout. Let
-each repository entry name its collection and token variable, so one settings repository and
-one workspace cover a program spread over several collections. It waits on the owner's answers
-to the questions at the end of that note. Then Phase 6, the manual, is written for the final
-shape.
+### Phase 7: one settings layout, declared once (decided)
+See `settings-layouts.md`, "Decided". It runs after the CMDB naming and before the manual, so
+the manual describes the final shape:
+1. A declarative table of every settings line, and a generator for its JSON Schema and its
+   reference page, both checked by the gate.
+2. Parsing, placement and `cm settings show` driven by the table.
+3. The one-file layout removed. `cm record start` writes the split layout.
+4. `collection` and `token_variable` per repository, resolved for every server call.
 
 ### Phase 6: the manual
 Write a new manual from the code:

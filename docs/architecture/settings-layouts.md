@@ -1,7 +1,7 @@
 # The settings layouts: what the split layout is, and where it should go
 
-Status: architect's read, 2026-12-15. It's taken from the code in `cmkit/settings/`, not from
-the old manual. Its proposal is Phase 7 of `restructure-plan.md`.
+Status: architect's read and decision, 2026-12-15. It's taken from the code in
+`cmkit/settings/`, not from the old manual. Its decision is Phase 7 of `restructure-plan.md`.
 
 ## In one paragraph
 
@@ -122,9 +122,18 @@ others. So:
    resolve the collection from the repository, not once per workspace.
 3. **Keep `cm-local.toml`** as the place for machine-only lines, in either case.
 
-### Questions for the owner before Phase 7
-- Are the collections separate for a reason the kit must respect, such as different networks
-  or teams that must not see each other's data? If so, separate workspaces may be right for
-  those, and point 2 would apply only within a network.
-- Is one token able to read every collection, or does each collection need its own?
-- Does the settings repository live in one of the collections, and which one?
+### Decided (2026-12-15)
+The owner left these calls to the architect. Each choice holds whatever the answers about the
+collections turn out to be:
+- **One layout, the split layout.** `cm record start` writes an app's file and a
+  `cm-local.toml`. A one-repository setup is a short app's file whose settings repository may
+  be the product repository itself.
+- **A collection per repository, optional.** `collection` and `token_variable` on a
+  `[repositories.<name>]` entry default to the app's. A program spread over collections can use
+  one workspace. Collections that must stay apart, such as on different networks, can still
+  each have a workspace of their own, joined in the warehouse as today.
+- **One declarative table of settings.** Each line is declared once: its name, type, default,
+  home file and meaning. Parsing, the placement rules, `cm settings show`, the manual's
+  settings reference (generated and checked like the command reference), and a JSON Schema
+  that editors use to complete and check the files are all made from that table. It uses the
+  standard library alone, so kit-core keeps no dependencies.
