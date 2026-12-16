@@ -45,13 +45,9 @@ request path in `ado.py` that honors `Retry-After` and backs off on 429 and 503,
 ceiling, and tests against a fake server. Then review the loaders against Microsoft's advice
 to use the reporting revisions API in place of item-by-item gets.
 
-### 3. The record store sets none of SQLite's recommended connection settings (Phase 8)
-Every SQLite guide puts the settings in one connection factory: WAL journaling, so readers
-don't block the writer, plus `synchronous=NORMAL` with WAL, and a busy timeout. The store's
-`connect` sets a 30-second timeout, which is the busy timeout, but not WAL. Foreign keys
-don't matter here, since the record types declare none. **Do:** set WAL in `store.connect` and
-in `create`, keeping the store's own workspace lock, and test that a reader during a write
-neither blocks nor fails.
+### 3. The record store (superseded)
+SQLite's connection settings no longer matter here: ADR 0001 removes the local record store
+and makes SQL Server the system of record.
 
 ### 4. Azure DevOps Services is moving away from personal access tokens (Phase 8)
 Microsoft's authentication guidance says to use personal access tokens sparingly, and only

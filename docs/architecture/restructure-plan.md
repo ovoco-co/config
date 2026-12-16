@@ -187,9 +187,28 @@ the manual describes the final shape:
 Per `best-practices.md`, gaps 2 to 4:
 - the Azure DevOps client honors Retry-After and backs off on 429 and 503, tested against a
   fake server;
-- the record store opens in WAL, with one connection factory;
 - a collection can ask for a Microsoft Entra ID token (Azure CLI, service principal or managed
   identity) in place of a personal access token.
+
+### Phase 9: SQL Server as the system of record (ADR 0001)
+The largest phase, done one module at a time so the kit works after each step:
+1. **The frame.** A unit of work over SQL Server, versioned schema migrations for the records
+   schema run by one command, and the fake unit of work and repositories for unit tests.
+2. **Decisions first**: governance, release decisions, transfers and receipts, excerpt marks.
+   They're the records that exist nowhere but `record.db`.
+3. **Copies of the CMDB go.** Expected installs, document revisions, deliverables, interfaces,
+   services and release values are read through the CMDB module.
+4. **Facts.** Each loader writes straight to SQL Server: work items, code, tags, files,
+   objectives, people, ATC, scans, installs.
+5. **The warehouse** is built inside SQL Server from those tables; the CSV export as an
+   internal hop goes.
+6. **The store goes**: `record.db`, `cm record create` and `join`, the store's migrations, and
+   the store format in the pin.
+
+## Order from here
+4b (src layout), then 9 (system of record), then 7 (settings), then 8 (the outside world),
+then the CMDB naming, then 6 (the manual). Phase 9 comes before 7 because the workspace stops
+holding data, which simplifies the settings.
 
 ### Phase 6: the manual
 Write a new manual from the code:
