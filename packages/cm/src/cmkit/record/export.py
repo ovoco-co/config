@@ -4,13 +4,16 @@ import csv
 import io
 import json
 import sqlite3
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, astuple, dataclass
 from datetime import UTC, datetime
 from pathlib import Path
+from typing import Any
 
 from kitcore import formats as kitformats
 
 from cmkit import __version__, checksum, layout
+from cmkit.database import records
+from cmkit.database.work_items import under
 from cmkit.errors import Failure
 from cmkit.store import store, types
 
@@ -99,6 +102,41 @@ def text_of(db: sqlite3.Connection, record_type: types.RecordType) -> tuple[str,
     return out.getvalue(), len(rows)
 
 
+def _moved_rows(name: str) -> list[tuple[Any, ...]] | None:
+    """Return a moved fact type's rows from the CM database, in its fields' order, or None.
+
+    Work item facts are kept in the CM database (Phase 9, step 4a); record.db's tables for them
+    stay empty until it goes. The export writes them from the facts, for the project the store
+    is shown for where one is chosen, so the warehouse reads the same files as before.
+    """
+    held = records.current().work_items
+    scope = store.chosen_scope()
+    project = scope.project if scope else None
+    latest = held.latest()
+    kept = {
+        r.id for r in latest if project is None or not r.area_path or under(r.area_path, project)
+    }
+    if name == "work_item":
+        return [astuple(r) for r in held.revisions() if r.id in kept]
+    if name == "work_item_state":
+        return [astuple(s) for s in held.states() if s.work_item_id in kept]
+    if name == "work_item_field":
+        return [astuple(f) for f in held.fields() if f.work_item_id in kept]
+    if name == "work_item_state_category":
+        return [(k, s, c) for (k, s), c in sorted(held.categories().items())]
+    if name == "iteration":
+        return [astuple(i) for i in held.iterations() if project is None or under(i.path, project)]
+    return None
+
+
+def _csv(columns: list[str], rows: list[tuple[Any, ...]]) -> str:
+    out = io.StringIO()
+    writer = csv.writer(out, lineterminator="\r\n")
+    writer.writerow(columns)
+    writer.writerows(["" if value is None else value for value in row] for row in rows)
+    return out.getvalue()
+
+
 def write(folder: Path, out: Path, names: list[str], workspace: str, network: str) -> list[Written]:
     """Write each type's file and the manifest, refusing an unknown type or a folder not ours."""
     record_types = chosen(names)
@@ -107,7 +145,12 @@ def write(folder: Path, out: Path, names: list[str], workspace: str, network: st
     with store.connect(folder) as db:
         out.mkdir(parents=True, exist_ok=True)
         for record_type in record_types:
-            text, rows = text_of(db, record_type)
+            moved = _moved_rows(record_type.name)
+            if moved is None:
+                text, rows = text_of(db, record_type)
+            else:
+                text = _csv([f.name for f in record_type.fields], moved)
+                rows = len(moved)
             path = out / f"{record_type.name}.csv"
             path.write_bytes(text.encode("utf-8"))
             written.append(

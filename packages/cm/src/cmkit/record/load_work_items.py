@@ -1,6 +1,5 @@
 """The work item loader: reads a project from the server and writes the store."""
 
-import json
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any, Protocol
@@ -10,6 +9,8 @@ from kitcore import credentials
 from cmkit import layout, output
 from cmkit import settings as settings_module
 from cmkit.ado import Client, CredentialRefused, ServerError, Unreachable
+from cmkit.database import records
+from cmkit.database.work_items import FieldValue, Iteration, Revision, StateChange, under
 from cmkit.errors import Failure
 from cmkit.record import report
 from cmkit.store import store
@@ -132,39 +133,6 @@ def categories(
     return {**{key: held[key] for key in unlisted}, **found}, unlisted
 
 
-VALUES = slice(9, 19)
-STATE_INSERT = (
-    "INSERT OR IGNORE INTO work_item_state"
-    " (work_item_id, rev, state, changed_by, changed_at, changed_account) VALUES (?,?,?,?,?,?)"
-)
-
-
-def account_fills(rows: list[tuple[Any, ...]]) -> list[tuple[Any, ...]]:
-    """Return the update that gives each held state row with no account the account it has.
-
-    Outcomes: a row with an account gives its update, which changes a held row whose account is
-    blank and no other; a row without one gives none.
-    """
-    return [(row[5], row[0], row[1]) for row in rows if row[5]]
-
-
-def fills(
-    rows: list[tuple[Any, ...]], held: dict[tuple[int, int], tuple[Any, ...]]
-) -> list[tuple[Any, ...]]:
-    """Return the update of each held revision whose values differ from those it holds.
-
-    The values are the area, points, severity, state category, increment, change type, cause,
-    board priority, found in release, and duplicate of.
-    Outcomes: a revision the store lacks gives none, being inserted instead; a held revision whose
-    values are those it holds gives none.
-    """
-    return [
-        (*row[VALUES], row[0], row[1])
-        for row in rows
-        if (row[0], row[1]) in held and tuple(row[VALUES]) != held[(row[0], row[1])]
-    ]
-
-
 def _rows(
     revisions: list[dict[str, Any]],
     settings: settings_module.Settings,
@@ -245,10 +213,12 @@ def load(
     dry_run: bool,
     reload: bool = False,
 ) -> report.Report:
-    """Read the project's work items and revisions and write the store once per revision.
+    """Read the project's work items and revisions, and keep each revision once.
 
-    With reload, read every item's revisions and fill the values of the revisions the store has,
-    and the account of each state change the store has without one.
+    The facts go through the records session: the CM database's facts schema in a workspace,
+    memory in a build. With reload, read every item's revisions and fill the values of the
+    revisions kept, and the account of each state change kept without one. A dry run writes
+    nothing.
     """
     _, project = settings.require_work_tracking()
     started = _now()
@@ -271,162 +241,101 @@ def load(
         kind = str(item["fields"].get("System.WorkItemType"))
         read[kind] = read.get(kind, 0) + 1
     listed = {kind: reader.work_item_type_states(project, kind) for kind in sorted(read)}
-    iterations = iteration_rows(reader.iterations(project))
-    with store.connect(folder) as db:
-        db.execute("BEGIN IMMEDIATE")
-        held = {
-            (str(row[0]), str(row[1])): str(row[2])
-            for row in db.execute("SELECT type, state, category FROM work_item_state_category")
-        }
-        category, unlisted = categories(listed, held)
-        had_paths = {str(row[0]) for row in db.execute("SELECT path FROM iteration")}
-        db.execute(
-            "DELETE FROM iteration WHERE path = ? OR substr(path, 1, length(?) + 1) = ? || ?",
-            (project, project, project, "\\"),
-        )
-        db.executemany("INSERT INTO iteration (path, start, finish) VALUES (?,?,?)", iterations)
-        db.executemany(
-            "INSERT OR REPLACE INTO work_item_state_category (type, state, category)"
-            " VALUES (?,?,?)",
-            [(kind, state, value) for (kind, state), value in sorted(category.items())],
-        )
-        stored = {
-            int(row[0]): int(row[1])
-            for row in db.execute("SELECT id, MAX(rev) FROM work_item GROUP BY id")
-        }
-        item_rows: list[tuple[Any, ...]] = []
-        state_rows: list[tuple[Any, ...]] = []
-        gone: list[int] = []
-        for item in items:
-            item_id = int(item["id"])
-            if stored.get(item_id, 0) >= int(item["rev"]) and not reload:
-                continue
-            revisions = _revisions(reader, project, item_id)
-            if revisions is None:
-                gone.append(item_id)
-                continue
-            new_items, new_states = _rows(revisions, settings, category)
-            item_rows += new_items
-            state_rows += new_states
-        items = [i for i in items if int(i["id"]) not in gone]
-        updates: list[tuple[Any, ...]] = []
+    iterations = [Iteration(*row) for row in iteration_rows(reader.iterations(project))]
+    session = records.current()
+    facts = session.work_items
+    category, unlisted = categories(listed, facts.categories())
+    had_paths = {i.path for i in facts.iterations()}
+    kept = facts.revisions()
+    stored: dict[int, int] = {}
+    for revision in kept:
+        stored[revision.id] = max(stored.get(revision.id, 0), revision.rev)
+    held_keys = {(r.id, r.rev) for r in kept}
+    held_states = {(s.work_item_id, s.rev) for s in facts.states()}
+    item_rows: list[Revision] = []
+    state_rows: list[StateChange] = []
+    gone: list[int] = []
+    for item in items:
+        item_id = int(item["id"])
+        if stored.get(item_id, 0) >= int(item["rev"]) and not reload:
+            continue
+        revisions = _revisions(reader, project, item_id)
+        if revisions is None:
+            gone.append(item_id)
+            continue
+        new_items, new_states = _rows(revisions, settings, category)
+        item_rows += [Revision(*row) for row in new_items]
+        state_rows += [StateChange(*row) for row in new_states]
+    items = [i for i in items if int(i["id"]) not in gone]
+    field_rows = [
+        FieldValue(int(i["id"]), name, str(i["fields"][name]), int(i["rev"]))
+        for name in extra
+        for i in items
+        if i["fields"].get(name) not in (None, "")
+    ]
+    had_fields = {(f.work_item_id, f.field, f.value) for f in facts.fields()}
+    new = {
+        "work_item": sum(1 for r in {(r.id, r.rev) for r in item_rows} if r not in held_keys),
+        "work_item_state": sum(
+            1 for s in {(s.work_item_id, s.rev) for s in state_rows} if s not in held_states
+        ),
+    }
+    filled = accounts_filled = 0
+    if not dry_run:
+        facts.replace_iterations(project, iterations)
+        facts.put_categories(category)
         if reload:
-            stored_values = {
-                (int(r[0]), int(r[1])): tuple(r[2:])
-                for r in db.execute(
-                    "SELECT id, rev, area_path, story_points, severity, state_category,"
-                    " planned_increment, change_type, cause, board_priority, found_in_release,"
-                    " duplicate_of FROM work_item"
-                )
-            }
-            updates = fills(item_rows, stored_values)
-            before_accounts = db.total_changes
-            db.executemany(
-                "UPDATE work_item_state SET changed_account = ? WHERE work_item_id = ?"
-                " AND rev = ? AND COALESCE(changed_account, '') = ''",
-                account_fills(state_rows),
-            )
-            accounts_filled = db.total_changes - before_accounts
-            db.executemany(
-                "UPDATE work_item SET area_path = ?, story_points = ?, severity = ?,"
-                " state_category = ?, planned_increment = ?, change_type = ?, cause = ?,"
-                " board_priority = ?, found_in_release = ?, duplicate_of = ?"
-                " WHERE id = ? AND rev = ?",
-                updates,
-            )
-        before_items = db.execute("SELECT COUNT(*) FROM work_item").fetchone()[0]
-        before_states = db.execute("SELECT COUNT(*) FROM work_item_state").fetchone()[0]
-        db.executemany(
-            "INSERT OR IGNORE INTO work_item"
-            " (id, rev, type, title, state, parent_id, created, changed, iteration_path,"
-            " area_path, story_points, severity, state_category, planned_increment, change_type,"
-            " cause, board_priority, found_in_release, duplicate_of)"
-            " VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
-            item_rows,
-        )
-        db.executemany(
-            "UPDATE work_item SET iteration_path = ?"
-            " WHERE id = ? AND rev = ? AND iteration_path IS NULL",
-            [
-                (i["fields"]["System.IterationPath"], int(i["id"]), int(i["rev"]))
+            filled, accounts_filled = facts.fill(item_rows, state_rows)
+        facts.add(item_rows, state_rows)
+        facts.fill_iteration_paths(
+            {
+                (int(i["id"]), int(i["rev"])): i["fields"]["System.IterationPath"]
                 for i in items
                 if i["fields"].get("System.IterationPath") not in (None, "")
-            ],
+            }
         )
-        db.executemany(STATE_INSERT, state_rows)
-        field_rows = [
-            (int(i["id"]), name, str(i["fields"][name]), int(i["rev"]))
-            for name in extra
-            for i in items
-            if i["fields"].get(name) not in (None, "")
-        ]
-        had = set(db.execute("SELECT work_item_id, field, value FROM work_item_field"))
-        project_ids = json.dumps(sorted({int(i["id"]) for i in items} | set(ids)))
-        for name in extra:
-            db.execute(
-                "DELETE FROM work_item_field WHERE field = ?"
-                " AND work_item_id IN (SELECT value FROM json_each(?))",
-                (name, project_ids),
-            )
-        db.executemany("INSERT INTO work_item_field VALUES (?,?,?,?)", field_rows)
-        new = {
-            "work_item": db.execute("SELECT COUNT(*) FROM work_item").fetchone()[0] - before_items,
-            "work_item_state": db.execute("SELECT COUNT(*) FROM work_item_state").fetchone()[0]
-            - before_states,
-        }
-        if reload:
-            new["filled"] = len(updates)
-            new["accounts_filled"] = accounts_filled
-        read["iteration"] = len(iterations)
-        new["iteration"] = sum(1 for row in iterations if row[0] not in had_paths)
-        if extra:
-            read[FIELD_ROWS] = len(field_rows)
-            new[FIELD_ROWS] = sum(1 for row in field_rows if row[:3] not in had)
-        known = set(stored) | {int(i["id"]) for i in items}
-        parents_absent = sorted(
-            int(i["id"])
-            for i in items
-            if i["fields"].get("System.Parent") is not None
-            and int(i["fields"]["System.Parent"]) not in known
+        facts.replace_fields(extra, {int(i["id"]) for i in items} | set(ids), field_rows)
+    if reload:
+        new["filled"] = filled
+        new["accounts_filled"] = accounts_filled
+    read["iteration"] = len(iterations)
+    new["iteration"] = sum(1 for i in iterations if i.path not in had_paths)
+    if extra:
+        read[FIELD_ROWS] = len(field_rows)
+        new[FIELD_ROWS] = sum(
+            1 for f in field_rows if (f.work_item_id, f.field, f.value) not in had_fields
         )
-        elsewhere = {
-            int(row[0])
-            for row in db.execute(
-                "SELECT id FROM work_item WHERE COALESCE(area_path, '') <> ''"
-                " AND area_path <> ? AND substr(area_path, 1, length(?) + 1) <> ? || ?",
-                (project, project, project, "\\"),
-            )
-        }
-        listed_ids = {int(i["id"]) for i in items}
-        absent_from_server = sorted((set(stored) - listed_ids - elsewhere) | set(gone))
-        duplicates_absent = sorted(
-            {int(row[18]) for row in item_rows if row[18] is not None} - known
-        )
-        result = report.Report(
-            loader=LOADER,
-            started=started,
-            finished=_now(),
-            dry_run=dry_run,
-            read=read,
-            new=new,
-            parents_absent=parents_absent,
-            absent_from_server=absent_from_server,
-            states_unlisted=[f"{kind}: {state}" for kind, state in unlisted],
-            duplicates_absent=duplicates_absent,
-        )
-        if dry_run:
-            db.rollback()
-            return result
-        db.execute(
-            "INSERT INTO load_run (loader, started, finished, counts, dry_run) VALUES (?,?,?,?,0)",
-            (
-                LOADER,
-                started,
-                result.finished,
-                json.dumps({"read": read, "new": new, "fields": extra}),
-            ),
-        )
-        db.commit()
+    known = set(stored) | {int(i["id"]) for i in items}
+    parents_absent = sorted(
+        int(i["id"])
+        for i in items
+        if i["fields"].get("System.Parent") is not None
+        and int(i["fields"]["System.Parent"]) not in known
+    )
+    elsewhere = {r.id for r in kept if r.area_path and not under(r.area_path, project)}
+    listed_ids = {int(i["id"]) for i in items}
+    absent_from_server = sorted((set(stored) - listed_ids - elsewhere) | set(gone))
+    duplicates_absent = sorted(
+        {r.duplicate_of for r in item_rows if r.duplicate_of is not None} - known
+    )
+    result = report.Report(
+        loader=LOADER,
+        started=started,
+        finished=_now(),
+        dry_run=dry_run,
+        read=read,
+        new=new,
+        parents_absent=parents_absent,
+        absent_from_server=absent_from_server,
+        states_unlisted=[f"{kind}: {state}" for kind, state in unlisted],
+        duplicates_absent=duplicates_absent,
+    )
+    if dry_run:
+        return result
+    session.load_runs.record(
+        LOADER, started, result.finished, {"read": read, "new": new, "fields": extra}
+    )
+    session.commit()
     return result
 
 
@@ -434,63 +343,45 @@ ROUNDS = 5
 
 
 def load_linked(settings: settings_module.Settings, reader: Reader, folder: Path) -> list[int]:
-    """Load each linked work item or parent the store lacks, from its own project.
+    """Load each linked work item or parent not kept, from its own project.
 
-    The items are those a pull request links, or a stored item names as its parent, and the
-    store lacks; the ids loaded are returned. A pull request can link a work item of another
-    project than the one the load reads, as a User Story under a Feature of the settings
-    repository's project. Outcomes: each such item is
-    loaded with its revisions, and then its parent, up to five levels; an item the server no
-    longer has is left out.
+    The items are those a pull request links, or a kept item names as its parent, and are not
+    kept; the ids loaded are returned. A pull request can link a work item of another project
+    than the one the load reads, as a User Story under a Feature of the settings repository's
+    project. Outcomes: each such item is loaded with its revisions, and then its parent, up to
+    five levels; an item the server no longer has is left out.
     """
+    session = records.current()
+    facts = session.work_items
     loaded: list[int] = []
     for _ in range(ROUNDS):
+        kept = facts.revisions()
+        held = {r.id for r in kept}
         with store.connect(folder) as db:
-            held = {int(row[0]) for row in db.execute("SELECT DISTINCT id FROM work_item")}
-            wanted = {
-                int(row[0])
-                for row in db.execute(
-                    "SELECT work_item_id FROM pull_request_work_item"
-                    " UNION SELECT parent_id FROM work_item WHERE parent_id IS NOT NULL"
-                )
+            linked = {
+                int(row[0]) for row in db.execute("SELECT work_item_id FROM pull_request_work_item")
             }
+        wanted = linked | {r.parent_id for r in kept if r.parent_id is not None}
         absent = sorted(wanted - held - set(loaded))
         if not absent:
             break
         items = reader.work_items(absent, [*FIELDS, "System.TeamProject"])
         if not items:
             break
-        with store.connect(folder) as db:
-            db.execute("BEGIN IMMEDIATE")
-            known = {
-                (str(row[0]), str(row[1])): str(row[2])
-                for row in db.execute("SELECT type, state, category FROM work_item_state_category")
-            }
-            for item in items:
-                project = str(item["fields"].get("System.TeamProject", ""))
-                kind = str(item["fields"].get("System.WorkItemType"))
-                listed = {kind: reader.work_item_type_states(project, kind)}
-                category, _ = categories(listed, known)
-                db.executemany(
-                    "INSERT OR IGNORE INTO work_item_state_category (type, state, category)"
-                    " VALUES (?,?,?)",
-                    [(k, s, v) for (k, s), v in sorted(category.items())],
-                )
-                known |= category
-                revisions = _revisions(reader, project, int(item["id"]))
-                if revisions is None:
-                    continue
-                item_rows, state_rows = _rows(revisions, settings, category)
-                db.executemany(
-                    "INSERT OR IGNORE INTO work_item"
-                    " (id, rev, type, title, state, parent_id, created, changed, iteration_path,"
-                    " area_path, story_points, severity, state_category, planned_increment,"
-                    " change_type, cause, board_priority, found_in_release, duplicate_of)"
-                    " VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
-                    item_rows,
-                )
-                db.executemany(STATE_INSERT, state_rows)
-            db.commit()
+        known = facts.categories()
+        for item in items:
+            project = str(item["fields"].get("System.TeamProject", ""))
+            kind = str(item["fields"].get("System.WorkItemType"))
+            listed = {kind: reader.work_item_type_states(project, kind)}
+            category, _ = categories(listed, known)
+            facts.put_categories({k: v for k, v in category.items() if k not in known})
+            known |= category
+            revisions = _revisions(reader, project, int(item["id"]))
+            if revisions is None:
+                continue
+            item_rows, state_rows = _rows(revisions, settings, category)
+            facts.add([Revision(*r) for r in item_rows], [StateChange(*s) for s in state_rows])
+        session.commit()
         loaded += [int(i["id"]) for i in items]
     return loaded
 

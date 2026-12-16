@@ -127,7 +127,7 @@ def rows(settings: settings_module.Settings, folder: Path) -> Report:
     settings.require_repository()
     with store.connect(folder) as db:
         as_of = moment.of(db, LOAD)
-        items, _, _ = listing.facts(db)
+        items, _, _ = listing.facts()
         prs, brought = listing.pull_requests(db, settings=settings)
         votes: dict[int, list[tuple[str, int]]] = {}
         approvers: dict[int, list[tuple[str, list[str], str | None]]] = {}

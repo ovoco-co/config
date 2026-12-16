@@ -55,7 +55,7 @@ def rows(settings: settings_module.Settings, folder: Path, tag: str, since: str 
     with store.connect(folder) as db:
         as_of = history.as_of(db, LOADS)
         earlier, added = span(db, tag, since)
-        items, titles, _ = listing.facts(db)
+        items, titles, _ = listing.facts()
         (stored,) = db.execute("SELECT repository FROM tag WHERE name = ?", (tag,)).fetchone()
         if stored and settings.branch_of(stored) is not None:
             settings = settings.as_code(stored)
@@ -120,7 +120,7 @@ def file_rows(
     with store.connect(folder) as db:
         as_of = history.as_of(db, LOADS)
         earlier, added = span(db, tag, since)
-        items, _, _ = listing.facts(db)
+        items, _, _ = listing.facts()
         prs, brought = listing.pull_requests(db, settings=settings)
         ties = rule.tie(prs, brought)
         commits: dict[int, list[str]] = {}

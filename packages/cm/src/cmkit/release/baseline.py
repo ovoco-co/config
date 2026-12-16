@@ -211,35 +211,26 @@ class Declaration:
     withdrawn: list[Withdrawn] = field(default_factory=list)
 
 
-def _revisions(db: Any) -> list[ProblemRevision]:
+def _revisions() -> list[ProblemRevision]:
     return [
         ProblemRevision(
-            int(n),
-            int(r),
-            k or "",
-            t or "",
-            s or "",
-            c or "",
-            ch or "",
-            ct,
-            None if d is None else int(d),
-            a or "",
+            r.id,
+            r.rev,
+            r.type or "",
+            r.title or "",
+            r.state or "",
+            r.state_category or "",
+            r.changed or "",
+            r.change_type,
+            r.duplicate_of,
+            r.area_path or "",
         )
-        for n, r, k, t, s, c, ch, ct, d, a in db.execute(
-            "SELECT id, rev, type, title, state, state_category, changed, change_type,"
-            " duplicate_of, area_path FROM work_item"
-        )
+        for r in records.current().work_items.revisions()
     ]
 
 
-def _states_now(db: Any) -> dict[int, str]:
-    return {
-        int(n): str(s or "")
-        for n, s in db.execute(
-            "SELECT w.id, w.state FROM work_item w JOIN (SELECT id, MAX(rev) AS rev FROM work_item"
-            " GROUP BY id) l ON l.id = w.id AND l.rev = w.rev"
-        )
-    }
+def _states_now() -> dict[int, str]:
+    return {r.id: r.state or "" for r in records.current().work_items.latest()}
 
 
 def declaration(settings: settings_module.Settings, folder: Path, tag: str) -> Declaration | None:
@@ -251,7 +242,7 @@ def declaration(settings: settings_module.Settings, folder: Path, tag: str) -> D
     store.create(folder)
     with store.connect(folder) as db:
         tag_commit(db, tag)
-        now = _states_now(db)
+        now = _states_now()
     held = records.current().problem_declarations.of_release(
         repository_of(settings, folder, tag), tag
     )
@@ -325,7 +316,7 @@ def declare(
             day, source = _day(str(tagged)), "tagged"
         dr_types = {k for k, v in settings.categories.items() if v == DR}
         problems, duplicates = open_problems(
-            _revisions(db), day, settings.defect_types, dr_types, area
+            _revisions(), day, settings.defect_types, dr_types, area
         )
         made = Declaration(tag, day.isoformat(), source, at, problems, duplicates, recorded=True)
         made.now = {p.number: p.state for p in problems}

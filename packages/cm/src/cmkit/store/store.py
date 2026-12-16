@@ -68,6 +68,11 @@ def scope(chosen: Scope | None) -> None:
         _SCOPE.append(chosen)
 
 
+def chosen_scope() -> Scope | None:
+    """Return the project each store opened now is shown for, or None for every project."""
+    return _SCOPE[0] if _SCOPE else None
+
+
 def _quoted(text: str) -> str:
     return "'" + text.replace("'", "''") + "'"
 

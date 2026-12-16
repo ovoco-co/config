@@ -16,9 +16,11 @@ from cmkit.database.controls import Control
 from cmkit.database.document_checksums import DocumentChecksums
 from cmkit.database.excerpt_marks import ExcerptMarks
 from cmkit.database.findings import Finding
+from cmkit.database.load_runs import MemoryLoadRuns
 from cmkit.database.problem_declarations import ProblemDeclaration
 from cmkit.database.release_decisions import BASELINE_CONFIRMED, ReleaseDecision
 from cmkit.database.transfers import Receipts, Transfers
+from cmkit.database.work_items import MemoryWorkItems
 from cmkit.errors import Failure
 
 ACCEPTANCE_FIELDS = (
@@ -343,6 +345,9 @@ class FileRecords:
         self.commit_flags = BuildCommitFlags()
         self.problem_declarations = NoProblemDeclarations()
         self.cmdb = NoCmdb()
+        # a build loads its facts from Azure DevOps into memory, for its run
+        self.work_items = MemoryWorkItems()
+        self.load_runs = MemoryLoadRuns()
 
     @property
     def transfers(self) -> Transfers:

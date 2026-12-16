@@ -159,10 +159,10 @@ def report(
         as_of = history.as_of(db, (*LOADS, "tags") if tag else LOADS)
         ids = [str(row[0]) for row in listing.commits_on(db, repository, branch)]
         added = contents.span(db, tag, since)[1] if tag else set(ids)
-        items, titles, _ = listing.facts(db)
+        items, titles, _ = listing.facts()
         approvals = listing.approved(db, settings)
         prs, _ = listing.pull_requests(db, repository, settings)
-        paths = item_paths.iterations(db)
+        paths = item_paths.iterations()
         covered = [
             (commit, arrival)
             for commit, arrival in zip(ids, arrivals, strict=True)

@@ -84,7 +84,7 @@ def files_of(db: Any, commits: list[str]) -> tuple[list[FileChange], list[str]]:
 def change(settings: settings_module.Settings, folder: Path, work_item_id: int) -> Change:
     """Return the change with its pull requests, raising NotAChange or NotInStore."""
     with store.connect(folder) as db:
-        items, titles, _ = listing.facts(db)
+        items, titles, _ = listing.facts()
         if work_item_id not in items:
             raise NotInStore(f"Work item {work_item_id} is not in the store")
         kind, _, state = items[work_item_id]

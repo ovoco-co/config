@@ -29,3 +29,16 @@ def to_day(text: str | None) -> date | None:
 def from_day(value: date | None) -> str | None:
     """Return a day SQL Server gave, as the kit writes it."""
     return value.isoformat() if value is not None else None
+
+
+def from_instant(value: datetime | None) -> str | None:
+    """Return a time SQL Server gave, keeping its milliseconds where it has any.
+
+    Azure DevOps gives times to the millisecond, and the facts keep them so:
+    `2026-12-15T21:04:05.123Z`.
+    """
+    if value is None:
+        return None
+    if value.microsecond:
+        return value.strftime("%Y-%m-%dT%H:%M:%S.%f")[:-3] + "Z"
+    return value.strftime("%Y-%m-%dT%H:%M:%SZ")

@@ -74,7 +74,7 @@ def rows(
     """
     with store.connect(folder) as db:
         as_of = moment.of(db, LOAD)
-        items, titles, latest = listing.facts(db)
+        items, titles, latest = listing.facts()
         approvals = listing.approved(db, settings)
         numbers = {
             int(feature): number
@@ -122,8 +122,7 @@ def approved(
     full = rows(settings, folder, state=settings.approved_state)
     standing = [r for r in full.rows if r["Approved at"]]
     if iteration is not None:
-        with store.connect(folder) as db:
-            paths = item_paths.iterations(db)
+        paths = item_paths.iterations()
         item_paths.known(paths, iteration)
         standing = [r for r in standing if item_paths.under(paths.get(int(r["Change"])), iteration)]
     ordered = sorted(standing, key=lambda r: (str(r["Approved at"]), int(r["Change"])))
@@ -140,8 +139,8 @@ def planned(settings: settings_module.Settings, folder: Path, iteration: str) ->
     """
     with store.connect(folder) as db:
         as_of = moment.of(db, LOAD)
-        items, titles, _ = listing.facts(db)
-        paths = item_paths.iterations(db)
+        items, titles, _ = listing.facts()
+        paths = item_paths.iterations()
         item_paths.known(paths, iteration)
         numbers = {
             int(feature): number

@@ -12,6 +12,7 @@ from fakes.records import FakeRecords
 
 from cmkit.database import records
 from cmkit.database.problem_declarations import ProblemDeclarations
+from cmkit.database.work_items import Revision
 from cmkit.governance import decisions_file
 from cmkit.release import baseline
 from cmkit.store import store
@@ -42,10 +43,6 @@ def folder(tmp_path: Path) -> Path:
             "INSERT INTO tag (name, repository, commit_id, tagged_at) VALUES (?,?,?,?)",
             ("v1.0", "app", "a" * 40, "2026-12-10T12:00:00Z"),
         )
-        db.execute(
-            "INSERT INTO work_item (id, rev, type, title, state, changed) VALUES (?,?,?,?,?,?)",
-            (7, 1, "Bug", "Crash on save", "Active", "2026-12-01T00:00:00Z"),
-        )
     return tmp_path
 
 
@@ -56,6 +53,9 @@ def test_the_fake_keeps_the_contract(check: Callable[[ProblemDeclarations], None
 
 def test_declaring_then_declaring_again(held: FakeRecords, folder: Path) -> None:
     settings: Any = Settings()
+    held.work_items.add(
+        [Revision(7, 1, "Bug", "Crash on save", "Active", changed="2026-12-01T00:00:00Z")], []
+    )
     made = baseline.declare(settings, folder, "v1.0", "t1", False)
     assert [p.number for p in made.problems] == [7]
     assert baseline.declare(settings, folder, "v1.0", "t2", False).recorded_at == "t1"

@@ -1,11 +1,11 @@
 """The Features that name no design document."""
 
-import json
 from pathlib import Path
 
 from cmkit import settings as settings_module
 from cmkit import sheet
 from cmkit.api import Report, moment
+from cmkit.database import records
 from cmkit.errors import Failure
 from cmkit.store import store
 
@@ -33,27 +33,17 @@ def features(settings: settings_module.Settings, folder: Path) -> Report:
     withdrawn = {sheet.key(state) for state in settings.withdrawn_states}
     with store.connect(folder) as db:
         as_of = moment.of(db, LOADER)
-        counts = db.execute(
-            "SELECT counts FROM load_run WHERE loader = ? AND dry_run = 0"
-            " ORDER BY finished DESC, id DESC LIMIT 1",
-            (LOADER,),
-        ).fetchone()[0]
-        if field not in json.loads(counts or "{}").get("fields", []):
+        counts = records.current().load_runs.counts(LOADER) or {}
+        if field not in counts.get("fields", []):
             raise NotRead(
                 f"The latest work-items load did not read {field}; run cm record load work-items"
             )
         named = {
-            int(number)
-            for number, value in db.execute(
-                "SELECT work_item_id, value FROM work_item_field WHERE field = ?", (field,)
-            )
-            if str(value).strip()
+            held.work_item_id
+            for held in records.current().work_items.fields(field)
+            if held.value.strip()
         }
-        current = db.execute(
-            "SELECT w.id, w.type, w.title, w.state FROM work_item w"
-            " JOIN (SELECT id, MAX(rev) AS rev FROM work_item GROUP BY id) m"
-            " ON w.id = m.id AND w.rev = m.rev ORDER BY w.id"
-        ).fetchall()
+        current = [(r.id, r.type, r.title, r.state) for r in records.current().work_items.latest()]
     rows: list[dict[str, object]] = [
         {"Feature": int(number), "Title": title, "State": state}
         for number, kind, title, state in current

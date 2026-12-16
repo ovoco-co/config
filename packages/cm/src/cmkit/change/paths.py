@@ -1,9 +1,9 @@
 """Each work item's iteration and area paths, as of its latest revision."""
 
 from collections.abc import Sequence
-from typing import Any
 
 from cmkit.change import rule
+from cmkit.database import records
 from cmkit.errors import Failure
 
 
@@ -11,26 +11,14 @@ class UnknownIteration(Failure):
     """No work item is in the iteration path given."""
 
 
-def iterations(db: Any) -> dict[int, str | None]:
+def iterations() -> dict[int, str | None]:
     """Return each work item's iteration path as of its latest revision."""
-    return {
-        int(item_id): path
-        for item_id, path in db.execute(
-            "SELECT w.id, w.iteration_path FROM work_item w"
-            " WHERE w.rev = (SELECT MAX(rev) FROM work_item WHERE id = w.id)"
-        )
-    }
+    return {r.id: r.iteration_path for r in records.current().work_items.latest()}
 
 
-def areas(db: Any) -> dict[int, str | None]:
+def areas() -> dict[int, str | None]:
     """Return each work item's area path as of its latest revision."""
-    return {
-        int(item_id): path
-        for item_id, path in db.execute(
-            "SELECT w.id, w.area_path FROM work_item w"
-            " WHERE w.rev = (SELECT MAX(rev) FROM work_item WHERE id = w.id)"
-        )
-    }
+    return {r.id: r.area_path for r in records.current().work_items.latest()}
 
 
 def under(path: str | None, iteration: str) -> bool:

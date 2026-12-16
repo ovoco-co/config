@@ -29,8 +29,9 @@ from cmkit.database.cmdb import Cmdb, SqlServerCmdb
 from cmkit.database.commit_flags import CommitFlags, SqlServerCommitFlags
 from cmkit.database.controls import Controls, SqlServerControls
 from cmkit.database.document_checksums import DocumentChecksums, SqlServerDocumentChecksums
-from cmkit.database.excerpt_marks import ExcerptMarks, SqlServerExcerptMarks
+from cmkit.database.excerpt_marks import ExcerptMarks, SqlServerExcerptMarks, collection_of
 from cmkit.database.findings import Findings, SqlServerFindings
+from cmkit.database.load_runs import LoadRuns, SqlServerLoadRuns
 from cmkit.database.problem_declarations import (
     ProblemDeclarations,
     SqlServerProblemDeclarations,
@@ -38,7 +39,10 @@ from cmkit.database.problem_declarations import (
 from cmkit.database.release_decisions import ReleaseDecisions, SqlServerReleaseDecisions
 from cmkit.database.transfers import Receipts, SqlServerReceipts, SqlServerTransfers, Transfers
 from cmkit.database.unit import SqlServerUnitOfWork
+from cmkit.database.work_items import ScopedWorkItems, WorkItems
+from cmkit.database.work_items_sqlserver import SqlServerWorkItems
 from cmkit.errors import Failure
+from cmkit.store import store
 
 
 class Records(Protocol):
@@ -104,6 +108,16 @@ class Records(Protocol):
         """Return the checksums of the registered document revisions."""
         ...
 
+    @property
+    def work_items(self) -> WorkItems:
+        """Return the work item facts of the settings' collection."""
+        ...
+
+    @property
+    def load_runs(self) -> LoadRuns:
+        """Return the runs of the loaders whose facts are in the CM database."""
+        ...
+
     def commit(self) -> None:
         """Keep every change made through the repositories so far."""
         ...
@@ -164,6 +178,15 @@ class Place(Protocol):
         """Return the workspace folder, whose cmdb section names the CMDB's model."""
         ...
 
+    @property
+    def name(self) -> str:
+        """Return the workspace's name, whose load runs these are."""
+        ...
+
+    def require_work_tracking(self) -> tuple[str, str]:
+        """Return the collection and the project, or raise naming the missing setting."""
+        ...
+
 
 class SqlServerRecords:
     """The records in the CM database, opened on the first repository a command asks for."""
@@ -184,6 +207,8 @@ class SqlServerRecords:
         self._marks: SqlServerExcerptMarks | None = None
         self._cmdb: SqlServerCmdb | None = None
         self._checksums: SqlServerDocumentChecksums | None = None
+        self._work_items: SqlServerWorkItems | None = None
+        self._load_runs: SqlServerLoadRuns | None = None
 
     def _connection(self) -> Any:
         if self._unit is None:
@@ -282,6 +307,25 @@ class SqlServerRecords:
             self._checksums = SqlServerDocumentChecksums(self._connection())
         return self._checksums
 
+    @property
+    def work_items(self) -> WorkItems:
+        """Return the work item facts, opening the CM database if this is the first use.
+
+        Outcomes: shown for the project a command's --project chose, as record.db is.
+        """
+        if self._work_items is None:
+            collection = collection_of(self._settings().require_work_tracking()[0])
+            self._work_items = SqlServerWorkItems(self._connection(), collection)
+        scope = store.chosen_scope()
+        return ScopedWorkItems(self._work_items, scope.project) if scope else self._work_items
+
+    @property
+    def load_runs(self) -> SqlServerLoadRuns:
+        """Return the load runs, opening the CM database if this is the first use."""
+        if self._load_runs is None:
+            self._load_runs = SqlServerLoadRuns(self._connection(), self._settings().name)
+        return self._load_runs
+
     def commit(self) -> None:
         """Commit what the command changed, if it opened the database at all."""
         if self._unit is not None:
@@ -304,3 +348,5 @@ class SqlServerRecords:
             self._marks = None
             self._cmdb = None
             self._checksums = None
+            self._work_items = None
+            self._load_runs = None

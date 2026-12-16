@@ -10,6 +10,7 @@ from cmkit import settings as settings_module
 from cmkit import sheet
 from cmkit.atc import atc
 from cmkit.change import listing, rule
+from cmkit.database import records
 from cmkit.release import contents, history
 from cmkit.status.traces import Table, Trace
 from cmkit.store import store
@@ -109,7 +110,7 @@ def changes(
     of that name.
     """
     earlier, added = contents.span(db, tag, None)
-    items, titles, _ = listing.facts(db)
+    items, titles, _ = listing.facts()
     prs, brought = listing.pull_requests(db, settings=settings)
     ties = rule.tie(prs, brought)
     requested = {
@@ -123,11 +124,8 @@ def changes(
         )
     }
     stated = {
-        int(item): str(value)
-        for item, value in db.execute(
-            "SELECT work_item_id, value FROM work_item_field WHERE field = ?",
-            (settings.atc_requirement_field,),
-        )
+        held.work_item_id: held.value
+        for held in records.current().work_items.fields(settings.atc_requirement_field)
     }
     spelled = spellings(db)
     found: dict[int, Change] = {}
