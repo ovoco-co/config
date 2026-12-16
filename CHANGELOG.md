@@ -5,6 +5,11 @@ that leave the kit's behavior as it was are in the commit history, not here.
 
 ## Unreleased
 
+### Phase 9, step 2a-iv: control days live in the CM database
+- `cm governance control` records the control day in the CM database, and the change listing,
+  the release audit, the policy line and `cm governance decisions` read it there. A build reads
+  it from `cm-decisions.json`, read-only, and no longer copies it into its `record.db`.
+
 ### Phase 9, step 2a-iii: acceptances live in the CM database
 - Acceptances, and the commits each covers, are kept in the CM database. They're no longer in
   `record.db`. Proposing, deciding, rescheduling and withdrawing one, and every report and gate

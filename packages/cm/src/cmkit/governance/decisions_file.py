@@ -9,6 +9,7 @@ read-only: a build records no decision.
 from typing import Any
 
 from cmkit.database.acceptances import Acceptance, Covered
+from cmkit.database.controls import Control
 from cmkit.errors import Failure
 
 ACCEPTANCE_FIELDS = (
@@ -113,12 +114,47 @@ def _covered(commit: str, approval: dict[str, Any] | None) -> Covered:
     )
 
 
+class FileControls:
+    """The control day the decisions file gives, read-only."""
+
+    def __init__(self, repository: str, branch: str, day: dict[str, Any] | None) -> None:
+        """Keep the file's control day, as `cm governance decisions` wrote it, or None."""
+        self._held = (
+            Control(
+                repository,
+                branch,
+                day["day"],
+                decided_by=day.get("by"),
+                reason=day.get("reason"),
+                recorded_at=day.get("at"),
+                plan=day.get("plan") or None,
+            )
+            if day
+            else None
+        )
+
+    def get(self, repository: str, branch: str) -> Control | None:
+        """Return the file's control day when the branch is the file's, else None."""
+        held = self._held
+        if held and (repository.casefold(), branch.casefold()) == (
+            held.repository.casefold(),
+            held.branch.casefold(),
+        ):
+            return held
+        return None
+
+    def put(self, control: Control) -> None:
+        """Refuse: a build records no control day."""
+        raise ReadOnly("A build records no control day; record it in a workspace")
+
+
 class FileRecords:
     """The decisions file's records, for the rest of a build's command."""
 
-    def __init__(self, acceptances: FileAcceptances) -> None:
+    def __init__(self, acceptances: FileAcceptances, controls: FileControls) -> None:
         """Keep the file's repositories."""
         self.acceptances = acceptances
+        self.controls = controls
 
     def commit(self) -> None:
         """Do nothing: the file's records are read-only, so there's nothing to keep."""

@@ -193,15 +193,10 @@ CLOSED = "closed"
 PASSING = ("authorized", BEFORE_CONTROL, ACCEPTED, PROMOTION, CLOSED)
 
 
-def controlled_from(db: Any, line: Line) -> str | None:
+def controlled_from(line: Line) -> str | None:
     """Return the day from which the rule governs the branch, or None when none is recorded."""
-    try:
-        row = db.execute(
-            f"SELECT controlled_from FROM control_change WHERE {ON_LINE}", line
-        ).fetchone()
-    except sqlite3.OperationalError:
-        return None
-    return str(row[0]) if row else None
+    held = records.current().controls.get(*line)
+    return held.controlled_from if held else None
 
 
 def judge(
@@ -333,7 +328,7 @@ def rows_of(
         prs, brought = pull_requests(db, named_repository, settings)
         promoted = promotion_merges(db, settings)
         line = Line(str(named_repository), branch)
-        control = controlled_from(db, line)
+        control = controlled_from(line)
         accepted = accepted_commits(line)
         closed = set() if own else closed_commits(db, line)
         if own:
@@ -382,7 +377,7 @@ def rows_on(settings: settings_module.Settings, folder: Path, branch: str) -> li
         prs, brought = pull_requests(db, repository, settings)
         promoted = promotion_merges(db, settings)
         line = Line(repository, integration)
-        control = controlled_from(db, line)
+        control = controlled_from(line)
         accepted = accepted_commits(line)
         closed = closed_commits(db, line)
     return judge(

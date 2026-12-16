@@ -198,7 +198,7 @@ def controls(
         raise Failure("Give --by and --reason with the day")
     _guard(
         settings,
-        lambda: control.record(settings, settings.folder, day, by, reason, now(), dry_run, plan),
+        lambda: control.record(settings, day, by, reason, now(), dry_run, plan),
     )
     line = f"{branch} is controlled from {day}, decided by {by}"
     return 0, "\n".join([line, *([DRY] if dry_run else [])])
