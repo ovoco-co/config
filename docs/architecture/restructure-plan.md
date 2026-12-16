@@ -143,6 +143,10 @@ VERSION           the one release number
 - `uv.lock` is gone, since it named the old paths. The root `pyproject.toml` declares a uv
   workspace over `packages/*`, so `uv lock` makes a new one wherever uv is installed.
 
+### Phase 4b: the src layout
+Per `best-practices.md`, gap 1: move each package to `packages/<name>/src/<package>/`, so the
+tests run against the installed package and a missing data file fails the tests, not a user.
+
 ### Phase 5: fix the review's defects (done)
 Every finding of `docs/architecture/review-2026-12.md` is fixed, each with a test, and those
 whose truth lives in SQL Server are tested against SQL Server 2022 (Phase 5b). Two calls
@@ -178,6 +182,14 @@ the manual describes the final shape:
 2. Parsing, placement and `cm settings show` driven by the table.
 3. The one-file layout removed. `cm record start` writes the split layout.
 4. `collection` and `token_variable` per repository, resolved for every server call.
+
+### Phase 8: the outside world, done as its owners advise
+Per `best-practices.md`, gaps 2 to 4:
+- the Azure DevOps client honors Retry-After and backs off on 429 and 503, tested against a
+  fake server;
+- the record store opens in WAL, with one connection factory;
+- a collection can ask for a Microsoft Entra ID token (Azure CLI, service principal or managed
+  identity) in place of a personal access token.
 
 ### Phase 6: the manual
 Write a new manual from the code:
