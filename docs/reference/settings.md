@@ -119,6 +119,8 @@ to an editor that reads them, such as VS Code with Even Better TOML.
 | `repositories.<repository>.area` | text |  |  | The area path of the repository's work |
 | `repositories.<repository>.release` | text |  |  | The release the repository is part of |
 | `repositories.<repository>.parent_branch` | text |  |  | The branch it was made from |
+| `repositories.<repository>.collection` | address |  |  | The repository's Azure DevOps collection, where it isn't work_tracking.collection |
+| `repositories.<repository>.token_variable` | text |  |  | The variable of the token for the repository's collection |
 | `projects.<project>` | table |  |  | The lines of the app's sections set for one project |
 
 ## cm-repository.toml

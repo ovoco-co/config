@@ -5,6 +5,10 @@ that leave the kit's behavior as it was are in the commit history, not here.
 
 ## Unreleased
 
+### Phase 7, step 7.5a: a repository's own collection, in its settings
+- A `[repositories.<name>]` entry may name `collection` and `token_variable` for a repository
+  in another Azure DevOps collection; the loaders use them from step 7.5b on.
+
 ### Phase 7, step 7.4: the database section
 - The CM database is named once, in `[database]`: `server`, `port`, `authentication`, `user`,
   `password_variable` (default `CM_DATABASE_PASSWORD`) and `cm_database`; its `certificate`

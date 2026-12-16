@@ -239,6 +239,18 @@ LINES: tuple[Line, ...] = (
         files=(JOINED,),
     ),
     Line(
+        "code.repositories.<repository>.collection",
+        URL,
+        "The repository's collection",
+        files=(JOINED,),
+    ),
+    Line(
+        "code.repositories.<repository>.token_variable",
+        TEXT,
+        "The variable of the token for the repository's collection",
+        files=(JOINED,),
+    ),
+    Line(
         "code.repositories.<repository>.project",
         TEXT,
         "The project the repository is in",
@@ -459,6 +471,16 @@ LINES: tuple[Line, ...] = (
     Line("repositories.<repository>.area", TEXT, "The area path of the repository's work"),
     Line("repositories.<repository>.release", TEXT, "The release the repository is part of"),
     Line("repositories.<repository>.parent_branch", TEXT, "The branch it was made from"),
+    Line(
+        "repositories.<repository>.collection",
+        URL,
+        "The repository's Azure DevOps collection, where it isn't work_tracking.collection",
+    ),
+    Line(
+        "repositories.<repository>.token_variable",
+        TEXT,
+        "The variable of the token for the repository's collection",
+    ),
     Line("projects.<project>", FREE, "The lines of the app's sections set for one project"),
     # a repository's file
     Line("repository.release_branch", TEXT, "The repository's release branch", files=(REPOSITORY,)),

@@ -200,7 +200,14 @@ flowchart LR
    warehouse's database and schema have defaults, so a team that wants others edits them;
    the default password variable is `CM_DATABASE_PASSWORD`.
 5. **7.5 A collection for each repository**, through the loaders and the settings check, tested
-   with two fake collections.
+   with two fake collections. **Design call: in three parts**, the kit working after each:
+   - **7.5a (done):** a `[repositories.<name>]` entry may name `collection` and
+     `token_variable`; the joined settings take them from the app's entry alone, so a
+     repository's file can't change its server; `Settings.server_of(repository)` gives a
+     repository's collection and token variable, the app's where its entry names none.
+   - **7.5b:** the code, tag and file loaders, which go repository by repository, ask
+     `server_of` for each repository's client.
+   - **7.5c:** the work item loader and `cm settings check` go collection by collection.
 
 ## How each step is checked
 

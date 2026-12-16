@@ -427,6 +427,8 @@ def _code_form(data: dict[str, Any], code: dict[str, Any], table: Any, text: Any
             text(section, lines, "release"),
             text(section, lines, "parent_branch"),
             text(section, lines, "project"),
+            text(section, lines, "collection"),
+            text(section, lines, "token_variable"),
         )
         if text(section, lines, "build"):
             builds[str(name)] = text(section, lines, "build")

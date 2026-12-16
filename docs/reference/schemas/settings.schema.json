@@ -668,6 +668,14 @@
               "parent_branch": {
                 "type": "string",
                 "description": "The branch it was made from"
+              },
+              "collection": {
+                "type": "string",
+                "description": "The repository's Azure DevOps collection, where it isn't work_tracking.collection"
+              },
+              "token_variable": {
+                "type": "string",
+                "description": "The variable of the token for the repository's collection"
               }
             }
           }
