@@ -159,7 +159,12 @@ flowchart LR
      from that section (and the local file's certificate); a line of the `cmdb` section takes
      the place of its namesake, for a CMDB kept elsewhere; no `cmdb` line is required, and
      start writes only what it's given.
-5. **6.5 The explanation pages**, drawing on `docs/architecture/` without copying it.
+5. **6.5 The explanation pages**, drawing on `docs/architecture/` without copying it. **(done)**
+   `explanation/`: what the kit is for, the system of record, how a commit is tied to an
+   approved change, the CMDB's lifecycle, and how the kit is built. Each names the rule as the
+   code applies it (the statuses, the change types, the approval read from a work item's
+   history), checked against the code as written, and links to the architecture documents
+   for the reasons rather than repeating them.
 6. **6.6 `README.md`**, short, pointing to the manual's index. The packages'
    `pyproject.toml` files name it again.
 
