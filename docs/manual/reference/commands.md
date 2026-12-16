@@ -15,20 +15,20 @@ Every command also takes the global options before the module name:
 
 ## Modules
 
-- [`record`](#record): the record store and its loaders
+- [`record`](#record): the workspace's start, and the loaders of the CM database's facts
 - [`intake`](#intake): change requests from the export to approved Features
 - [`change`](#change): what each commit on the integration branch is tied to
 - [`settings`](#settings): the settings files
 - [`workspace`](#workspace): the workspace folder and its upgrade
 - [`pipeline`](#pipeline): the steps a pipeline runs
-- [`release`](#release): the releases, read from the tags in the store
+- [`release`](#release): the releases, read from the tags in the CM database
 - [`install`](#install): what the sites should run and what they run
 - [`document`](#document): controlled documents and their deliveries
 - [`transfer`](#transfer): transfers between the networks
 - [`excerpt`](#excerpt): the components a change touched
 - [`service`](#service): the shared services the CMDB keeps, and their requests
 - [`governance`](#governance): findings, acceptances, and approvals
-- [`status`](#status): the status reports, read from the store
+- [`status`](#status): the status reports, read from the CM database
 - [`project`](#project): the project's process on the server
 - [`warehouse`](#warehouse): the warehouse's tables, dimensions, and facts
 - [`database`](#database): the CM database: its settings and the kit's records schema
@@ -37,11 +37,11 @@ Every command also takes the global options before the module name:
 
 ## record
 
-The record store and its loaders.
+The workspace's start, and the loaders of the cm database's facts.
 
 ### `cm record start`
 
-Write the settings file from its values and create the store.
+Write the settings file from its values.
 
 ```text
 cm record start [-h] [--name NAME] [--network NETWORK] [--clone CLONE] [--collection COLLECTION] [--project PROJECT] [--token-variable TOKEN_VARIABLE] [--repository REPOSITORY] [--integration-branch INTEGRATION_BRANCH] [--dry-run]
@@ -129,7 +129,7 @@ cm record load [-h] [--repository REPOSITORY] [--dry-run] [--reload] {work-items
 | `<sheet>` | optional | objectives only: the release train's sheet |
 | `--repository` `<repository>` | option | files only: a repository the settings file lists; default its default |
 | `--dry-run` | option | print what would be written and write nothing |
-| `--reload` | option | work-items only: read each revision again and fill the values the store lacks |
+| `--reload` | option | work-items only: read each revision again and fill the values the CM database lacks |
 
 ## intake
 
@@ -242,7 +242,7 @@ The workspace folder and its upgrade.
 
 ### `cm workspace upgrade`
 
-Back up, move the store to the latest format, and pin the kit.
+Pin the workspace to this kit and the modules installed beside it.
 
 ```text
 cm workspace upgrade [-h] [--dry-run] [--kit KIT] [--wheels WHEELS]
@@ -295,7 +295,7 @@ cm pipeline gate [-h] [--commit COMMIT] [--no-load] [--stop] [--repository REPOS
 | Argument | Kind | Meaning |
 | --- | --- | --- |
 | `--commit` `<commit>` | option | the commit; default BUILD_SOURCEVERSION |
-| `--no-load` | option | judge from the store as it is |
+| `--no-load` | option | judge from the facts as the CM database has them |
 | `--stop` | option | stop on a flagged commit inside a report period too |
 | `--repository` `<repository>` | option | the repository to judge; default BUILD_REPOSITORY_NAME in a build |
 
@@ -310,7 +310,7 @@ cm pipeline release-check [-h] [--tag TAG] [--no-load]
 | Argument | Kind | Meaning |
 | --- | --- | --- |
 | `--tag` `<tag>` | option | the release's tag; default from BUILD_SOURCEBRANCH |
-| `--no-load` | option | judge from the store as it is |
+| `--no-load` | option | judge from the facts as the CM database has them |
 
 ### `cm pipeline link`
 
@@ -441,7 +441,7 @@ cm pipeline template [-h] [--compliance] [--agent {linux,windows}] [--media] [--
 
 ## release
 
-The releases, read from the tags in the store.
+The releases, read from the tags in the cm database.
 
 ### `cm release list`
 
@@ -1181,7 +1181,7 @@ cm governance approvals [-h] [--kind {change,service change,transfer,document re
 
 ## status
 
-The status reports, read from the store.
+The status reports, read from the cm database.
 
 ### `cm status changes`
 

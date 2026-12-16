@@ -16,7 +16,9 @@ def add_verbs(verbs: Any) -> dict[str, str]:
         "gate", help="stop a build whose commit is not tied to an approved change"
     )
     gate_parser.add_argument("--commit", help="the commit; default BUILD_SOURCEVERSION")
-    gate_parser.add_argument("--no-load", action="store_true", help="judge from the store as it is")
+    gate_parser.add_argument(
+        "--no-load", action="store_true", help="judge from the facts as the CM database has them"
+    )
     gate_parser.add_argument(
         "--stop", action="store_true", help="stop on a flagged commit inside a report period too"
     )
@@ -28,7 +30,9 @@ def add_verbs(verbs: Any) -> dict[str, str]:
         help="stop a media build of a release that may not ship or is not confirmed",
     )
     checked.add_argument("--tag", help="the release's tag; default from BUILD_SOURCEBRANCH")
-    checked.add_argument("--no-load", action="store_true", help="judge from the store as it is")
+    checked.add_argument(
+        "--no-load", action="store_true", help="judge from the facts as the CM database has them"
+    )
     link_parser = verbs.add_parser(
         "link", help="link a pull request to the change its branch names"
     )

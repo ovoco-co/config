@@ -1,20 +1,18 @@
-"""The record module's verbs: the record store and its loaders."""
+"""The record module's verbs: the workspace's start, and the loaders of the CM database's facts."""
 
 from typing import Any
 
 from cmkit import __version__
 
 NAME = "record"
-HELP = "the record store and its loaders"
+HELP = "the workspace's start, and the loaders of the CM database's facts"
 CM_KIT = f"=={__version__}"
 LAYER = 1
 
 
 def add_verbs(verbs: Any) -> dict[str, str]:
     """Add the record verbs, and return each verb's handler by name."""
-    started = verbs.add_parser(
-        "start", help="write the settings file from its values and create the store"
-    )
+    started = verbs.add_parser("start", help="write the settings file from its values")
     started.add_argument("--name", help="the workspace's name, by default the folder's")
     started.add_argument("--network", help="the network this folder is on, by default local")
     started.add_argument(
@@ -62,7 +60,7 @@ def add_verbs(verbs: Any) -> dict[str, str]:
     load.add_argument(
         "--reload",
         action="store_true",
-        help="work-items only: read each revision again and fill the values the store lacks",
+        help="work-items only: read each revision again and fill the values the CM database lacks",
     )
     return {
         "start": "cmkit.record.handlers:start",

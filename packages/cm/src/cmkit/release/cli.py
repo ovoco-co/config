@@ -5,7 +5,7 @@ from typing import Any
 from cmkit import __version__
 
 NAME = "release"
-HELP = "the releases, read from the tags in the store"
+HELP = "the releases, read from the tags in the CM database"
 CM_KIT = f"=={__version__}"
 LAYER = 3
 
