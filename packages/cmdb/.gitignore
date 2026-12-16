@@ -2,8 +2,6 @@
 # The gate's logs are its evidence, and are kept.
 !evidence/**/*.log
 .env
-src/*
-!src/site-install/
 # A workspace made inside the kit's folder keeps the team's own work, which stays out
 # of the kit's history: the trials, the settings file, and the filled manual.
 trial/
