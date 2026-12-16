@@ -5,6 +5,19 @@ that leave the kit's behavior as it was are in the commit history, not here.
 
 ## Unreleased
 
+### Restructure, phase 5: the review's defects (part 9)
+- `cm settings check` refuses `atc.minimum_gates` written as text, not as a list. Such a line
+  used to be read one character per gate and give false "Fewer gates" faults. A project
+  table's `atc.minimum_gates` now applies to that project's repositories. It used to be
+  accepted and then ignored.
+- A project table entry that isn't a table, such as `projects.Alpha = "x"` or
+  `projects.Alpha.intake = "x"`, is a settings fault naming the line. It used to end in a
+  traceback.
+- A repository's project written with a space at either end now finds its project table.
+  `cm settings show` already did, so it listed lines the commands didn't read.
+- `cm settings check` no longer stops with a traceback on a `cm-repository.toml` whose
+  `repository` is a line, not a section. It reports the file instead.
+
 ### Restructure, phase 5: the review's defects (part 8)
 - The warehouse's `dim_iteration` and `dim_area_path` keep each workspace's rows apart, by
   network and workspace, as the fact tables already do. Two workspaces that load one

@@ -69,3 +69,30 @@ def test_a_known_difference_marks_its_fault_expected_until_its_day() -> None:
 def test_an_ended_known_difference_marks_nothing() -> None:
     listed = check._differences(_listing("2026-12-01"))
     assert not check._marked(_fault(), listed, "2026-12-15").expected
+
+
+def test_minimum_gates_given_as_text_is_refused() -> None:
+    with pytest.raises(check.BadListing, match="minimum_gates"):
+        check._gates({"minimum_gates": "unit_tests"}, "atc")
+
+
+def test_minimum_gates_read_as_a_list_of_names() -> None:
+    assert check._gates({"minimum_gates": ["unit", " lint "]}, "atc") == ["unit", "lint"]
+
+
+def test_a_repository_file_whose_repository_line_is_text_names_no_build() -> None:
+    assert check._build_name('format = 1\nrepository = "x"\n', {}) == ""
+
+
+def _projects(lines: object) -> dict[str, object]:
+    return {
+        "settings": {"repository": "cfg"},
+        "repositories": {"app": {"project": "Alpha", "integration_branch": "main"}},
+        "projects": {"Alpha": lines},
+    }
+
+
+@pytest.mark.parametrize("lines", ["x", {"intake": "x"}])
+def test_a_project_entry_that_is_no_table_is_a_settings_fault(lines: object) -> None:
+    with pytest.raises(settings.BadSettingsFile, match="projects.Alpha"):
+        settings.split._project_tables(_projects(lines))

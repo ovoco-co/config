@@ -181,10 +181,18 @@ def faults(app: dict[str, Any], facts: Facts, today: str) -> list[Fault]:
     known difference lists reads expected up to its end day; BadListing for a bad listing.
     """
     listed = _differences(app)
-    gates = list(app.get("atc", {}).get("minimum_gates", []))
+    gates = _gates(app.get("atc"), "atc")
+    by_project = {
+        str(project).strip(): _gates(lines["atc"], f"projects.{project}.atc")
+        for project, lines in (app.get("projects") or {}).items()
+        if isinstance(lines, dict)
+        and isinstance(lines.get("atc"), dict)
+        and "minimum_gates" in lines["atc"]
+    }
     found: list[Fault] = []
     for name, entry in products(app).items():
-        found += _repository(name, entry, facts, gates)
+        project = str(entry.get("project", "")).strip()
+        found += _repository(name, entry, facts, by_project.get(project, gates))
     found += [
         Fault(
             name,
@@ -303,6 +311,16 @@ def products(app: dict[str, Any]) -> dict[str, dict[str, Any]]:
     }
 
 
+def _gates(section: Any, where: str) -> list[str]:
+    """Return a section's minimum gates; BadListing where they are not a list of gate names."""
+    if not isinstance(section, dict):
+        return []
+    named = section.get("minimum_gates", [])
+    if not isinstance(named, list) or not all(isinstance(g, str) and g.strip() for g in named):
+        raise BadListing(f"{where}.minimum_gates has to be a list of gate names")
+    return [g.strip() for g in named]
+
+
 def _build_name(own: str | None, entry: dict[str, Any]) -> str:
     """Return a repository's pipeline name, from its file or else from its inline lines."""
     if own is not None:
@@ -311,7 +329,8 @@ def _build_name(own: str | None, entry: dict[str, Any]) -> str:
             layout.FORMATS.take(data, settings_module.REPOSITORY_FILE, "repository")
         except (tomllib.TOMLDecodeError, kitformats.FormatFault):
             return ""
-        found = data.get("repository", {}).get("build")
+        section = data.get("repository")
+        found = section.get("build") if isinstance(section, dict) else None
         return str(found or "")
     return str(entry.get("build") or "")
 

@@ -94,13 +94,18 @@ def _project_tables(data: dict[str, Any]) -> dict[str, dict[str, Any]]:
         if isinstance(e, dict)
     }
     for project, lines in tables.items():
+        if not isinstance(lines, dict):
+            raise BadSettingsFile(f"projects.{project} is no table; give the project's lines")
+        for section, held in lines.items():
+            if not isinstance(held, dict):
+                raise BadSettingsFile(f"projects.{project}.{section} has to be a section of lines")
         if project not in listed:
             raise BadSettingsFile(
                 f"projects.{project} names a project no repository of the repositories section"
                 " is in"
             )
-        for section, held in lines.items() if isinstance(lines, dict) else []:
-            for line in held if isinstance(held, dict) else [""]:
+        for section, held in lines.items():
+            for line in held:
                 if section in APP_ALONE or (section, line) in SERVER_LINES:
                     raise BadSettingsFile(
                         f"projects.{project}.{section}.{line} is the app's alone; a project"
@@ -420,7 +425,7 @@ def joined(
         (n for n in names if focus and folded(n) == folded(focus)),
         next((n for n in names if folded(n) == folded(code.get("default", names[0]))), names[0]),
     )
-    project = entries[chosen_name]["project"]
+    project = str(entries[chosen_name]["project"]).strip()
     data.setdefault("work_tracking", {})["project"] = project
     for section, held in projects.get(project, {}).items():
         target = data.setdefault(section, {})
