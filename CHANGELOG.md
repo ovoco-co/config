@@ -5,6 +5,13 @@ that leave the kit's behavior as it was are in the commit history, not here.
 
 ## Unreleased
 
+### Phase 6, step 6.4c: upgrade the kit
+- `docs/manual/how-to/upgrade-the-kit.md`: install the wheels, pin the workspace, migrate the
+  CM database; run in CI.
+- The commands' help no longer names the record store, removed in Phase 9: `cm workspace
+  upgrade` pins the workspace to this kit, `cm record start` writes the settings file, and
+  `release`, `status` and the gate read the CM database.
+
 ### Phase 6, step 6.4b: accept a commit the audit flags
 - `docs/manual/how-to/accept-a-commit.md`: audit, propose an acceptance, approve it, audit
   again; run in CI. A manual page states a command's meant exit code with `# exits <code>`.

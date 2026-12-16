@@ -130,6 +130,12 @@ flowchart LR
      pull request, tagged `v1.1`. **Design call:** a command a page means to fail is preceded,
      in both shells, by `# exits <code>`; the runner holds it to that code, and the twin check
      to both blocks saying so, as a failed audit is part of the job.
+   - **6.4c Upgrade the kit (done):** `how-to/upgrade-the-kit.md`: the wheels, the pin, the
+     database's migrations. Writing it found the command help still naming the record store,
+     gone since Phase 9 (`cm workspace upgrade` said it moved the store's format); the help
+     now names the CM database, and the reference with it. **Design call:** the example
+     values a page's shown output is read with are the first tutorial's, where the variables
+     are set once, so a how-to guide shows `cm_tutorial` without repeating them.
 5. **6.5 The explanation pages**, drawing on `docs/architecture/` without copying it.
 6. **6.6 `README.md`**, short, pointing to the manual's index. The packages'
    `pyproject.toml` files name it again.

@@ -23,6 +23,8 @@ MANUAL = TOP / "docs" / "manual"
 # The folders whose pages are run, and the pages whose links are checked.
 RUN = ("tutorials", "how-to")
 LINKED = (TOP / "docs", TOP / "README.md")
+# The page that gives the variables every runnable page uses, with an example value of each.
+VARIABLES = MANUAL / "tutorials" / "first-workspace.md"
 
 FENCE = re.compile(r"^```(\w*)\s*$")
 LINK = re.compile(r"(?<!!)\[[^\]]*\]\(([^)\s]+)\)")
@@ -242,13 +244,16 @@ def unshown(page: Path, printed: list[str], environ: Mapping[str, str]) -> list[
     """Return each shown output line a command didn't print, naming the command's number.
 
     The example values the page gives its variables are read as the values the run gave
-    them, so a page can show `cm_tutorial` where the test's database has another name. Runs of
+    them, so a page can show `cm_tutorial` where the test's database has another name. The
+    examples are the first tutorial's, which sets the variables every page uses, and the
+    page's own where it gives any. Runs of
     spaces count as one, as a table's columns widen with its values.
     """
     text = page.read_text(encoding="utf-8")
+    examples = {**examples_of(VARIABLES.read_text(encoding="utf-8")), **examples_of(text)}
     swaps = {
         example: environ[name]
-        for name, example in examples_of(text).items()
+        for name, example in examples.items()
         if name in environ and len(example) > 3
     }
     faults = []

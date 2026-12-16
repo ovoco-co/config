@@ -13,7 +13,7 @@ LAYER = 0
 def add_verbs(verbs: Any) -> dict[str, str]:
     """Add the workspace verbs, and return each verb's handler by name."""
     upgrading = verbs.add_parser(
-        "upgrade", help="back up, move the store to the latest format, and pin the kit"
+        "upgrade", help="pin the workspace to this kit and the modules installed beside it"
     )
     upgrading.add_argument(
         "--dry-run", action="store_true", help="list each change and leave the workspace as it is"
