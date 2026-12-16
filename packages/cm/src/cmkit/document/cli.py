@@ -12,8 +12,13 @@ LAYER = 4
 
 def add_verbs(verbs: Any) -> dict[str, str]:
     """Add the document verbs, and return each verb's handler by name."""
+    registering = verbs.add_parser(
+        "register", help="register the CMDB's approved revisions, each with its file's checksum"
+    )
+    registering.add_argument(
+        "--dry-run", action="store_true", help="print the report, write nothing"
+    )
     for verb, text in (
-        ("register", "register approved revisions from a sheet"),
         ("reviews", "load reviews from a sheet"),
         ("cdrls", "load the CDRL list"),
         ("submissions", "load the submissions sheet"),

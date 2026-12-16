@@ -13,6 +13,7 @@ from cmkit.database.closed_releases import ClosedRelease
 from cmkit.database.cmdb import NoCmdb
 from cmkit.database.commit_flags import CommitFlag
 from cmkit.database.controls import Control
+from cmkit.database.document_checksums import DocumentChecksums
 from cmkit.database.excerpt_marks import ExcerptMarks
 from cmkit.database.findings import Finding
 from cmkit.database.problem_declarations import ProblemDeclaration
@@ -357,6 +358,11 @@ class FileRecords:
     def excerpt_marks(self) -> ExcerptMarks:
         """Refuse: a build marks no component."""
         raise ReadOnly("A build marks no component; mark it in a workspace")
+
+    @property
+    def document_checksums(self) -> DocumentChecksums:
+        """Refuse: a build registers no document."""
+        raise ReadOnly("A build registers no document; register it in a workspace")
 
     def commit(self) -> None:
         """Do nothing: the file's records are read-only, so there's nothing to keep."""

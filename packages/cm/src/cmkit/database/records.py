@@ -28,6 +28,7 @@ from cmkit.database.closed_releases import ClosedReleases, SqlServerClosedReleas
 from cmkit.database.cmdb import Cmdb, SqlServerCmdb
 from cmkit.database.commit_flags import CommitFlags, SqlServerCommitFlags
 from cmkit.database.controls import Controls, SqlServerControls
+from cmkit.database.document_checksums import DocumentChecksums, SqlServerDocumentChecksums
 from cmkit.database.excerpt_marks import ExcerptMarks, SqlServerExcerptMarks
 from cmkit.database.findings import Findings, SqlServerFindings
 from cmkit.database.problem_declarations import (
@@ -96,6 +97,11 @@ class Records(Protocol):
     @property
     def cmdb(self) -> Cmdb:
         """Return the CMDB's sheets, read from its records."""
+        ...
+
+    @property
+    def document_checksums(self) -> DocumentChecksums:
+        """Return the checksums of the registered document revisions."""
         ...
 
     def commit(self) -> None:
@@ -177,6 +183,7 @@ class SqlServerRecords:
         self._receipts: SqlServerReceipts | None = None
         self._marks: SqlServerExcerptMarks | None = None
         self._cmdb: SqlServerCmdb | None = None
+        self._checksums: SqlServerDocumentChecksums | None = None
 
     def _connection(self) -> Any:
         if self._unit is None:
@@ -268,6 +275,13 @@ class SqlServerRecords:
             self._cmdb = SqlServerCmdb(self._connection(), self._settings().folder)
         return self._cmdb
 
+    @property
+    def document_checksums(self) -> SqlServerDocumentChecksums:
+        """Return the document checksums, opening the CM database if this is the first use."""
+        if self._checksums is None:
+            self._checksums = SqlServerDocumentChecksums(self._connection())
+        return self._checksums
+
     def commit(self) -> None:
         """Commit what the command changed, if it opened the database at all."""
         if self._unit is not None:
@@ -289,3 +303,4 @@ class SqlServerRecords:
             self._receipts = None
             self._marks = None
             self._cmdb = None
+            self._checksums = None

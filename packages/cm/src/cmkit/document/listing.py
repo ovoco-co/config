@@ -3,6 +3,8 @@
 from pathlib import Path
 from typing import Any
 
+from cmkit import settings as settings_module
+from cmkit.document import register
 from cmkit.store import store
 
 COLUMNS = [
@@ -34,13 +36,13 @@ def state(reviews: list[tuple[str, str, int]]) -> tuple[int, int, str]:
     return len(latest), still_open, "open comments" if still_open else REVIEWED
 
 
-def rows(folder: Path, latest: bool) -> list[dict[str, Any]]:
+def rows(settings: settings_module.Settings, folder: Path, latest: bool) -> list[dict[str, Any]]:
     """Return one row per registered revision, or per document's latest when latest is set."""
+    revisions = [
+        (r.key, r.document, r.title, r.revision, r.approved_on, r.approved_by)
+        for r in register.registered(settings)
+    ]
     with store.connect(folder) as db:
-        revisions = db.execute(
-            "SELECT document_key, document, title, revision, approved_on, approved_by"
-            " FROM document_revision ORDER BY document_key, approved_on, revision"
-        ).fetchall()
         reviews: dict[tuple[str, str], list[tuple[str, str, int]]] = {}
         for key, revision, reviewer, day, still in db.execute(
             "SELECT document_key, revision, reviewer, reviewed_on, open FROM document_review"

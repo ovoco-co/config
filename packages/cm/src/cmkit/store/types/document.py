@@ -4,24 +4,6 @@ from cmkit.store.types.model import Field, RecordType
 
 TYPES: tuple[RecordType, ...] = (
     RecordType(
-        name="document_revision",
-        kind="copy",
-        description="One approved revision of a controlled document, with a checksum of its file.",
-        loader="document",
-        key=("document_key", "revision"),
-        fields=(
-            Field("document_key", "text", "The document's identifier in lower case."),
-            Field("document", "text", "The document's identifier as the sheet spells it."),
-            Field("title", "text", "The document's title."),
-            Field("revision", "text", "The revision. With `document_key`, the key."),
-            Field("approved_on", "text", "The day the revision was approved."),
-            Field("approved_by", "text", "Who approved it."),
-            Field("file", "text", "The path of the revision's file in the library."),
-            Field("sha256", "text", "The SHA-256 checksum of the file when it was registered."),
-            Field("registered_at", "text", "When the row was written."),
-        ),
-    ),
-    RecordType(
         name="document_review",
         description="One review of a document revision by one reviewer, with its comment counts.",
         loader="document",

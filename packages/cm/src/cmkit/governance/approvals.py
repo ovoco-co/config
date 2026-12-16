@@ -1,6 +1,5 @@
 """The approvals of changes, transfers, revisions, findings, and commits, newest first."""
 
-import sqlite3
 from pathlib import Path
 from typing import Any
 
@@ -8,6 +7,7 @@ from cmkit import settings as settings_module
 from cmkit.change import approval, listing, rule
 from cmkit.database import acceptances, records
 from cmkit.database.release_decisions import BASELINE_CONFIRMED
+from cmkit.document import register
 from cmkit.store import store
 
 COLUMNS = ["Kind", "Item", "Approved by", "Approved at"]
@@ -30,23 +30,12 @@ def _work_items(db: Any, settings: settings_module.Settings) -> list[tuple[str, 
     return found
 
 
-def _others(db: Any) -> list[tuple[str, str, str, str]]:
-    sources = (
-        (
-            "document revision",
-            "SELECT document || ' ' || revision, approved_by, approved_on FROM document_revision",
-        ),
-    )
-    found = []
-    for kind, query in sources:
-        try:
-            found += [
-                (kind, str(item), str(by or ""), str(at or ""))
-                for item, by, at in db.execute(query)
-            ]
-        except sqlite3.OperationalError:
-            continue
-    return found
+def _documents(settings: settings_module.Settings) -> list[tuple[str, str, str, str]]:
+    """Return each registered revision the CMDB approves, with who approved it and when."""
+    return [
+        ("document revision", f"{r.document} {r.revision}", r.approved_by, r.approved_on)
+        for r in register.registered(settings)
+    ]
 
 
 def _acceptances(settings: settings_module.Settings) -> list[tuple[str, str, str, str]]:
@@ -109,7 +98,7 @@ def rows(
     with store.connect(folder) as db:
         found = [
             *_work_items(db, settings),
-            *_others(db),
+            *_documents(settings),
             *_acceptances(settings),
             *_findings(settings),
             *_confirmations(settings),

@@ -5,6 +5,14 @@ that leave the kit's behavior as it was are in the commit history, not here.
 
 ## Unreleased
 
+### Phase 9, step 3c: document revisions from the CMDB, their checksums in SQL Server
+- `cm document register` takes no file: it registers the CMDB's approved revisions, taking
+  each file's checksum once, and keeps the checksums in the CM database (migration 6). A
+  revision whose file isn't there is reported and left unregistered.
+- `cm document list`, `verify`, `deliveries`, the deliverable's evidence report,
+  `cm governance approvals` and `cm record find` read the revisions from the CMDB with their
+  checksums.
+
 ### Phase 9, step 3b: services read from the CMDB
 - `cm service list`, `support`, `impact` and `requests` read the shared services from the
   CMDB. `cm service register`, which loaded `services.csv`, is removed.
