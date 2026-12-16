@@ -167,7 +167,23 @@ flowchart LR
    - **7.2b, with 7.3:** placement (which file a line belongs in) from the table. Most of
      today's placement rules (`LIST_HOME`, the one-file layout's homes) exist for the layout
      7.3 removes, so they go with it rather than being rewritten first.
-3. **7.3 One layout.** Remove the one-file layout. `cm record start` writes the split layout.
+3. **7.3 One layout (done).** The one-file layout's reading goes (`settings.load`, `parse`,
+   the layout warning, the `single` layout). `cm record start` writes the app's file, with an
+   entry for each repository and the first as the settings repository, and a `cm-local.toml`
+   with the clones it was given. Every command reads through the app's file and the
+   repositories' files. **Design calls:**
+   - a new workspace's repositories carry their lines in their entries, which the joined
+     reader already reads for a repository with no `cm-repository.toml`, so start works
+     before any repository file is pushed;
+   - what the app's file alone says (start's check of a started folder, the workspaces a
+     local file names) is read by `load_app` and `parse_app`, the same joining with no
+     repository file, rather than a second, offline layout;
+   - the app's file keeps `format = 2`: renumbering it to 1 would change every file for no
+     reader's benefit;
+   - a line the kit makes while joining the files (`code.repositories`, `work_tracking.project`
+     and the like) is declared with the home `joined`: the parser reads it, and no file's
+     schema or reference lists it.
+   - Placement from the table (7.2b) follows on its own branch.
 4. **7.4 The database section.**
 5. **7.5 A collection for each repository**, through the loaders and the settings check, tested
    with two fake collections.

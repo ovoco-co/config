@@ -16,7 +16,6 @@ to an editor that reads them, such as VS Code with Even Better TOML.
 | `workspace.name` | text |  |  | The workspace's name, which its facts and reports carry |
 | `workspace.network` | text |  |  | The network the workspace is on, such as low or high |
 | `work_tracking.collection` | address |  |  | The Azure DevOps collection the work items are in |
-| `work_tracking.project` | text |  | yes | The Azure DevOps project of the app |
 | `work_tracking.token_variable` | text | `"CM_TOKEN"` |  | The variable, or Credential Manager entry, that holds the personal access token |
 | `work_tracking.approved_state` | text | `"Approved"` | yes | The state a change is in once it's approved |
 | `work_tracking.withdrawn_states` | list of text | `["Removed"]` | yes | The states that withdraw a change's approval |
@@ -34,29 +33,11 @@ to an editor that reads them, such as VS Code with Even Better TOML.
 | `work_tracking.found_in_release_field` | text | `"Custom.FoundInRelease"` | yes | The field of the release a defect was found in |
 | `work_tracking.proposed_fix_field` | text | `"Microsoft.VSTS.CMMI.ProposedFix"` | yes | The field of a defect's proposed fix |
 | `work_tracking.workaround_field` | text | `"Custom.Workaround"` | yes | The field of a defect's workaround |
-| `code.repository` | text |  | yes | The repository, where the file lists one |
-| `code.integration_branch` | text |  | yes | The branch pull requests complete into |
-| `code.release_branch` | text |  | yes | The branch a release is cut from, where it isn't the tag's |
-| `code.repositories` | table of text |  | yes | The other repositories, each with its integration branch |
-| `code.repositories.<repository>.integration_branch` | text |  | yes | The branch the repository's pull requests complete into |
-| `code.repositories.<repository>.release_branch` | text |  | yes | The repository's release branch |
-| `code.repositories.<repository>.release_branches` | list of text |  | yes | The repository's release branches, as names or patterns |
-| `code.repositories.<repository>.protected_branches` | list of text |  | yes | The repository's branches no one pushes to but through a pull request |
-| `code.repositories.<repository>.clone` | path |  | yes | Where the repository is cloned |
-| `code.repositories.<repository>.build` | text |  | yes | The build that gates the repository |
-| `code.repositories.<repository>.approvers` | list of text |  | yes | The people who may approve the repository's changes |
-| `code.repositories.<repository>.atc` | true or false |  | yes | Whether the repository's builds run ATC |
-| `code.repositories.<repository>.area` | text |  | yes | The area path of the repository's work |
-| `code.repositories.<repository>.release` | text |  | yes | The release the repository is part of |
-| `code.repositories.<repository>.parent_branch` | text |  | yes | The branch the repository's integration branch was made from |
-| `code.repositories.<repository>.project` | text |  | yes | The project the repository is in |
 | `code.team_lead_group` | text | `"Team Leads"` | yes | The group of team leads |
 | `code.project_lead_group` | text | `"Project Leads"` | yes | The group of project leads |
 | `code.tag_groups` | list of text | `["Build Engineers", "Configuration Management"]` | yes | The groups whose members may make a release tag |
 | `code.report_period_days` | integer | `90` | yes | The days a report looks back over |
 | `code.unit_test_evidence` | text | `"unit test"` | yes | The name of the unit test evidence a pull request carries |
-| `code.clone` | path |  | yes | Where the repository is cloned on this computer |
-| `code.default` | text |  | yes | The default repository among the tables of code.repositories |
 | `intake.export_type` | text |  | yes | The work item type the tracker's export holds |
 | `intake.number_field` | text |  | yes | The export's field of a change request's number |
 | `intake.reference_field` | text |  | yes | The export's field of a change request's reference |
@@ -177,7 +158,6 @@ to an editor that reads them, such as VS Code with Even Better TOML.
 
 | Line | Type | Default | Per project | Meaning |
 | --- | --- | --- | --- | --- |
-| `code.clone` | path |  |  | Where the repository is cloned on this computer |
 | `warehouse.certificate` | path |  |  | The certificate of the authority that signed the server's; "none" accepts an unencrypted connection |
 | `clones.<repository>` | path |  |  | Where a repository is cloned on this computer |
 | `workspaces.<workspace>` | path |  |  | Another workspace's folder on this computer |

@@ -10,25 +10,21 @@ from kitcore.sqlserver import NO_CERTIFICATE, Place
 from cmkit import extensions as packages
 from cmkit import layout
 from cmkit.settings import lines as settings_lines
-from cmkit.settings.files import _toml
 from cmkit.settings.model import (
     DESIGN_LINES,
     KNOWN,
     MERGE_LINES,
     PLACEHOLDER,
     POLICY_FLAGS,
-    REPOSITORY_FILE,
     REPOSITORY_LINES,
     SETTINGS_FILE,
     UNSAFE,
     BadSettingsFile,
     BranchingLines,
     DesignDatabase,
-    NoSettingsFile,
     Policies,
     RepositoryLines,
     RequiredReviewer,
-    SettingMissing,
     Settings,
     ShownLine,
     TrackedFiles,
@@ -38,32 +34,8 @@ from cmkit.settings.model import (
     under_workspace,
     unique,
 )
-from cmkit.settings.placement import _cmdb_database, _formatted, is_app_file
+from cmkit.settings.placement import _cmdb_database
 from cmkit.settings.show import _flat, _shown_value
-
-
-def load(folder: Path) -> Settings:
-    """Read settings.toml into Settings; raises NoSettingsFile, BadSettingsFile, SettingMissing."""
-    path = layout.settings_file(folder)
-    if not path.is_file():
-        raise NoSettingsFile(f"No settings file: {path}")
-    try:
-        text = path.read_bytes().decode("utf-8-sig")
-    except UnicodeDecodeError as error:
-        raise BadSettingsFile(
-            f"Settings file {path} is not UTF-8 text; save it as UTF-8"
-        ) from error
-    if is_app_file(text):
-        raise SettingMissing(
-            f"{path} is the app's settings file; the kit reads each repository's"
-            f" {REPOSITORY_FILE} from the server, so run the command with the server in reach"
-        )
-    return parse(text, path)
-
-
-def parse(body: str, path: Path) -> Settings:
-    """Read a settings file's text into Settings for the folder the path is in."""
-    return parse_data(_formatted(_toml(body, path), str(path), "settings"), path)
 
 
 def parse_data(data: dict[str, Any], path: Path) -> Settings:
@@ -140,7 +112,7 @@ def parse_data(data: dict[str, Any], path: Path) -> Settings:
         found += [f"Settings file has no line {section}.{key}" for key in held if key not in known]
         found += [f"Settings file: {fault}" for fault in check(held)]
         package_lines[section] = dict(held)
-    found += settings_lines.faults(data, settings_lines.APP, skipped=added)
+    found += settings_lines.faults(data, (settings_lines.APP, settings_lines.JOINED), skipped=added)
     if found:
         raise BadSettingsFile("\n".join(found))
     workspace = table("workspace")

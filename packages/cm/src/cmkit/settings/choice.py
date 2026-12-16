@@ -10,7 +10,6 @@ from urllib.parse import unquote
 
 from cmkit import layout
 from cmkit.settings.model import BadSettingsFile, NoSettingsFile, SettingMissing
-from cmkit.settings.parse import load
 from cmkit.settings.split import read_app
 
 
@@ -88,28 +87,19 @@ def origin_of(folder: Path) -> str:
 
 
 def listed_repositories(folder: Path) -> dict[tuple[str, str], str]:
-    """Return the repositories the folder's settings file lists, by project and name folded.
+    """Return the repositories the folder's app file lists, by project and name folded.
 
-    Outcomes: the one-file layout's repositories; the split layout's, from the app's file's
-    repositories section; none for a folder with no settings file or one the kit cannot read.
+    Outcomes: the repositories section's entries; none for a folder with no settings file or
+    one the kit cannot read.
     """
     try:
-        found = load(folder)
-    except (SettingMissing, BadSettingsFile):
-        try:
-            entries = read_app(folder).get("repositories", {})
-        except (NoSettingsFile, SettingMissing, BadSettingsFile, OSError):
-            return {}
-        return {
-            (str(entry.get("project", "")).strip().casefold(), str(name).casefold()): str(name)
-            for name, entry in entries.items()
-            if isinstance(entry, dict)
-        }
-    except (NoSettingsFile, OSError):
+        entries = read_app(folder).get("repositories", {})
+    except (NoSettingsFile, SettingMissing, BadSettingsFile, OSError):
         return {}
     return {
-        ((found.project_of(name) or "").casefold(), name.casefold()): name
-        for name, _ in found.repositories()
+        (str(entry.get("project", "")).strip().casefold(), str(name).casefold()): str(name)
+        for name, entry in entries.items()
+        if isinstance(entry, dict)
     }
 
 

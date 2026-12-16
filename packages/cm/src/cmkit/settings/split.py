@@ -1,7 +1,7 @@
 """The split layout: the app's file, each repository's file, the local file, joined."""
 
 import subprocess
-from collections.abc import Callable, Mapping
+from collections.abc import Callable
 from dataclasses import replace
 from fnmatch import fnmatchcase
 from pathlib import Path
@@ -555,20 +555,6 @@ def load_joined(
     ).as_code(repository)
 
 
-def layout_warning(found: Settings, environment: Mapping[str, str]) -> str | None:
-    """Return the warning a build on a single settings file shows, or None.
-
-    Outcomes: the warning where TF_BUILD is True and the layout is single; None outside a
-    build and for the joined layout.
-    """
-    if environment.get("TF_BUILD", "").lower() != "true" or found.layout != "single":
-        return None
-    return (
-        "Settings: this build reads a full copy of the settings file."
-        " Split it by hand: see Settings Split on Workspaces."
-    )
-
-
 def app_server(folder: Path) -> tuple[str, str] | None:
     """Return the app's file's collection and token variable, or None for no app's file.
 
@@ -636,3 +622,26 @@ def _comment_limit(app: dict[str, Any]) -> int:
             "Settings file settings.comment_limit has to be a whole number, 1 or more"
         )
     return found
+
+
+def _no_file(project: str, name: str, branch: str) -> str | None:
+    return None
+
+
+def load_app(folder: Path) -> Settings:
+    """Read the app's file and this computer's, as if no repository had a file of its own.
+
+    For what the app's file alone says, such as start's check of a folder already started,
+    with no server and no clone read.
+    """
+    return load_joined(folder, _no_file)
+
+
+def parse_app(text: str, path: Path) -> Settings:
+    """Read an app's file's text into Settings, as if no repository had a file of its own."""
+    app = _formatted(_toml(text, path), str(path), "settings")
+    if not isinstance(app.get("repositories"), dict):
+        raise BadSettingsFile(f"{path} lists no repositories, so it is not the app's file")
+    _app_layout(app)
+    entries = _entries(app)
+    return parse_data(joined(app, {}, dict.fromkeys(entries)), path)
