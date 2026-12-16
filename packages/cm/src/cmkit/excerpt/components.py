@@ -1,7 +1,6 @@
 """The component list of a change, the mark, and the release check."""
 
 import csv
-import sqlite3
 from collections.abc import Sequence
 from dataclasses import dataclass, field
 from fnmatch import fnmatchcase
@@ -53,18 +52,10 @@ def component_of(path: str, lines: Sequence[tuple[str, ...]], repository: str = 
     return None
 
 
-def _map(db: Any) -> list[tuple[str, str, str]]:
+def _map() -> list[tuple[str, str, str]]:
     """Return the map's lines in the sheet's order, each with its repository or a blank."""
-    try:
-        found = db.execute(
-            "SELECT pattern, component, repository FROM component_map ORDER BY position"
-        ).fetchall()
-    except sqlite3.OperationalError:
-        found = [
-            (p, c, "")
-            for p, c in db.execute("SELECT pattern, component FROM component_map ORDER BY position")
-        ]
-    return [(str(p), str(c), str(r or "")) for p, c, r in found]
+    found = sorted(records.current().facts.rows("component_map"), key=lambda r: int(r["position"]))
+    return [(str(r["pattern"]), str(r["component"]), str(r["repository"] or "")) for r in found]
 
 
 def interfaces_of(found: set[str], known: list[tuple[str, str, str]]) -> list[str]:
@@ -82,7 +73,7 @@ def rows(settings: settings_module.Settings, folder: Path, change_id: int) -> Li
     with store.connect(folder) as db:
         moment.of(db, "files")
         moment.of(db, "map")
-        lines = _map(db)
+        lines = _map()
     known = _interfaces()
     marks = {
         m.component: f"not affected: {m.reason} ({m.marked_by})"
@@ -138,26 +129,27 @@ def produce(settings: settings_module.Settings, folder: Path, listed: Listed, at
         writer = csv.writer(handle)
         writer.writerow(["Kind", "Name"])
         writer.writerows(names)
-    with store.connect(folder) as db:
-        db.execute(
-            "INSERT INTO excerpt (change_id, produced_at, components, interfaces, unmapped, file)"
-            " VALUES (?,?,?,?,?,?)",
-            (
-                listed.change,
-                at,
-                sum(1 for kind, _ in names if kind == "component"),
-                sum(1 for kind, _ in names if kind == "interface"),
-                len(listed.unmapped),
-                output.shown(path, folder),
-            ),
-        )
+    session = records.current()
+    session.facts.add(
+        "excerpt",
+        [
+            {
+                "change_id": listed.change,
+                "produced_at": at,
+                "components": sum(1 for kind, _ in names if kind == "component"),
+                "interfaces": sum(1 for kind, _ in names if kind == "interface"),
+                "unmapped": len(listed.unmapped),
+                "file": output.shown(path, folder),
+            }
+        ],
+    )
+    session.commit()
     return path
 
 
 def spelled(folder: Path, component: str) -> str | None:
     """Return a component of the map or an interface of the sheet as spelled there, or None."""
-    with store.connect(folder) as db:
-        names = [*db.execute("SELECT DISTINCT component FROM component_map")]
+    names = [(str(r["component"]),) for r in records.current().facts.rows("component_map")]
     names += [(name,) for name, _, _ in _interfaces()]
     for (name,) in names:
         if sheet.key(str(name)) == sheet.key(component):
@@ -223,13 +215,8 @@ def check(
     Outcomes per change: produced; unmapped files, when its latest list named one; not produced.
     """
     installed = contents.rows(settings, folder, tag, since)
-    with store.connect(folder) as db:
-        latest = {
-            int(change): (str(at), int(unmapped))
-            for change, at, unmapped in db.execute(
-                "SELECT change_id, produced_at, unmapped FROM excerpt ORDER BY id"
-            )
-        }
+    produced = sorted(records.current().facts.rows("excerpt"), key=lambda r: int(r["id"]))
+    latest = {int(r["change_id"]): (str(r["produced_at"]), int(r["unmapped"])) for r in produced}
     result = []
     for row in installed.rows:
         at, unmapped = latest.get(int(row["Change"]), ("", 0))

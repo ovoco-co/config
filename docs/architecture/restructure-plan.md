@@ -212,8 +212,10 @@ The largest phase, done one module at a time so the kit works after each step:
    They're the records that exist nowhere but `record.db`.
 3. **Copies of the CMDB go.** Expected installs, document revisions, deliverables, interfaces,
    services and release values are read through the CMDB module.
-4. **Facts.** Each loader writes straight to SQL Server: work items, code, tags, files,
-   objectives, people, ATC, scans, installs.
+4. **Facts (done).** Each loader writes straight to SQL Server: work items, code, tags and
+   files each through a port of its own; the other thirty types (objectives, people, change
+   requests, gate records, ATC, the release's records, installs, documents, the excerpt)
+   through one `FactRows` port.
 5. **The warehouse** is built inside SQL Server from those tables; the CSV export as an
    internal hop goes.
 6. **The store goes**: `record.db`, `cm record create` and `join`, the store's migrations, and
