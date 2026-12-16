@@ -5,6 +5,13 @@ that leave the kit's behavior as it was are in the commit history, not here.
 
 ## Unreleased
 
+### Phase 6, step 6.4a: add a team's repository
+- `cm settings repository <name> --integration-branch <branch> [--project <project>]` adds a
+  repository's section to the app's settings file, refusing one it lists already.
+- `cm record start` in a started folder names that command, where it said giving a new
+  repository would add it, which start never did.
+- `docs/manual/how-to/add-a-repository.md`, run in CI.
+
 ### Phase 6, step 6.3c: the release-audit tutorial
 - `docs/manual/tutorials/first-release-audit.md`: load a repository's history and audit a
   release, run in CI against SQL Server and the fake Azure DevOps server's small history.

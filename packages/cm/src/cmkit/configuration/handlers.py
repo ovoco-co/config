@@ -7,6 +7,7 @@ from cmkit import api, layout, output, settings, signin
 from cmkit.ado import CredentialRefused, MissingToken, ServerError, Unreachable, clients_of
 from cmkit.configuration import check as settings_check
 from cmkit.configuration import kit_check
+from cmkit.configuration import repository as settings_repository
 from cmkit.configuration import show as settings_show
 from cmkit.errors import Failure
 
@@ -53,3 +54,9 @@ def show(args: argparse.Namespace) -> tuple[int, str]:
         return 0, settings_show.text(found, args.repository, args.json)
     except settings_show.NotListed as error:
         raise Failure(str(error)) from error
+
+
+def repository(args: argparse.Namespace) -> tuple[int, str]:
+    """Add a repository to the app's settings file."""
+    folder = settings.workspace_folder(args.workspace)
+    return 0, settings_repository.add(folder, args.name, args.integration_branch, args.project)

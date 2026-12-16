@@ -222,6 +222,20 @@ cm settings show [-h] --repository REPOSITORY
 | --- | --- | --- |
 | `--repository` `<repository>` | required | the repository to show |
 
+### `cm settings repository`
+
+Add a repository to the app's settings file.
+
+```text
+cm settings repository [-h] --integration-branch INTEGRATION_BRANCH [--project PROJECT] name
+```
+
+| Argument | Kind | Meaning |
+| --- | --- | --- |
+| `<name>` | required | the repository's name on the server |
+| `--integration-branch` `<integration-branch>` | required | the branch its pull requests complete into |
+| `--project` `<project>` | option | the project it's in; default the first repository's |
+
 ## workspace
 
 The workspace folder and its upgrade.
