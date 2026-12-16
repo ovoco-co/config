@@ -32,6 +32,15 @@ The schema isn't written as SQL. It's **data**, the model, shipped in the packag
 readable page of types. `cm cmdb model upgrade` brings a workspace's copy of the model up to
 the kit's.
 
+```mermaid
+flowchart LR
+    kit["The package's model<br/>cmdbkit/data/schema/uaf"] -- "cm cmdb start" --> ws["The workspace's model<br/>cmdb/model"]
+    kit -- "cm cmdb model upgrade" --> ws
+    ws -- "plan(model)" --> plan["Table plan<br/>tables, links, keys, indexes"]
+    plan -- "cm cmdb tables check / script / apply" --> db[("CM database<br/>schema cm")]
+    removed["removed.json"] -. "drops what a release removed" .-> db
+```
+
 ## From the model to tables
 
 `cmdbkit/tables/plan.py` turns the model into a table plan (`plan(model)`):
@@ -48,6 +57,25 @@ the kit's.
   unready model.
 
 Every table, column, key and index is named, never left to SQL Server to name.
+
+```mermaid
+erDiagram
+    actual_resource ||--o{ actual_resource_relationship : "from_id"
+    actual_resource ||--o{ actual_resource_relationship : "to_id"
+    relationship_kind ||--o{ actual_resource_relationship : "relationship_kind_id"
+    actual_resource_relationship {
+        int id PK
+        nvarchar name "unique: ux_actual_resource_relationship__name"
+        int from_id FK "identity"
+        int to_id FK "identity"
+        int relationship_kind_id FK "identity"
+        datetime2 created_at
+        datetime2 updated_at
+    }
+```
+
+An example from the UAF model: Actual Resource Relationship's identity is its from, to and
+kind, held by the unique index `ux_actual_resource_relationship__identity`.
 
 ## How the schema changes: state-based
 
@@ -73,6 +101,20 @@ database and reviewed like code. Both live in the one CM database, each in its o
 The CMDB has a deliberate lifecycle, and it keeps **one authority at a time**, as ADR 0001
 requires:
 
+```mermaid
+stateDiagram-v2
+    direction LR
+    [*] --> Files: cm cmdb start
+    Files: Files are the master
+    Files --> Files: trial, workbooks, records check, records load
+    Files --> Database: cm cmdb cutover record
+    Database: The database is the master
+    Database --> Set: cm cmdb sets export
+    Set: A working set, checked out
+    Set --> Database: cm cmdb sets amend, if guard passes
+    Database --> Files: cm cmdb cutover clear
+```
+
 1. **Before the cutover, the data files are the master.** Records are written as JSON files in
    the workspace: drafted from source files in a trial (`cm cmdb trial ...`), filled in through
    team workbooks (`cm cmdb workbooks write` and `read`), or edited by hand. They're checked
@@ -89,6 +131,23 @@ requires:
 That's a check-out and check-in pattern: the database stays the one authority, and a set is a
 short-lived copy that can only be checked back in whole and current. It's not the kind of
 second authority `record.db` was, so it stays.
+
+```mermaid
+sequenceDiagram
+    participant Lead as CM lead
+    participant Kit as cm cmdb sets amend
+    participant DB as CM database
+    Lead->>Kit: amend from an edited working set
+    Kit->>DB: read held rows, cutover, last write, last backup
+    Kit->>Kit: changes: added, changed, renamed, removed
+    Kit->>Kit: guard: set still current? backup since last write?
+    alt the guard refuses
+        Kit-->>Lead: refused, naming why
+    else the guard passes
+        Kit->>DB: one transaction: renames, values, references, links, removals, stamp
+        Kit-->>Lead: counts of each change
+    end
+```
 
 ## What changed on 2026-12-15
 

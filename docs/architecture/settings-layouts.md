@@ -43,6 +43,22 @@ each person's computer
 The kit tells the two layouts apart by one fact: an app's file has a `[repositories]`
 section, and it must say `format = 2`.
 
+```mermaid
+flowchart TB
+    subgraph server["On the server"]
+        app["settings.toml<br/>the app's file<br/>settings repository"]
+        r1["cm-repository.toml<br/>repository A, on its integration branch"]
+        r2["cm-repository.toml<br/>repository B, on its integration branch"]
+    end
+    local["cm-local.toml<br/>this computer"]
+    app --> joined["joined()<br/>one Settings"]
+    r1 --> joined
+    r2 --> joined
+    local --> joined
+    joined --> commands["Every command"]
+    clone["A clone's origin branch"] -. "when the server is out of reach" .-> joined
+```
+
 ## How the split layout is read
 
 1. Read the app's file, and refuse any line that belongs in another file. Each such line is

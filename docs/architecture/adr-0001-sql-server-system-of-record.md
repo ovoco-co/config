@@ -17,6 +17,16 @@ four kinds:
 
 97 modules of `cmkit` read or write the store.
 
+```mermaid
+flowchart LR
+    ado["Azure DevOps<br/>and the builds"] -- loaders --> rdb[("record.db<br/>on one computer")]
+    people(["People's decisions"]) --> rdb
+    cmdb[("CM database<br/>schema cm")] -- "copied" --> rdb
+    rdb -- "cm record export" --> csv["CSV files"]
+    csv -- "cm warehouse facts" --> wh[("Warehouse<br/>schema wh")]
+    rdb2[("record.db<br/>on another computer")] -- "cm record join" --> rdb
+```
+
 Data-integration guidance doesn't forbid copies: staging copies are ordinary ETL practice.
 What it asks is that **each fact have one authoritative home**, and it warns that a copy which
 becomes a second authority drifts from the first. `record.db` is that second authority, in
@@ -49,6 +59,20 @@ three ways:
    output, with no data in it.
 7. **The schema is versioned in the repository**, as numbered migration scripts recorded in a
    table in the database, run by one command, each in a transaction.
+
+```mermaid
+flowchart LR
+    ado["Azure DevOps<br/>and the builds"] -- "loaders, in a transaction" --> rec
+    people(["People's decisions"]) -- "unit of work" --> rec
+    subgraph db["CM database (SQL Server): the one system of record"]
+        rec[("The kit's records")]
+        cm[("CMDB records<br/>schema cm")]
+        wh[("Warehouse<br/>schema wh")]
+        rec -- "set-based SQL" --> wh
+        cm -- "set-based SQL" --> wh
+        rec -. "refers to" .-> cm
+    end
+```
 
 ## Consequences
 
