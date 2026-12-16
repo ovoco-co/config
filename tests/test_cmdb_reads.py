@@ -1,37 +1,31 @@
-"""The CMDB's sheets on the records session: interfaces read from the CMDB, not loaded."""
+"""The CMDB's reads behind a protocol: a write's plan computed against the in-memory fake."""
 
-from collections.abc import Iterator
-from pathlib import Path
+from typing import Any
 
 import pytest
-from fakes.records import FakeRecords
 
-from cmkit.database import cmdb, records
-from cmkit.excerpt import components
-from cmkit.governance import decisions_file
+pytest.importorskip("cmdbkit")
+from cmdbkit import model, settings, start  # noqa: E402
+from cmdbkit.records import files, store  # noqa: E402
+from cmdbkit.records import run as records  # noqa: E402
+from cmdbkit.tables import listing, plan  # noqa: E402
 
-
-@pytest.fixture
-def held() -> Iterator[FakeRecords]:
-    fake = FakeRecords()
-    with records.using(fake):
-        yield fake
+UAF = start.kit_places()[0] / "schema" / "uaf"
 
 
-def test_interfaces_come_from_the_cmdb(held: FakeRecords, tmp_path: Path) -> None:
-    held.cmdb.sheets[cmdb.INTERFACES] = [
-        {"Interface": "Billing to Ledger", "Side A": "Billing", "Side B": "Ledger"}
-    ]
-    assert components._interfaces() == [("Billing to Ledger", "Billing", "Ledger")]
-    assert components.spelled("billing TO ledger") == "Billing to Ledger"
+def test_a_database_lacking_the_plan_is_refused_before_its_rows_are_read() -> None:
+    class Unread(store.MemoryReads):
+        def held(self, found: plan.Plan) -> Any:
+            raise AssertionError("the rows are read only once the plan is whole")
+
+    reads = Unread(listings={plan.SCHEMA: listing.Listing()})
+    found: Any = type("Found", (), {"database": "cmdb_test"})()
+    with pytest.raises(settings.Refused, match="cmdb_test lacks .* statements of the table plan"):
+        records.prepare(reads, found, model.load(UAF), files.Found())
 
 
-def test_interfaces_bring_in_the_ones_a_component_touches() -> None:
-    known = [("Billing to Ledger", "Billing", "Ledger"), ("Ledger to Bank", "Ledger", "Bank")]
-    assert components.interfaces_of({"Billing"}, known) == ["Billing to Ledger"]
-
-
-def test_a_build_reads_no_cmdb_sheet() -> None:
-    built = decisions_file.FileRecords.__new__(decisions_file.FileRecords)
-    built.cmdb = cmdb.NoCmdb()
-    assert built.cmdb.sheet(cmdb.INTERFACES) == []
+def test_the_sql_server_reads_meet_the_protocol() -> None:
+    reads: store.Reads = store.SqlServerReads(connection=None)
+    memory: store.Reads = store.MemoryReads()
+    assert callable(reads.listed)
+    assert memory.cutover() is None

@@ -115,9 +115,16 @@ flowchart TB
      W --> T[one transaction: rows, then the stamp, then commit]
    ```
 
-   - **10.4b The repositories:** the reads of held rows, the guard's times and the listing
-     behind protocols with fakes, so `records`, `sets` and `tables` are unit-tested without
-     a server.
+   - **10.4b The reads (done):** `records/store.py`'s `Reads` protocol names what a write's
+     plan reads: the schema's listing, the held rows, the cutover and the times.
+     `SqlServerReads` reads them on one connection with the statements as before;
+     `MemoryReads` is the fake. `records.prepare`, shared by records load, sets amend and
+     rebuild, takes a `Reads`, and amend reads its guard's cutover and times through it.
+     **Design call:** one protocol for the four reads rather than one per table, since they
+     are read together on one connection for one write; it lives in `records`, the lowest
+     layer that can import both the guard (`sets`) and the listing (`tables`). The other
+     reads (the tables' check and apply, the export, the backup) keep their connection: each
+     is one call, and the integration tests already hold them.
 5. **10.5 `access.py` as a protocol**, with cm-kit's reads typed against it.
 
 ## How each step is checked

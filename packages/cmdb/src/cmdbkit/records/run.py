@@ -8,7 +8,7 @@ from typing import Any
 
 from cmdbkit import database, model, settings
 from cmdbkit.names import name_of
-from cmdbkit.records import add, approvals, changes, check, files, held, load, rows
+from cmdbkit.records import add, approvals, changes, check, files, held, load, rows, store
 from cmdbkit.records import attestation as attest
 from cmdbkit.report import FOUND, OK, show
 from cmdbkit.sets import export, guard, work
@@ -56,18 +56,21 @@ def checked_records(
 
 
 def prepare(
-    connection: Any, found: settings.Settings, found_model: model.Model, found_records: files.Found
+    reads: store.Reads,
+    found: settings.Settings,
+    found_model: model.Model,
+    found_records: files.Found,
 ) -> Prepared:
     """Return what a load would change, refusing a database that lacks part of the table plan."""
     found_plan = plan.plan(found_model)
-    lacking = compare.lacking(found_plan, listing.read(connection, plan.SCHEMA))
+    lacking = compare.lacking(found_plan, reads.listed(plan.SCHEMA))
     if lacking:
         raise settings.Refused(
             f"{found.database} lacks {len(lacking)} statements of the table "
             "plan; run cm cmdb tables check"
         )
     wanted = rows.wanted(found_model, found_records)
-    have = held.read(connection, found_plan)
+    have = reads.held(found_plan)
     return Prepared(
         found_model,
         found_plan,
@@ -282,7 +285,7 @@ def load_records(
                 "longer the record. Amend from a working set with cm cmdb sets "
                 "amend --from <working-set-folder>"
             )
-        prepared = prepare(connection, found, found_model, found_records)
+        prepared = prepare(store.SqlServerReads(connection), found, found_model, found_records)
         ran = 0
         if not dry_run:
             with work.writing(connection) as writes:

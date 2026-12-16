@@ -9,7 +9,7 @@ from kitcore import account
 
 from cmdbkit import database, model, settings
 from cmdbkit.names import name_of, quote
-from cmdbkit.records import held, load
+from cmdbkit.records import held, load, store
 from cmdbkit.records import run as records
 from cmdbkit.report import FOUND, OK, show
 from cmdbkit.sets import approved, export, guard, manifest, rebuild, reconcile, remove, work
@@ -66,14 +66,15 @@ def amend(
     stated = manifest.read(source) if source else None
     found_model, found_records = records.checked_records(found, source)
     with database.connect(found, found.database, environ, autocommit=False) as connection:
-        prepared = records.prepare(connection, found, found_model, found_records)
+        reads = store.SqlServerReads(connection)
+        prepared = records.prepare(reads, found, found_model, found_records)
         found_changes = prepared.changes
         changing = not found_changes.empty or bool(found_changes.unrecorded)
         refused = guard.amend_refusal(
             found.database,
-            guard.read_cutover(connection),
+            reads.cutover(),
             stated,
-            guard.times(connection, prepared.plan, found.database),
+            reads.times(prepared.plan, found.database),
             changing,
             backup_check,
         )
@@ -269,7 +270,8 @@ def rebuild_database(
             connection, compare.lacking(found_plan, listing.read(connection, plan.SCHEMA))
         )
     with database.connect(signed, found.database, environ, autocommit=False) as connection:
-        prepared = records.prepare(connection, found, found_model, found_records)
+        reads = store.SqlServerReads(connection)
+        prepared = records.prepare(reads, found, found_model, found_records)
         with work.writing(connection, always=True) as writes:
             writes.wrote(
                 load.apply(
