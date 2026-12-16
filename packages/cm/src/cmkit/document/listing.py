@@ -4,8 +4,8 @@ from pathlib import Path
 from typing import Any
 
 from cmkit import settings as settings_module
+from cmkit.database import records
 from cmkit.document import register
-from cmkit.store import store
 
 COLUMNS = [
     "Document",
@@ -42,13 +42,15 @@ def rows(settings: settings_module.Settings, folder: Path, latest: bool) -> list
         (r.key, r.document, r.title, r.revision, r.approved_on, r.approved_by)
         for r in register.registered(settings)
     ]
-    with store.connect(folder) as db:
-        reviews: dict[tuple[str, str], list[tuple[str, str, int]]] = {}
-        for key, revision, reviewer, day, still in db.execute(
-            "SELECT document_key, revision, reviewer, reviewed_on, open FROM document_review"
-            " ORDER BY reviewed_on, id"
-        ):
-            reviews.setdefault((key, revision), []).append((reviewer, day, int(still)))
+    reviews: dict[tuple[str, str], list[tuple[str, str, int]]] = {}
+    held = sorted(
+        records.current().facts.rows("document_review"),
+        key=lambda r: (str(r["reviewed_on"]), int(r["id"])),
+    )
+    for key, revision, reviewer, day, still in (
+        (r["document_key"], r["revision"], r["reviewer"], r["reviewed_on"], r["open"]) for r in held
+    ):
+        reviews.setdefault((key, revision), []).append((reviewer, day, int(still)))
     if latest:
         last = {row[0]: row for row in revisions}
         revisions = list(last.values())

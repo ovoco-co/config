@@ -5,6 +5,12 @@ that leave the kit's behavior as it was are in the commit history, not here.
 
 ## Unreleased
 
+### Phase 9, step 4i: installs and documents live in the CM database
+- `cm install report`, the document review and submission loads, and the delivery bundle keep
+  their records in the CM database's facts schema, with their runs; the install list and
+  comparison, the document list, deliveries, status evidence and `cm record find` read them
+  there.
+
 ### Phase 9, step 4h: the release's records live in the CM database
 - `cm release` keeps its media, scans, bill of materials, design readings and findings, and
   audits in the CM database's facts schema; shipping, the SVD, the release audit and

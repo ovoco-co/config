@@ -8,8 +8,7 @@ from pathlib import Path
 from typing import Any
 
 from cmkit import settings as settings_module
-from cmkit.database import fact_rows, records
-from cmkit.store import store
+from cmkit.database import records
 
 HEX = re.compile(r"^[0-9a-fA-F]{64}$")
 
@@ -46,42 +45,34 @@ def matches(settings: settings_module.Settings, folder: Path, checksum: str) -> 
     ATC run record lists in the evidence store; no match gives an empty list.
     """
     found: list[Match] = []
-    with store.connect(folder) as db:
-        for registered in records.current().document_checksums.with_hash(checksum):
-            key, revision = registered.document_key, registered.revision
-            found.append(Match("document revision", f"{registered.document} rev {revision}"))
-            for deliverable, due in db.execute(
-                "SELECT deliverable, due FROM submission WHERE document_key = ? AND revision = ?"
-                " ORDER BY due, deliverable",
-                (key, revision),
-            ):
-                found.append(Match("submission", f"{deliverable} due {due}"))
-        held = records.current()
-        for reference, item in held.transfers.with_hash(checksum):
-            if item.sha256 == checksum:
-                found.append(Match("transfer item", f"{reference} {item.path} (before crossing)"))
-            if item.arrived_sha256 == checksum:
-                found.append(Match("transfer item", f"{reference} {item.path} (on arrival)"))
-        for reference, receipt_item in held.receipts.with_hash(checksum):
-            found.append(Match("receipt item", f"{reference} {receipt_item.path}"))
-        for table, first, second in (
-            ("release_media", "tag", "path"),
-            ("delivery_bundle", "tag", "file"),
-        ):
-            pairs = (
-                sorted(
-                    (str(r[first]), str(r[second]))
-                    for r in held.facts.rows(table, {"sha256": checksum})
-                )
-                if table in fact_rows.MOVED
-                else db.execute(
-                    f"SELECT {first}, {second} FROM {table} WHERE sha256 = ? ORDER BY 1, 2",
-                    (checksum,),
-                )
+    for registered in records.current().document_checksums.with_hash(checksum):
+        key, revision = registered.document_key, registered.revision
+        found.append(Match("document revision", f"{registered.document} rev {revision}"))
+        for deliverable, due in sorted(
+            (str(r["deliverable"]), str(r["due"]))
+            for r in records.current().facts.rows(
+                "submission", {"document_key": key, "revision": revision}
             )
-            for a, b in pairs:
-                found.append(Match(table.replace("_", " "), f"{a} {b}"))
-        runs = sorted(str(r["folder"]) for r in records.current().facts.rows("atc_run"))
+        ):
+            found.append(Match("submission", f"{deliverable} due {due}"))
+    held = records.current()
+    for reference, item in held.transfers.with_hash(checksum):
+        if item.sha256 == checksum:
+            found.append(Match("transfer item", f"{reference} {item.path} (before crossing)"))
+        if item.arrived_sha256 == checksum:
+            found.append(Match("transfer item", f"{reference} {item.path} (on arrival)"))
+    for reference, receipt_item in held.receipts.with_hash(checksum):
+        found.append(Match("receipt item", f"{reference} {receipt_item.path}"))
+    for table, first, second in (
+        ("release_media", "tag", "path"),
+        ("delivery_bundle", "tag", "file"),
+    ):
+        pairs = sorted(
+            (str(r[first]), str(r[second])) for r in held.facts.rows(table, {"sha256": checksum})
+        )
+        for a, b in pairs:
+            found.append(Match(table.replace("_", " "), f"{a} {b}"))
+    runs = sorted(str(r["folder"]) for r in records.current().facts.rows("atc_run"))
     found += _runs(settings, runs, checksum)
     return found
 

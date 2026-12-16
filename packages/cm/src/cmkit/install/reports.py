@@ -1,6 +1,5 @@
 """Load the install reports and list the installs."""
 
-import json
 from dataclasses import dataclass, field
 from datetime import date
 from pathlib import Path
@@ -8,8 +7,8 @@ from typing import Any
 
 from cmkit import settings as settings_module
 from cmkit import sheet
+from cmkit.database import records
 from cmkit.install.expected import now, skips
-from cmkit.store import store
 
 LOADER = "installs"
 REQUIRED = ["Site", "System", "Release", "Updates", "Media", "Date", "Installed By"]
@@ -72,90 +71,107 @@ def load(settings: settings_module.Settings, path: Path, folder: Path, dry_run: 
     started = now()
     rows = sheet.read(path, REQUIRED, OPTIONAL)
     report = Report(LOADER, started, started, dry_run, read=len(rows))
-    with store.connect(folder) as db:
-        db.execute("BEGIN IMMEDIATE")
-        seen: dict[tuple[str, str, str, str], int] = {}
-        for line, cells in rows:
-            fault = _fault(cells)
-            at = (
-                sheet.key(cells["Site"]),
-                sheet.key(cells["System"]),
-                cells["Date"],
-                cells["Release"],
-            )
-            if not fault and at in seen:
-                label = f"{cells['Site']} / {cells['System']} {cells['Date']}"
-                fault = f"{label} is on line {seen[at]} already"
-            if fault:
-                report.skipped.append((line, fault))
-                continue
-            seen[at] = line
-            found = db.execute(
-                "SELECT updates, media, installed_by, case_name FROM install"
-                " WHERE site_key = ? AND system_key = ? AND date = ? AND release = ?",
-                at,
-            ).fetchone()
-            kept_case = str(found[3] or "") if found else ""
-            rest = (
-                ";".join(sheet.updates(cells["Updates"])),
-                cells["Media"],
-                cells["Installed By"],
-                cells["Case"] if "Case" in cells else kept_case,
-            )
-            if found and tuple(found) == rest:
-                report.already += 1
-                continue
-            if found:
-                report.corrected.append(f"{cells['Site']} / {cells['System']} {cells['Date']}")
-                db.execute(
-                    "UPDATE install SET updates = ?, media = ?, installed_by = ?, case_name = ?,"
-                    " loaded_at = ? WHERE site_key = ? AND system_key = ? AND date = ?"
-                    " AND release = ?",
-                    (*rest, started, *at),
-                )
-                continue
-            report.new += 1
-            db.execute(
-                "INSERT INTO install (site_key, system_key, site, system, release, updates, media,"
-                " date, installed_by, case_name, loaded_at) VALUES (?,?,?,?,?,?,?,?,?,?,?)",
-                (
-                    at[0],
-                    at[1],
-                    cells["Site"],
-                    cells["System"],
-                    cells["Release"],
-                    ";".join(sheet.updates(cells["Updates"])),
-                    cells["Media"],
-                    cells["Date"],
-                    cells["Installed By"],
-                    cells.get("Case", ""),
-                    started,
-                ),
-            )
-        report.finished = now()
-        if dry_run:
-            db.rollback()
-            return report
-        db.execute(
-            "INSERT INTO load_run (loader, started, finished, counts, dry_run) VALUES (?,?,?,?,0)",
-            (
-                LOADER,
-                started,
-                report.finished,
-                json.dumps({"read": report.read, "new": report.new}),
-            ),
+    session = records.current()
+    facts = session.facts
+    seen: dict[tuple[str, str, str, str], int] = {}
+    for line, cells in rows:
+        fault = _fault(cells)
+        at = (
+            sheet.key(cells["Site"]),
+            sheet.key(cells["System"]),
+            cells["Date"],
+            cells["Release"],
         )
-        db.commit()
+        if not fault and at in seen:
+            label = f"{cells['Site']} / {cells['System']} {cells['Date']}"
+            fault = f"{label} is on line {seen[at]} already"
+        if fault:
+            report.skipped.append((line, fault))
+            continue
+        seen[at] = line
+        where = dict(zip(("site_key", "system_key", "date", "release"), at, strict=True))
+        held = facts.rows("install", where)
+        found = (
+            (
+                held[0]["updates"],
+                held[0]["media"],
+                held[0]["installed_by"],
+                held[0]["case_name"],
+            )
+            if held
+            else None
+        )
+        kept_case = str(found[3] or "") if found else ""
+        rest = (
+            ";".join(sheet.updates(cells["Updates"])),
+            cells["Media"],
+            cells["Installed By"],
+            cells["Case"] if "Case" in cells else kept_case,
+        )
+        if found and tuple(found) == rest:
+            report.already += 1
+            continue
+        if found:
+            report.corrected.append(f"{cells['Site']} / {cells['System']} {cells['Date']}")
+            if not dry_run:
+                names = ("updates", "media", "installed_by", "case_name")
+                facts.update(
+                    "install",
+                    where,
+                    {**dict(zip(names, rest, strict=True)), "loaded_at": started},
+                )
+            continue
+        report.new += 1
+        if not dry_run:
+            facts.add(
+                "install",
+                [
+                    {
+                        "site_key": at[0],
+                        "system_key": at[1],
+                        "site": cells["Site"],
+                        "system": cells["System"],
+                        "release": cells["Release"],
+                        "updates": ";".join(sheet.updates(cells["Updates"])),
+                        "media": cells["Media"],
+                        "date": cells["Date"],
+                        "installed_by": cells["Installed By"],
+                        "case_name": cells.get("Case", ""),
+                        "loaded_at": started,
+                    }
+                ],
+            )
+    report.finished = now()
+    if dry_run:
+        return report
+    session.load_runs.record(
+        LOADER, started, report.finished, {"read": report.read, "new": report.new}
+    )
+    session.commit()
     return report
 
 
 def rows(folder: Path, site: str | None) -> list[dict[str, Any]]:
     """Return the installs newest first, for one site when a site is named."""
-    with store.connect(folder) as db:
-        found = db.execute(
-            "SELECT date, site, system, release, updates, media, installed_by, case_name, site_key"
-            " FROM install ORDER BY date DESC, id DESC"
-        ).fetchall()
+    names = (
+        "date",
+        "site",
+        "system",
+        "release",
+        "updates",
+        "media",
+        "installed_by",
+        "case_name",
+        "site_key",
+    )
+    found = [
+        tuple(r[n] for n in names)
+        for r in sorted(
+            records.current().facts.rows("install"),
+            key=lambda r: (str(r["date"]), int(r["id"])),
+            reverse=True,
+        )
+    ]
     return [
         dict(zip(COLUMNS, row[:8], strict=True))
         for row in found

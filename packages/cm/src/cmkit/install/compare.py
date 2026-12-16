@@ -5,6 +5,7 @@ from typing import Any
 
 from cmkit import settings as settings_module
 from cmkit.api import Report, moment
+from cmkit.database import records
 from cmkit.install import expected as should_run
 from cmkit.store import store
 
@@ -43,9 +44,20 @@ def rows(settings: settings_module.Settings, folder: Path, every: bool) -> Repor
     with store.connect(folder) as db:
         as_of = min(moment.of(db, loader) for loader in LOADS)
         latest: dict[tuple[str, str], tuple[str, str, str, str, str]] = {}
-        for site_key, system_key, site, system, release, updates, day in db.execute(
-            "SELECT site_key, system_key, site, system, release, updates, date FROM install"
-            " ORDER BY date, id"
+        installs = sorted(
+            records.current().facts.rows("install"), key=lambda r: (str(r["date"]), int(r["id"]))
+        )
+        for site_key, system_key, site, system, release, updates, day in (
+            (
+                r["site_key"],
+                r["system_key"],
+                r["site"],
+                r["system"],
+                r["release"],
+                r["updates"],
+                r["date"],
+            )
+            for r in installs
         ):
             latest[(site_key, system_key)] = (site, system, release, updates, day)
     expected = should_run.held()

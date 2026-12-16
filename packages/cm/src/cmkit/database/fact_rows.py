@@ -52,6 +52,10 @@ MOVED = {
     "release_package",
     "release_sbom_file",
     "release_advisory",
+    "install",
+    "document_review",
+    "submission",
+    "delivery_bundle",
 }
 
 

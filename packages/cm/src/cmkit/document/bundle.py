@@ -7,9 +7,9 @@ from typing import Any
 
 from cmkit import checksum, output
 from cmkit import settings as settings_module
+from cmkit.database import records
 from cmkit.errors import Failure
 from cmkit.release import history
-from cmkit.store import store
 
 COLUMNS = ["Tag", "Commit", "File", "Built at", "Result"]
 
@@ -79,19 +79,23 @@ def build(
         raise Refused(f"Tag {tag} is not in the repository at {repository}")
     commit = marked.stdout.strip()
     file = settings.output_folder / "bundles" / f"{_safe(tag)}.bundle"
-    with store.connect(settings.folder) as db:
-        recorded = history.tag_row(tag, "commit_id")
-        if recorded and str(recorded[0]) != commit:
-            raise Refused(
-                f"Tag {tag} marks {str(recorded[0])[:8]} in the record and {commit[:8]} in the"
-                f" clone at {repository}; fetch the tags into the clone, or load the tags again"
-            )
-        other = db.execute(
-            "SELECT tag FROM delivery_bundle WHERE file = ? AND tag <> ?",
-            (output.shown(file, settings.folder), tag),
-        ).fetchone()
+    recorded = history.tag_row(tag, "commit_id")
+    if recorded and str(recorded[0]) != commit:
+        raise Refused(
+            f"Tag {tag} marks {str(recorded[0])[:8]} in the record and {commit[:8]} in the"
+            f" clone at {repository}; fetch the tags into the clone, or load the tags again"
+        )
+    shown = output.shown(file, settings.folder).casefold()
+    other = next(
+        (
+            r["tag"]
+            for r in records.current().facts.rows("delivery_bundle")
+            if str(r["file"]).casefold() == shown and r["tag"] != tag
+        ),
+        None,
+    )
     if other:
-        raise Refused(f"The bundle of {other[0]} has the filename {file.name} already")
+        raise Refused(f"The bundle of {other} has the filename {file.name} already")
     if dry_run:
         return Built(tag, commit, file, "", large_files(repository, tag))
     file.parent.mkdir(parents=True, exist_ok=True)
@@ -103,21 +107,33 @@ def build(
         if done.returncode != 0:
             raise Refused(f"git {args[0]} {args[1]} failed: {done.stderr.strip()}")
     found = checksum.of(file)
-    with store.connect(settings.folder) as db:
-        db.execute(
-            "INSERT OR REPLACE INTO delivery_bundle VALUES (?,?,?,?,?)",
-            (tag, commit, output.shown(file, settings.folder), found, at),
-        )
+    session = records.current()
+    session.facts.replace(
+        "delivery_bundle",
+        [
+            {
+                "tag": tag,
+                "commit_id": commit,
+                "file": output.shown(file, settings.folder),
+                "sha256": found,
+                "built_at": at,
+            }
+        ],
+        {"tag": tag},
+    )
+    session.commit()
     return Built(tag, commit, file, found, large_files(repository, tag))
 
 
 def rows(folder: Path) -> list[dict[str, Any]]:
     """Return each recorded bundle with the state of its file: intact, altered, or missing."""
-    with store.connect(folder) as db:
-        found = db.execute(
-            "SELECT tag, commit_id, file, sha256, built_at FROM delivery_bundle"
-            " ORDER BY built_at, tag"
-        ).fetchall()
+    found = [
+        (r["tag"], r["commit_id"], r["file"], r["sha256"], r["built_at"])
+        for r in sorted(
+            records.current().facts.rows("delivery_bundle"),
+            key=lambda r: (str(r["built_at"]), str(r["tag"])),
+        )
+    ]
     result = []
     for tag, commit, file, sha256, at in found:
         path = folder / file

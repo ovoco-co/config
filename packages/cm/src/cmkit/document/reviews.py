@@ -4,8 +4,8 @@ from pathlib import Path
 
 from cmkit import settings as settings_module
 from cmkit import sheet
+from cmkit.database import records
 from cmkit.document.register import Report, finish, now
-from cmkit.store import store
 
 LOADER = "reviews"
 COLUMNS = ["Document", "Revision", "Reviewer", "Reviewed On", "Comments", "Open"]
@@ -34,48 +34,46 @@ def load(settings: settings_module.Settings, path: Path, folder: Path, dry_run: 
     started = now()
     rows = sheet.read(path, COLUMNS)
     report = Report(LOADER, started, started, dry_run, read=len(rows))
-    with store.connect(folder) as db:
-        db.execute("BEGIN IMMEDIATE")
-        for line, cells in rows:
-            fault = _fault(cells)
-            if fault:
-                report.skipped.append((line, fault))
-                continue
-            at = (
-                sheet.key(cells["Document"]),
-                cells["Revision"],
-                cells["Reviewer"],
-                cells["Reviewed On"],
-            )
-            had = db.execute(
-                "SELECT comments, open FROM document_review WHERE document_key = ?"
-                " AND revision = ? AND reviewer = ? AND reviewed_on = ?",
-                at,
-            ).fetchone()
-            counts = (int(cells["Comments"]), int(cells["Open"]))
-            if had and tuple(had) == counts:
-                report.already += 1
-                continue
-            if had:
-                report.corrected.append(" ".join((cells["Document"], *at[1:])))
-                db.execute(
-                    "UPDATE document_review SET comments = ?, open = ?, loaded_at = ?"
-                    " WHERE document_key = ? AND revision = ? AND reviewer = ?"
-                    " AND reviewed_on = ?",
-                    (*counts, started, *at),
+    facts = records.current().facts
+    for line, cells in rows:
+        fault = _fault(cells)
+        if fault:
+            report.skipped.append((line, fault))
+            continue
+        at = (
+            sheet.key(cells["Document"]),
+            cells["Revision"],
+            cells["Reviewer"],
+            cells["Reviewed On"],
+        )
+        where = dict(zip(("document_key", "revision", "reviewer", "reviewed_on"), at, strict=True))
+        held = facts.rows("document_review", where)
+        had = (int(held[0]["comments"]), int(held[0]["open"])) if held else None
+        counts = (int(cells["Comments"]), int(cells["Open"]))
+        if had and had == counts:
+            report.already += 1
+            continue
+        if had:
+            report.corrected.append(" ".join((cells["Document"], *at[1:])))
+            if not dry_run:
+                facts.update(
+                    "document_review",
+                    where,
+                    {"comments": counts[0], "open": counts[1], "loaded_at": started},
                 )
-                continue
-            report.new += 1
-            db.execute(
-                "INSERT INTO document_review (document_key, document, revision, reviewer,"
-                " reviewed_on, comments, open, loaded_at) VALUES (?,?,?,?,?,?,?,?)",
-                (
-                    at[0],
-                    cells["Document"],
-                    *at[1:],
-                    int(cells["Comments"]),
-                    int(cells["Open"]),
-                    started,
-                ),
+            continue
+        report.new += 1
+        if not dry_run:
+            facts.add(
+                "document_review",
+                [
+                    {
+                        **where,
+                        "document": cells["Document"],
+                        "comments": counts[0],
+                        "open": counts[1],
+                        "loaded_at": started,
+                    }
+                ],
             )
-        return finish(db, report, {"read": report.read, "new": report.new})
+    return finish(report, {"read": report.read, "new": report.new})
