@@ -63,13 +63,27 @@ def sign_in(place: Place, environ: Mapping[str, str]) -> dict[str, Any]:
     return {"user": place.user, "password": password, **checked}
 
 
+# The certificate line's value that accepts a connection with no encryption, said on purpose.
+NO_CERTIFICATE = "none"
+
+
 def encryption(place: Place) -> dict[str, Any]:
     """Return the driver's arguments that encrypt and check the connection, where a file is named.
 
-    Outcomes: none without a certificate; the file and the name check with one; Refused where
-    the file is absent.
+    Outcomes: the file and the name check, where a certificate file is named; none, unencrypted,
+    where the certificate line is "none", or where Windows signs in, which sends no password;
+    Refused for a SQL login with no certificate line, since its password would cross the network
+    in the clear, and where the named file is absent.
     """
+    if place.certificate == NO_CERTIFICATE:
+        return {}
     if not place.certificate:
+        if place.authentication == "sql":
+            raise Refused(
+                f"A SQL login to {place.server} with no certificate line sends its password"
+                " unencrypted; name the certificate of the authority that signed the server's"
+                f' certificate, or write certificate = "{NO_CERTIFICATE}" to accept that'
+            )
         return {}
     if not Path(place.certificate).is_file():
         raise Refused(f"No certificate file: {place.certificate}")
@@ -91,7 +105,7 @@ def reason(error: Exception) -> str:
 
 def checks(place: Place) -> str:
     """Return what to check on a refused connection that names a certificate, or nothing."""
-    if not place.certificate:
+    if not place.certificate or place.certificate == NO_CERTIFICATE:
         return ""
     return (
         f". Check that {place.certificate} is the certificate of the authority that signed the"

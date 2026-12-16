@@ -5,6 +5,14 @@ that leave the kit's behavior as it was are in the commit history, not here.
 
 ## Unreleased
 
+### Restructure, phase 5: the review's defects (part 6)
+- A SQL login (`authentication = "sql"`) to the warehouse, a design database or the CM database
+  is refused when its section has no `certificate` line. Without a certificate the kit asked
+  for no encryption, so the password crossed the network in the clear, with no warning. Name
+  the certificate of the authority that signed the server's certificate. To accept an
+  unencrypted connection, such as for a test server, write `certificate = "none"`. A Windows
+  sign-in sends no password and still needs no certificate.
+
 ### Restructure, phase 5: the review's defects (part 5)
 - `cm cmdb sets amend` and `cm cmdb records load` treat a record renamed in the data files as a
   rename. That's a record whose Name differs only in capitals, or whose identity is the same

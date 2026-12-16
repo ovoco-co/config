@@ -14,6 +14,7 @@ from pathlib import Path
 from typing import Any
 
 from kitcore import credentials
+from kitcore.sqlserver import NO_CERTIFICATE
 
 from cmdbkit.commands import SECTION, SECTION_LINES, check_section
 
@@ -163,8 +164,8 @@ def load(workspace: Path) -> Settings:
 
 def _certificate(folder: Path, given: str) -> str:
     """Return the certificate file's path, from the module's folder where it is not absolute."""
-    if not given:
-        return ""
+    if not given or given.strip() == NO_CERTIFICATE:
+        return given.strip()
     path = Path(given)
     return str(path if path.is_absolute() else folder / path)
 

@@ -21,7 +21,8 @@ pytestmark = pytest.mark.skipif(not SERVER, reason="no SQL Server: set CM_TEST_S
 
 def _place() -> Place:
     host, _, port = SERVER.partition(":")
-    return Place(host, int(port or 1433), "sql", "sa", PASSWORD_VARIABLE)
+    # The test container has no certificate: the connection is unencrypted, on purpose.
+    return Place(host, int(port or 1433), "sql", "sa", PASSWORD_VARIABLE, sqlserver.NO_CERTIFICATE)
 
 
 @pytest.fixture(scope="session")
