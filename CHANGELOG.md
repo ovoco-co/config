@@ -5,6 +5,15 @@ that leave the kit's behavior as it was are in the commit history, not here.
 
 ## Unreleased
 
+### Phase 9, step 2a-vi: findings live in the CM database
+- Recording a finding's owner and due day, accepting it, and withdrawing its acceptance keep
+  the record in the CM database, under the repository the settings name. The release's
+  findings report, `cm governance approvals` and `cm governance decisions` read it there. A
+  build reads the findings from `cm-decisions.json`, read-only.
+- The CM database's finding table is keyed by repository, tag and finding. Before, it was keyed
+  by tag and commit alone, so two repositories' releases with the same tag would have shared
+  their findings, and a design finding's id could be longer than the column.
+
 ### Phase 9, step 2a-v: closed releases live in the CM database
 - `cm governance close` and its withdrawal record the close in the CM database. The policy
   line, the gate's check of the newest close, the code load's closed commits, the tag load's

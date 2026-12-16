@@ -101,14 +101,14 @@ FINDING = ("commit_id", "owner", "due", "accepted_by", "accepted_at", "reason", 
 CONFIRMATION = ("by", "reason", "at", "commit")
 
 
-def _releases(db: Any) -> list[dict[str, Any]]:
+def _releases(db: Any, repository: str) -> list[dict[str, Any]]:
     """Return each release's finding records and baseline confirmation, by tag."""
     found: dict[str, dict[str, Any]] = {}
-    for row in db.execute(f"SELECT tag, {', '.join(FINDING)} FROM finding ORDER BY tag, commit_id"):
-        held = found.setdefault(
-            str(row[0]), {"tag": str(row[0]), "findings": [], "confirmation": None}
+    for f in records.current().findings.in_repository(repository):
+        held = found.setdefault(f.tag, {"tag": f.tag, "findings": [], "confirmation": None})
+        held["findings"].append(
+            {"commit_id": f.finding} | {k: getattr(f, k) for k in FINDING if k != "commit_id"}
         )
-        held["findings"].append(dict(zip(FINDING, row[1:], strict=True)))
     for tag, by, reason, at, commit in db.execute(
         "SELECT tag, decided_by, text, decided_at, commit_id FROM release_decision"
         " WHERE kind = 'baseline confirmed' ORDER BY tag"
@@ -277,7 +277,7 @@ def export(
     branch = line.branch
     store.create(folder)
     with store.connect(folder) as db:
-        releases = _releases(db)
+        releases = _releases(db, line.repository)
     held = records.current().acceptances.on_branch(*line)
     day = records.current().controls.get(*line)
     closes = [_close_written(c) for c in records.current().closed_releases.on_branch(*line)]
@@ -433,11 +433,6 @@ def apply(settings: settings_module.Settings, folder: Path) -> Applied | None:
     with store.connect(folder) as db:
         for release in releases or []:
             tag = release["tag"]
-            db.execute("DELETE FROM finding WHERE tag = ?", (tag,))
-            db.executemany(
-                f"INSERT INTO finding (tag, {', '.join(FINDING)}) VALUES (?,?,?,?,?,?,?,?)",
-                [(tag, *(f.get(k) for k in FINDING)) for f in release["findings"]],
-            )
             db.execute(
                 "DELETE FROM release_decision WHERE tag = ? AND kind = 'baseline confirmed'",
                 (tag,),
@@ -458,6 +453,7 @@ def apply(settings: settings_module.Settings, folder: Path) -> Applied | None:
                 line.repository, line.branch, day if isinstance(day, dict) else None
             ),
             decisions_file.FileClosedReleases(line.repository, line.branch, closes),
+            decisions_file.FileFindings(line.repository, releases or []),
         )
     )
     return Applied(

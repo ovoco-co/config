@@ -124,8 +124,9 @@ GO
 
 CREATE TABLE [records].[finding] (
     [id] bigint IDENTITY(1,1) NOT NULL CONSTRAINT [pk_finding] PRIMARY KEY,
+    [repository] nvarchar(256) NOT NULL,
     [tag] nvarchar(250) NOT NULL,
-    [commit_id] nvarchar(40) NOT NULL,
+    [finding] nvarchar(300) NOT NULL,
     [owner] nvarchar(max) NULL,
     [due] date NULL,
     [accepted_by] nvarchar(max) NULL,
@@ -141,7 +142,7 @@ CREATE TABLE [records].[finding] (
 WITH (SYSTEM_VERSIONING = ON (HISTORY_TABLE = [records_history].[finding]));
 GO
 
-CREATE UNIQUE INDEX [ux_finding__key] ON [records].[finding] ([tag], [commit_id]);
+CREATE UNIQUE INDEX [ux_finding__key] ON [records].[finding] ([repository], [tag], [finding]);
 GO
 
 CREATE TABLE [records].[commit_flag] (

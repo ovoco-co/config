@@ -40,12 +40,6 @@ def _others(db: Any) -> list[tuple[str, str, str, str]]:
             "SELECT document || ' ' || revision, approved_by, approved_on FROM document_revision",
         ),
         (
-            "finding accepted",
-            "SELECT tag || ' ' || CASE WHEN instr(commit_id, '/') THEN commit_id"
-            " ELSE substr(commit_id, 1, 8) END, accepted_by, accepted_at FROM finding"
-            " WHERE accepted_by IS NOT NULL",
-        ),
-        (
             "baseline confirmed",
             "SELECT tag, decided_by, decided_at FROM release_decision"
             " WHERE kind = 'baseline confirmed'",
@@ -82,11 +76,31 @@ def _acceptances(settings: settings_module.Settings) -> list[tuple[str, str, str
     return found
 
 
+def _findings(settings: settings_module.Settings) -> list[tuple[str, str, str, str]]:
+    """Return each accepted finding of each repository's releases."""
+    return [
+        (
+            "finding accepted",
+            f"{f.tag} {f.finding if '/' in f.finding else f.finding[:8]}",
+            str(f.accepted_by),
+            str(f.accepted_at or ""),
+        )
+        for repository, _ in settings.repositories()
+        for f in records.current().findings.in_repository(repository)
+        if f.accepted_by
+    ]
+
+
 def rows(
     settings: settings_module.Settings, folder: Path, kind: str | None
 ) -> list[dict[str, Any]]:
     """Return each approval the records have, newest first, of one kind when a kind is named."""
     with store.connect(folder) as db:
-        found = [*_work_items(db, settings), *_others(db), *_acceptances(settings)]
+        found = [
+            *_work_items(db, settings),
+            *_others(db),
+            *_acceptances(settings),
+            *_findings(settings),
+        ]
     found.sort(key=lambda row: (row[3], row[1]), reverse=True)
     return [dict(zip(COLUMNS, row, strict=True)) for row in found if kind is None or row[0] == kind]
