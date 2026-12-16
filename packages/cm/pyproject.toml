@@ -6,6 +6,7 @@ build-backend = "setuptools.build_meta"
 name = "cm-kit"
 dynamic = ["version"]
 description = "Configuration management from the systems the developers already use"
+readme = "README.md"
 requires-python = ">=3.12"
 # the CMDB module reads the cm tables of the CM database, the system of record (ADR 0001)
 dependencies = ["kit-core[sqlserver]==0.25.21", "cmdb-kit==0.25.21"]

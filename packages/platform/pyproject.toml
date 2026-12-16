@@ -6,6 +6,7 @@ build-backend = "setuptools.build_meta"
 name = "cm-kit-platform"
 dynamic = ["version"]
 description = "The platform team's configuration management, as a module of cm"
+readme = "README.md"
 requires-python = ">=3.12"
 dependencies = ["cm-kit==0.25.21", "cmdb-kit==0.25.21"]
 

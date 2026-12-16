@@ -5,6 +5,10 @@ that leave the kit's behavior as it was are in the commit history, not here.
 
 ## Unreleased
 
+### Phase 6, step 6.6: the README and the manual's index; Phase 6 done
+- `README.md` and `docs/manual/index.md`. Each package has a `README.md` of its own, named in
+  its `pyproject.toml`, so its wheel carries a description that links to the manual.
+
 ### Phase 6, step 6.5: the explanation pages
 - `docs/manual/explanation/`: what the kit is for, the system of record, how a commit is tied
   to an approved change, the CMDB's lifecycle, and how the kit is built.

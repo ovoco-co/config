@@ -235,7 +235,7 @@ shape is final:
 ## Order from here
 4b (done), then 9 (system of record), then 7 (settings), then 8 (the outside world),
 then 10 (the CMDB in the kit's shape, done; see `phase-10-cmdb-shape.md`),
-then 6 (the manual), then 11 (Kubernetes). What's done is recorded in `phases-done.md`. Phase 9 comes before 7 because the workspace stops
+then 6 (the manual, done; see `phase-6-manual.md`), then 11 (Kubernetes). What's done is recorded in `phases-done.md`. Phase 9 comes before 7 because the workspace stops
 holding data, which simplifies the settings.
 
 ### Phase 6: the manual
