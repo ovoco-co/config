@@ -34,9 +34,11 @@ jobs:
       - name: Command reference
         env:
           CM_WORKSPACE: ""
-        run: python tools/command_reference.py docs/reference/commands.md --check
+        run: python tools/command_reference.py docs/manual/reference/commands.md --check
       - name: Settings reference
-        run: python tools/settings_reference.py docs/reference --check
+        run: python tools/settings_reference.py docs/manual/reference --check
+      - name: Tables reference
+        run: python tools/table_reference.py docs/manual/reference/tables.md --check
 
   integration:
     # The tests in tests/integration, against SQL Server 2022 in a container.

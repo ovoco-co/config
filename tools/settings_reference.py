@@ -1,7 +1,7 @@
 """Write the settings reference page and the editor's JSON Schemas from the table of lines.
 
 Run from the repository's top after a change to `cmkit/settings/lines.py`:
-    python tools/settings_reference.py docs/reference
+    python tools/settings_reference.py docs/manual/reference
 With --check it writes nothing and fails where a file differs from what the table makes, so
 the gate catches a table changed without its page and schemas.
 """
@@ -134,7 +134,7 @@ def made() -> dict[str, str]:
 def main() -> int:
     """Write or check the page and the schemas."""
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("folder", help="the reference folder, docs/reference")
+    parser.add_argument("folder", help="the reference folder, docs/manual/reference")
     parser.add_argument("--check", action="store_true", help="fail where a file differs")
     args = parser.parse_args()
     folder = Path(args.folder)
@@ -151,7 +151,7 @@ def main() -> int:
     if differing:
         print(
             f"{', '.join(differing)} differ from the settings table;"
-            " run tools/settings_reference.py docs/reference",
+            " run tools/settings_reference.py docs/manual/reference",
             file=sys.stderr,
         )
         return 1

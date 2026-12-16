@@ -128,12 +128,12 @@ behavior (research section 9), with no dependency.
 
 - `tools/settings_schema.py` writes one JSON Schema (Draft 4, as Taplo reads) for each kind of
   file: `settings.schema.json`, `repository.schema.json` and `local.schema.json`, all in
-  `docs/reference/schemas/`.
+  `docs/manual/reference/schemas/`.
 - The gate checks the schemas against the table, as it checks the command reference.
 - **Design call:** the files the kit writes begin with a schema line naming the published
   schema at the kit's release tag:
   ```toml
-  #:schema https://raw.githubusercontent.com/ovoco-co/config/v<version>/docs/reference/schemas/repository.schema.json
+  #:schema https://raw.githubusercontent.com/ovoco-co/config/v<version>/docs/manual/reference/schemas/repository.schema.json
   ```
   Then Even Better TOML in VS Code completes and checks the file as a team edits it. Where the
   network can't reach GitHub, a `taplo.toml` in the settings repository points to a copy.
@@ -150,7 +150,7 @@ flowchart LR
 
 1. **7.1 The table (done).** Every line is declared in `cmkit/settings/lines.py`, 150 of
    them across the three files; `tools/settings_reference.py` writes
-   `docs/reference/settings.md` and the three schemas in `docs/reference/schemas/`, and the
+   `docs/manual/reference/settings.md` and the three schemas in `docs/manual/reference/schemas/`, and the
    gate checks them. **Design calls:** the parser's `KNOWN` is worked out from the table now,
    so the two can't disagree (a test holds them equal), and the rest of the parser moves onto
    the table in 7.2; whether a project's table may set a line is worked out from the rule the

@@ -2,7 +2,7 @@
 
 Run it with the kit installed, with every module you want listed (cmdb-kit, cm-kit-platform):
 
-    python tools/command_reference.py docs/reference/commands.md
+    python tools/command_reference.py docs/manual/reference/commands.md
 
 With --check it writes nothing and exits 1 if the page differs from what the parser gives.
 """

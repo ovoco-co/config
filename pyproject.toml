@@ -61,7 +61,10 @@ commands = [["{python}", "-c", "import sys; from pathlib import Path; from cmkit
 [[tool.kit-gate.steps]]
 name = "reference"
 # The command reference is the one the parser gives.
-commands = [["{python}", "tools/command_reference.py", "docs/reference/commands.md", "--check"]]
+commands = [
+    ["{python}", "tools/command_reference.py", "docs/manual/reference/commands.md", "--check"],
+    ["{python}", "tools/table_reference.py", "docs/manual/reference/tables.md", "--check"],
+]
 env = { CM_WORKSPACE = "" }
 
 [[tool.kit-gate.steps]]

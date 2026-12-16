@@ -5,6 +5,13 @@ that leave the kit's behavior as it was are in the commit history, not here.
 
 ## Unreleased
 
+### Phase 6, step 6.1: the generated reference, under the manual
+- The reference pages moved from `docs/reference/` to `docs/manual/reference/`, the JSON
+  Schemas with them: a settings file's `#:schema` line, where one is written, names the new
+  path.
+- `docs/manual/reference/tables.md` lists every table of the CM database, generated from the
+  migrations and the CMDB's table plan and checked by the gate.
+
 ### Phase 10, step 10.6: the CMDB's import cycles untangled
 - kit-core's layer check takes a package's orchestration modules as units of their own; the
   CMDB's allowed import pairs are gone. Attestation is `cmdbkit.workbooks.attestation` and the
