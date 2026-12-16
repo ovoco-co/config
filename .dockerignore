@@ -1,5 +1,16 @@
-# The image is built from the kit's wheels alone (deploy/container/Dockerfile): send nothing
-# else to the build, least of all a local .venv or a workspace's settings.
-*
-!dist/*.whl
-!deploy/container/
+# The image is built from the kit's wheels in dist/ (deploy/container/Dockerfile). Send the build
+# nothing that could carry a secret or a workspace's settings, and nothing large it doesn't use.
+.git
+.github
+.venv
+**/.venv
+**/__pycache__
+**/build
+**/*.egg-info
+docs
+tests
+tools
+output
+settings.toml
+cm-local.toml
+workspace.toml
