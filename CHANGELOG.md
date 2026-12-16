@@ -5,6 +5,10 @@ that leave the kit's behavior as it was are in the commit history, not here.
 
 ## Unreleased
 
+### Phase 11, step 11.1: the image
+- `deploy/container/Dockerfile`: the kit's wheels on Python 3.13 slim, run as user 1000, its
+  entry point `cm`. CI builds it and checks it prints the version and isn't root.
+
 ### Phase 6, step 6.6: the README and the manual's index; Phase 6 done
 - `README.md` and `docs/manual/index.md`. Each package has a `README.md` of its own, named in
   its `pyproject.toml`, so its wheel carries a description that links to the manual.

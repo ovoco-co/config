@@ -657,7 +657,13 @@ it. The examples in KEDA's documentation are for Azure DevOps Services.
 
 ### The steps of Phase 11
 
-1. **11.1 The image** from the wheels, built and checked in CI.
+1. **11.1 The image** from the wheels, built and checked in CI. **(done)**
+   `deploy/container/Dockerfile`, and CI's `image` job: it builds the wheels and the image,
+   and checks the image prints `cm <version>` and runs as user 1000. **Design calls:** the
+   image needs no ODBC driver, as the kit's SQL Server driver, python-tds, is plain Python;
+   a `.dockerignore` sends the build the wheels and the Dockerfile alone, so no `.venv` or
+   workspace settings reach an image. Scanning the image and its software bill of materials
+   come with the chart's CI in 11.3.
 2. **11.2 The chart**, from steps 3, 5, 6 and 7.
 3. **11.3 The chart tested in CI** on `kind`, with SQL Server.
 4. **11.4 The build agents** (step 9), as a separate, optional part of the chart.
