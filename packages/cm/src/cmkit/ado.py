@@ -20,6 +20,8 @@ __all__ = ["BranchRefused", "Client", "CredentialRefused", "ServerError", "Unrea
 API = "api-version=7.0"
 BATCH = 200
 PAGE = 200
+# A list paged by continuation token is read to this many pages at most.
+PAGES = 1000
 COMMITS = 1000
 GROUPS = 50
 ACCOUNTS = 20
@@ -150,7 +152,11 @@ class Client:
             self._sleep(seconds)
 
     def _send(self, request: Request, accept: str) -> bytes:
-        """Return the answer's bytes, unzipped where the server zipped them.
+        """Return the answer's bytes, unzipped where the server zipped them."""
+        return self._exchange(request, accept)[0]
+
+    def _exchange(self, request: Request, accept: str) -> tuple[bytes, Any]:
+        """Return the answer's bytes, unzipped where the server zipped them, and its headers.
 
         Outcomes, as Microsoft advises for Azure DevOps: a Retry-After on any answer is waited
         out (before the next request where the answer was a 200); a 429 or 503 without one is
@@ -174,8 +180,8 @@ class Client:
                         # a throttled answer can still be a 200; the next request waits
                         self._not_before = self._clock() + after
                     if str(headers.get("Content-Encoding", "")).lower() == "gzip":
-                        return gzip.decompress(read)
-                    return read
+                        return gzip.decompress(read), headers
+                    return read, headers
             except urllib.error.HTTPError as error:
                 if error.code in (401, 403):
                     raise CredentialRefused(
@@ -356,6 +362,29 @@ class Client:
                     f"Branch {name} refused: {result.get('updateStatus')}"
                     + (f" ({result['customMessage']})" if result.get("customMessage") else "")
                 )
+
+    def _continued(self, url: str) -> list[dict[str, Any]]:
+        """Return every item of a list the server pages by continuation token.
+
+        The token comes in the x-ms-continuationtoken header or as continuationToken in the
+        body; the next page is asked for with it, until a page brings none. Outcomes: the
+        items of every page; ServerError where the pages don't end by PAGES.
+        """
+        items: list[dict[str, Any]] = []
+        token = ""
+        for _ in range(PAGES):
+            asked = f"{url}&continuationToken={quote(token, safe='')}" if token else url
+            body, headers = self._exchange(Request(asked, method="GET"), "application/json")
+            answer = json.loads(body)
+            items.extend(answer.get("value", []))
+            token = str(
+                (headers.get("x-ms-continuationtoken") if headers else None)
+                or answer.get("continuationToken")
+                or ""
+            )
+            if not token:
+                return items
+        raise ServerError(f"{self.collection} gave more than {PAGES} pages for {url}")
 
     def _paged(self, url: str, top_name: str, skip_name: str) -> list[dict[str, Any]]:
         items: list[dict[str, Any]] = []
@@ -548,7 +577,7 @@ class Client:
     def policy_configurations(self, project: str) -> list[dict[str, Any]]:
         """Return the project's branch policy configurations as the server gives them."""
         url = f"{self.collection}/{part(project)}/_apis/policy/configurations?{API}"
-        return list(self._call(url).get("value", []))
+        return self._continued(url)
 
     def identity_names(self, ids: list[str]) -> dict[str, str]:
         """Return each identity's name by its id, asking the server nothing for no id."""
@@ -576,7 +605,7 @@ class Client:
             f"{self.collection}/{part(project)}/_apis/build/builds"
             f"?branchName={quote('refs/tags/' + tag, safe='')}&queryOrder=queueTimeDescending&{API}"
         )
-        return list(self._call(url).get("value", []))
+        return self._continued(url)
 
     def build_artifacts(self, project: str, build: int) -> list[dict[str, Any]]:
         """Return a build's artifacts."""
@@ -809,12 +838,12 @@ class Client:
     def project_names(self) -> list[str]:
         """Return the name of each project on the collection."""
         url = f"{self.collection}/_apis/projects?$top=1000&{API}"
-        return [str(p["name"]) for p in self._call(url).get("value", [])]
+        return [str(p["name"]) for p in self._continued(url)]
 
     def definitions(self, project: str) -> list[dict[str, Any]]:
         """Return the summary of each pipeline of a project."""
         url = f"{self.collection}/{part(project)}/_apis/build/definitions?{API}"
-        return list(self._call(url).get("value", []))
+        return self._continued(url)
 
     def definition(self, project: str, definition_id: int) -> dict[str, Any]:
         """Return a whole pipeline: its repository, its file, and its process."""

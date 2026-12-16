@@ -90,7 +90,12 @@ personal access tokens on Azure DevOps Server, as Microsoft's 2026 guidance does
    would test the standard library's sockets, not the rules); the waits are told once per
    command, by `cm`, from `cmkit/waits.py`, so every command that reaches the server reports
    them, not the loads alone, and the command line needn't reach the server to read them.
-2. **8.2 Continuation tokens** where the API gives them.
+2. **8.2 Continuation tokens (done)** where the API gives them: `Client._continued` follows
+   the `x-ms-continuationtoken` header or the body's `continuationToken` to the last page, for
+   the policy configurations, a tag's builds, the projects and the pipelines, which read only
+   their first page before. **Design call:** a call that asks for a few on purpose (a branch's
+   last 10 builds, the newest finished build) keeps its `$top`; the Git lists keep `$top` and
+   `$skip`, which is how they page.
 3. **8.3 The reporting revisions API** for the work-item loader, with its watermark in
    `load_run`. This step lands with Phase 9, step 4, the work-item facts.
 4. **8.4 Entra ID tokens** through the Azure CLI, and `auth = "pipeline"`. Tested with a fake
