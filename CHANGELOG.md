@@ -5,6 +5,12 @@ that leave the kit's behavior as it was are in the commit history, not here.
 
 ## Unreleased
 
+### Phase 9, step 2d: excerpt marks live in the CM database
+- `cm excerpt mark` and `--clear` keep marks in the CM database, for the Azure DevOps
+  collection, the change and the component; the change's component list reads them there.
+  `cm database upgrade` adds migration 5.
+- `record.db` now holds no decision of any kind.
+
 ### Phase 9, step 2c-ii: transfers and receipts live in the CM database
 - `cm transfer request`, `approve`, `receive`, `receipt`, `list` and `show` keep their records
   in the CM database, and `cm record find` and `cm governance approvals` read them there.

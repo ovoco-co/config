@@ -89,7 +89,7 @@ def marks(
 ) -> tuple[int, str]:
     """Mark a component or an interface as not affected by a change, or clear its mark."""
     if clear:
-        if not _guard(settings, lambda: components.clear(settings.folder, change_id, component)):
+        if not _guard(settings, lambda: components.clear(settings, change_id, component)):
             raise Failure(f"{component} has no mark on change {change_id}")
         return 0, f"Mark cleared for {component} on change {change_id}"
     if not reason or not by:
@@ -106,7 +106,7 @@ def marks(
     component = named
     replaced = _guard(
         settings,
-        lambda: components.mark(settings.folder, change_id, component, reason, by, sheets.now()),
+        lambda: components.mark(settings, change_id, component, reason, by, sheets.now()),
     )
     line = f"{component} marked as not affected by change {change_id}"
     if replaced:
