@@ -5,7 +5,7 @@ from collections.abc import Mapping
 from pathlib import Path
 
 from cmdbkit import settings
-from cmdbkit.sources import commands as sources
+from cmdbkit.sources import run as sources
 from cmdbkit.trial import run as trial_run
 
 

@@ -5,6 +5,11 @@ that leave the kit's behavior as it was are in the commit history, not here.
 
 ## Unreleased
 
+### Phase 10, steps 10.2 and 10.3: the CMDB module in the kit's shape
+- Each `cm cmdb` noun is a subpackage with `handlers.py`; its orchestration is `run.py`. The
+  parser is `cmdbkit/arguments.py`, and the `cm.modules` entry point names it, so an editable
+  install is refreshed with `pip install -e packages/cmdb`. The commands are as they were.
+
 ### Phase 10, step 10.1: the layer check covers the CMDB module
 - The gate checks the CMDB module's layers as it does cm-kit's (`tools/check_layers.py`);
   the imports it has yet to untangle are listed, and a new one fails the gate.

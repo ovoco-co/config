@@ -16,7 +16,7 @@ from typing import Any
 from kitcore import credentials
 from kitcore.sqlserver import NO_CERTIFICATE
 
-from cmdbkit.commands import SECTION, SECTION_LINES, check_section
+from cmdbkit.arguments import SECTION, SECTION_LINES, check_section
 
 FILE = "settings.toml"
 LOCAL_FILE = "cm-local.toml"

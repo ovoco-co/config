@@ -8,7 +8,7 @@ from cmdbkit.batch.run import batch_types
 from cmdbkit.records import attestation as attest
 from cmdbkit.records import files
 from cmdbkit.report import FOUND, OK, show
-from cmdbkit.workbooks.commands import plural
+from cmdbkit.workbooks.run import plural
 
 
 def list_due(

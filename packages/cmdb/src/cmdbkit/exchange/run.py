@@ -7,13 +7,13 @@ from pathlib import Path
 
 from cmdbkit import settings
 from cmdbkit.exchange import accounts, reviews, sheets
-from cmdbkit.records import commands as records
 from cmdbkit.records import files
+from cmdbkit.records import run as records
 from cmdbkit.records.files import MANIFEST
 from cmdbkit.report import FOUND, OK, show
 from cmdbkit.sets import guard
 from cmdbkit.workbooks import layout, xlsx
-from cmdbkit.workbooks.commands import book_sheets, plural
+from cmdbkit.workbooks.run import book_sheets, plural
 
 WRITERS = (
     sheets.installs,

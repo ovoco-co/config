@@ -15,7 +15,7 @@ from cmdbkit.records import check, files
 from cmdbkit.report import FOUND, OK, show
 from cmdbkit.sources import cited, text
 from cmdbkit.workbooks import teams, xlsx
-from cmdbkit.workbooks.commands import named_types, plural, sources_of
+from cmdbkit.workbooks.run import named_types, plural, sources_of
 
 ASSESSMENT, ASSESSMENT_TYPE = "Assessment", "Assessment Type"
 

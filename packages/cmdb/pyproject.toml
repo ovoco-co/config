@@ -10,7 +10,7 @@ requires-python = ">=3.12"
 dependencies = ["kit-core[sqlserver]==0.25.21"]
 
 [project.entry-points."cm.modules"]
-cmdb = "cmdbkit.commands"
+cmdb = "cmdbkit.arguments"
 
 [project.optional-dependencies]
 dev = ["ruff", "mypy", "setuptools>=68"]

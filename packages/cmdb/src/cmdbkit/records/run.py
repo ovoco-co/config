@@ -14,7 +14,7 @@ from cmdbkit.report import FOUND, OK, show
 from cmdbkit.sets import export, guard
 from cmdbkit.tables import compare, listing, plan
 from cmdbkit.workbooks import provenance, questions, teams
-from cmdbkit.workbooks.commands import entries_of
+from cmdbkit.workbooks.run import entries_of
 
 
 @dataclass
