@@ -212,7 +212,14 @@ flowchart LR
      they came from, since a pull request's number is its collection's; `records.code` is
      one collection's facts where the workspace has one, and `CollectionsCode`, which reads
      each collection's in turn and refuses writes, where it has more, so no report changes.
-   - **7.5b, next:** the tag and file loads the same way.
+   - **7.5b (the tag and file loads, done):** the tag load reads each repository with its own
+     server's client; the file load, which loads one repository, reads it with that
+     repository's server and token and keeps its files with its commits, under its
+     collection. **Design call:** tags stay under the workspace's collection, through
+     `records.tags`: a tag is keyed by its repository too, and a workspace's repository names
+     are its own, so two collections' tags can't meet, and the moved-tag check keeps seeing
+     every repository's tags together. Code facts needed their collection because pull
+     request numbers repeat across collections; tags don't.
    - **7.5c:** the work item loader and `cm settings check` go collection by collection.
 
 ## How each step is checked

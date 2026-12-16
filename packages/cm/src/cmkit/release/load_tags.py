@@ -3,6 +3,7 @@
 import json
 import re
 import subprocess
+from collections.abc import Callable
 from dataclasses import asdict, dataclass, field
 from datetime import UTC, datetime
 from pathlib import Path
@@ -12,7 +13,7 @@ from kitcore import credentials
 
 from cmkit import output
 from cmkit import settings as settings_module
-from cmkit.ado import Client, CredentialRefused, ServerError, Unreachable
+from cmkit.ado import CredentialRefused, MissingToken, ServerError, Unreachable, clients_of
 from cmkit.change import listing
 from cmkit.change.rule import PullRequest
 from cmkit.database import records
@@ -20,7 +21,7 @@ from cmkit.database.tags import Tag, WorkItemRelease
 from cmkit.errors import Failure
 from cmkit.release import history
 
-__all__ = ["Client", "Report", "TagReader", "command", "load", "text"]
+__all__ = ["Report", "TagReader", "command", "load", "text"]
 
 LOADER = "tags"
 PREFIX = "refs/tags/"
@@ -195,7 +196,9 @@ def _keep_deliveries(settings: settings_module.Settings | None = None) -> None:
     )
 
 
-def load(settings: settings_module.Settings, reader: TagReader, dry_run: bool) -> Report:
+def load(
+    settings: settings_module.Settings, readers: Callable[[str], TagReader], dry_run: bool
+) -> Report:
     """Read each repository's tags, and write each tag once with the commits it reaches.
 
     Outcomes: a tag the store lacks is written with its commits; a stored tag on the same
@@ -219,6 +222,7 @@ def load(settings: settings_module.Settings, reader: TagReader, dry_run: bool) -
 
     for repository, _ in settings.repositories():
         project = settings.project_of(repository) or default
+        reader = readers(repository)
         repository_id, _ = reader.repository(project, repository)
         refs = reader.tags(project, repository_id)
         for ref in refs:
@@ -254,7 +258,15 @@ def load(settings: settings_module.Settings, reader: TagReader, dry_run: bool) -
         clone = _clone(settings.as_code(repository))
         project = settings.project_of(repository) or default
         added, reached = _write(
-            reader, project, repository, repository_id, refs, result, clone, started, written
+            readers(repository),
+            project,
+            repository,
+            repository_id,
+            refs,
+            result,
+            clone,
+            started,
+            written,
         )
         tags += added
         commits += reached
@@ -368,20 +380,15 @@ def _write(
 def command(settings: settings_module.Settings, dry_run: bool, as_json: bool) -> tuple[int, str]:
     """Run the tag load from the command, and exit 1 when a tag moved or is absent."""
     try:
-        collection, _ = settings.require_work_tracking()
+        settings.require_work_tracking()
         settings.require_repository()
     except settings_module.SettingMissing as error:
         raise Failure(str(error)) from error
-    token = credentials.secret(settings.token_variable)
-    if not token:
-        raise Failure(credentials.missing(settings.token_variable))
     try:
-        result = load(settings, Client(collection, token), dry_run)
-    except (
-        CredentialRefused,
-        Unreachable,
-        ServerError,
-    ) as error:
+        result = load(settings, clients_of(settings.server_of, credentials.secret), dry_run)
+    except MissingToken as error:
+        raise Failure(credentials.missing(str(error))) from error
+    except (CredentialRefused, Unreachable, ServerError) as error:
         raise Failure(str(error)) from error
     body = json.dumps(asdict(result), indent=2)
     note = ""
