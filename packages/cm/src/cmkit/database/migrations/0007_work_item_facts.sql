@@ -90,14 +90,14 @@ GO
 CREATE TABLE [facts].[work_item_release] (
     [id] bigint IDENTITY(1,1) NOT NULL CONSTRAINT [pk_work_item_release] PRIMARY KEY,
     [collection] nvarchar(300) NOT NULL,
+    [repository] nvarchar(256) NOT NULL,
     [work_item_id] int NOT NULL,
     [tag] nvarchar(250) NULL,
-    [repository] nvarchar(256) NULL,
     [tagged_at] datetime2(3) NULL
 );
 GO
 
-CREATE UNIQUE INDEX [ux_work_item_release__key] ON [facts].[work_item_release] ([collection], [work_item_id]);
+CREATE UNIQUE INDEX [ux_work_item_release__key] ON [facts].[work_item_release] ([collection], [repository], [work_item_id]);
 GO
 
 CREATE TABLE [facts].[load_run] (

@@ -538,6 +538,14 @@ In this order, each with its records' tables in one migration:
   through the session's new `rollback`; memory can't undo, so a build's dry run keeps its rows
   for its run. The code types stay in record.db's catalog with empty tables until step 6.
 
+- **4c (in progress):** the tag facts, the same way: migration 9 (tags and what each reaches,
+  kept for collection and repository), a `Tags` port opened for the collection and the
+  workspace's repositories, the tag loader, and every reader (about twenty look a tag up by
+  name). **Design call:** within a workspace's repositories a tag name is one tag, as
+  record.db had it, so readers keep asking by name; in the CM database two repositories may
+  hold the same name. Migration 7's `work_item_release` was corrected in place to be keyed
+  by repository too, so two workspaces in one collection don't replace each other's.
+
 The work-item loader also moves to the reporting revisions API, with backoff and
 `Retry-After` (Phase 8 and research section 7), since this is the load Microsoft names as the
 one that triggers rate limits.

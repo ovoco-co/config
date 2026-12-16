@@ -21,6 +21,8 @@ FACTS = [
     "pull_request_commit",
     "pull_request_vote",
     "pull_request_work_item",
+    "tag",
+    "tag_commit",
     "work_item",
     "work_item_field",
     "work_item_release",
