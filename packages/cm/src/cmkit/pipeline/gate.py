@@ -15,6 +15,7 @@ from cmkit import branching, output, table
 from cmkit import settings as settings_module
 from cmkit.ado import Client, CredentialRefused, ServerError, Unreachable
 from cmkit.change import flags, listing
+from cmkit.database import records
 from cmkit.errors import Failure
 from cmkit.governance import acceptance, close, policy, settle
 from cmkit.record import load_code, load_work_items
@@ -159,63 +160,61 @@ def run(
     stamp = ran_at.replace("-", "").replace(":", "").replace("T", "-").rstrip("Z")
     evidence_folder = output.folder(settings.output_folder) / "evidence"
     evidence_folder.mkdir(exist_ok=True)
-    with store.connect(folder) as db:
-        cursor = db.execute(
-            "INSERT INTO gate_run"
-            " (commit_id, repository, status, pull_request_id, change_id, ran_at, evidence)"
-            " VALUES (?,?,?,?,?,?,?)",
-            (
-                commit,
-                settings.repository,
-                recorded,
-                row["Pull request"] or None,
-                row["Change"] or None,
-                ran_at,
-                "",
-            ),
-        )
-        run_id = cursor.lastrowid
-        evidence = evidence_folder / f"gate-{row['Commit']}-{stamp}-{run_id}.json"
-        evidence.write_text(
-            json.dumps(
-                {
-                    "workspace": settings.name,
-                    "network": settings.network,
-                    "project": settings.project,
-                    "repository": settings.repository,
-                    "commit": commit,
-                    "branch": on,
-                    "branch_kind": scheme.kind_of(on) or "integration branch",
-                    "decisions": None
-                    if applied is None
-                    else {
-                        "file": applied.file,
-                        "controlled_from": applied.controlled_from,
-                        "by": applied.by,
-                        "accepted": applied.accepted,
-                    },
-                    "ran_at": ran_at,
-                    "mode": "report" if reported else "stop",
-                    "report_period": dict(zip(("acceptance", "until"), period, strict=True))
-                    if period
-                    else None,
-                    "closed_fault": closed_fault,
-                    "row": beside[0],
-                    "flagged": beside[1:],
-                    "loads": loads,
-                    "settings": settings_evidence(settings, os.environ, describe),
-                    "exit": code,
+    session = records.current()
+    run_id = 1 + max((r["id"] for r in session.facts.rows("gate_run")), default=0)
+    session.facts.add(
+        "gate_run",
+        [
+            {
+                "id": run_id,
+                "commit_id": commit,
+                "repository": settings.repository,
+                "status": recorded,
+                "pull_request_id": row["Pull request"] or None,
+                "change_id": row["Change"] or None,
+                "ran_at": ran_at,
+                "evidence": "",
+            }
+        ],
+    )
+    evidence = evidence_folder / f"gate-{row['Commit']}-{stamp}-{run_id}.json"
+    evidence.write_text(
+        json.dumps(
+            {
+                "workspace": settings.name,
+                "network": settings.network,
+                "project": settings.project,
+                "repository": settings.repository,
+                "commit": commit,
+                "branch": on,
+                "branch_kind": scheme.kind_of(on) or "integration branch",
+                "decisions": None
+                if applied is None
+                else {
+                    "file": applied.file,
+                    "controlled_from": applied.controlled_from,
+                    "by": applied.by,
+                    "accepted": applied.accepted,
                 },
-                indent=2,
-            ),
-            encoding="utf-8",
-            newline="\n",
-        )
-        db.execute(
-            "UPDATE gate_run SET evidence = ? WHERE id = ?",
-            (output.shown(evidence, folder), run_id),
-        )
-        db.commit()
+                "ran_at": ran_at,
+                "mode": "report" if reported else "stop",
+                "report_period": dict(zip(("acceptance", "until"), period, strict=True))
+                if period
+                else None,
+                "closed_fault": closed_fault,
+                "row": beside[0],
+                "flagged": beside[1:],
+                "loads": loads,
+                "settings": settings_evidence(settings, os.environ, describe),
+                "exit": code,
+            },
+            indent=2,
+        ),
+        encoding="utf-8",
+        newline="\n",
+    )
+    session.facts.update("gate_run", {"id": run_id}, {"evidence": output.shown(evidence, folder)})
+    session.commit()
     shown = (
         "\n".join(
             [

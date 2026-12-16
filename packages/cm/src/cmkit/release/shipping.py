@@ -318,7 +318,7 @@ def status(settings: settings_module.Settings, folder: Path, tag: str) -> list[d
             where = "release branch"
         else:
             where = "off branch"
-        stepped = gates.reading(db, str((marked_repository or [""])[0] or settings.repository))
+        stepped = gates.reading(str((marked_repository or [""])[0] or settings.repository))
         ran = None
         if settings.atc_evidence_store:
             marked = history.require_tag_row(tag, "commit_id", "repository")

@@ -1,31 +1,32 @@
-"""Each repository's gate step reading, kept in the store's gate_step table and read back."""
+"""Each repository's gate step reading, kept with the workspace's facts and read back."""
 
-import sqlite3
 from collections.abc import Iterable
-from pathlib import Path
-from typing import Any
 
-from cmkit.store import store
+from cmkit.database import records
 
 
-def keep(folder: Path, readings: Iterable[tuple[str, str, str]], read_at: str) -> None:
-    """Keep each repository's reading and detail in the store, in place of the one before."""
-    store.create(folder)
-    with store.connect(folder) as db:
-        db.executemany(
-            "INSERT OR REPLACE INTO gate_step (repository, reading, detail, read_at)"
-            " VALUES (?,?,?,?)",
-            [(repository, reading, detail, read_at) for repository, reading, detail in readings],
+def keep(readings: Iterable[tuple[str, str, str]], read_at: str) -> None:
+    """Keep each repository's reading and detail, in place of the one before."""
+    session = records.current()
+    for repository, reading_, detail in readings:
+        session.facts.replace(
+            "gate_step",
+            [{"repository": repository, "reading": reading_, "detail": detail, "read_at": read_at}],
+            {"repository": repository},
         )
+    session.commit()
 
 
-def reading(db: Any, repository: str) -> tuple[str, str, str] | None:
+def reading(repository: str) -> tuple[str, str, str] | None:
     """Return the repository's newest gate step reading, its detail, and when, or None."""
-    try:
-        found = db.execute(
-            "SELECT reading, detail, read_at FROM gate_step WHERE repository = ? COLLATE NOCASE",
-            (repository,),
-        ).fetchone()
-    except sqlite3.OperationalError:
+    found = next(
+        (
+            r
+            for r in records.current().facts.rows("gate_step")
+            if str(r["repository"]).casefold() == repository.casefold()
+        ),
+        None,
+    )
+    if found is None:
         return None
-    return (str(found[0]), str(found[1] or ""), str(found[2])) if found else None
+    return str(found["reading"]), str(found["detail"] or ""), str(found["read_at"])

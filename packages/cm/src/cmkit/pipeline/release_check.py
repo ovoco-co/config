@@ -13,6 +13,7 @@ from kitcore import credentials
 from cmkit import output, table
 from cmkit import settings as settings_module
 from cmkit.ado import Client, CredentialRefused, ServerError, Unreachable
+from cmkit.database import records
 from cmkit.errors import Failure
 from cmkit.governance import findings, settle
 from cmkit.record import load_code, load_work_items
@@ -94,43 +95,48 @@ def run(
     stamp = ran_at.replace("-", "").replace(":", "").replace("T", "-").rstrip("Z")
     evidence_folder = output.folder(settings.output_folder) / "evidence"
     evidence_folder.mkdir(exist_ok=True)
-    with store.connect(folder) as db:
-        commit = str(history.require_tag_row(tag, "commit_id")[0])
-        cursor = db.execute(
-            "INSERT INTO gate_run (commit_id, repository, status, ran_at, evidence)"
-            " VALUES (?,?,?,?,?)",
-            (commit, settings.repository, f"release {tag}: {said}", ran_at, ""),
-        )
-        run_id = cursor.lastrowid
-        evidence = evidence_folder / f"release-check-{tag}-{stamp}-{run_id}.json"
-        evidence.write_text(
-            json.dumps(
-                {
-                    "workspace": settings.name,
-                    "network": settings.network,
-                    "project": settings.project,
-                    "repository": settings.repository,
-                    "tag": tag,
-                    "commit": commit,
-                    "since": report.since,
-                    "findings": report.rows,
-                    "confirmation": asdict(standing),
-                    "decisions": applied.text() if applied else None,
-                    "ran_at": ran_at,
-                    "verdict": said,
-                    "loads": loads,
-                    "exit": code,
-                },
-                indent=2,
-            ),
-            encoding="utf-8",
-            newline="\n",
-        )
-        db.execute(
-            "UPDATE gate_run SET evidence = ? WHERE id = ?",
-            (output.shown(evidence, folder), run_id),
-        )
-        db.commit()
+    session = records.current()
+    commit = str(history.require_tag_row(tag, "commit_id")[0])
+    run_id = 1 + max((r["id"] for r in session.facts.rows("gate_run")), default=0)
+    session.facts.add(
+        "gate_run",
+        [
+            {
+                "id": run_id,
+                "commit_id": commit,
+                "repository": settings.repository,
+                "status": f"release {tag}: {said}",
+                "ran_at": ran_at,
+                "evidence": "",
+            }
+        ],
+    )
+    evidence = evidence_folder / f"release-check-{tag}-{stamp}-{run_id}.json"
+    evidence.write_text(
+        json.dumps(
+            {
+                "workspace": settings.name,
+                "network": settings.network,
+                "project": settings.project,
+                "repository": settings.repository,
+                "tag": tag,
+                "commit": commit,
+                "since": report.since,
+                "findings": report.rows,
+                "confirmation": asdict(standing),
+                "decisions": applied.text() if applied else None,
+                "ran_at": ran_at,
+                "verdict": said,
+                "loads": loads,
+                "exit": code,
+            },
+            indent=2,
+        ),
+        encoding="utf-8",
+        newline="\n",
+    )
+    session.facts.update("gate_run", {"id": run_id}, {"evidence": output.shown(evidence, folder)})
+    session.commit()
     return Result(
         tag,
         report.since,

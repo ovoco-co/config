@@ -285,7 +285,7 @@ def record(settings: settings_module.Settings, folder: Path, report: Report, ran
             ),
         )
         run = cursor.lastrowid
-        stepped = gates.reading(db, report.repository or settings.repository or "")
+        stepped = gates.reading(report.repository or settings.repository or "")
         name = f"release-audit-{output.file_safe(report.tag)}-{csvfile.stamp(ran_at)}-{run}.json"
         path = evidence_folder / name
         path.write_text(

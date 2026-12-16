@@ -560,7 +560,10 @@ In this order, each with its records' tables in one migration:
   - **4e (change requests, done):** intake's convert updates a request in place, keeping its
     Feature, or adds it; create records each Feature's id and commits at once, since the
     Feature now exists on the server. Every reader asks `FactRows`.
-  - **4f on:** the pipeline's gate records; ATC's records; the
+  - **4f (gate records, done):** the gate and the release check number their run, keep it,
+    write the evidence file that carries the number, then set its path and commit; the policy
+    check's gate step readings replace each repository's one before.
+  - **4g on:** ATC's records; the
     release's audits, media, scans, design and bills of materials; installs; documents'
     reviews, submissions and bundles; the excerpt's map and lists.
 
