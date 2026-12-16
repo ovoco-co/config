@@ -43,11 +43,13 @@ def test_status_counts_an_empty_store(isolated: Path, capsys: pytest.CaptureFixt
     assert "work_item" in capsys.readouterr().out
 
 
-def test_change_list_says_to_load_code_first(capsys: pytest.CaptureFixture[str]) -> None:
+def test_change_list_says_what_it_needs_first(capsys: pytest.CaptureFixture[str]) -> None:
+    # the commits are in the CM database now, so the first thing a new workspace lacks is the
+    # setting that names it (Phase 7 gives that setting a clearer section of its own)
     cli.main(START)
     capsys.readouterr()
     assert cli.main(["change", "list"]) == 2
-    assert "cm record load code" in capsys.readouterr().err
+    assert "warehouse.server" in capsys.readouterr().err
 
 
 def test_load_without_a_token_names_where_it_looked(capsys: pytest.CaptureFixture[str]) -> None:

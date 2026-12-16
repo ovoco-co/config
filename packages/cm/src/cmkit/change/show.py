@@ -2,10 +2,10 @@
 
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any
 
 from cmkit import settings as settings_module
 from cmkit.change import listing, rule
+from cmkit.database import records
 from cmkit.errors import Failure
 from cmkit.store import store
 
@@ -54,7 +54,7 @@ class Change:
     unread: list[str] = field(default_factory=list)
 
 
-def files_of(db: Any, commits: list[str]) -> tuple[list[FileChange], list[str]]:
+def files_of(commits: list[str]) -> tuple[list[FileChange], list[str]]:
     """Return the files the commits on the integration branch altered, and those commits unread.
 
     Outcomes: a path once, with the change of its latest commit by commit time, sorted by path;
@@ -63,27 +63,27 @@ def files_of(db: Any, commits: list[str]) -> tuple[list[FileChange], list[str]]:
     """
     if not commits:
         return [], []
-    marks = ",".join("?" * len(commits))
-    on_branch = [
-        str(r[0])
-        for r in db.execute(
-            f'SELECT id FROM "commit" WHERE id IN ({marks}) ORDER BY committer_date, id', commits
+    code = records.current().code
+    wanted = set(commits)
+    on_branch = list(
+        dict.fromkeys(
+            c.id
+            for c in sorted(code.commits(), key=lambda c: (c.committer_date or "", c.id))
+            if c.id in wanted
         )
-    ]
-    scanned = {str(r[0]) for r in db.execute("SELECT commit_id FROM commit_scan")}
+    )
+    scanned = {s.commit_id for s in code.scans()}
     latest: dict[str, FileChange] = {}
     for commit in on_branch:
-        for path, kind in db.execute(
-            "SELECT path, change FROM commit_file WHERE commit_id = ? ORDER BY path", (commit,)
-        ):
-            latest[str(path)] = FileChange(str(path), str(kind or ""), commit)
+        for found in code.files(commit):
+            latest[found.path] = FileChange(found.path, found.change or "", commit)
     unread = list(dict.fromkeys(c for c in on_branch if c not in scanned))
     return sorted(latest.values(), key=lambda f: f.path), unread
 
 
 def change(settings: settings_module.Settings, folder: Path, work_item_id: int) -> Change:
     """Return the change with its pull requests, raising NotAChange or NotInStore."""
-    with store.connect(folder) as db:
+    with store.connect(folder):
         items, titles, _ = listing.facts()
         if work_item_id not in items:
             raise NotInStore(f"Work item {work_item_id} is not in the store")
@@ -93,7 +93,8 @@ def change(settings: settings_module.Settings, folder: Path, work_item_id: int) 
             raise NotAChange(
                 f"{work_item_id} is {rule.named(kind)}; its change is {walked or 'none'}"
             )
-        prs, brought = listing.pull_requests(db, settings=settings)
+        prs, brought = listing.pull_requests(settings=settings)
+        code = records.current().code
         result = Change(work_item_id, kind, titles[work_item_id], state)
         for pr in sorted(prs.values(), key=lambda p: p.id):
             via = next(
@@ -106,16 +107,12 @@ def change(settings: settings_module.Settings, folder: Path, work_item_id: int) 
             )
             if via is None:
                 continue
-            closed_by, closed_at = db.execute(
-                "SELECT closed_by, closed_at FROM pull_request WHERE id = ?", (pr.id,)
-            ).fetchone()
+            held = next(p for p in code.pull_requests() if p.id == pr.id)
+            closed_by, closed_at = held.closed_by, held.closed_at
             votes = [
-                (str(r), int(v), bool(q))
-                for r, v, q in db.execute(
-                    "SELECT reviewer, vote, required FROM pull_request_vote"
-                    " WHERE pull_request_id = ? ORDER BY reviewer",
-                    (pr.id,),
-                )
+                (v.reviewer, int(v.vote or 0), bool(v.required))
+                for v in code.votes()
+                if v.pull_request_id == pr.id
             ]
             commits = sorted(c for c in brought.get(pr.id, []) if c != pr.merge_commit) + (
                 [pr.merge_commit] if pr.merge_commit else []
@@ -126,7 +123,7 @@ def change(settings: settings_module.Settings, folder: Path, work_item_id: int) 
                 )
             )
         commits = list(dict.fromkeys(c for p in result.pull_requests for c in p.commits))
-        result.files, result.unread = files_of(db, commits)
+        result.files, result.unread = files_of(commits)
         return result
 
 

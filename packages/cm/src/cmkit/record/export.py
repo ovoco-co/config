@@ -109,6 +109,20 @@ def _moved_rows(name: str) -> list[tuple[Any, ...]] | None:
     stay empty until it goes. The export writes them from the facts, for the project the store
     is shown for where one is chosen, so the warehouse reads the same files as before.
     """
+    code = records.current().code
+    from_code = {
+        "commit": lambda: [astuple(c) for c in code.commits()],
+        "managed_repository": lambda: [astuple(r) for r in code.repositories()],
+        "pull_request": lambda: [astuple(p) for p in code.pull_requests()],
+        "pull_request_work_item": code.pull_request_work_items,
+        "pull_request_vote": lambda: [astuple(v) for v in code.votes()],
+        "pull_request_commit": code.pull_request_commits,
+        "commit_file": lambda: [astuple(f) for f in code.files()],
+        "commit_scan": lambda: [astuple(s) for s in code.scans()],
+        "closed_commit": code.all_closed,
+    }
+    if name in from_code:
+        return list(from_code[name]())
     held = records.current().work_items
     scope = store.chosen_scope()
     project = scope.project if scope else None

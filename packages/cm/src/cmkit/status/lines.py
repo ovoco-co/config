@@ -8,6 +8,8 @@ from typing import Any
 from cmkit import settings as settings_module
 from cmkit import table
 from cmkit.api import csvfile, moment
+from cmkit.database import records
+from cmkit.database.code import same
 from cmkit.errors import Failure
 from cmkit.release import contents, history
 from cmkit.settings import TrackedFiles
@@ -61,13 +63,12 @@ def language_of(name: str, tracked: TrackedFiles) -> str | None:
 def _merges(db: Any, settings: settings_module.Settings) -> dict[str, str]:
     """Return each merge commit of a pull request completed into the integration branch."""
     return {
-        str(merge): str(closed)
-        for merge, closed in db.execute(
-            "SELECT merge_commit, closed_at FROM pull_request WHERE status = 'completed'"
-            " AND target_branch = ? AND merge_commit IS NOT NULL"
-            " AND (repository IS NULL OR repository = ? COLLATE NOCASE)",
-            (settings.integration_branch, settings.repository),
-        )
+        str(p.merge_commit): str(p.closed_at)
+        for p in records.current().code.pull_requests()
+        if p.status == "completed"
+        and p.target_branch == settings.integration_branch
+        and p.merge_commit
+        and (not p.repository or same(p.repository, settings.repository))
     }
 
 
@@ -98,16 +99,14 @@ def counts(
     languages: dict[str, list[int]] = {}
     others: dict[str, int] = {}
     uncounted: list[str] = []
+    code = records.current().code
+    counted = {s.commit_id for s in code.scans() if s.counted == 1}
     for commit in commits:
-        scan = db.execute(
-            "SELECT counted FROM commit_scan WHERE commit_id = ?", (commit,)
-        ).fetchone()
-        if not scan or scan[0] != 1:
+        if commit not in counted:
             uncounted.append(commit)
             continue
-        for path, added, removed in db.execute(
-            "SELECT path, lines_added, lines_removed FROM commit_file WHERE commit_id = ?",
-            (commit,),
+        for path, added, removed in (
+            (f.path, f.lines_added, f.lines_removed) for f in code.files(commit)
         ):
             kind, language = classed(str(path), tracked)
             if kind != SOURCE or language is None:

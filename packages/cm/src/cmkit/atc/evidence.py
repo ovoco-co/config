@@ -6,6 +6,7 @@ from pathlib import Path
 from typing import Any
 
 from cmkit import sheet
+from cmkit.database import records as session_records
 from cmkit.errors import Failure
 
 BUNDLE = "warehouse-export-bundle.export.json"
@@ -495,8 +496,8 @@ def measures(gathered: dict[str, Records]) -> list[Row]:
 
 
 def commit_ids(db: Any) -> set[str]:
-    """Return the id of each commit the store has."""
-    return {str(row[0]) for row in db.execute('SELECT DISTINCT id FROM "commit"')}
+    """Return the id of each commit the code facts keep."""
+    return {c.id for c in session_records.current().code.commits()}
 
 
 def lacking_commit(known: set[str], found: Evidence) -> int:

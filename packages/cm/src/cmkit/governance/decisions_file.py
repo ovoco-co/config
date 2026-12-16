@@ -11,6 +11,7 @@ from typing import Any
 from cmkit.database.acceptances import Acceptance, Covered
 from cmkit.database.closed_releases import ClosedRelease
 from cmkit.database.cmdb import NoCmdb
+from cmkit.database.code import MemoryCode
 from cmkit.database.commit_flags import CommitFlag
 from cmkit.database.controls import Control
 from cmkit.database.document_checksums import DocumentChecksums
@@ -348,6 +349,7 @@ class FileRecords:
         # a build loads its facts from Azure DevOps into memory, for its run
         self.work_items = MemoryWorkItems()
         self.load_runs = MemoryLoadRuns()
+        self.code = MemoryCode()
 
     @property
     def transfers(self) -> Transfers:
@@ -368,6 +370,9 @@ class FileRecords:
     def document_checksums(self) -> DocumentChecksums:
         """Refuse: a build registers no document."""
         raise ReadOnly("A build registers no document; register it in a workspace")
+
+    def rollback(self) -> None:
+        """Do nothing: a build's facts are in memory for its run, and nothing else is written."""
 
     def commit(self) -> None:
         """Do nothing: the file's records are read-only, so there's nothing to keep."""

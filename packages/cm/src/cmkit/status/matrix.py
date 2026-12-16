@@ -111,7 +111,7 @@ def changes(
     """
     earlier, added = contents.span(db, tag, None)
     items, titles, _ = listing.facts()
-    prs, brought = listing.pull_requests(db, settings=settings)
+    prs, brought = listing.pull_requests(settings=settings)
     ties = rule.tie(prs, brought)
     requested = {
         int(feature): (

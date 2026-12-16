@@ -10,8 +10,17 @@ from kitcore.sqlserver import Place
 from cmkit.database import schema
 
 FACTS = [
+    "closed_commit",
+    "commit",
+    "commit_file",
+    "commit_scan",
     "iteration",
     "load_run",
+    "managed_repository",
+    "pull_request",
+    "pull_request_commit",
+    "pull_request_vote",
+    "pull_request_work_item",
     "work_item",
     "work_item_field",
     "work_item_release",
@@ -27,7 +36,7 @@ def facts(place: Place, database: str) -> Any:
         yield connection
 
 
-def test_migration_7_makes_the_work_item_facts(facts: Any) -> None:
+def test_the_migrations_make_the_facts(facts: Any) -> None:
     rows = sqlserver.query(
         facts,
         "SELECT t.name FROM sys.tables t JOIN sys.schemas s ON s.schema_id = t.schema_id"

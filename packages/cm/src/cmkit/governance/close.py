@@ -158,10 +158,7 @@ def fault(
     if held is None:
         return ""
     tag, commit = held
-    on_branch = db.execute(
-        'SELECT 1 FROM "commit" WHERE branch = ? AND repository = ? COLLATE NOCASE AND id = ?',
-        (branch, repository, commit),
-    ).fetchone()
+    on_branch = any(c.id == commit for c in records.current().code.commits(repository, branch))
     if not on_branch:
         return f"Closed release {tag}: its commit {commit[:8]} is not on {branch}"
     if reader is None:

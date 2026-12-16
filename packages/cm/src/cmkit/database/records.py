@@ -26,6 +26,8 @@ from kitcore import sqlserver
 from cmkit.database.acceptances import Acceptances, SqlServerAcceptances
 from cmkit.database.closed_releases import ClosedReleases, SqlServerClosedReleases
 from cmkit.database.cmdb import Cmdb, SqlServerCmdb
+from cmkit.database.code import Code, ScopedCode
+from cmkit.database.code_sqlserver import SqlServerCode
 from cmkit.database.commit_flags import CommitFlags, SqlServerCommitFlags
 from cmkit.database.controls import Controls, SqlServerControls
 from cmkit.database.document_checksums import DocumentChecksums, SqlServerDocumentChecksums
@@ -118,8 +120,21 @@ class Records(Protocol):
         """Return the runs of the loaders whose facts are in the CM database."""
         ...
 
+    @property
+    def code(self) -> Code:
+        """Return the code facts of the settings' collection."""
+        ...
+
     def commit(self) -> None:
         """Keep every change made through the repositories so far."""
+        ...
+
+    def rollback(self) -> None:
+        """Undo every change made since the last commit, where the records can.
+
+        A dry run writes, counts, then rolls back. Memory can't undo: a build's dry run keeps
+        what it wrote for the rest of its run.
+        """
         ...
 
 
@@ -209,6 +224,7 @@ class SqlServerRecords:
         self._checksums: SqlServerDocumentChecksums | None = None
         self._work_items: SqlServerWorkItems | None = None
         self._load_runs: SqlServerLoadRuns | None = None
+        self._code: SqlServerCode | None = None
 
     def _connection(self) -> Any:
         if self._unit is None:
@@ -320,6 +336,18 @@ class SqlServerRecords:
         return ScopedWorkItems(self._work_items, scope.project) if scope else self._work_items
 
     @property
+    def code(self) -> Code:
+        """Return the code facts, opening the CM database if this is the first use.
+
+        Outcomes: shown for the repositories a command's --project chose, as record.db is.
+        """
+        if self._code is None:
+            collection = collection_of(self._settings().require_work_tracking()[0])
+            self._code = SqlServerCode(self._connection(), collection)
+        scope = store.chosen_scope()
+        return ScopedCode(self._code, scope.repositories) if scope else self._code
+
+    @property
     def load_runs(self) -> SqlServerLoadRuns:
         """Return the load runs, opening the CM database if this is the first use."""
         if self._load_runs is None:
@@ -330,6 +358,11 @@ class SqlServerRecords:
         """Commit what the command changed, if it opened the database at all."""
         if self._unit is not None:
             self._unit.commit()
+
+    def rollback(self) -> None:
+        """Undo what the command changed since its last commit."""
+        if self._unit is not None:
+            self._unit.rollback()
 
     def close(self) -> None:
         """Roll back what wasn't committed, and close the connection."""
@@ -350,3 +383,4 @@ class SqlServerRecords:
             self._checksums = None
             self._work_items = None
             self._load_runs = None
+            self._code = None

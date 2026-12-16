@@ -157,18 +157,18 @@ def report(
     audits = {int(row["Pull request"]): row for row in audit.rows(settings, folder).rows}
     with store.connect(folder) as db:
         as_of = history.as_of(db, (*LOADS, "tags") if tag else LOADS)
-        ids = [str(row[0]) for row in listing.commits_on(db, repository, branch)]
+        ids = [str(row[0]) for row in listing.commits_on(repository, branch)]
         added = contents.span(db, tag, since)[1] if tag else set(ids)
         items, titles, _ = listing.facts()
         approvals = listing.approved(db, settings)
-        prs, _ = listing.pull_requests(db, repository, settings)
+        prs, _ = listing.pull_requests(repository, settings)
         paths = item_paths.iterations()
         covered = [
             (commit, arrival)
             for commit, arrival in zip(ids, arrivals, strict=True)
             if commit in added
         ]
-        read = {commit: show.files_of(db, [commit]) for commit, _ in covered}
+        read = {commit: show.files_of([commit]) for commit, _ in covered}
     shown = [arrival for _, arrival in covered]
     tied = {int(a["Change"]) for a in shown if a["Change"] != ""}
     build = _build_list(settings, folder, iteration, items, titles, approvals, paths, tied)

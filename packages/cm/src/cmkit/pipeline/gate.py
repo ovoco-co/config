@@ -107,7 +107,7 @@ def run(
     on = branch
     with store.connect(folder) as db:
         whole = settle.matching(db, repository, branch, commit)
-        for other in [] if whole else scheme.gated_branches(listing.branches_kept(db, repository)):
+        for other in [] if whole else scheme.gated_branches(listing.branches_kept(repository)):
             whole = settle.matching(db, repository, other, commit)
             if whole:
                 on = other

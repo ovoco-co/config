@@ -8,6 +8,7 @@ from cmkit import sheet
 from cmkit.api import moment
 from cmkit.change import listing, rule
 from cmkit.change import paths as item_paths
+from cmkit.database import records
 from cmkit.report import Report
 from cmkit.store import store
 
@@ -39,7 +40,7 @@ APPROVED_COLUMNS = [
 
 def _counts(db: Any, items: rule.Items, settings: settings_module.Settings) -> tuple[Any, Any]:
     """Return each change's completed pull requests and its commits on each repository's branch."""
-    prs, _ = listing.pull_requests(db, settings=settings)
+    prs, _ = listing.pull_requests(settings=settings)
     pull_requests: dict[int, int] = {}
     for pr in prs.values():
         if pr.status == "completed":
@@ -47,11 +48,13 @@ def _counts(db: Any, items: rule.Items, settings: settings_module.Settings) -> t
                 pull_requests[change] = pull_requests.get(change, 0) + 1
     commits: dict[int, int] = {}
     for repository, branch in settings.repositories():
-        own, own_brought = listing.pull_requests(db, repository, settings)
+        own, own_brought = listing.pull_requests(repository, settings)
         ties = rule.tie(own, own_brought)
-        for (commit_id,) in db.execute(
-            'SELECT id FROM "commit" WHERE branch = ? AND repository = ? COLLATE NOCASE',
-            (branch or settings.integration_branch, repository),
+        for commit_id in (
+            c.id
+            for c in records.current().code.commits(
+                repository, branch or settings.integration_branch
+            )
         ):
             tied = [own[i] for i in ties.get(commit_id, []) if own[i].status == "completed"]
             for change in {

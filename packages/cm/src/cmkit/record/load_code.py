@@ -1,6 +1,5 @@
 """The code loader: the branch's commits and pull requests into the store."""
 
-import json
 import re
 from datetime import UTC, datetime
 from pathlib import Path
@@ -12,6 +11,7 @@ from cmkit import branching, layout, output
 from cmkit import settings as settings_module
 from cmkit.ado import Client, CredentialRefused, ServerError, Unreachable
 from cmkit.database import closed_releases, records
+from cmkit.database.code import Commit, ManagedRepository, PullRequest, Vote
 from cmkit.errors import Failure
 from cmkit.record import report
 from cmkit.store import store
@@ -145,12 +145,7 @@ def definition_of_done(
     return len(checked), len(items) - len(checked), 1 if named else 0
 
 
-def _counts(db: Any) -> dict[str, int]:
-    return {t: db.execute(f'SELECT COUNT(*) FROM "{t}"').fetchone()[0] for t in TABLES}
-
-
 def _closed(
-    db: Any,
     reader: CodeReader,
     project: str,
     repository_id: str,
@@ -162,15 +157,13 @@ def _closed(
     Outcomes: none kept with no close not withdrawn, or where its commit is not among the
     commits the server listed on the branch, which the gate then stops on.
     """
-    held = closed_releases.newest(records.current().closed_releases.on_branch(*line))
-    db.execute(f"DELETE FROM closed_commit WHERE {branching.ON_LINE}", line)
+    session = records.current()
+    held = closed_releases.newest(session.closed_releases.on_branch(*line))
     if held is None or held.commit_id not in listed:
+        session.code.replace_closed(*line, [])
         return
     reached = [str(c["commitId"]) for c in reader.history(project, repository_id, held.commit_id)]
-    db.executemany(
-        "INSERT OR IGNORE INTO closed_commit (repository, branch, commit_id) VALUES (?,?,?)",
-        [(*line, c) for c in reached],
-    )
+    session.code.replace_closed(*line, reached)
 
 
 def load(
@@ -234,61 +227,55 @@ def load(
                 )
             )
         unfitted += [(repository, item) for item in fitting_none]
-    with store.connect(folder) as db:
-        db.execute("BEGIN IMMEDIATE")
-        for repository, branch, _, commits, _ in read:
-            for table in ("commit", "pull_request"):
-                store.respell(db, table, repository)
-            _claim(db, repository, branch, [str(c["commitId"]) for c in commits])
-        before = _counts(db)
-        for each in read:
-            _write(
-                db,
-                reader,
-                settings.project_of(each[0]) or default,
-                *each,
-                evidence=settings.unit_test_evidence,
-                completed_only=completed_only,
+    session = records.current()
+    code = session.code
+    for repository, branch, _, commits, _ in read:
+        code.respell(repository)
+        code.claim(repository, branch, {str(c["commitId"]) for c in commits})
+    before = code.counts()
+    for each in read:
+        _write(
+            reader,
+            settings.project_of(each[0]) or default,
+            *each,
+            evidence=settings.unit_test_evidence,
+            completed_only=completed_only,
+        )
+    for released in releases:
+        _write(
+            reader,
+            settings.project_of(released[0]) or default,
+            *released,
+            evidence=settings.unit_test_evidence,
+            keep_known=True,
+            completed_only=completed_only,
+        )
+    code.put_repositories(
+        [
+            ManagedRepository(
+                repository, settings.project_of(repository) or default, branch, started
             )
-        for released in releases:
-            _write(
-                db,
-                reader,
-                settings.project_of(released[0]) or default,
-                *released,
-                evidence=settings.unit_test_evidence,
-                keep_known=True,
-                completed_only=completed_only,
-            )
-        db.executemany(
-            "INSERT OR REPLACE INTO managed_repository"
-            " (name, project, integration_branch, loaded_at) VALUES (?,?,?,?)",
-            [
-                (repository, settings.project_of(repository) or default, branch, started)
-                for repository, branch, _, _, _ in read
-            ],
-        )
-        after = _counts(db)
-        new = {t: after[t] - before[t] for t in TABLES}
-        result = report.Report(
-            loader=LOADER,
-            started=started,
-            finished=_now(),
-            dry_run=dry_run,
-            read={
-                **_read_counts(read),
-                **_release_counts(releases, unfitted),
-            },
-            new=new,
-        )
-        if dry_run:
-            db.rollback()
-            return result
-        db.execute(
-            "INSERT INTO load_run (loader, started, finished, counts, dry_run) VALUES (?,?,?,?,0)",
-            (LOADER, started, result.finished, json.dumps({"read": result.read, "new": new})),
-        )
-        db.commit()
+            for repository, branch, _, _, _ in read
+        ]
+    )
+    after = code.counts()
+    new = {kind: after[kind] - before[kind] for kind in TABLES}
+    result = report.Report(
+        loader=LOADER,
+        started=started,
+        finished=_now(),
+        dry_run=dry_run,
+        read={
+            **_read_counts(read),
+            **_release_counts(releases, unfitted),
+        },
+        new=new,
+    )
+    if dry_run:
+        session.rollback()
+        return result
+    session.load_runs.record(LOADER, started, result.finished, {"read": result.read, "new": new})
+    session.commit()
     return result
 
 
@@ -328,26 +315,6 @@ def _protected_alone(
     return scheme.protected_alone(reader.branch_names(project, repository_id))
 
 
-def _claim(db: Any, repository: str, branch: str, ids: list[str]) -> None:
-    """Write the repository's name on each commit the server listed on its branch.
-
-    Outcomes: a listed commit stored on the branch under another repository's name keeps
-    one row, under this repository's name; a commit the server did not list keeps the
-    repository it has.
-    """
-    listed = set(ids)
-    held = db.execute(
-        'SELECT repository, id FROM "commit" WHERE branch = ? AND repository <> ?',
-        (branch, repository),
-    ).fetchall()
-    for was, commit in [(str(r[0]), str(r[1])) for r in held if r[1] in listed]:
-        db.execute(
-            'UPDATE OR IGNORE "commit" SET repository = ? WHERE repository = ? AND id = ?',
-            (repository, was, commit),
-        )
-        db.execute('DELETE FROM "commit" WHERE repository = ? AND id = ?', (was, commit))
-
-
 def _read_counts(
     read: list[tuple[str, str, str, list[dict[str, Any]], list[dict[str, Any]]]],
 ) -> dict[str, int]:
@@ -382,47 +349,35 @@ def _release_counts(
     return counts
 
 
-def _write_listed(
-    db: Any, repository: str, p: dict[str, Any], options: dict[str, Any], done: tuple[Any, ...]
-) -> None:
-    """Write a pull request from the server's list, keeping the details a full load stored.
-
-    Outcomes: a pull request the store lacks is written with what the list gives; one it has
-    takes the list's status, title, and merge values, and keeps its closer, last push,
-    definition of done, links, and votes.
-    """
-    db.execute(
-        "INSERT INTO pull_request (id, repository, status, title, source_branch, target_branch,"
-        " created_by, created_at, closed_by, closed_at, merge_commit, source_commit,"
-        " bypass_policy, merge_strategy, last_push_at, dod_checked, dod_open, dod_unit_test)"
-        " VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)"
-        " ON CONFLICT(id) DO UPDATE SET repository=excluded.repository,"
-        " status=excluded.status, title=excluded.title,"
-        " merge_commit=excluded.merge_commit, source_commit=excluded.source_commit,"
-        " bypass_policy=excluded.bypass_policy, merge_strategy=excluded.merge_strategy",
-        (
-            int(p["pullRequestId"]),
-            repository,
-            p.get("status"),
-            p.get("title"),
-            _branch(p.get("sourceRefName")),
-            _branch(p.get("targetRefName")),
-            _name(p.get("createdBy")),
-            p.get("creationDate"),
-            _name(p.get("closedBy")),
-            p.get("closedDate"),
-            (p.get("lastMergeCommit") or {}).get("commitId"),
-            (p.get("lastMergeSourceCommit") or {}).get("commitId"),
-            1 if options.get("bypassPolicy") else 0,
-            options.get("mergeStrategy"),
-            None,
-            *done,
-        ),
+def _pull_request(
+    repository: str,
+    p: dict[str, Any],
+    options: dict[str, Any],
+    last_push: str | None,
+    done: tuple[Any, ...],
+) -> PullRequest:
+    """Return a pull request as the server gave it."""
+    return PullRequest(
+        int(p["pullRequestId"]),
+        repository,
+        p.get("status"),
+        p.get("title"),
+        _branch(p.get("sourceRefName")),
+        _branch(p.get("targetRefName")),
+        _name(p.get("createdBy")),
+        p.get("creationDate"),
+        _name(p.get("closedBy")),
+        p.get("closedDate"),
+        (p.get("lastMergeCommit") or {}).get("commitId"),
+        (p.get("lastMergeSourceCommit") or {}).get("commitId"),
+        1 if options.get("bypassPolicy") else 0,
+        options.get("mergeStrategy"),
+        last_push,
+        *done,
     )
 
 
 def _write(
-    db: Any,
     reader: CodeReader,
     project: str,
     repository: str,
@@ -436,16 +391,16 @@ def _write(
 ) -> None:
     """Write one repository's commits and pull requests.
 
-    Outcomes: with keep_known, a commit the store has keeps its branch, as the release branch's
-    commits that the integration branch shares do; with completed_only, a pull request that is
-    not completed is written from the list, with no detail read.
+    Outcomes: with keep_known, a commit kept keeps its branch, as the release branch's commits
+    that the integration branch shares do; with completed_only, a pull request that is not
+    completed is written from the list, with no detail read, keeping the details a full load
+    kept.
     """
-    conflict = "DO NOTHING" if keep_known else "DO UPDATE SET branch = excluded.branch"
-    db.executemany(
-        f'INSERT INTO "commit" VALUES (?,?,?,?,?,?,?,?,?) ON CONFLICT(repository, id) {conflict}',
+    code = records.current().code
+    code.put_commits(
         [
-            (
-                c["commitId"],
+            Commit(
+                str(c["commitId"]),
                 repository,
                 branch,
                 _name(c.get("author")),
@@ -457,6 +412,7 @@ def _write(
             )
             for c in commits
         ],
+        keep_known,
     )
     for p in pulls:
         brief = completed_only and p.get("status") != "completed"
@@ -476,55 +432,17 @@ def _write(
         pushes = [] if brief else reader.pull_request_iterations(project, repository_id, pr)
         last_push = max(pushes, key=_instant) if pushes else None
         done = definition_of_done(p.get("description"), evidence)
+        code.put_pull_request(_pull_request(repository, p, options, last_push, done), brief)
         if brief:
-            _write_listed(db, repository, p, options, done)
             continue
-        db.execute(
-            "INSERT INTO pull_request (id, repository, status, title, source_branch, target_branch,"
-            " created_by, created_at, closed_by, closed_at, merge_commit, source_commit,"
-            " bypass_policy, merge_strategy, last_push_at, dod_checked, dod_open, dod_unit_test)"
-            " VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)"
-            " ON CONFLICT(id) DO UPDATE SET repository=excluded.repository,"
-            " status=excluded.status, title=excluded.title,"
-            " closed_by=excluded.closed_by, closed_at=excluded.closed_at,"
-            " merge_commit=excluded.merge_commit, source_commit=excluded.source_commit,"
-            " bypass_policy=excluded.bypass_policy, merge_strategy=excluded.merge_strategy,"
-            " last_push_at=excluded.last_push_at, dod_checked=excluded.dod_checked,"
-            " dod_open=excluded.dod_open, dod_unit_test=excluded.dod_unit_test",
-            (
-                int(p["pullRequestId"]),
-                repository,
-                p.get("status"),
-                p.get("title"),
-                _branch(p.get("sourceRefName")),
-                _branch(p.get("targetRefName")),
-                _name(p.get("createdBy")),
-                p.get("creationDate"),
-                _name(p.get("closedBy")),
-                p.get("closedDate"),
-                (p.get("lastMergeCommit") or {}).get("commitId"),
-                (p.get("lastMergeSourceCommit") or {}).get("commitId"),
-                1 if options.get("bypassPolicy") else 0,
-                options.get("mergeStrategy"),
-                last_push,
-                *done,
-            ),
-        )
-        db.execute("DELETE FROM pull_request_work_item WHERE pull_request_id = ?", (pr,))
-        db.execute("DELETE FROM pull_request_vote WHERE pull_request_id = ?", (pr,))
-        db.executemany(
-            "INSERT OR IGNORE INTO pull_request_work_item VALUES (?,?)",
-            [(pr, wi) for wi in reader.pull_request_work_items(project, repository_id, pr)],
-        )
         times = vote_times(reader.pull_request_threads(project, repository_id, pr))
-        db.executemany(
-            "INSERT OR IGNORE INTO pull_request_vote"
-            " (pull_request_id, reviewer, vote, required, voted_at, voted_for)"
-            " VALUES (?,?,?,?,?,?)",
+        code.replace_links(
+            pr,
+            reader.pull_request_work_items(project, repository_id, pr),
             [
-                (
+                Vote(
                     pr,
-                    r.get("displayName"),
+                    str(r.get("displayName")),
                     int(r.get("vote", 0)),
                     1 if r.get("isRequired") else 0,
                     times.get(str(r.get("id"))),
@@ -534,20 +452,15 @@ def _write(
                 if not r.get("isContainer")
             ],
         )
-        db.executemany(
-            "INSERT OR IGNORE INTO pull_request_commit VALUES (?,?)",
-            [(pr, c) for c in reader.pull_request_commits(project, repository_id, pr)],
-        )
+        code.add_pull_request_commits(pr, reader.pull_request_commits(project, repository_id, pr))
         merged = (p.get("lastMergeCommit") or {}).get("commitId")
         target = (p.get("lastMergeTargetCommit") or {}).get("commitId")
         if p.get("status") == "completed" and merged and target:
-            db.executemany(
-                "INSERT OR IGNORE INTO pull_request_commit VALUES (?,?)",
-                [(pr, c) for c in reader.commits_added(project, repository_id, target, merged)],
+            code.add_pull_request_commits(
+                pr, reader.commits_added(project, repository_id, target, merged)
             )
     listed = {str(c["commitId"]) for c in commits}
-    line = branching.Line(repository, branch)
-    _closed(db, reader, project, repository_id, line, listed)
+    _closed(reader, project, repository_id, branching.Line(repository, branch), listed)
 
 
 def command(settings: settings_module.Settings, dry_run: bool, as_json: bool) -> tuple[int, str]:

@@ -5,6 +5,17 @@ that leave the kit's behavior as it was are in the commit history, not here.
 
 ## Unreleased
 
+### Phase 9, step 4b: code facts live in the CM database
+- `cm record load code` and `cm record load files` keep commits, pull requests with their
+  work items, votes and commits, changed files and their line counts, closed commits and the
+  managed repositories in the CM database's facts schema, for the settings' collection, with
+  each load's run beside them. A build's own loads keep them in memory for its run.
+- Every report and check reads them there: the change listing and show, the gate, the
+  pipeline and release audits, governance's closes and settling, the excerpt's components,
+  the status reports and ATC's evidence. `--project` shows them for the project's
+  repositories; `cm record export` writes their files from them.
+- On a new workspace, `cm change list` first asks for the CM database's setting.
+
 ### Phase 9, step 4a-ii: work item facts live in the CM database
 - `cm record load work-items` keeps the work item facts (revisions, changes of state, the
   named fields, the state categories, the iterations) in the CM database's facts schema, for
