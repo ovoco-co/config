@@ -113,7 +113,11 @@ flowchart LR
      **Design call:** each tutorial starts from an empty folder and sets its workspace up
      again in its first step, so it runs alone, in the test and for a reader, rather than
      depending on the tutorial before it.
-   - **6.3c:** a first release audit.
+   - **6.3c Your first release audit (done):** `tutorials/first-release-audit.md` loads the
+     work items, code and tags, and audits `v1.0`, against the fake server's `demo()`
+     history: a commit before the control day, then two through approved pull requests
+     linked to work items, tagged `v1.0`. The fake's answers take the fields the kit's
+     client reads, so a change to what the client reads shows as a failing page.
 4. **6.4 The how-to guides**, one job per page, written and run.
 5. **6.5 The explanation pages**, drawing on `docs/architecture/` without copying it.
 6. **6.6 `README.md`**, short, pointing to the manual's index. The packages'
