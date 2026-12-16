@@ -175,8 +175,7 @@ def audits(
     report = _build(lambda: audit.rows(settings, settings.folder, tag, since, iteration))
     path = audit.record(settings, settings.folder, report, _now())
     line = change_listing.line_of(settings.as_code(report.repository))
-    with store.connect(settings.folder) as db:
-        flags.note(db, line, [r for r in report.rows if r["Status"] != audit.OFF_BRANCH], _now())
+    flags.note(line, [r for r in report.rows if r["Status"] != audit.OFF_BRANCH], _now())
     if as_json:
         body = {
             "tag": report.tag,

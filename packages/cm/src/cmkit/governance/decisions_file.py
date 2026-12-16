@@ -10,6 +10,7 @@ from typing import Any
 
 from cmkit.database.acceptances import Acceptance, Covered
 from cmkit.database.closed_releases import ClosedRelease
+from cmkit.database.commit_flags import CommitFlag
 from cmkit.database.controls import Control
 from cmkit.database.findings import Finding
 from cmkit.errors import Failure
@@ -243,6 +244,23 @@ class FileFindings:
         raise ReadOnly("A build records no finding; record it in a workspace")
 
 
+class BuildCommitFlags:
+    """The flags a build notes, kept for its command alone: a build's flags measure nothing."""
+
+    def __init__(self) -> None:
+        """Hold no flags yet."""
+        self._held: dict[tuple[str, str, str], CommitFlag] = {}
+
+    def on_branch(self, repository: str, branch: str) -> list[CommitFlag]:
+        """Return the flags noted in this command on the branch."""
+        line = (repository.casefold(), branch.casefold())
+        return [f for k, f in sorted(self._held.items()) if k[:2] == line]
+
+    def put(self, flag: CommitFlag) -> None:
+        """Keep the flag until the command ends."""
+        self._held[(flag.repository.casefold(), flag.branch.casefold(), flag.commit_id)] = flag
+
+
 class FileRecords:
     """The decisions file's records, for the rest of a build's command."""
 
@@ -258,6 +276,7 @@ class FileRecords:
         self.controls = controls
         self.closed_releases = closed_releases
         self.findings = findings
+        self.commit_flags = BuildCommitFlags()
 
     def commit(self) -> None:
         """Do nothing: the file's records are read-only, so there's nothing to keep."""

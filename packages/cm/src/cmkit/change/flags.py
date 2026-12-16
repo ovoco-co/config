@@ -1,33 +1,30 @@
 """When each commit on an integration branch was first judged flagged, and when it passed."""
 
-import sqlite3
 from typing import Any
 
 from cmkit.change import listing
+from cmkit.database import records
+from cmkit.database.commit_flags import CommitFlag
 
 
-def note(db: Any, line: listing.Line, rows: list[dict[str, Any]], at: str) -> None:
-    """Keep when each commit was first judged flagged, and when it first passed after that."""
-    try:
-        held = {
-            str(c)[:8]: (str(c), settled)
-            for c, settled in db.execute(
-                f"SELECT commit_id, settled_at FROM commit_flag WHERE {listing.ON_LINE}", line
-            )
-        }
-    except sqlite3.OperationalError:
-        return
+def note(line: listing.Line, rows: list[dict[str, Any]], at: str) -> None:
+    """Keep when each commit was first judged flagged, and when it first passed after that.
+
+    Outcomes: a flag added for a commit the rule flags that has none; a held flag settled the
+    first time its commit passes; the change committed when there was one.
+    """
+    session = records.current()
+    held = {f.commit_id[:8]: f for f in session.commit_flags.on_branch(*line)}
+    changed = False
     for row in rows:
         short, status = str(row["Commit"]), str(row["Status"])
-        if status not in listing.PASSING and short not in held:
-            db.execute(
-                "INSERT OR IGNORE INTO main.commit_flag (repository, branch, commit_id,"
-                " first_flagged_at, first_status) VALUES (?,?,?,?,?)",
-                (*line, short, at, status),
-            )
-        elif status in listing.PASSING and short in held and held[short][1] is None:
-            db.execute(
-                "UPDATE main.commit_flag SET settled_at = ?, settled_as = ?"
-                f" WHERE {listing.ON_LINE} AND commit_id = ?",
-                (at, status, *line, held[short][0]),
-            )
+        flag = held.get(short)
+        if status not in listing.PASSING and flag is None:
+            session.commit_flags.put(CommitFlag(*line, short, at, status))
+            changed = True
+        elif status in listing.PASSING and flag is not None and flag.settled_at is None:
+            flag.settled_at, flag.settled_as = at, status
+            session.commit_flags.put(flag)
+            changed = True
+    if changed:
+        session.commit()

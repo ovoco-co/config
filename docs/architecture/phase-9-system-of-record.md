@@ -305,11 +305,33 @@ flowchart LR
     key is (repository, tag, finding). Migration 2 was corrected in place rather than amended
     by a migration 3: no CM database outside CI has run it, and the kit has no users yet. From
     the first real `cm database upgrade` on, migrations are never edited, only added.
-  - **2a-vii:** commit flags, the same way.
+  - **2a-vii (commit flags, done):** the `CommitFlags` port (`on_branch`, `put`) in
+    `cmkit/database/commit_flags.py`. **Design call:** a build keeps the flags it notes for
+    its command alone (`BuildCommitFlags`), as it did in its throwaway `record.db`. A build's
+    flags measure nothing, and the build may not reach the CM database.
+
+  **2a is done:** `record.db` holds no governance record. Where each now lives:
+
+```mermaid
+flowchart LR
+    subgraph workspace["In a workspace: people and scheduled jobs"]
+        cmd["cm governance ...<br/>cm change list<br/>cm release audit"]
+    end
+    subgraph build["In a build"]
+        gate["cm pipeline gate"]
+    end
+    cmd -->|"read and write"| sql[("CM database<br/>records schema:<br/>acceptances, control days,<br/>closed releases, findings,<br/>commit flags")]
+    cmd -->|"cm governance decisions<br/>writes"| file["cm-decisions.json<br/>on the branch"]
+    file -->|"read-only"| gate
+    gate -.->|"flags it notes,<br/>kept for the run only"| mem["memory"]
+```
+
+  A person's decision goes to SQL Server. The decisions file carries it to builds, which read
+  it and change nothing.
 
   It covers finding, control_change, commit_acceptance, closed_release, acceptance,
   and the bookkeeping commit_flag. Repositories `Findings`, `Acceptances`, `Controls`,
-  `ClosedReleases` and `Flags`; the decision tables temporal; `cm governance assign`,
+  `ClosedReleases` and `CommitFlags`; the decision tables temporal; `cm governance assign`,
   `accept`, `control`, `settle`, `close` and `decisions` through the unit of work.
   `pipeline gate` and the `status` reports read decisions through the repositories.
 - **2b release:** release_decision, problem_declaration, and the bookkeeping declared_problem.
