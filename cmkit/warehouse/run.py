@@ -11,9 +11,8 @@ from typing import Any
 from kitcore import sqlserver as database
 from kitcore.sqlserver import Place
 
-from cmkit import extensions, output
+from cmkit import extensions, layout, output
 from cmkit import settings as settings_module
-from cmkit import workspace as workspace_module
 from cmkit.errors import Failure
 from cmkit.settings import Settings
 from cmkit.table import render as render_table
@@ -520,7 +519,7 @@ def _write_joined(
     certificate: str | None,
 ) -> tuple[int, str]:
     """Write the app's warehouse section, and the certificate into the local file."""
-    local_path = workspace_module.local_file(found.folder)
+    local_path = layout.local_file(found.folder)
     local_before = local_path.read_text(encoding="utf-8") if local_path.is_file() else None
     if certificate is not None and local_before and "warehouse" in tomllib.loads(local_before):
         raise Failure(
@@ -588,7 +587,7 @@ def write_settings(
     With the split layout, the certificate is a path on this computer, so it goes into the
     warehouse section of the local file, and the rest into the app's file.
     """
-    path = workspace_module.settings_file(found.folder)
+    path = layout.settings_file(found.folder)
     before = path.read_text(encoding="utf-8")
     if "warehouse" in tomllib.loads(before):
         raise Failure(f"{path} has a warehouse section already; change its lines in a text editor")

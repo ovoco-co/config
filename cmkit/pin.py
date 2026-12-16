@@ -1,9 +1,8 @@
-"""The workspace's pin: the run in its environment, the environment's build, and the check."""
+"""The workspace's pin: the run in its environment, and the environment's build."""
 
 import os
 import sys
 from collections.abc import Iterable
-from dataclasses import dataclass
 from importlib.metadata import distributions
 from pathlib import Path
 from typing import Any
@@ -13,11 +12,9 @@ from kitcore import pin as kitpin
 from kitcore import wheels as kitwheels
 from kitcore.formats import FormatFault
 
-from cmkit import __version__, table
+from cmkit import __version__, layout
 from cmkit import settings as settings_module
-from cmkit import workspace as workspace_module
 from cmkit.errors import Failure
-from cmkit.settings_check import Fault
 
 KIT = "cm-kit"
 # The module packages of the CM tool's own release, which the pin names at the release.
@@ -29,12 +26,12 @@ CALLED = {("workspace", "environment"), ("workspace", "wheels")}
 
 def pin_of(folder: Path) -> kitpin.Pin | None:
     """Return the workspace's pin, or None where it has no workspace.toml."""
-    return kitpin.read(workspace_module.workspace_file(folder), workspace_module.FORMATS)
+    return kitpin.read(layout.workspace_file(folder), layout.FORMATS)
 
 
 def environment_of(folder: Path, version: str) -> Path:
     """Return the folder of a cm-kit version's environment in a workspace."""
-    return kitenv.folder(workspace_module.envs(folder), KIT, version)
+    return kitenv.folder(layout.envs(folder), KIT, version)
 
 
 def program(env: Path) -> Path:
@@ -97,7 +94,7 @@ def dispatch(argv: list[str]) -> int | None:
         print(error, file=sys.stderr)
         return 2
     if pin is not None and pin.kit != KIT:
-        print(_other_kit(folder, pin), file=sys.stderr)
+        print(other_kit(folder, pin), file=sys.stderr)
         return 2
     if pin is None or kitpin.same_version(pin.version, __version__):
         return None
@@ -119,7 +116,8 @@ def dispatch(argv: list[str]) -> int | None:
     return kitenv.run(command, argv, {PINNED_RUN: pin.version})
 
 
-def _other_kit(folder: Path, pin: kitpin.Pin) -> str:
+def other_kit(folder: Path, pin: kitpin.Pin) -> str:
+    """Return the message for a workspace another kit pins."""
     return f"{folder} runs {pin.kit}, not {KIT}, by its workspace.toml"
 
 
@@ -128,8 +126,7 @@ def wheels_folder(option: str | None, folder: Path) -> Path:
     text = option or settings_module.local_kit(folder)[0]
     if not text:
         raise Failure(
-            "No wheel folder: give --wheels, or the line kit.wheels in "
-            f"{workspace_module.LOCAL_FILE}"
+            f"No wheel folder: give --wheels, or the line kit.wheels in {layout.LOCAL_FILE}"
         )
     path = Path(text)
     if not path.is_dir():
@@ -137,7 +134,7 @@ def wheels_folder(option: str | None, folder: Path) -> Path:
     return path
 
 
-def _findings(wheels: Path, envs: list[Path] | None) -> list[kitwheels.Finding]:
+def wheel_findings(wheels: Path, envs: list[Path] | None) -> list[kitwheels.Finding]:
     """Return the wheel check of the running environment, or of each environment given."""
     if envs is None:
         return kitwheels.check(wheels, distributions())
@@ -205,7 +202,7 @@ def _pin_or_failure(folder: Path) -> kitpin.Pin | None:
     except (kitpin.BadPin, FormatFault) as error:
         raise Failure(str(error)) from error
     if pin is not None and pin.kit != KIT:
-        raise Failure(_other_kit(folder, pin))
+        raise Failure(other_kit(folder, pin))
     return pin
 
 
@@ -227,7 +224,7 @@ def environment(folder: Path, option: str | None) -> tuple[int, str]:
         lines = [f"{env} is built with {KIT} {pin.version}"]
     else:
         lines = [_build(env, wheels, pin.version, pin.modules)]
-    findings = _findings(wheels, [env])
+    findings = wheel_findings(wheels, [env])
     lines += _finding_lines(findings, wheels)
     code = 1 if any(f.state != kitwheels.MATCHES for f in findings) else 0
     return code, "\n".join(lines)
@@ -262,125 +259,3 @@ def upgrade_to(folder: Path, version: str, option: str | None, dry_run: bool) ->
         print(_build(env, wheels_folder(option, folder), version), flush=True)
     argv = ["--workspace", str(folder), "workspace", "upgrade", *(["--dry-run"] if dry_run else [])]
     return kitenv.run(program(env), argv, {PINNED_RUN: version})
-
-
-@dataclass(frozen=True)
-class Listed:
-    """A workspace the check reports: its name, folder, pinned version, and environment."""
-
-    name: str
-    folder: Path
-    version: str
-    built: bool
-    problem: str = ""
-
-
-def _listed_one(name: str, folder: Path) -> Listed:
-    try:
-        pin = pin_of(folder)
-    except (kitpin.BadPin, FormatFault) as error:
-        return Listed(name, folder, "", False, str(error))
-    if pin is None:
-        return Listed(name, folder, "", False)
-    if pin.kit != KIT:
-        return Listed(name, folder, "", False, _other_kit(folder, pin))
-    built = program(environment_of(folder, pin.version)).is_file()
-    return Listed(name, folder, pin.version, built)
-
-
-def listed(folder: Path, named: dict[str, str]) -> list[Listed]:
-    """Return this workspace, then each workspace the local file names, with its pin."""
-    found = [_listed_one(folder.name, folder)]
-    found += [_listed_one(name, Path(text)) for name, text in named.items()]
-    return found
-
-
-def faults(
-    wheels: Path | None,
-    findings: list[kitwheels.Finding],
-    workspaces: list[Listed],
-    named: str = "",
-) -> list[Fault]:
-    """Return the check's faults of the installed wheels and the listed workspaces' pins.
-
-    Outcomes: Not checked with no wheel folder, or one named that is not a folder; Changed
-    wheel; Bad wheel; Not in wheel folder; Bad pin; No pin; No environment.
-    """
-    found: list[Fault] = []
-    if wheels is None:
-        reason = (
-            f"The wheel folder {named} is not a folder"
-            if named
-            else f"{workspace_module.LOCAL_FILE} names no wheel folder"
-        )
-        found.append(
-            Fault("kit", "Not checked", "kit.wheels", f"{reason}, so the wheels are not checked")
-        )
-    for f in findings:
-        if f.state == kitwheels.CHANGED:
-            found.append(Fault(f.name, "Changed wheel", f.wheel, ", ".join(f.changed)))
-        elif f.state == kitwheels.UNREADABLE:
-            found.append(
-                Fault(f.name, "Bad wheel", f.wheel, "the wheel is no zip file, or has no RECORD")
-            )
-        elif f.state == kitwheels.MISSING:
-            found.append(
-                Fault(
-                    f.name,
-                    "Not in wheel folder",
-                    f"{f.name} {f.version}",
-                    "installed, with no wheel of its name and version in the folder",
-                )
-            )
-    for w in workspaces:
-        if w.problem:
-            found.append(Fault(w.name, "Bad pin", "workspace.toml", w.problem))
-        elif not w.version:
-            found.append(
-                Fault(
-                    w.name,
-                    "No pin",
-                    "workspace.toml",
-                    f"{w.folder} has no workspace.toml, so it runs the kit that is called",
-                )
-            )
-        elif not w.built:
-            found.append(
-                Fault(
-                    w.name,
-                    "No environment",
-                    f"{KIT} {w.version}",
-                    f"Run cm workspace environment in {w.folder}",
-                )
-            )
-    return found
-
-
-def listed_text(workspaces: list[Listed]) -> str:
-    """Return the table of each listed workspace's pin and environment."""
-    rows = [
-        {
-            "Workspace": w.name,
-            "Folder": str(w.folder),
-            "Kit": f"{KIT} {w.version}" if w.version else "no pin",
-            "Environment": "built" if w.built else ("not built" if w.version else ""),
-        }
-        for w in workspaces
-    ]
-    return table.render(rows)
-
-
-def check(folder: Path) -> tuple[list[Fault], list[Listed]]:
-    """Return the faults of the installed wheels and the listed workspaces, and the list."""
-    text, named = settings_module.local_kit(folder)
-    workspaces = listed(folder, named)
-    wheels = Path(text) if text and Path(text).is_dir() else None
-    findings: list[kitwheels.Finding] = []
-    if wheels is not None:
-        others = [environment_of(w.folder, w.version) for w in workspaces if w.built and w.version]
-        seen: set[tuple[str, str, str]] = set()
-        for f in _findings(wheels, None) + _findings(wheels, others):
-            if (f.name, f.version, f.state) not in seen:
-                seen.add((f.name, f.version, f.state))
-                findings.append(f)
-    return faults(wheels, findings, workspaces, text), workspaces

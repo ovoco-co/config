@@ -10,8 +10,7 @@ from pathlib import Path
 
 from kitcore import formats as kitformats
 
-from cmkit import __version__, checksum
-from cmkit import workspace as workspace_module
+from cmkit import __version__, checksum, layout
 from cmkit.errors import Failure
 from cmkit.store import store, types
 
@@ -54,7 +53,7 @@ def earlier(out: Path) -> set[str]:
         return set()
     try:
         stated = json.loads(path.read_text(encoding="utf-8"))
-        workspace_module.FORMATS.take(stated, str(path), "manifest")
+        layout.FORMATS.take(stated, str(path), "manifest")
         listed = {str(entry["file"]) for entry in stated["files"]}
     except kitformats.FormatFault as error:
         raise Refused(str(error)) from error
@@ -125,7 +124,7 @@ def write(folder: Path, out: Path, names: list[str], workspace: str, network: st
         (out / name).unlink(missing_ok=True)
     exported_at = datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
     manifest = {
-        "format": workspace_module.FORMATS.latest("manifest"),
+        "format": layout.FORMATS.latest("manifest"),
         "kit": __version__,
         "workspace": workspace,
         "network": network,

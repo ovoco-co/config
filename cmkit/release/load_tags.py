@@ -11,9 +11,8 @@ from typing import Any, Protocol
 
 from kitcore import credentials
 
-from cmkit import output
+from cmkit import layout, output
 from cmkit import settings as settings_module
-from cmkit import workspace as workspace_module
 from cmkit.ado import Client, CredentialRefused, ServerError, Unreachable
 from cmkit.change import listing
 from cmkit.change.rule import PullRequest
@@ -408,7 +407,7 @@ def command(settings: settings_module.Settings, dry_run: bool, as_json: bool) ->
     if not token:
         raise Failure(credentials.missing(settings.token_variable))
     try:
-        if workspace_module.store(settings.folder).is_file():
+        if layout.store(settings.folder).is_file():
             store.create(settings.folder)
         result = load(settings, Client(collection, token), settings.folder, dry_run)
     except (

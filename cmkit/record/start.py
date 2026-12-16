@@ -11,8 +11,8 @@ from urllib.parse import unquote, urlsplit
 
 from kitcore.messages import message_of
 
+from cmkit import layout
 from cmkit import settings as settings_module
-from cmkit import workspace as workspace_module
 from cmkit.errors import Failure
 from cmkit.store import store, types
 
@@ -218,7 +218,7 @@ def differences(chosen: dict[str, str], found: settings_module.Settings) -> list
 
 def _store_state(folder: Path) -> str:
     """Return absent, whole, or lacking for the folder's store; raise Refused where it cannot."""
-    path = workspace_module.store(folder)
+    path = layout.store(folder)
     if not path.exists():
         return "absent"
     try:
@@ -296,7 +296,7 @@ def plan(
         raise Refused(f"No folder {folder.parent}; make it first")
     if folder.exists() and not folder.is_dir():
         raise Refused(f"{folder} is a file, not a folder")
-    path = workspace_module.settings_file(folder)
+    path = layout.settings_file(folder)
     errors = (settings_module.BadSettingsFile, settings_module.SettingMissing)
     found = None
     if path.exists():

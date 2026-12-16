@@ -18,10 +18,10 @@ from kitcore import formats as kitformats
 from kitcore.sqlserver import Place
 
 from cmkit import extensions as packages
-from cmkit import workspace as workspace_module
+from cmkit import layout
 from cmkit.errors import Failure
 
-SETTINGS_FILE = workspace_module.SETTINGS_FILE
+SETTINGS_FILE = layout.SETTINGS_FILE
 
 
 class NoSettingsFile(Failure):
@@ -685,13 +685,13 @@ def unstarted(folder: Path) -> Settings:
         project=None,
         token_variable="",
         approved_state="",
-        output_folder=workspace_module.output(folder),
+        output_folder=layout.output(folder),
     )
 
 
 def load(folder: Path) -> Settings:
     """Read settings.toml into Settings; raises NoSettingsFile, BadSettingsFile, SettingMissing."""
-    path = workspace_module.settings_file(folder)
+    path = layout.settings_file(folder)
     if not path.is_file():
         raise NoSettingsFile(f"No settings file: {path}")
     try:
@@ -761,7 +761,7 @@ def start_text(
 
 def write_start(folder: Path, text: str) -> Path:
     """Write the settings file as UTF-8 with newline ends; raises SettingsFileExists."""
-    path = workspace_module.settings_file(folder)
+    path = layout.settings_file(folder)
     try:
         with path.open("x", encoding="utf-8", newline="\n") as handle:
             handle.write(text)
@@ -786,7 +786,7 @@ def _toml(body: str, path: Path) -> dict[str, Any]:
 def _formatted(data: dict[str, Any], where: str, kind: str) -> dict[str, Any]:
     """Return a file's tables with its format line taken; raise BadSettingsFile for a bad one."""
     try:
-        stated = workspace_module.FORMATS.take(data, where, kind)
+        stated = layout.FORMATS.take(data, where, kind)
     except kitformats.FormatFault as error:
         raise BadSettingsFile(str(error)) from error
     listed = "repositories" in data
@@ -973,7 +973,7 @@ def parse_data(data: dict[str, Any], path: Path) -> Settings:
         project=text("work_tracking", tracking, "project") or None,
         token_variable=text("work_tracking", tracking, "token_variable") or "CM_TOKEN",
         approved_state=text("work_tracking", tracking, "approved_state") or "Approved",
-        output_folder=workspace_module.output(folder, out),
+        output_folder=layout.output(folder, out),
         export_type=text("intake", intake, "export_type"),
         number_field=text("intake", intake, "number_field"),
         reference_field=text("intake", intake, "reference_field"),
@@ -1462,7 +1462,7 @@ def _reviewer(lines: Any) -> RequiredReviewer:
 
 
 REPOSITORY_FILE = "cm-repository.toml"
-LOCAL_FILE = workspace_module.LOCAL_FILE
+LOCAL_FILE = layout.LOCAL_FILE
 DRAFT = "<to be written by the team>"
 POLICY_LINES = ("work", "changes", "owner", "takes_from", "sends_to", "retires")
 REPOSITORY_FILE_LINES: dict[str, tuple[str, ...] | None] = {
@@ -1714,7 +1714,7 @@ def _cmdb_database(folder: Path, data: dict[str, Any]) -> str:
     """
     section = data.get("cmdb")
     if not isinstance(section, dict):
-        path = workspace_module.local_file(folder)
+        path = layout.local_file(folder)
         local = _toml(path.read_bytes().decode("utf-8-sig"), path) if path.is_file() else {}
         section = local.get("cmdb")
     named = section.get("database") if isinstance(section, dict) else None
@@ -1723,7 +1723,7 @@ def _cmdb_database(folder: Path, data: dict[str, Any]) -> str:
 
 def _read_local(folder: Path) -> dict[str, Any]:
     """Return the local file's tables, checked for lines that belong elsewhere; {} with no file."""
-    path = workspace_module.local_file(folder)
+    path = layout.local_file(folder)
     if not path.is_file():
         return {}
     local = _formatted(_toml(path.read_bytes().decode("utf-8-sig"), path), str(path), "local")
@@ -2040,7 +2040,7 @@ def load_joined(
     reached with no clone listed or a clone without the branch, or inline lines the app
     refuses; SettingMissing for a file with no settings repository.
     """
-    path = workspace_module.settings_file(folder)
+    path = layout.settings_file(folder)
     if not path.is_file():
         raise NoSettingsFile(f"No settings file: {path}")
     app = _formatted(_toml(path.read_bytes().decode("utf-8-sig"), path), str(path), "settings")
@@ -2117,7 +2117,7 @@ def app_server(folder: Path) -> tuple[str, str] | None:
     Outcomes: None with no settings file or a single settings file; SettingMissing for an
     app's file that names no collection.
     """
-    path = workspace_module.settings_file(folder)
+    path = layout.settings_file(folder)
     if not path.is_file():
         return None
     try:
@@ -2147,7 +2147,7 @@ def read_app(folder: Path) -> dict[str, Any]:
     Outcomes: the tables; SettingMissing for a folder whose settings file is not the app's;
     BadSettingsFile for a line that belongs in another file or an entry that cannot be used.
     """
-    path = workspace_module.settings_file(folder)
+    path = layout.settings_file(folder)
     if not path.is_file():
         raise NoSettingsFile(f"No settings file: {path}")
     app = _formatted(_toml(path.read_bytes().decode("utf-8-sig"), path), str(path), "settings")
@@ -2187,7 +2187,7 @@ GIT_ADDRESS = re.compile(r"/([^/]+)/_git/([^/?#]+)")
 def nearest_workspace(folder: Path) -> Path | None:
     """Return the nearest folder at or above the folder with a settings file, or None."""
     for candidate in (folder, *folder.parents):
-        if workspace_module.settings_file(candidate).is_file():
+        if layout.settings_file(candidate).is_file():
             return candidate
     return None
 

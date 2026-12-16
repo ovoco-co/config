@@ -69,19 +69,34 @@ listed in `CHANGELOG.md`.
 - Remove the retired-section handling (`RETIRED_REPOSITORY_SECTIONS` and the like), and any
   code path that exists only to read an older layout or an older pin.
 
-### Phase 2: one shape for every module
-Each module package becomes:
+### Phase 2: one shape for every module (done)
+Each module package has:
 
 | File | Role |
 | --- | --- |
-| `cli.py` | The verbs and their arguments (was `commands.py`), and the handler for each verb (was `handlers.py`). |
-| `run.py` | Where a verb needs more than a call: settings to work to output (was `command.py`). |
+| `cli.py` | The verbs and their arguments, and the name of each verb's handler. `cm --help` imports every module's `cli.py`, so it imports nothing heavy. |
+| `handlers.py` | One function per verb: the parsed arguments in, the exit code and text out. A handler is imported only when its verb runs. |
+| `run.py` | Where a verb needs more than one call: settings, then the work, then the output. Only modules that need it have one. |
 | other files | The module's logic. No argparse, no printing. |
 
-- Settings and workspace become packages, `cmkit/settings/` and `cmkit/workspace/`, in the
-  same shape.
-- The entry point group names (`cm.modules`, `cm.loaders`) stay, and their targets move with
-  the files. No re-exports.
+The plan first said to merge `commands.py` and `handlers.py`. That would have made every
+`cm --help` import every module's dependencies, so the split stays and only the names changed:
+`commands.py` became `cli.py`, and `command.py` became `run.py`.
+
+The core units that every module uses stay single files at layer 0. The commands that act on
+them became packages of their own:
+- `cmkit/layout.py` (was `workspace.py`): the workspace's file names and paths.
+- `cmkit/workspace/`: `cm workspace` (was `workspace_commands.py`, `workspace_handlers.py`
+  and `wheel_cleanup.py`).
+- `cmkit/configuration/`: `cm settings show` and `cm settings check` (was `settings_commands`,
+  `settings_handlers`, `settings_check` and `settings_show`). Its `kit_check.py` holds the wheel
+  and pin audit that used to live in `pin.py`.
+
+Putting a core unit and its commands in one package makes them import each other, which the
+layer check rejects. That's why they're separate packages.
+
+The CMDB module (`cmdb/cmdbkit`) has its own dispatcher design, where `cli.py` dispatches and
+`commands.py` parses. That's the opposite naming, and it's a later phase.
 
 ### Phase 3: split the large files
 - `cmkit/settings.py` splits into `model.py` (data classes), `layouts.py` (one-file and split

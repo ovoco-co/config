@@ -7,8 +7,7 @@ from datetime import UTC, datetime
 
 from kitcore import credentials
 
-from cmkit import api, branching, output, settings, table
-from cmkit import workspace as workspace_module
+from cmkit import api, branching, layout, output, settings, table
 from cmkit.api import SettingsClient
 from cmkit.atc import atc as pipeline_atc
 from cmkit.errors import Failure
@@ -28,7 +27,7 @@ from cmkit.store import store
 def _settings_or_none(args: argparse.Namespace) -> settings.Settings | None:
     """Return the settings the repository --repository names, or None with no settings file."""
     folder = settings.workspace_folder(args.workspace)
-    if not workspace_module.settings_file(folder).is_file():
+    if not layout.settings_file(folder).is_file():
         return None
     return api.settings_on(args)
 
@@ -41,7 +40,7 @@ def _gated_items(args: argparse.Namespace) -> tuple[str, ...]:
     names no repository.
     """
     folder = settings.workspace_folder(args.workspace)
-    if not workspace_module.settings_file(folder).is_file():
+    if not layout.settings_file(folder).is_file():
         return ()
     found = api.settings_on(args)
     if not found.repository:
@@ -133,7 +132,7 @@ def collect(args: argparse.Namespace) -> tuple[int, str]:
     """Load ATC's run records."""
     s = api.settings_of(args)
     at = datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
-    if workspace_module.store(s.folder).is_file():
+    if layout.store(s.folder).is_file():
         store.create(s.folder)
     report = pipeline_atc.collect(s, s.folder, at, args.dry_run, args.reload)
     code = 1 if report.flagged() else 0
@@ -147,7 +146,7 @@ def collect(args: argparse.Namespace) -> tuple[int, str]:
 def runs(args: argparse.Namespace) -> tuple[int, str]:
     """List the ATC runs."""
     s = api.settings_of(args)
-    if workspace_module.store(s.folder).is_file():
+    if layout.store(s.folder).is_file():
         store.create(s.folder)
     rows = pipeline_atc.rows(s, s.folder, args.verify)
     return (1 if pipeline_atc.flagged(rows) else 0), table.render(rows, as_json=args.json)

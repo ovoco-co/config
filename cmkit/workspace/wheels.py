@@ -11,8 +11,8 @@ from pathlib import Path
 from kitcore import pin as kitpin
 from kitcore import wheels as kitwheels
 
+from cmkit import layout
 from cmkit import pin as pin_module
-from cmkit import workspace as workspace_module
 
 NEWEST = "newest"
 EXACT = re.compile(r"^([A-Za-z0-9][A-Za-z0-9._-]*)\s*==\s*([^\s;,]+)")
@@ -74,16 +74,14 @@ def builds_pin(folder: Path, branch: str) -> kitpin.Pin | None:
         return None
     subprocess.run(["git", "-C", str(folder), "fetch", "-q", "origin"], capture_output=True)
     shown = subprocess.run(
-        ["git", "-C", str(folder), "show", f"origin/{branch}:{workspace_module.WORKSPACE_FILE}"],
+        ["git", "-C", str(folder), "show", f"origin/{branch}:{layout.WORKSPACE_FILE}"],
         capture_output=True,
         text=True,
     )
     if shown.returncode != 0:
         return None
     with tempfile.TemporaryDirectory() as other:
-        workspace_module.workspace_file(Path(other)).write_text(
-            shown.stdout, encoding="utf-8", newline="\n"
-        )
+        layout.workspace_file(Path(other)).write_text(shown.stdout, encoding="utf-8", newline="\n")
         return pin_module.pin_of(Path(other))
 
 

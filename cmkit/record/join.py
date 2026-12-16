@@ -7,9 +7,8 @@ from contextlib import closing
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from cmkit import output
+from cmkit import layout, output
 from cmkit import settings as settings_module
-from cmkit import workspace as workspace_module
 from cmkit.errors import Failure
 from cmkit.store import store, types
 
@@ -144,16 +143,16 @@ def join(
     unless a dry run, which writes nothing;
     Refused for a folder with no store or no settings file.
     """
-    source = workspace_module.store(earlier)
+    source = layout.store(earlier)
     if not source.is_file():
         raise Refused(f"No record store in {earlier}; give the project workspace's folder")
     found = _earlier_settings(earlier)
-    out = output_folder or workspace_module.output(folder)
+    out = output_folder or layout.output(folder)
     work = output.folder(out) / f"join-{at.replace(':', '').replace('-', '')}"
     work.mkdir(parents=True, exist_ok=True)
     result = Joined()
     try:
-        copy = workspace_module.store(work)
+        copy = layout.store(work)
         shutil.copyfile(source, copy)
         store.bring_copy_forward(work)
         store.create(work)

@@ -4,8 +4,7 @@ import argparse
 import json
 from pathlib import Path
 
-from cmkit import api, extensions, settings, table
-from cmkit import workspace as workspace_module
+from cmkit import api, extensions, layout, settings, table
 from cmkit.errors import Failure
 from cmkit.record import export as record_export
 from cmkit.record import fields as record_fields
@@ -52,7 +51,7 @@ def start(args: argparse.Namespace) -> tuple[int, str]:
     if first_branch:
         from_clone["integration_branch"] = (first_branch, record_start.GIVEN)
     repositories = record_start.clones(found, paths, branches) if len(paths) > 1 else []
-    new = not workspace_module.settings_file(folder).exists()
+    new = not layout.settings_file(folder).exists()
     chosen, sources = record_start.chosen_values(
         given, from_clone, record_start.defaults(folder) if new else {}
     )
@@ -108,7 +107,7 @@ def status(args: argparse.Namespace) -> tuple[int, str]:
     """Count the rows of each record type."""
     s = api.settings_of(args)
     folder = s.folder
-    if workspace_module.store(folder).is_file():
+    if layout.store(folder).is_file():
         _forward(folder, s)
     counts = store.status(folder)
     if args.json:
@@ -172,7 +171,7 @@ def export(args: argparse.Namespace) -> tuple[int, str]:
     """Write the records as CSV files for the warehouse, in the output folder."""
     s = api.settings_of(args)
     out = s.output_folder / RECORDS
-    if workspace_module.store(s.folder).is_file():
+    if layout.store(s.folder).is_file():
         _forward(s.folder, s)
     written = record_export.write(s.folder, out, args.type, s.name, s.network)
     manifest = out / record_export.MANIFEST

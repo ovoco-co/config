@@ -6,9 +6,8 @@ from pathlib import Path
 
 from kitcore.messages import message_of
 
-from cmkit import output, sheet, table
+from cmkit import layout, output, sheet, table
 from cmkit import settings as settings_module
-from cmkit import workspace as workspace_module
 from cmkit.api import csvfile, moment
 from cmkit.errors import Failure
 from cmkit.install import compare, expected, reports
@@ -18,7 +17,7 @@ FAULTS = (sheet.NoFile, sheet.NoColumn, store.NoStore, store.NotAStore, store.St
 
 
 def _ready(settings: settings_module.Settings) -> None:
-    if workspace_module.store(settings.folder).is_file():
+    if layout.store(settings.folder).is_file():
         store.create(settings.folder)
 
 

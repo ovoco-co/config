@@ -16,6 +16,6 @@ def add_verbs(verbs: Any) -> dict[str, str]:
     showing = verbs.add_parser("show", help="show a repository's settings and their files")
     showing.add_argument("--repository", required=True, help="the repository to show")
     return {
-        "show": "cmkit.settings_handlers:show",
-        "check": "cmkit.settings_handlers:check",
+        "show": "cmkit.configuration.handlers:show",
+        "check": "cmkit.configuration.handlers:check",
     }

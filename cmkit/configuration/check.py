@@ -9,9 +9,8 @@ from typing import Any, Protocol
 
 from kitcore import formats as kitformats
 
+from cmkit import layout, table
 from cmkit import settings as settings_module
-from cmkit import table
-from cmkit import workspace as workspace_module
 from cmkit.errors import Failure
 
 __all__ = [
@@ -133,9 +132,7 @@ def _repository(name: str, entry: dict[str, Any], facts: Facts, gates: list[str]
     ]
     try:
         own = tomllib.loads(text)
-        workspace_module.FORMATS.take(
-            own, f"{settings_module.REPOSITORY_FILE} of {name}", "repository"
-        )
+        layout.FORMATS.take(own, f"{settings_module.REPOSITORY_FILE} of {name}", "repository")
     except tomllib.TOMLDecodeError as error:
         return [*found, Fault(name, "Bad file", settings_module.REPOSITORY_FILE, str(error))]
     except kitformats.LaterFormat as error:
@@ -305,7 +302,7 @@ def _build_name(own: str | None, entry: dict[str, Any]) -> str:
     if own is not None:
         try:
             data = tomllib.loads(own)
-            workspace_module.FORMATS.take(data, settings_module.REPOSITORY_FILE, "repository")
+            layout.FORMATS.take(data, settings_module.REPOSITORY_FILE, "repository")
         except (tomllib.TOMLDecodeError, kitformats.FormatFault):
             return ""
         found = data.get("repository", {}).get("build")

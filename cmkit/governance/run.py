@@ -8,9 +8,8 @@ from typing import Any
 
 from kitcore import credentials
 
+from cmkit import layout, table
 from cmkit import settings as settings_module
-from cmkit import table
-from cmkit import workspace as workspace_module
 from cmkit.ado import Client, CredentialRefused, ServerError, Unreachable
 from cmkit.api import moment
 from cmkit.api import now as now
@@ -47,7 +46,7 @@ FAULTS = (
 
 def _guard[Built](settings: settings_module.Settings, build: Callable[[], Built]) -> Built:
     try:
-        if workspace_module.store(settings.folder).is_file():
+        if layout.store(settings.folder).is_file():
             store.create(settings.folder)
         return build()
     except FAULTS as error:

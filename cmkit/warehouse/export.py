@@ -10,7 +10,7 @@ from typing import Any
 
 from kitcore import formats as kitformats
 
-from cmkit import workspace as workspace_module
+from cmkit import layout
 from cmkit.errors import Failure
 from cmkit.record.export import MANIFEST as MANIFEST
 
@@ -163,7 +163,7 @@ def manifest_of(folder: Path) -> dict[str, Any]:
     except (json.JSONDecodeError, UnicodeDecodeError) as error:
         raise Failure(f"{MANIFEST}: not JSON: {error}") from error
     try:
-        workspace_module.FORMATS.take(found, str(path), "manifest")
+        layout.FORMATS.take(found, str(path), "manifest")
     except kitformats.FormatFault as error:
         raise Failure(str(error)) from error
     if not isinstance(found, dict) or not isinstance(found.get("files"), list):

@@ -5,11 +5,11 @@ from pathlib import Path
 
 from kitcore import pin as kitpin
 
-from cmkit import api, settings, wheel_cleanup
+from cmkit import api, layout, settings
 from cmkit import pin as pin_module
-from cmkit import workspace as workspace_module
 from cmkit.errors import Failure
 from cmkit.store import store
+from cmkit.workspace import wheels as wheel_cleanup
 
 
 def upgrade(args: argparse.Namespace) -> tuple[int, str]:
@@ -20,7 +20,7 @@ def upgrade(args: argparse.Namespace) -> tuple[int, str]:
         if code is not None:
             return code, ""
     result = store.upgrade(folder, args.dry_run)
-    return 0, store.upgrade_text(workspace_module.store(folder), result)
+    return 0, store.upgrade_text(layout.store(folder), result)
 
 
 def environment(args: argparse.Namespace) -> tuple[int, str]:
@@ -37,7 +37,7 @@ def wheels(args: argparse.Namespace) -> tuple[int, str]:
     for name, place in [(folder.name, folder), *((n, Path(f)) for n, f in named.items())]:
         if not place.is_dir():
             raise Failure(
-                f"No workspace folder {place}, which {workspace_module.LOCAL_FILE} names as"
+                f"No workspace folder {place}, which {layout.LOCAL_FILE} names as"
                 f" {name}; correct the line, so no wheel it pins is deleted"
             )
         found = pin_module.pin_of(place)

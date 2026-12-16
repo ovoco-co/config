@@ -5,12 +5,12 @@ import os
 from pathlib import Path
 
 from cmkit import api
-from cmkit.warehouse import command as warehouse_command
+from cmkit.warehouse import run as warehouse_run
 
 
 def tables(args: argparse.Namespace) -> tuple[int, str]:
     """Plan, script, check, or apply the tables."""
-    return warehouse_command.tables(
+    return warehouse_run.tables(
         api.settings_of(args),
         args.action,
         getattr(args, "empty", False),
@@ -23,24 +23,24 @@ def tables(args: argparse.Namespace) -> tuple[int, str]:
 
 def dimensions(args: argparse.Namespace) -> tuple[int, str]:
     """Bring the dimensions to the CM tables."""
-    return warehouse_command.dimensions(api.settings_of(args), args.dry_run, os.environ, args.json)
+    return warehouse_run.dimensions(api.settings_of(args), args.dry_run, os.environ, args.json)
 
 
 def facts(args: argparse.Namespace) -> tuple[int, str]:
     """Load the facts from the record export."""
-    return warehouse_command.load_facts(
+    return warehouse_run.load_facts(
         api.settings_of(args), Path(args.source), args.dry_run, os.environ, args.json
     )
 
 
 def control(args: argparse.Namespace) -> tuple[int, str]:
     """Print each loader's last run in the warehouse."""
-    return warehouse_command.control(api.settings_of(args), os.environ, args.json)
+    return warehouse_run.control(api.settings_of(args), os.environ, args.json)
 
 
 def settings(args: argparse.Namespace) -> tuple[int, str]:
     """Add the warehouse section to the settings file."""
-    return warehouse_command.write_settings(
+    return warehouse_run.write_settings(
         api.settings_of(args),
         args.server,
         args.cm_database,

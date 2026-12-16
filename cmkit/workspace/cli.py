@@ -36,7 +36,7 @@ def add_verbs(verbs: Any) -> dict[str, str]:
         help="another wheel folder, of which the newest of each package is kept",
     )
     return {
-        "upgrade": "cmkit.workspace_handlers:upgrade",
-        "environment": "cmkit.workspace_handlers:environment",
-        "wheels": "cmkit.workspace_handlers:wheels",
+        "upgrade": "cmkit.workspace.handlers:upgrade",
+        "environment": "cmkit.workspace.handlers:environment",
+        "wheels": "cmkit.workspace.handlers:wheels",
     }

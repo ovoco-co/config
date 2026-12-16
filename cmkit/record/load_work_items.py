@@ -7,9 +7,8 @@ from typing import Any, Protocol
 
 from kitcore import credentials
 
-from cmkit import output
+from cmkit import layout, output
 from cmkit import settings as settings_module
-from cmkit import workspace as workspace_module
 from cmkit.ado import Client, CredentialRefused, ServerError, Unreachable
 from cmkit.errors import Failure
 from cmkit.record import report
@@ -509,7 +508,7 @@ def command(
         raise Failure(credentials.missing(settings.token_variable))
     client = Client(collection, token)
     try:
-        if workspace_module.store(settings.folder).is_file():
+        if layout.store(settings.folder).is_file():
             store.create(settings.folder)
         result = load(settings, client, settings.folder, dry_run, reload)
     except (CredentialRefused, Unreachable, ServerError, store.NoStore, store.NotAStore) as error:

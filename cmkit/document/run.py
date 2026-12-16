@@ -6,9 +6,8 @@ from dataclasses import asdict
 from pathlib import Path
 from typing import Any
 
-from cmkit import output, sheet, table
+from cmkit import layout, output, sheet, table
 from cmkit import settings as settings_module
-from cmkit import workspace as workspace_module
 from cmkit.api import csvfile, moment
 from cmkit.document import bundle, cdrls, listing, register, reviews, submissions
 from cmkit.errors import Failure
@@ -42,7 +41,7 @@ def _load(
     equal: bool = False,
 ) -> tuple[int, str]:
     def run() -> Any:
-        if workspace_module.store(settings.folder).is_file():
+        if layout.store(settings.folder).is_file():
             store.create(settings.folder)
         output.ready(settings.output_folder, dry_run)
         return loader(settings, Path(file), settings.folder, dry_run)
@@ -137,7 +136,7 @@ def bundles(
     """Build a Git bundle of a release tag from a clone and record its checksum."""
 
     def run() -> bundle.Built:
-        if workspace_module.store(settings.folder).is_file():
+        if layout.store(settings.folder).is_file():
             store.create(settings.folder)
         return bundle.build(settings, tag, Path(repository), register.now(), dry_run)
 

@@ -1,4 +1,4 @@
-"""cm-kit's workspace layout and file formats: the one place its workspace paths are joined."""
+"""The workspace's layout: the names of its files and folders, and the path of each."""
 
 from pathlib import Path
 

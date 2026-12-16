@@ -4,9 +4,8 @@ import json
 from collections.abc import Callable
 from datetime import UTC, datetime
 
-from cmkit import output, table
+from cmkit import layout, output, table
 from cmkit import settings as settings_module
-from cmkit import workspace as workspace_module
 from cmkit.api import csvfile, moment
 from cmkit.errors import Failure
 from cmkit.release import history
@@ -29,7 +28,7 @@ def run(
 ) -> tuple[int, str]:
     """Build the report, write a CSV file for each table, and return the exit code and text."""
     try:
-        if workspace_module.store(settings.folder).is_file():
+        if layout.store(settings.folder).is_file():
             store.create(settings.folder)
         trace = build()
     except (

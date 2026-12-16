@@ -14,10 +14,10 @@ from kitcore.messages import message_of
 from cmkit import (
     __version__,
     extensions,
+    layout,
     settings,
 )
 from cmkit import pin as pin_module
-from cmkit import workspace as workspace_module
 from cmkit.errors import Failure
 from cmkit.store import store
 
@@ -162,7 +162,7 @@ def _workspace_lock(args: argparse.Namespace) -> AbstractContextManager[object]:
     if (args.noun, args.verb) == ("workspace", "upgrade"):
         return nullcontext()
     folder = settings.workspace_folder(args.workspace)
-    if not workspace_module.store(folder).is_file():
+    if not layout.store(folder).is_file():
         return nullcontext()
     # a module whose command writes, such as the CMDB module's records load, takes the lock alone
     module = next(
@@ -170,7 +170,7 @@ def _workspace_lock(args: argparse.Namespace) -> AbstractContextManager[object]:
         None,
     )
     shared = module.shared(args) if module is not None and hasattr(module, "shared") else True
-    return WorkspaceLock(workspace_module.lock_file(folder), timeout=LOCK_WAIT, shared=shared)
+    return WorkspaceLock(layout.lock_file(folder), timeout=LOCK_WAIT, shared=shared)
 
 
 def main(argv: list[str] | None = None) -> int:

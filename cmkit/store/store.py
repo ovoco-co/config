@@ -22,12 +22,11 @@ if TYPE_CHECKING:
 
     from _typeshed import SupportsLenAndGetItem
 
-from cmkit import __version__
-from cmkit import workspace as workspace_module
+from cmkit import __version__, layout
 from cmkit.errors import Failure
 from cmkit.store import types
 
-STORE_FILE = workspace_module.STORE_FILE
+STORE_FILE = layout.STORE_FILE
 _SQL_TYPES = {"integer": "INTEGER", "real": "REAL", "text": "TEXT"}
 
 
@@ -272,13 +271,13 @@ def _stamp(at: datetime) -> str:
 def _backup(folder: Path, at: datetime) -> Path:
     """Copy the store and the settings files into a new folder under backups; return it."""
     return backup_module.backup(
-        workspace_module.store(folder),
+        layout.store(folder),
         [
-            workspace_module.settings_file(folder),
-            workspace_module.local_file(folder),
-            workspace_module.workspace_file(folder),
+            layout.settings_file(folder),
+            layout.local_file(folder),
+            layout.workspace_file(folder),
         ],
-        workspace_module.backups(folder),
+        layout.backups(folder),
         at.astimezone(),
     )
 
@@ -293,12 +292,12 @@ def create(folder: Path) -> Created | Existed:
     Outcomes: Created; Existed, naming the backup where the store changed, and saying whether a
     migration waits. A change that fails leaves the store and the backups folder as they were.
     """
-    path = workspace_module.store(folder)
+    path = layout.store(folder)
     if not path.exists():
         with closing(sqlite3.connect(path)) as db:
             _record_tables(db, {})
             MIGRATIONS.record_all(db, _stamp(_now()))
-        if not workspace_module.workspace_file(folder).exists():
+        if not layout.workspace_file(folder).exists():
             _write_pin(folder)
         return Created(len(types.RECORD_TYPES))
     with closing(connect(folder)) as db:
@@ -349,7 +348,7 @@ def upgrade(folder: Path, dry_run: bool, wait: float = 30.0) -> Upgrade:
             return replace(moved, pin=pin, pin_from=pin_from, pin_modules=_named(pin))
     with (
         closing(connect(folder)) as db,
-        WorkspaceLock(workspace_module.lock_file(folder), timeout=wait),
+        WorkspaceLock(layout.lock_file(folder), timeout=wait),
     ):
         work = _has_work(db)
         version = MIGRATIONS.format_of(db)
@@ -385,16 +384,16 @@ def _modules() -> dict[str, str]:
 
 def _write_pin(folder: Path) -> None:
     kitpin.write(
-        workspace_module.workspace_file(folder),
+        layout.workspace_file(folder),
         kitpin.Pin("cm-kit", __version__, _modules()),
-        workspace_module.FORMATS,
+        layout.FORMATS,
     )
 
 
 def _put_pin_back(folder: Path, made: Path) -> None:
     """Put back the pin the backup copied, or remove the pin where the workspace had none."""
-    copied = workspace_module.workspace_file(made)
-    target = workspace_module.workspace_file(folder)
+    copied = layout.workspace_file(made)
+    target = layout.workspace_file(folder)
     if copied.is_file():
         shutil.copy2(copied, target)
     else:
@@ -410,7 +409,7 @@ def _pin_change(folder: Path) -> tuple[str, str]:
     Outcomes: the change; PinFault for a pin of another kit or of a later cm-kit; BadPin or a
     format fault for a pin that cannot be read.
     """
-    current = kitpin.read(workspace_module.workspace_file(folder), workspace_module.FORMATS)
+    current = kitpin.read(layout.workspace_file(folder), layout.FORMATS)
     if current is None:
         return __version__, ""
     if current.kit != "cm-kit":
@@ -475,7 +474,7 @@ def respell(db: sqlite3.Connection, table: str, repository: str) -> None:
 
 def connect(folder: Path, timeout: float = 30.0) -> sqlite3.Connection:
     """Open the store, raising NoStore, NotAStore, or StoreBusy."""
-    path = workspace_module.store(folder)
+    path = layout.store(folder)
     if path.is_dir():
         raise NotAStore(f"{path} is a folder; move it away, then run cm record create")
     if not path.is_file():
