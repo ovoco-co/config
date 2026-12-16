@@ -500,7 +500,7 @@ In this order, each with its records' tables in one migration:
   **Design calls:** every work item fact carries its **collection**, since work item numbers
   are unique only within one; `load_run` carries the **workspace**, so two teams' loads of the
   same kind don't read as one; Azure DevOps times keep their milliseconds (`datetime2(3)`).
-- **4a-ii:** work items switched whole, on one branch merged only when every part is done,
+- **4a-ii (done):** work items switched whole, on one branch merged only when every part was done,
   since the loader and the readers must move together:
   - **load runs:** a load's run is kept where its facts are, in the same unit of work, since
     the run is what says the facts are whole. **Design call, replacing "load_run moves with
@@ -516,6 +516,13 @@ In this order, each with its records' tables in one migration:
     change requests done in Python until those move in 4e), the export's area filter.
   - **the export:** `cm record export` writes the work item files from the port, so the
     warehouse keeps working until step 5 loads it from SQL Server directly.
+  - **the scope:** a command's `--project` shows the work item facts for the project, as it
+    shows record.db (`ScopedWorkItems`): the items whose area is the project's, or none, and
+    its iterations.
+  - **what stays in record.db for now:** the work item types stay in its catalog with empty
+    tables until step 6, so the store's views and upgrades are untouched; `work_item_release`
+    is the tag load's, and moves with tags in 4c. `load_linked` reads the pull requests'
+    links from record.db until the code facts move in 4b.
 
 The work-item loader also moves to the reporting revisions API, with backoff and
 `Retry-After` (Phase 8 and research section 7), since this is the load Microsoft names as the

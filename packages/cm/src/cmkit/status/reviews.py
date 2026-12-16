@@ -29,7 +29,7 @@ def rows(settings: settings_module.Settings, folder: Path) -> Report:
     settings.require_repository()
     with store.connect(folder) as db:
         as_of = moment.of(db, LOAD)
-        items, _, _ = listing.facts(db)
+        items, _, _ = listing.facts()
         prs, _ = listing.pull_requests(db, settings=settings)
         votes: dict[int, list[tuple[str, int]]] = {}
         for pr_id, reviewer, vote in db.execute(

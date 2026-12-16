@@ -5,6 +5,17 @@ that leave the kit's behavior as it was are in the commit history, not here.
 
 ## Unreleased
 
+### Phase 9, step 4a-ii: work item facts live in the CM database
+- `cm record load work-items` keeps the work item facts (revisions, changes of state, the
+  named fields, the state categories, the iterations) in the CM database's facts schema, for
+  the settings' collection, with the record of the load beside them. A workspace needs the CM
+  database's settings and `cm database upgrade` to load. A build's own load keeps them in
+  memory for its run.
+- Every report and check that reads work items reads them there: the change listing and
+  approvals, the release audit and baseline, the SVD, service requests, the status reports,
+  the intake list. `--project` shows them for the project. `cm record export` writes the work
+  item files from them, so the warehouse reads the same files.
+
 ### Phase 9, step 4a-i: the facts schema and the work item facts' tables
 - `cm database upgrade` adds migration 7: a `facts` schema beside `records`, with the work
   item facts and the record of each load. Nothing uses them yet.

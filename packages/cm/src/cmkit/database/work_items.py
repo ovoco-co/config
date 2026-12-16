@@ -238,3 +238,76 @@ class MemoryWorkItems:
             del self.held_iterations[path]
         for iteration in iterations:
             self.held_iterations[iteration.path] = iteration
+
+
+class ScopedWorkItems:
+    """The work item facts as a report shown for one project reads them.
+
+    A command's `--project` shows record.db for one project; this does the same for the work
+    item facts: the items whose area path is the project's or under it, or names no area, and
+    the project's iterations. Writing goes through as it is, since a load is never scoped.
+    """
+
+    def __init__(self, inner: WorkItems, project: str) -> None:
+        """Keep the facts and the project they are shown for."""
+        self._inner = inner
+        self._project = project
+
+    def _kept(self) -> set[int]:
+        return {
+            r.id
+            for r in self._inner.latest()
+            if not r.area_path or under(r.area_path, self._project)
+        }
+
+    def revisions(self) -> list[Revision]:
+        """Return the project's items' revisions."""
+        kept = self._kept()
+        return [r for r in self._inner.revisions() if r.id in kept]
+
+    def latest(self) -> list[Revision]:
+        """Return the project's items' latest revisions."""
+        kept = self._kept()
+        return [r for r in self._inner.latest() if r.id in kept]
+
+    def states(self) -> list[StateChange]:
+        """Return the project's items' changes of state."""
+        kept = self._kept()
+        return [s for s in self._inner.states() if s.work_item_id in kept]
+
+    def fields(self, name: str | None = None) -> list[FieldValue]:
+        """Return the project's items' field values."""
+        kept = self._kept()
+        return [f for f in self._inner.fields(name) if f.work_item_id in kept]
+
+    def categories(self) -> dict[tuple[str, str], str]:
+        """Return every state's category: a category belongs to no project."""
+        return self._inner.categories()
+
+    def iterations(self) -> list[Iteration]:
+        """Return the project's iterations."""
+        return [i for i in self._inner.iterations() if under(i.path, self._project)]
+
+    def add(self, revisions: list[Revision], states: list[StateChange]) -> None:
+        """Keep the revisions and changes of state, as the facts do."""
+        self._inner.add(revisions, states)
+
+    def fill(self, revisions: list[Revision], states: list[StateChange]) -> tuple[int, int]:
+        """Fill as the facts do."""
+        return self._inner.fill(revisions, states)
+
+    def fill_iteration_paths(self, latest: dict[tuple[int, int], str]) -> None:
+        """Fill iteration paths as the facts do."""
+        self._inner.fill_iteration_paths(latest)
+
+    def replace_fields(self, names: list[str], items: set[int], values: list[FieldValue]) -> None:
+        """Replace field values as the facts do."""
+        self._inner.replace_fields(names, items, values)
+
+    def put_categories(self, categories: dict[tuple[str, str], str]) -> None:
+        """Keep categories as the facts do."""
+        self._inner.put_categories(categories)
+
+    def replace_iterations(self, project: str, iterations: list[Iteration]) -> None:
+        """Replace iterations as the facts do."""
+        self._inner.replace_iterations(project, iterations)

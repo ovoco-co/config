@@ -39,9 +39,10 @@ from cmkit.database.problem_declarations import (
 from cmkit.database.release_decisions import ReleaseDecisions, SqlServerReleaseDecisions
 from cmkit.database.transfers import Receipts, SqlServerReceipts, SqlServerTransfers, Transfers
 from cmkit.database.unit import SqlServerUnitOfWork
-from cmkit.database.work_items import WorkItems
+from cmkit.database.work_items import ScopedWorkItems, WorkItems
 from cmkit.database.work_items_sqlserver import SqlServerWorkItems
 from cmkit.errors import Failure
+from cmkit.store import store
 
 
 class Records(Protocol):
@@ -307,12 +308,16 @@ class SqlServerRecords:
         return self._checksums
 
     @property
-    def work_items(self) -> SqlServerWorkItems:
-        """Return the work item facts, opening the CM database if this is the first use."""
+    def work_items(self) -> WorkItems:
+        """Return the work item facts, opening the CM database if this is the first use.
+
+        Outcomes: shown for the project a command's --project chose, as record.db is.
+        """
         if self._work_items is None:
             collection = collection_of(self._settings().require_work_tracking()[0])
             self._work_items = SqlServerWorkItems(self._connection(), collection)
-        return self._work_items
+        scope = store.chosen_scope()
+        return ScopedWorkItems(self._work_items, scope.project) if scope else self._work_items
 
     @property
     def load_runs(self) -> SqlServerLoadRuns:

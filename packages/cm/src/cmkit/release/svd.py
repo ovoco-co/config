@@ -4,10 +4,10 @@ import html
 import re
 from dataclasses import dataclass, field
 from pathlib import Path, PureWindowsPath
-from typing import Any
 
 from cmkit import output
 from cmkit import settings as settings_module
+from cmkit.database import records
 from cmkit.release import baseline, contents, shipping, values
 from cmkit.store import store
 
@@ -244,14 +244,13 @@ def text(value: str) -> str:
     return re.sub(r"\s+([.,;:])(?=\s|$)", r"\1", " ".join(words.split()))
 
 
-def _latest_fields(db: Any, field_name: str) -> dict[int, str]:
+def _latest_fields(field_name: str) -> dict[int, str]:
     """Return each work item's latest value of a field the work item load keeps."""
     found: dict[int, tuple[int, str]] = {}
-    for item, value, rev in db.execute(
-        "SELECT work_item_id, value, rev FROM work_item_field WHERE field = ?", (field_name,)
-    ):
-        if int(item) not in found or int(rev) > found[int(item)][0]:
-            found[int(item)] = (int(rev), text(str(value or "")))
+    for held in records.current().work_items.fields(field_name):
+        rev = held.rev or 0
+        if held.work_item_id not in found or rev > found[held.work_item_id][0]:
+            found[held.work_item_id] = (rev, text(held.value or ""))
     return {item: value for item, (_, value) in found.items()}
 
 
@@ -273,9 +272,8 @@ def gather(settings: settings_module.Settings, folder: Path, tag: str) -> Inputs
     report = contents.rows(settings, folder, tag, None)
     declared = baseline.declaration(settings, folder, tag)
     rows = values.of_release(tag)
-    with store.connect(folder) as db:
-        fixes = _latest_fields(db, settings.proposed_fix_field)
-        workarounds = _latest_fields(db, settings.workaround_field)
+    fixes = _latest_fields(settings.proposed_fix_field)
+    workarounds = _latest_fields(settings.workaround_field)
     sections_folder = (
         settings.folder / settings.svd_sections_folder if settings.svd_sections_folder else None
     )

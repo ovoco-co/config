@@ -43,22 +43,17 @@ COLUMNS = [
 ]
 
 
-def facts(db: Any) -> tuple[rule.Items, dict[int, str], rule.Approvals]:
-    """Read the latest revision of each work item and its latest state row."""
+def facts() -> tuple[rule.Items, dict[int, str], rule.Approvals]:
+    """Return the latest revision of each work item, its title, and its latest change of state."""
+    held = records.current().work_items
     items: rule.Items = {}
     titles: dict[int, str] = {}
-    for item_id, kind, title, state, parent in db.execute(
-        "SELECT w.id, w.type, w.title, w.state, w.parent_id FROM work_item w"
-        " WHERE w.rev = (SELECT MAX(rev) FROM work_item WHERE id = w.id)"
-    ):
-        items[int(item_id)] = (kind, int(parent) if parent is not None else None, state)
-        titles[int(item_id)] = title
+    for revision in held.latest():
+        items[revision.id] = (revision.type or "", revision.parent_id, revision.state or "")
+        titles[revision.id] = revision.title or ""
     approvals: rule.Approvals = {}
-    for item_id, changed_by, changed_at in db.execute(
-        "SELECT s.work_item_id, s.changed_by, s.changed_at FROM work_item_state s"
-        " WHERE s.rev = (SELECT MAX(rev) FROM work_item_state WHERE work_item_id = s.work_item_id)"
-    ):
-        approvals[int(item_id)] = (changed_by, changed_at)
+    for change in held.states():
+        approvals[change.work_item_id] = (change.changed_by, change.changed_at)  # type: ignore[assignment]
     return items, titles, approvals
 
 
@@ -67,7 +62,7 @@ def approved(db: Any, settings: settings_module.Settings) -> rule.Approvals:
 
     A person may approve where the approvers line names their display name or their account.
     """
-    standing = approval.standing(db, settings.approved_state, settings.withdrawn_states)
+    standing = approval.standing(settings.approved_state, settings.withdrawn_states)
     return {
         item: (found.by, found.at)
         for item, found in standing.items()
@@ -321,7 +316,7 @@ def rows_of(
                 f"No commits of {named_repository} on {branch} in the store;"
                 " run cm record load code"
             )
-        items, titles, _ = facts(db)
+        items, titles, _ = facts()
         approvals = approved(db, settings)
         if not items:
             raise NoWorkItems("No work items in the store; run cm record load work-items")
@@ -372,7 +367,7 @@ def rows_on(settings: settings_module.Settings, folder: Path, branch: str) -> li
     integration = settings.integration_branch
     with store.connect(folder) as db:
         commits = commits_on(db, repository, branch)
-        items, titles, _ = facts(db)
+        items, titles, _ = facts()
         approvals = approved(db, settings)
         prs, brought = pull_requests(db, repository, settings)
         promoted = promotion_merges(db, settings)

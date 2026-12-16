@@ -7,6 +7,7 @@ from cmkit import settings as settings_module
 from cmkit import sheet
 from cmkit.api import moment
 from cmkit.change import approval, listing
+from cmkit.database import records
 from cmkit.service import register
 from cmkit.store import store
 
@@ -47,13 +48,11 @@ def rows(settings: settings_module.Settings, folder: Path) -> list[dict[str, Any
     }
     with store.connect(folder) as db:
         moment.of(db, "work-items")
-        items, titles, _ = listing.facts(db)
-        standing = approval.standing(db, settings.approved_state, settings.withdrawn_states)
+        items, titles, _ = listing.facts()
+        standing = approval.standing(settings.approved_state, settings.withdrawn_states)
         named: dict[str, dict[int, str]] = {}
-        for item, name, value in db.execute(
-            "SELECT work_item_id, field, value FROM work_item_field"
-        ):
-            named.setdefault(str(name), {})[int(item)] = str(value)
+        for held in records.current().work_items.fields():
+            named.setdefault(held.field, {})[held.work_item_id] = held.value
     services = {s.key: s.name for s in register.held()}
     fields = {
         "request": settings.service_field,

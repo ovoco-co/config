@@ -1,9 +1,10 @@
 """Whether a change's approval stands, read from its state history."""
 
 from collections.abc import Sequence
-from typing import Any, NamedTuple
+from typing import NamedTuple
 
 from cmkit import sheet
+from cmkit.database import records
 
 History = Sequence[tuple[str, str, str]]
 
@@ -58,16 +59,15 @@ def allowed(person: str, approvers: Sequence[str], account: str = "") -> bool:
     return sheet.key(person) in named or bool(account) and sheet.key(account) in named
 
 
-def standing(db: Any, approved_state: str, withdrawn: Sequence[str]) -> dict[int, Standing]:
+def standing(approved_state: str, withdrawn: Sequence[str]) -> dict[int, Standing]:
     """Return each work item whose approval stands, with who approved it, when, and the account."""
     histories: dict[int, list[tuple[str, str, str]]] = {}
     accounts: dict[int, list[str]] = {}
-    for item_id, state, by, at, account in db.execute(
-        "SELECT work_item_id, state, changed_by, changed_at, changed_account"
-        " FROM work_item_state ORDER BY work_item_id, rev"
-    ):
-        histories.setdefault(int(item_id), []).append((state or "", by or "", at or ""))
-        accounts.setdefault(int(item_id), []).append(account or "")
+    for change in records.current().work_items.states():
+        item_id = change.work_item_id
+        held = (change.state or "", change.changed_by or "", change.changed_at or "")
+        histories.setdefault(item_id, []).append(held)
+        accounts.setdefault(item_id, []).append(change.changed_account or "")
     found = {}
     for item_id, history in histories.items():
         last = _latest(history, approved_state, withdrawn)

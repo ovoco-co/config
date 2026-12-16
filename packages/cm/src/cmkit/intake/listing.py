@@ -5,17 +5,13 @@ from typing import Any
 
 from cmkit import settings as settings_module
 from cmkit.change import listing
+from cmkit.database import records
 from cmkit.store import store
 
-QUERY = """
-SELECT c.number, c.title, c.feature_id, s.state, s.changed_by, s.changed_at,
-       COALESCE(c.requirement_id, '')
-FROM change_request c
-LEFT JOIN work_item_state s
-  ON s.work_item_id = c.feature_id
- AND s.rev = (SELECT MAX(rev) FROM work_item_state WHERE work_item_id = c.feature_id)
-ORDER BY c.number
-"""
+QUERY = (
+    "SELECT number, title, feature_id, COALESCE(requirement_id, '') FROM change_request"
+    " ORDER BY number"
+)
 
 
 def _file(settings: settings_module.Settings, folder: Path, number: str) -> Path:
@@ -32,7 +28,10 @@ def rows(settings: settings_module.Settings, folder: Path) -> list[dict[str, Any
     with store.connect(folder) as db:
         approvals = listing.approved(db, settings)
         result = []
-        for number, title, feature_id, state, _, _, requirement in db.execute(QUERY):
+        # a Feature's state is the work item facts', joined here until change requests move
+        states = {r.id: r.state for r in records.current().work_items.latest()}
+        for number, title, feature_id, requirement in db.execute(QUERY):
+            state = states.get(int(feature_id)) if feature_id is not None else None
             by, at = (
                 approvals.get(int(feature_id), ("", "")) if feature_id is not None else ("", "")
             )

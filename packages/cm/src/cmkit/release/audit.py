@@ -148,7 +148,7 @@ def rows(
             ]
             known.sort(key=lambda row: (str(row[2] or ""), str(row[0])), reverse=True)
             hotfixes, merged = _hotfixes(db, released, branch)
-        items, titles, _ = listing.facts(db)
+        items, titles, _ = listing.facts()
         approvals = listing.approved(db, settings)
         prs, brought = listing.pull_requests(db, repository, settings)
         promoted = listing.promotion_merges(db, settings)
@@ -243,12 +243,12 @@ def against(
         for pr in (prs[i] for i in tied if prs[i].status == "completed"):
             for change in rule.changes_of(pr, items, kinds):
                 commits.setdefault(change, set()).add(commit_id)
-    paths = item_paths.iterations(db)
+    paths = item_paths.iterations()
     item_paths.known(paths, iteration)
     planned = item_paths.planned_changes(items, paths, iteration, kinds)
     own = planned
     if area:
-        areas = item_paths.areas(db)
+        areas = item_paths.areas()
         own = [c for c in planned if item_paths.under(areas.get(c), area)]
     late = [c for c in own if not commits.get(c, set()) & reach[tag]]
     unplanned = sorted(

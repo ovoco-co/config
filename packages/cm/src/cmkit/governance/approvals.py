@@ -14,8 +14,8 @@ COLUMNS = ["Kind", "Item", "Approved by", "Approved at"]
 
 
 def _work_items(db: Any, settings: settings_module.Settings) -> list[tuple[str, str, str, str]]:
-    items, titles, _ = listing.facts(db)
-    standing = approval.standing(db, settings.approved_state, settings.withdrawn_states)
+    items, titles, _ = listing.facts()
+    standing = approval.standing(settings.approved_state, settings.withdrawn_states)
     found = []
     for item_id in sorted(items):
         kind, _, _ = items[item_id]
