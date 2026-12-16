@@ -21,3 +21,4 @@ def test_the_cm_package_ships_each_migration_of_the_records_schema() -> None:
 
     assert all(m.number == 1 or m.statements for m in schema.MIGRATIONS)
     assert len(schema.MIGRATIONS[1].statements) == 13
+    assert len(schema.MIGRATIONS[2].statements) == 6
