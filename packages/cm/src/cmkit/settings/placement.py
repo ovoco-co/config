@@ -7,8 +7,9 @@ from typing import Any
 from kitcore import formats as kitformats
 
 from cmkit import layout
+from cmkit.settings import lines as settings_lines
 from cmkit.settings.files import _toml
-from cmkit.settings.model import LOCAL_FILE, REPOSITORY_FILE, SETTINGS_FILE, BadSettingsFile
+from cmkit.settings.model import SETTINGS_FILE, BadSettingsFile
 
 
 def _formatted(data: dict[str, Any], where: str, kind: str) -> dict[str, Any]:
@@ -25,27 +26,6 @@ def _formatted(data: dict[str, Any], where: str, kind: str) -> dict[str, Any]:
     return data
 
 
-REPOSITORY_HOME = {
-    ("work_tracking", "approvers"),
-    ("atc", "requirements"),
-    ("branching", "release_branches"),
-    ("branching", "protected_branches"),
-    ("branching", "work_item_in_branch"),
-}
-
-
-LIST_HOME = {
-    ("work_tracking", "project"),
-    ("code", "repository"),
-    ("code", "integration_branch"),
-    ("code", "release_branch"),
-    ("code", "repositories"),
-}
-
-
-LOCAL_HOME = {("code", "clone"), ("warehouse", "certificate")}
-
-
 def is_app_file(text: str) -> bool:
     """Return whether a settings file's text is the app's file: it has a repositories section."""
     try:
@@ -55,28 +35,26 @@ def is_app_file(text: str) -> bool:
     return isinstance(data.get("repositories"), dict)
 
 
+def _misplaced(name: str, file: str) -> str | None:
+    """Return the message for a line written in a file it doesn't belong in, or None."""
+    home = settings_lines.home_of(name, file)
+    if home is None:
+        return None
+    if home.startswith("the repositories section"):
+        return f"{name} belongs in {home}"
+    return f"{name} belongs in {home}, not {file}"
+
+
 def _app_faults(data: dict[str, Any]) -> list[str]:
     """Return a line for each line of the app's file that belongs in another file."""
     found: list[str] = []
     for section, lines in data.items():
-        if section in ("settings", "repositories", "projects"):
-            continue
-        if section == "branching":
-            name = next(iter(lines), "") if isinstance(lines, dict) else ""
-            found.append(f"branching.{name} belongs in {REPOSITORY_FILE}, not {SETTINGS_FILE}")
-            continue
-        if not isinstance(lines, dict):
+        if section in settings_lines.SPLIT_SECTIONS or not isinstance(lines, dict):
             continue
         for line in lines:
-            if (section, line) in REPOSITORY_HOME:
-                found.append(f"{section}.{line} belongs in {REPOSITORY_FILE}, not {SETTINGS_FILE}")
-            elif (section, line) in LOCAL_HOME:
-                found.append(f"{section}.{line} belongs in {LOCAL_FILE}, not {SETTINGS_FILE}")
-            elif (section, line) in LIST_HOME:
-                found.append(
-                    f"{section}.{line} belongs in the repositories section of {SETTINGS_FILE},"
-                    " one table per repository"
-                )
+            said = _misplaced(f"{section}.{line}", SETTINGS_FILE)
+            if said:
+                found.append(said)
     return found
 
 

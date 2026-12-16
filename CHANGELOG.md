@@ -5,6 +5,11 @@ that leave the kit's behavior as it was are in the commit history, not here.
 
 ## Unreleased
 
+### Phase 7, step 7.2b: which file a line belongs in, from the table
+- The reference page and the editor's schemas place `branching.*` and `atc.requirements` in
+  `cm-repository.toml` and `warehouse.certificate` in `cm-local.toml`, as the kit reads them;
+  a line in the wrong file is still named with the file it belongs in.
+
 ### Phase 7, step 7.3: one settings layout
 - `cm record start` writes the split layout: `settings.toml` with an entry for each
   repository under `[repositories]` and the settings repository named, and `cm-local.toml`

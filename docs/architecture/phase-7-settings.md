@@ -164,9 +164,16 @@ flowchart LR
      table, the tables of tables (a repository's, a design database's) included, and the
      parser raises one `BadSettingsFile` naming every fault, a module's sections' faults with
      them. It replaces the `KNOWN` loop, and its messages read as the old ones did.
-   - **7.2b, with 7.3:** placement (which file a line belongs in) from the table. Most of
-     today's placement rules (`LIST_HOME`, the one-file layout's homes) exist for the layout
-     7.3 removes, so they go with it rather than being rewritten first.
+   - **7.2b (done, after 7.3):** placement from the table. `lines.home_of(name, file)` says
+     where a line written in the wrong file belongs, and the app's, a repository's and the
+     local file's placement ask it; `REPOSITORY_HOME`, `LIST_HOME`, `LOCAL_HOME` and
+     `REPOSITORY_FILE_LINES` went. Comparing the lists with the table found three lines it had
+     wrong, now right: `branching.*` and `atc.requirements` belong in a repository's file,
+     `warehouse.certificate` in the local file, and `work_tracking.approvers` in no file (a
+     repository's approvers are its entry's or its file's). **Design call:** a line written
+     in a repository's or the local file that the kit copies into the joined settings
+     (`branching.work_item_in_branch`, `atc.requirements`, `warehouse.certificate`) has both
+     homes, its file and `joined`, so the parser reads it and the schemas place it right.
 3. **7.3 One layout (done).** The one-file layout's reading goes (`settings.load`, `parse`,
    the layout warning, the `single` layout). `cm record start` writes the app's file, with an
    entry for each repository and the first as the settings repository, and a `cm-local.toml`

@@ -67,3 +67,12 @@ def test_a_joined_line_is_read_and_in_no_file_s_schema() -> None:
     assert by_name["code.repositories"].files == (lines.JOINED,)
     assert "repositories" in (KNOWN["code"] or ())
     assert not by_name["work_tracking.project"].project
+
+
+def test_a_line_s_home_comes_from_the_table() -> None:
+    assert lines.home_of("branching.release_branches", lines.APP) == lines.REPOSITORY
+    assert lines.home_of("warehouse.certificate", lines.APP) == lines.LOCAL
+    assert lines.home_of("code.clone", lines.APP) == f"the clones section of {lines.LOCAL}"
+    assert lines.home_of("workspace.name", lines.REPOSITORY) == lines.APP
+    assert lines.home_of("svd.title", lines.REPOSITORY) is None
+    assert lines.home_of("kit.wheels", lines.LOCAL) is None

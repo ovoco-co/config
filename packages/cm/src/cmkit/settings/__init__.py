@@ -47,9 +47,6 @@ from cmkit.settings.parse import (
     parse_data,
 )
 from cmkit.settings.placement import (
-    LIST_HOME,
-    LOCAL_HOME,
-    REPOSITORY_HOME,
     is_app_file,
 )
 from cmkit.settings.show import (
@@ -60,7 +57,6 @@ from cmkit.settings.split import (
     DRAFT,
     ENTRY_LINES,
     POLICY_LINES,
-    REPOSITORY_FILE_LINES,
     SERVER_LINES,
     SETTINGS_LINES,
     Reader,
@@ -98,9 +94,7 @@ __all__ = [
     "ENTRY_LINES",
     "GIT_ADDRESS",
     "KNOWN",
-    "LIST_HOME",
     "LOCAL_FILE",
-    "LOCAL_HOME",
     "MERGE_LINES",
     "NoSettingsFile",
     "PLACEHOLDER",
@@ -108,8 +102,6 @@ __all__ = [
     "POLICY_LINES",
     "Policies",
     "REPOSITORY_FILE",
-    "REPOSITORY_FILE_LINES",
-    "REPOSITORY_HOME",
     "REPOSITORY_LINES",
     "Reader",
     "RepositoryLines",

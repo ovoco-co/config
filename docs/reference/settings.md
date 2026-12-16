@@ -19,7 +19,6 @@ to an editor that reads them, such as VS Code with Even Better TOML.
 | `work_tracking.token_variable` | text | `"CM_TOKEN"` |  | The variable, or Credential Manager entry, that holds the personal access token |
 | `work_tracking.approved_state` | text | `"Approved"` | yes | The state a change is in once it's approved |
 | `work_tracking.withdrawn_states` | list of text | `["Removed"]` | yes | The states that withdraw a change's approval |
-| `work_tracking.approvers` | list of text |  | yes | The people who may approve a change, by display name or account |
 | `work_tracking.approver_group` | text | `"Product Owners"` | yes | The group whose members may approve a change |
 | `work_tracking.design_document_field` | text |  | yes | The work item field that links a change's design document |
 | `work_tracking.story_points_field` | text | `"Microsoft.VSTS.Scheduling.StoryPoints"` | yes | The field of a work item's story points |
@@ -63,11 +62,7 @@ to an editor that reads them, such as VS Code with Even Better TOML.
 | `svd.fields` | list of text |  | yes | The work item fields the description lists |
 | `svd.tailored_out` | list of text |  | yes | The sections tailored out of the description |
 | `output.folder` | path | `"output"` |  | The folder reports are written into; checked: under the workspace folder |
-| `branching.release_branches` | list of text |  | yes | The release branches, as names or patterns |
-| `branching.protected_branches` | list of text |  | yes | The branches no one pushes to but through a pull request |
-| `branching.work_item_in_branch` | pattern |  | yes | The pattern of a branch name, with the work item's number in its one pair of brackets; checked: one group, around the number |
 | `atc.evidence_store` | path |  | yes | The folder ATC stores each run's evidence in |
-| `atc.requirements` | path |  | yes | The folder of ATC's requirement files |
 | `atc.requirement_field` | text |  | yes | The work item field that names a change's requirement |
 | `atc.sources_folders` | list of text |  | yes | The folders ATC traces source files under |
 | `atc.specifications` | table of lists of text |  | yes | Each specification with the paragraphs it has |
@@ -83,7 +78,6 @@ to an editor that reads them, such as VS Code with Even Better TOML.
 | `warehouse.rebuildable` | true or false | `false` |  | Whether the warehouse's tables may be dropped and made again |
 | `warehouse.rebuild_user` | text |  |  | The SQL login that may drop the warehouse's tables |
 | `warehouse.rebuild_password_variable` | text | `"CM_WAREHOUSE_REBUILD_PASSWORD"` |  | The variable that holds the rebuild login's password |
-| `warehouse.certificate` | path |  |  | The certificate of the authority that signed the server's; "none" accepts an unencrypted connection |
 | `document.contract` | text |  | yes | The contract the deliverables are under |
 | `tracked_files.folders` | list of text |  | yes | The folders whose files are counted, from the repository's top |
 | `tracked_files.generated` | list of text |  | yes | The generated files left out of the counts |
@@ -131,7 +125,6 @@ to an editor that reads them, such as VS Code with Even Better TOML.
 
 | Line | Type | Default | Per project | Meaning |
 | --- | --- | --- | --- | --- |
-| `work_tracking.approvers` | list of text |  |  | The people who may approve a change, by display name or account |
 | `svd.sections_folder` | path |  |  | The folder of the version description's sections |
 | `svd.title` | text | `"Software Version Description"` |  | The version description's title |
 | `svd.system` | text |  |  | The system the version description is of |

@@ -105,7 +105,7 @@ LINES: tuple[Line, ...] = (
         "work_tracking.approvers",
         TEXTS,
         "The people who may approve a change, by display name or account",
-        files=(APP, REPOSITORY),
+        files=(JOINED,),
     ),
     Line(
         "work_tracking.approver_group",
@@ -321,20 +321,20 @@ LINES: tuple[Line, ...] = (
         "branching.release_branches",
         TEXTS,
         "The release branches, as names or patterns",
-        files=(APP, REPOSITORY),
+        files=(REPOSITORY,),
     ),
     Line(
         "branching.protected_branches",
         TEXTS,
         "The branches no one pushes to but through a pull request",
-        files=(APP, REPOSITORY),
+        files=(REPOSITORY,),
     ),
     Line(
         "branching.work_item_in_branch",
         PATTERN,
         "The pattern of a branch name, with the work item's number in its one pair of brackets",
-        files=(APP, REPOSITORY),
         check="one group, around the number",
+        files=(REPOSITORY, JOINED),
     ),
     # atc
     Line("atc.evidence_store", PATH, "The folder ATC stores each run's evidence in"),
@@ -342,7 +342,7 @@ LINES: tuple[Line, ...] = (
         "atc.requirements",
         PATH,
         "The folder of ATC's requirement files",
-        files=(APP, REPOSITORY),
+        files=(REPOSITORY, JOINED),
     ),
     Line("atc.requirement_field", TEXT, "The work item field that names a change's requirement"),
     Line("atc.sources_folders", TEXTS, "The folders ATC traces source files under"),
@@ -381,7 +381,7 @@ LINES: tuple[Line, ...] = (
         PATH,
         'The certificate of the authority that signed the server\'s; "none" accepts an'
         " unencrypted connection",
-        files=(APP, LOCAL),
+        files=(LOCAL, JOINED),
     ),
     # document
     Line("document.contract", TEXT, "The contract the deliverables are under"),
@@ -618,3 +618,26 @@ def _table_faults(name: str, tables: dict[str, object]) -> list[str]:
 
 
 _BY_NAME = {line.name: line for line in LINES}
+
+
+def home_of(name: str, file: str) -> str | None:
+    """Return where a line written in a file belongs, or None for a line of the file or none.
+
+    Outcomes: None where the file is the line's own, or the table has no such line (the fault
+    check names that); else the file it belongs in, or the part of the app's file a joined
+    line comes from: a repository's entry, or this computer's clones.
+    """
+    line = _line(name)
+    if line is None or file in line.files:
+        return None
+    if name == "code.clone" or name.startswith("code.repositories.") and name.endswith(".clone"):
+        return f"the clones section of {LOCAL}"
+    for home in (REPOSITORY, LOCAL, APP):
+        if home in line.files:
+            return home
+    return f"the repositories section of {APP}, one table per repository"
+
+
+def line_of(name: str) -> Line | None:
+    """Return the table's line of a dotted name, a placeholder's where the name fills one."""
+    return _line(name)

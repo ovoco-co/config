@@ -9,9 +9,9 @@ from typing import Any
 
 from cmkit import extensions as packages
 from cmkit import layout
+from cmkit.settings import lines as settings_lines
 from cmkit.settings.files import _toml
 from cmkit.settings.model import (
-    KNOWN,
     LOCAL_FILE,
     REPOSITORY_FILE,
     SETTINGS_FILE,
@@ -32,15 +32,6 @@ DRAFT = "<to be written by the team>"
 
 
 POLICY_LINES = ("work", "changes", "owner", "takes_from", "sends_to", "retires")
-
-
-REPOSITORY_FILE_LINES: dict[str, tuple[str, ...] | None] = {
-    "repository": ("release_branch", "build", "approvers", "area", "release", "parent_branch"),
-    "branching": ("release_branches", "protected_branches", "work_item_in_branch"),
-    "atc": ("runs", "requirements"),
-    "svd": KNOWN["svd"],
-    "branch_policies": None,
-}
 
 
 ENTRY_LINES = (
@@ -225,16 +216,15 @@ def _local_placement(data: dict[str, Any]) -> None:
     found: list[str] = []
     for section, lines in data.items():
         # the cmdb section is the CMDB module's, kept here on the computer with the CM database
-        if section in ("clones", "workspaces", "cmdb"):
+        if section == "cmdb":
             continue
-        keys = list(lines) if isinstance(lines, dict) else [""]
-        for line in keys:
-            if (section, line) in (("warehouse", "certificate"), ("kit", "wheels")):
-                continue
-            if section in KNOWN:
-                found.append(f"{section}.{line} belongs in {SETTINGS_FILE}, not {LOCAL_FILE}")
-            else:
-                found.append(f"{LOCAL_FILE} has no line {section}.{line}")
+        for line in list(lines) if isinstance(lines, dict) else [""]:
+            name = f"{section}.{line}" if line else section
+            home = settings_lines.home_of(name, LOCAL_FILE)
+            if home is not None:
+                found.append(f"{name} belongs in {home}, not {LOCAL_FILE}")
+            elif lines_of(name) is None:
+                found.append(f"{LOCAL_FILE} has no line {name}")
     if found:
         raise BadSettingsFile("\n".join(found))
 
@@ -285,17 +275,16 @@ def repository_placement(name: str, data: dict[str, Any]) -> list[tuple[str, str
             if not unknown:
                 found += [(section, f"{where}: {fault}") for fault in check(lines)]
             continue
-        allowed = REPOSITORY_FILE_LINES.get(section, ())
-        if section in REPOSITORY_FILE_LINES and not isinstance(lines, dict):
+        own = {line.section for line in settings_lines.LINES if REPOSITORY_FILE in line.files}
+        if section in own and not isinstance(lines, dict):
             found.append((section, f"{where}: {section} has to be a section of lines"))
             continue
         for line in list(lines) if isinstance(lines, dict) else [""]:
-            if allowed is None or (allowed and line in allowed):
-                continue
             named = f"{section}.{line}"
-            if section in KNOWN or section == "projects":
-                found.append((named, f"{named} belongs in {SETTINGS_FILE}, not {where}"))
-            else:
+            home = settings_lines.home_of(named, REPOSITORY_FILE)
+            if home is not None:
+                found.append((named, f"{named} belongs in {home}, not {where}"))
+            elif lines_of(named) is None:
                 found.append((named, f"{where} has no line {named}"))
     return found
 
@@ -645,3 +634,8 @@ def parse_app(text: str, path: Path) -> Settings:
     _app_layout(app)
     entries = _entries(app)
     return parse_data(joined(app, {}, dict.fromkeys(entries)), path)
+
+
+def lines_of(name: str) -> "settings_lines.Line | None":
+    """Return the table's line of a dotted name, or None for a line no file has."""
+    return settings_lines.line_of(name)
