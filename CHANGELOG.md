@@ -8,6 +8,8 @@ that leave the kit's behavior as it was are in the commit history, not here.
 ### Phase 11, step 11.3: the chart tested on kind
 - CI installs the chart into a kind cluster with SQL Server and the fake Azure DevOps, lets
   its database update run, and runs a scheduled load by hand.
+- `cm cmdb start` in a workspace whose `cmdb` section is stated but that has no model yet,
+  such as a job's, copies the kit's model, where it refused naming the missing folder.
 
 ### Phase 11, step 11.2: the Helm chart
 - `deploy/helm/cm-kit/`: the kit's scheduled jobs as CronJobs and the database update as a
