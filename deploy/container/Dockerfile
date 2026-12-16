@@ -6,7 +6,11 @@
 # The SQL Server driver is python-tds, plain Python, so the image needs no ODBC driver. The
 # wheels' own dependencies come from the index the build can reach; on a closed network, put
 # them in dist/ beside the kit's wheels.
-FROM python:3.13-slim
+# The base image, by default Docker Hub's official Python. A closed network names its own
+# registry's copy, and CI the same image from Amazon's public mirror of Docker Hub's library:
+#   --build-arg BASE=public.ecr.aws/docker/library/python:3.13-slim
+ARG BASE=python:3.13-slim
+FROM ${BASE}
 
 # The user the jobs run as; the file share's mount options name the same id.
 RUN useradd --uid 1000 --create-home cm

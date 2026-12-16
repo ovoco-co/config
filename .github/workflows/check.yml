@@ -110,7 +110,7 @@ jobs:
       - name: Build the image
         # On a failure, the build's last lines become an error annotation, which the run shows.
         run: |
-          if ! docker build --progress=plain -f deploy/container/Dockerfile -t "cm-kit:$(cat VERSION)" . > build.log 2>&1; then
+          if ! docker build --progress=plain --build-arg BASE=public.ecr.aws/docker/library/python:3.13-slim -f deploy/container/Dockerfile -t "cm-kit:$(cat VERSION)" . > build.log 2>&1; then
             tail -n 40 build.log
             echo "::error title=The image build failed::$(tail -n 25 build.log | tr '\n' '|' | cut -c1-3000)"
             exit 1
