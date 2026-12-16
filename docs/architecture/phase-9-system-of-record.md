@@ -524,6 +524,16 @@ In this order, each with its records' tables in one migration:
     is the tag load's, and moves with tags in 4c. `load_linked` reads the pull requests'
     links from record.db until the code facts move in 4b.
 
+- **4b (in progress):** the code facts, the same way on one branch: migration 8 (commits,
+  managed repositories, pull requests with their work items, votes and commits, the files
+  each commit changed and their scans, closed commits), a `Code` port with SQL Server and
+  memory adapters, the code and files loaders through it, and every reader (the change
+  listing and show, the release audit, the pipeline's audit and gate, governance's closes,
+  the excerpt's components, the status reports, ATC's evidence). **Design call:** every code
+  fact carries its collection too, since pull request numbers and repository names are
+  unique only within one. The files load joins in, since its tables are read with the
+  commits.
+
 The work-item loader also moves to the reporting revisions API, with backoff and
 `Retry-After` (Phase 8 and research section 7), since this is the load Microsoft names as the
 one that triggers rate limits.
