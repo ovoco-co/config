@@ -977,19 +977,6 @@ cm excerpt map [-h] [--dry-run] file
 | `<file>` | required | the CSV file |
 | `--dry-run` | option | print the report, write nothing |
 
-### `cm excerpt interfaces`
-
-Load the interfaces.
-
-```text
-cm excerpt interfaces [-h] [--dry-run] file
-```
-
-| Argument | Kind | Meaning |
-| --- | --- | --- |
-| `<file>` | required | the CSV file |
-| `--dry-run` | option | print the report, write nothing |
-
 ### `cm excerpt components`
 
 List the components and interfaces a change touched.

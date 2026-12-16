@@ -7,10 +7,16 @@ the CMDB's tables use is refused before any SQL runs.
 
 import re
 from dataclasses import dataclass
+from pathlib import Path
 from typing import Any
 
 from kitcore import sqlserver, sqlserver_tables
 
+from cmdbkit import model, settings
+from cmdbkit.exchange import sheets
+from cmdbkit.records import held
+from cmdbkit.sets import export
+from cmdbkit.tables import plan
 from cmdbkit.tables.plan import SCHEMA
 
 NAME = re.compile(r"^[a-z][a-z0-9_]*$")
@@ -127,3 +133,38 @@ def baselines(connection: Any) -> Baselines:
         tuple(Link(str(a), str(b)) for a, b in sqlserver.query(connection, DOCUMENTS)),
         tuple(VersionRow(*row) for row in sqlserver.query(connection, VERSIONS)),
     )
+
+
+Sheet = list[dict[str, str]]
+
+
+def exchange(connection: Any, workspace: Path) -> dict[str, Sheet]:
+    """Return each sheet cm-kit reads of the CMDB, made from the CM database's records.
+
+    The sheets are those `cm cmdb exchange write` writes (install-expected.csv, services.csv,
+    interfaces.csv, document-revisions.csv, cdrls.csv, release-values.csv), each a list of rows
+    by column, read straight from the database rather than from files.
+
+    Outcomes: the sheets; settings.Refused where the workspace has no cmdb section.
+    """
+    found = settings.load(workspace)
+    return sheets_of(connection, found.model_folder, found.library_folder)
+
+
+def sheets_of(connection: Any, model_folder: Path, library: str | None) -> dict[str, Sheet]:
+    """Return each sheet cm-kit reads, made from the database's records under the model."""
+    found_model = model.load(model_folder)
+    rows = held.read(connection, plan.plan(found_model)).rows
+    records = export.records_of(found_model, rows)
+    made = [
+        sheets.installs(records),
+        sheets.services(records),
+        sheets.interfaces(records),
+        sheets.revisions(records, library),
+        sheets.cdrls(records),
+        sheets.release_values(records),
+    ]
+    return {
+        sheet.file: [dict(zip(sheet.header, row, strict=True)) for row in sheet.rows]
+        for sheet in made
+    }

@@ -11,13 +11,6 @@ def map_components(args: argparse.Namespace) -> tuple[int, str]:
     return excerpt_run.loads(api.settings_of(args), "map", args.file, args.dry_run, args.json)
 
 
-def interfaces(args: argparse.Namespace) -> tuple[int, str]:
-    """Load the interfaces."""
-    return excerpt_run.loads(
-        api.settings_of(args), "interfaces", args.file, args.dry_run, args.json
-    )
-
-
 def components(args: argparse.Namespace) -> tuple[int, str]:
     """List a change's components."""
     return excerpt_run.lists(api.settings_of(args), args.id, args.json)

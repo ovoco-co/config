@@ -400,6 +400,34 @@ release_value (`cm release values`, the SVD), site_expected (`cm install expect`
 (`cm excerpt interfaces`) and service (`cm service ...`). Their load-from-sheet commands either
 go, where the CMDB's workbooks already take the sheet, or become CMDB commands.
 
+How a copy becomes a read:
+
+```mermaid
+flowchart LR
+    subgraph before["Before: a copy"]
+        db1[("CM database<br/>cm schema")] -->|"cm cmdb exchange write"| csv["interfaces.csv"]
+        csv -->|"cm excerpt interfaces"| rec[("record.db<br/>interface table")]
+        rec --> cmd1["cm excerpt components"]
+    end
+    subgraph after["After: a read"]
+        db2[("CM database<br/>cm schema")] -->|"cmdbkit.access.exchange,<br/>once per command"| cmd2["cm excerpt components"]
+    end
+```
+
+The sheet is made the same way in both: the CMDB reads its records and builds the rows with the
+functions that wrote the files. So nothing about the rows changes, only where they come from,
+and the copy can't fall behind the CMDB.
+
+- **3a (frame and interfaces, done):** `cmdbkit.access.exchange` makes all six sheets from the
+  CM database. cm-kit reads them through the `Cmdb` port (`cmkit/database/cmdb.py`) on the
+  records session, which asks once per command. cm-kit now depends on cmdb-kit. Interfaces
+  are the first copy gone: `cm excerpt interfaces` and record.db's `interface` table are
+  removed. A build reads no sheet, as before.
+  **Noted for Phase 7:** the CM database is named twice, in cm-kit's `warehouse` section and
+  the CMDB's `cmdb` section. One section should name it.
+- **3b to 3f:** services, document revisions, contract deliverables, expected installs and
+  release values, the same way.
+
 ### Step 4: facts, loader by loader
 In this order, each with its records' tables in one migration:
 1. `record load work-items` (work_item, work_item_state, work_item_field,

@@ -14,7 +14,7 @@ from cmkit import output, sheet
 from cmkit import settings as settings_module
 from cmkit.api import csvfile, moment
 from cmkit.change import show
-from cmkit.database import excerpt_marks, records
+from cmkit.database import cmdb, excerpt_marks, records
 from cmkit.database.excerpt_marks import ExcerptMark
 from cmkit.release import contents
 from cmkit.store import store
@@ -83,10 +83,7 @@ def rows(settings: settings_module.Settings, folder: Path, change_id: int) -> Li
         moment.of(db, "files")
         moment.of(db, "map")
         lines = _map(db)
-        known = [
-            (str(n), str(a), str(b))
-            for n, a, b in db.execute("SELECT name, side_a, side_b FROM interface")
-        ]
+    known = _interfaces()
     marks = {
         m.component: f"not affected: {m.reason} ({m.marked_by})"
         for m in records.current().excerpt_marks.on_change(_collection(settings), change_id)
@@ -162,14 +159,20 @@ def produce(settings: settings_module.Settings, folder: Path, listed: Listed, at
 def spelled(folder: Path, component: str) -> str | None:
     """Return a component of the map or an interface of the sheet as spelled there, or None."""
     with store.connect(folder) as db:
-        names = [
-            *db.execute("SELECT DISTINCT component FROM component_map"),
-            *db.execute("SELECT name FROM interface"),
-        ]
+        names = [*db.execute("SELECT DISTINCT component FROM component_map")]
+    names += [(name,) for name, _, _ in _interfaces()]
     for (name,) in names:
         if sheet.key(str(name)) == sheet.key(component):
             return str(name)
     return None
+
+
+def _interfaces() -> list[tuple[str, str, str]]:
+    """Return each interface the CMDB keeps, with its two sides."""
+    return [
+        (row["Interface"], row["Side A"], row["Side B"])
+        for row in records.current().cmdb.sheet(cmdb.INTERFACES)
+    ]
 
 
 def _collection(settings: settings_module.Settings) -> str:

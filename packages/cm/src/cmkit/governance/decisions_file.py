@@ -10,6 +10,7 @@ from typing import Any
 
 from cmkit.database.acceptances import Acceptance, Covered
 from cmkit.database.closed_releases import ClosedRelease
+from cmkit.database.cmdb import NoCmdb
 from cmkit.database.commit_flags import CommitFlag
 from cmkit.database.controls import Control
 from cmkit.database.excerpt_marks import ExcerptMarks
@@ -340,6 +341,7 @@ class FileRecords:
         self.release_decisions = release_decisions
         self.commit_flags = BuildCommitFlags()
         self.problem_declarations = NoProblemDeclarations()
+        self.cmdb = NoCmdb()
 
     @property
     def transfers(self) -> Transfers:

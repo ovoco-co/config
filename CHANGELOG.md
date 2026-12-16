@@ -5,6 +5,13 @@ that leave the kit's behavior as it was are in the commit history, not here.
 
 ## Unreleased
 
+### Phase 9, step 3a: the CMDB's records are read, not copied; interfaces first
+- cm-kit reads the CMDB's sheets straight from the CM database, made by the CMDB from its
+  records, instead of loading files `cm cmdb exchange write` wrote. cm-kit now installs
+  cmdb-kit with it; the `cmdb` extra is gone.
+- `cm excerpt components` and `mark` read the interfaces from the CMDB. `cm excerpt
+  interfaces`, which loaded `interfaces.csv`, is removed.
+
 ### Phase 9, step 2d: excerpt marks live in the CM database
 - `cm excerpt mark` and `--clear` keep marks in the CM database, for the Azure DevOps
   collection, the change and the component; the change's component list reads them there.
