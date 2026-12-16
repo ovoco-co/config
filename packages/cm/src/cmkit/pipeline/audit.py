@@ -2,7 +2,6 @@
 
 from dataclasses import dataclass
 from datetime import datetime
-from pathlib import Path
 from typing import Any
 
 from cmkit import settings as settings_module
@@ -123,7 +122,7 @@ def _instant(text: str) -> datetime:
     return datetime.fromisoformat(text.replace("Z", "+00:00"))
 
 
-def rows(settings: settings_module.Settings, folder: Path) -> Report:
+def rows(settings: settings_module.Settings) -> Report:
     """Return one row per completed pull request into the integration branch, newest first."""
     settings.require_repository()
     as_of = moment.of(LOAD)

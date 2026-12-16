@@ -204,7 +204,7 @@ def _remove_others(own: set[str], dry_run: bool) -> int:
 
 
 def collect(
-    settings: settings_module.Settings, folder: Path, at: str, dry_run: bool, reload: bool = False
+    settings: settings_module.Settings, at: str, dry_run: bool, reload: bool = False
 ) -> Collected:
     """Write each run under the evidence store once: its run record, then its evidence.
 
@@ -339,7 +339,7 @@ def _evidence(root: Path, where: str) -> str:
     return state
 
 
-def rows(settings: settings_module.Settings, folder: Path, verify: bool) -> list[dict[str, Any]]:
+def rows(settings: settings_module.Settings, verify: bool) -> list[dict[str, Any]]:
     """Return the ATC runs, newest first, with each run's evidence checked when asked."""
     found = [
         (

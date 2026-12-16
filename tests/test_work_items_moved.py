@@ -86,23 +86,23 @@ def held() -> Iterator[FakeRecords]:
 
 
 def test_the_load_keeps_each_revision_once_with_its_run(held: FakeRecords, tmp_path: Path) -> None:
-    first = load_work_items.load(SETTINGS, Reader(), tmp_path, dry_run=False)
+    first = load_work_items.load(SETTINGS, Reader(), dry_run=False)
     assert first.new["work_item"] == 3 and first.new["work_item_state"] == 3
     assert held.load_runs.latest("work-items") == first.finished
     assert [f.value for f in held.work_items.fields("Custom.Service")] == ["Ledger", "Ledger"]
     assert [i.path for i in held.work_items.iterations()] == ["App", "App\\Sprint 1"]
-    again = load_work_items.load(SETTINGS, Reader(), tmp_path, dry_run=False)
+    again = load_work_items.load(SETTINGS, Reader(), dry_run=False)
     assert again.new["work_item"] == 0
     assert held.commits == 2
 
 
 def test_a_dry_run_keeps_nothing(held: FakeRecords, tmp_path: Path) -> None:
-    load_work_items.load(SETTINGS, Reader(), tmp_path, dry_run=True)
+    load_work_items.load(SETTINGS, Reader(), dry_run=True)
     assert held.work_items.revisions() == [] and held.load_runs.latest("work-items") is None
 
 
 def test_the_readers_ask_the_facts(held: FakeRecords, tmp_path: Path) -> None:
-    load_work_items.load(SETTINGS, Reader(), tmp_path, dry_run=False)
+    load_work_items.load(SETTINGS, Reader(), dry_run=False)
     items, titles, latest = listing.facts()
     assert items[7] == ("Bug", None, "Approved") and titles[8] == "Item 8"
     assert latest[7] == ("Lead", "2026-12-02T10:00:00.250Z")
@@ -120,7 +120,7 @@ def test_a_project_s_scope_shows_its_own_items() -> None:
 
 
 def test_the_export_writes_the_work_items_from_the_facts(held: FakeRecords, tmp_path: Path) -> None:
-    load_work_items.load(SETTINGS, Reader(), tmp_path, dry_run=False)
+    load_work_items.load(SETTINGS, Reader(), dry_run=False)
     store.create(tmp_path)
     out = tmp_path / "export"
     written = export.write(tmp_path, out, ["work_item", "iteration"], "app", "local")

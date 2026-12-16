@@ -4,7 +4,6 @@ The report joins what the Change, Release, and Pipeline modules read. Its one ru
 comparison with the build list: a commit whose change the list lacks is named.
 """
 
-from pathlib import Path
 from typing import Any
 
 from cmkit import settings as settings_module
@@ -64,7 +63,6 @@ def outside(arrivals: list[dict[str, Any]], build_list: set[int]) -> list[dict[s
 
 def _build_list(
     settings: settings_module.Settings,
-    folder: Path,
     iteration: str | None,
     items: rule.Items,
     titles: dict[int, str],
@@ -78,7 +76,7 @@ def _build_list(
     none, the approved changes among those the covered commits are tied to.
     """
     if iteration:
-        planned = changes.planned(settings, folder, iteration).rows
+        planned = changes.planned(settings, iteration).rows
         return [{column: row[column] for column in BUILD_COLUMNS} for row in planned]
     return [
         {
@@ -136,7 +134,6 @@ def _counted(count: int, one: str, many: str) -> str:
 
 def report(
     settings: settings_module.Settings,
-    folder: Path,
     tag: str | None,
     since: str | None,
     iteration: str | None,
@@ -152,8 +149,8 @@ def report(
     """
     repository = settings.require_repository()
     branch = settings.integration_branch
-    arrivals = listing.rows(settings, folder)
-    audits = {int(row["Pull request"]): row for row in audit.rows(settings, folder).rows}
+    arrivals = listing.rows(settings)
+    audits = {int(row["Pull request"]): row for row in audit.rows(settings).rows}
     as_of = history.as_of((*LOADS, "tags") if tag else LOADS)
     ids = [str(row[0]) for row in listing.commits_on(repository, branch)]
     added = contents.span(tag, since)[1] if tag else set(ids)
@@ -167,7 +164,7 @@ def report(
     read = {commit: show.files_of([commit]) for commit, _ in covered}
     shown = [arrival for _, arrival in covered]
     tied = {int(a["Change"]) for a in shown if a["Change"] != ""}
-    build = _build_list(settings, folder, iteration, items, titles, approvals, paths, tied)
+    build = _build_list(settings, iteration, items, titles, approvals, paths, tied)
     on_list = {int(row["Change"]) for row in build}
     files = _file_rows(
         covered,

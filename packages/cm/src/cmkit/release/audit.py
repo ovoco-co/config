@@ -92,7 +92,6 @@ class Report:
 
 def rows(
     settings: settings_module.Settings,
-    folder: Path,
     tag: str,
     since: str | None,
     iteration: str | None = None,

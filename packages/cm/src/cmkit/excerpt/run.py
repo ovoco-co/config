@@ -42,7 +42,7 @@ def loads(
     """Load the file to component map; exit 1 for a skipped row."""
     loader = sheets.load_map
     output.ready(settings.output_folder, dry_run)
-    report = _guard(settings, lambda: loader(settings, Path(file), settings.folder, dry_run))
+    report = _guard(settings, lambda: loader(settings, Path(file), dry_run))
     body = json.dumps(asdict(report), indent=2)
     note = ""
     if not dry_run and not report.skipped:
@@ -56,7 +56,7 @@ def lists(settings: settings_module.Settings, change_id: int, as_json: bool) -> 
 
     Outcomes: exit 1 for an unmapped file, or for a commit whose files are not read, each named.
     """
-    listed = _guard(settings, lambda: components.rows(settings, settings.folder, change_id))
+    listed = _guard(settings, lambda: components.rows(settings, change_id))
     path = components.produce(settings, settings.folder, listed, sheets.now())
     code = 1 if listed.unmapped or listed.unread else 0
     if as_json:
@@ -95,10 +95,10 @@ def marks(
     if not reason or not by:
         raise Failure("Give --reason and --by, or --clear")
     try:
-        show.change(settings, settings.folder, change_id)
+        show.change(settings, change_id)
     except (show.NotInStore, show.NotAChange) as error:
         raise Failure(str(error)) from error
-    named = _guard(settings, lambda: components.spelled(settings.folder, component))
+    named = _guard(settings, lambda: components.spelled(component))
     if named is None:
         raise Failure(f"{component} is not a component of the map or an interface the CMDB keeps")
     component = named
@@ -116,6 +116,6 @@ def checks(
     settings: settings_module.Settings, tag: str, since: str | None, as_json: bool
 ) -> tuple[int, str]:
     """Check each installed change's component list; exit 1 when one is missing or unmapped."""
-    rows = _guard(settings, lambda: components.check(settings, settings.folder, tag, since))
+    rows = _guard(settings, lambda: components.check(settings, tag, since))
     code = 1 if components.flagged(rows) else 0
     return code, table.render(rows, as_json=as_json, limits={"Title": 40})

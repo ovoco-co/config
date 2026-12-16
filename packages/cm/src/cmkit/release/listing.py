@@ -1,6 +1,5 @@
 """The list of releases: one row per tag with its type."""
 
-from pathlib import Path
 from typing import Any
 
 from cmkit import settings as settings_module
@@ -13,7 +12,7 @@ LOAD = "tags"
 COLUMNS = ["Tag", "Type", "Commit", "Tagged by", "Tagged at", "Commits", "Previous", "Inside"]
 
 
-def rows(settings: settings_module.Settings, folder: Path) -> Report:
+def rows(settings: settings_module.Settings) -> Report:
     """Return one row per tag, newest first by the commits it reaches.
 
     Outcomes: Previous is the release before the tag, made before it; Inside names a tag made

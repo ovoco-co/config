@@ -37,7 +37,7 @@ def checksum_of(value: str) -> str | None:
     return value.lower() if HEX.match(value) else None
 
 
-def matches(settings: settings_module.Settings, folder: Path, checksum: str) -> list[Match]:
+def matches(settings: settings_module.Settings, checksum: str) -> list[Match]:
     """Return each record whose stored SHA-256 is the checksum, in a fixed order.
 
     Outcomes: a document revision, with each submission it went out in; a transfer item before

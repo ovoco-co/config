@@ -1,7 +1,6 @@
 """The work item loader: reads a project from the server and writes the store."""
 
 from datetime import UTC, datetime
-from pathlib import Path
 from typing import Any, Protocol
 
 from kitcore import credentials
@@ -209,7 +208,6 @@ def _revisions(reader: Reader, project: str, item_id: int) -> list[dict[str, Any
 def load(
     settings: settings_module.Settings,
     reader: Reader,
-    folder: Path,
     dry_run: bool,
     reload: bool = False,
 ) -> report.Report:
@@ -342,7 +340,7 @@ def load(
 ROUNDS = 5
 
 
-def load_linked(settings: settings_module.Settings, reader: Reader, folder: Path) -> list[int]:
+def load_linked(settings: settings_module.Settings, reader: Reader) -> list[int]:
     """Load each linked work item or parent not kept, from its own project.
 
     The items are those a pull request links, or a kept item names as its parent, and are not
@@ -398,7 +396,7 @@ def command(
     try:
         if layout.store(settings.folder).is_file():
             store.create(settings.folder)
-        result = load(settings, client, settings.folder, dry_run, reload)
+        result = load(settings, client, dry_run, reload)
     except (CredentialRefused, Unreachable, ServerError, store.NoStore, store.NotAStore) as error:
         raise Failure(str(error)) from error
     except store.StoreBusy as error:

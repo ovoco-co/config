@@ -2,7 +2,6 @@
 
 from collections.abc import Callable
 from dataclasses import dataclass, field
-from pathlib import Path
 from typing import Any
 
 from cmkit import settings as settings_module
@@ -146,7 +145,7 @@ def _builds(runs: list[Run]) -> str:
     return ", ".join(dict.fromkeys(run.build for run in runs))
 
 
-def unimplemented(settings: settings_module.Settings, folder: Path, tag: str) -> Trace:
+def unimplemented(settings: settings_module.Settings, tag: str) -> Trace:
     """Return the requirements a release's runs found no code for, ordered by requirement.
 
     Outcomes: a row for a requirement with an unimplemented row and no implemented row, with
@@ -267,7 +266,7 @@ def _total_rows(totals: list[tuple[Run, Any]]) -> list[dict[str, Any]]:
     return [latest[key] for key in sorted(latest)]
 
 
-def test_trace(settings: settings_module.Settings, folder: Path, tag: str) -> Trace:
+def test_trace(settings: settings_module.Settings, tag: str) -> Trace:
     """Return each requirement of a release with the tests that verify it and their results.
 
     Outcomes per requirement: unverified with no test; verified when the latest result of

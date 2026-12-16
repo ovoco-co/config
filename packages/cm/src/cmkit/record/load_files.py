@@ -90,7 +90,6 @@ def _count(count: Counter, commits: list[str]) -> tuple[int, list[str]]:
 def load(
     settings: settings_module.Settings,
     reader: FileReader,
-    folder: Path,
     dry_run: bool,
     count: Counter | None = None,
 ) -> Report:
@@ -178,7 +177,7 @@ def command(settings: settings_module.Settings, dry_run: bool, as_json: bool) ->
     try:
         if layout.store(settings.folder).is_file():
             store.create(settings.folder)
-        result = load(settings, Client(collection, token), settings.folder, dry_run, count)
+        result = load(settings, Client(collection, token), dry_run, count)
     except (
         CredentialRefused,
         Unreachable,

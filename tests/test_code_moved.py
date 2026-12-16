@@ -101,7 +101,7 @@ def held(monkeypatch: pytest.MonkeyPatch) -> Iterator[FakeRecords]:
 def test_the_code_load_keeps_commits_pull_requests_and_its_run(
     held: FakeRecords, tmp_path: Path
 ) -> None:
-    result = load_code.load(SETTINGS, Reader(), tmp_path, dry_run=False)
+    result = load_code.load(SETTINGS, Reader(), dry_run=False)
     assert result.new["commit"] == 2 and result.new["pull_request"] == 1
     assert held.code.pull_request_work_items() == [(7, 42)]
     assert [v.reviewer for v in held.code.votes()] == ["Lead"]
@@ -111,12 +111,12 @@ def test_the_code_load_keeps_commits_pull_requests_and_its_run(
 
 
 def test_a_dry_run_rolls_back(held: FakeRecords, tmp_path: Path) -> None:
-    load_code.load(SETTINGS, Reader(), tmp_path, dry_run=True)
+    load_code.load(SETTINGS, Reader(), dry_run=True)
     assert held.rollbacks == 1 and held.load_runs.latest("code") is None
 
 
 def test_the_listing_reads_the_code_facts(held: FakeRecords, tmp_path: Path) -> None:
-    load_code.load(SETTINGS, Reader(), tmp_path, dry_run=False)
+    load_code.load(SETTINGS, Reader(), dry_run=False)
     assert [c[0] for c in listing.commits_on("app", "develop")] == [B, A]
     prs, brought = listing.pull_requests("App")
     assert prs[7].links == [42] and brought[7] == [A]
@@ -132,7 +132,7 @@ def test_a_project_s_scope_shows_its_own_repositories() -> None:
 
 
 def test_the_export_writes_the_code_facts(held: FakeRecords, tmp_path: Path) -> None:
-    load_code.load(SETTINGS, Reader(), tmp_path, dry_run=False)
+    load_code.load(SETTINGS, Reader(), dry_run=False)
     store.create(tmp_path)
     written = export.write(tmp_path, tmp_path / "out", ["commit", "pull_request"], "app", "local")
     assert {w.file: w.rows for w in written} == {"commit.csv": 2, "pull_request.csv": 1}

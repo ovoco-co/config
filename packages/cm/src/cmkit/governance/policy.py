@@ -1,7 +1,5 @@
 """The integration branch's policy in effect, one line for each part."""
 
-from pathlib import Path
-
 from cmkit.change import listing
 from cmkit.database import records
 from cmkit.governance import acceptance, close
@@ -19,7 +17,7 @@ def _control(line: listing.Line) -> str:
     return NONE
 
 
-def lines(folder: Path, line: listing.Line, today: str) -> list[tuple[str, str]]:
+def lines(line: listing.Line, today: str) -> list[tuple[str, str]]:
     """Return the control point, the report period, the newest close, and the acceptances.
 
     Outcomes: each part reads none where it has no decision; a report period past its end day

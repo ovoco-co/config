@@ -74,11 +74,11 @@ def _recorded(repository: str, tag: str) -> dict[str, tuple[str, str, str, str]]
 
 def rows(settings: settings_module.Settings, folder: Path, tag: str, since: str | None) -> Report:
     """Return each flagged commit, kept design finding, and recorded finding, with its state."""
-    audited = audit.rows(settings, folder, tag, since)
+    audited = audit.rows(settings, tag, since)
     flagged = _flagged(audited)
     statuses = {str(r["Commit"]): r for r in audited.rows}
-    found_at = design.found_at_of(folder, tag)
-    for kept in design.findings_of(folder, tag):
+    found_at = design.found_at_of(tag)
+    for kept in design.findings_of(tag):
         day = found_at.get(kept.id, "")[:10]
         flagged[kept.id] = {"Status": f"{kept.detail}, found {day}", "Change": kept.change}
         statuses[kept.id] = flagged[kept.id]
@@ -104,14 +104,12 @@ def rows(settings: settings_module.Settings, folder: Path, tag: str, since: str 
     return report
 
 
-def _finding(
-    settings: settings_module.Settings, folder: Path, tag: str, since: str | None, commit: str
-) -> str:
+def _finding(settings: settings_module.Settings, tag: str, since: str | None, commit: str) -> str:
     """Return the commit as the audit prints it, or a design finding's id; Refused for neither."""
-    flagged = _flagged(audit.rows(settings, folder, tag, since))
+    flagged = _flagged(audit.rows(settings, tag, since))
     if len(commit) == 8 and commit in flagged:
         return commit
-    if commit in {found.id for found in design.findings_of(folder, tag)}:
+    if commit in {found.id for found in design.findings_of(tag)}:
         return commit
     full = [
         reached
@@ -157,7 +155,7 @@ def assign(
     fault = sheet.bad_day(due)
     if fault:
         raise Refused(fault)
-    short = _finding(settings, folder, tag, since, commit)
+    short = _finding(settings, tag, since, commit)
     if not dry_run:
         _write(
             settings,
@@ -182,7 +180,7 @@ def accept(
     dry_run: bool,
 ) -> str:
     """Record that a person accepted a finding, with the reason."""
-    short = _finding(settings, folder, tag, since, commit)
+    short = _finding(settings, tag, since, commit)
     if not dry_run:
         accepted = {
             "accepted_by": by,
@@ -204,7 +202,7 @@ def withdraw(
     dry_run: bool,
 ) -> str:
     """Remove a finding's acceptance, so it is open again; Refused when it has none."""
-    short = _finding(settings, folder, tag, since, commit)
+    short = _finding(settings, tag, since, commit)
     had = records.current().findings.get(_repository(settings, folder, tag), tag, short)
     if not had or not had.accepted_by:
         raise Refused(f"Finding {short} of {tag} has no acceptance to withdraw")

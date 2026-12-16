@@ -50,7 +50,6 @@ def _known(tag: str) -> None:
 
 def record_media(
     settings: settings_module.Settings,
-    folder: Path,
     tag: str,
     media_folder: Path,
     at: str,
@@ -85,13 +84,13 @@ def _media_rows(tag: str) -> list[dict[str, Any]]:
     return sorted(found, key=lambda r: str(r["path"]))
 
 
-def recorded_at(folder: Path, tag: str) -> str | None:
+def recorded_at(tag: str) -> str | None:
     """Return when a release's media was recorded, or None where it has no record."""
     found = [str(r["recorded_at"]) for r in _media_rows(tag) if r["recorded_at"]]
     return max(found) if found else None
 
 
-def media(folder: Path, tag: str) -> list[dict[str, Any]]:
+def media(tag: str) -> list[dict[str, Any]]:
     """Return the recorded media files of a release."""
     return [
         dict(zip(MEDIA_COLUMNS, (r["path"], r["size"], r["sha256"]), strict=True))
@@ -99,9 +98,9 @@ def media(folder: Path, tag: str) -> list[dict[str, Any]]:
     ]
 
 
-def verify(folder: Path, tag: str, copy: Path) -> list[dict[str, Any]]:
+def verify(tag: str, copy: Path) -> list[dict[str, Any]]:
     """Compare a copy of the media with the recorded hashes; Refused when none is recorded."""
-    recorded = media(folder, tag)
+    recorded = media(tag)
     if not recorded:
         raise Refused(f"No media is recorded for {tag}")
     if not copy.is_dir():
@@ -112,7 +111,6 @@ def verify(folder: Path, tag: str, copy: Path) -> list[dict[str, Any]]:
 
 def load_scans(
     settings: settings_module.Settings,
-    folder: Path,
     tag: str,
     path: Path | list[Path],
     at: str,
@@ -177,7 +175,7 @@ def load_scans(
     return report
 
 
-def scans(folder: Path, tag: str) -> list[dict[str, Any]]:
+def scans(tag: str) -> list[dict[str, Any]]:
     """Return the scan results of a release, by tool and category."""
     found = sorted(
         records.current().facts.rows("release_scan", {"tag": tag}),
@@ -301,7 +299,7 @@ def status(settings: settings_module.Settings, folder: Path, tag: str) -> list[d
         (str(r["category"]), int(r["findings"]), str(r["source"] or "sheet"))
         for r in facts.rows("release_scan", {"tag": tag})
     ]
-    files, recorded = len(_media_rows(tag)), recorded_at(folder, tag)
+    files, recorded = len(_media_rows(tag)), recorded_at(tag)
     bills = facts.rows("release_sbom", {"tag": tag})
     billed = (
         (

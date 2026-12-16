@@ -1,6 +1,5 @@
 """List the registered revisions with the state of their reviews."""
 
-from pathlib import Path
 from typing import Any
 
 from cmkit import settings as settings_module
@@ -36,7 +35,7 @@ def state(reviews: list[tuple[str, str, int]]) -> tuple[int, int, str]:
     return len(latest), still_open, "open comments" if still_open else REVIEWED
 
 
-def rows(settings: settings_module.Settings, folder: Path, latest: bool) -> list[dict[str, Any]]:
+def rows(settings: settings_module.Settings, latest: bool) -> list[dict[str, Any]]:
     """Return one row per registered revision, or per document's latest when latest is set."""
     revisions = [
         (r.key, r.document, r.title, r.revision, r.approved_on, r.approved_by)

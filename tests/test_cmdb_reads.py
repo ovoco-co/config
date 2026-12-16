@@ -25,7 +25,7 @@ def test_interfaces_come_from_the_cmdb(held: FakeRecords, tmp_path: Path) -> Non
     ]
     store.create(tmp_path)
     assert components._interfaces() == [("Billing to Ledger", "Billing", "Ledger")]
-    assert components.spelled(tmp_path, "billing TO ledger") == "Billing to Ledger"
+    assert components.spelled("billing TO ledger") == "Billing to Ledger"
 
 
 def test_interfaces_bring_in_the_ones_a_component_touches() -> None:

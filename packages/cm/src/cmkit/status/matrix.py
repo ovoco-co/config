@@ -3,7 +3,6 @@
 import json
 import re
 from dataclasses import dataclass, field
-from pathlib import Path
 from typing import Any
 
 from cmkit import settings as settings_module
@@ -185,7 +184,7 @@ def _span(tag: str, earlier: str | None) -> str:
     return f"{tag} since {earlier or 'the start'}"
 
 
-def requirements_trace(settings: settings_module.Settings, folder: Path, tag: str) -> Trace:
+def requirements_trace(settings: settings_module.Settings, tag: str) -> Trace:
     """Return each change a release installs with its requirements and what delivered it.
 
     Outcomes: a row for each change and each requirement its work items name, with the design
@@ -276,7 +275,7 @@ def rows(
     return matrix_rows, lists
 
 
-def matrix(settings: settings_module.Settings, folder: Path, tag: str) -> Trace:
+def matrix(settings: settings_module.Settings, tag: str) -> Trace:
     """Return the traceability matrix of a release with the three lists under it.
 
     Outcomes: one row for each change the release installs, in id order; flagged when a list

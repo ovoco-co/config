@@ -26,7 +26,7 @@ def installs(
     try:
         _ready(settings)
         output.ready(settings.output_folder, dry_run)
-        report = reports.load(settings, Path(file), settings.folder, dry_run)
+        report = reports.load(settings, Path(file), dry_run)
     except FAULTS as error:
         raise Failure(str(error)) from error
     body = json.dumps(asdict(report), indent=2)
@@ -40,7 +40,7 @@ def installs(
 def listing(settings: settings_module.Settings, site: str | None, as_json: bool) -> tuple[int, str]:
     """List the installs newest first."""
     try:
-        rows = reports.rows(settings.folder, site)
+        rows = reports.rows(site)
     except FAULTS as error:
         raise Failure(str(error)) from error
     return 0, table.render(rows, as_json=as_json)
@@ -49,7 +49,7 @@ def listing(settings: settings_module.Settings, site: str | None, as_json: bool)
 def comparison(settings: settings_module.Settings, every: bool, as_json: bool) -> tuple[int, str]:
     """Compare and write the CSV file; exit 1 when a site system differs."""
     try:
-        report = compare.rows(settings, settings.folder, every)
+        report = compare.rows(settings, every)
     except (moment.NoLoad, *FAULTS) as error:
         raise Failure(str(error)) from error
     path = csvfile.write(

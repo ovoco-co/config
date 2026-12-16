@@ -71,7 +71,7 @@ def test_rescheduling_sets_the_due_day_and_notes_it(held: FakeRecords) -> None:
     held.acceptances.add(_approved(due="2027-01-31"))
     acceptance.reschedule(
         Line(),  # type: ignore[arg-type]
-        None,  # type: ignore[arg-type]
+        # type: ignore[arg-type]
         "A-1",
         "2027-02-28",
         "Lead",

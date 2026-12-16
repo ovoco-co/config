@@ -164,7 +164,7 @@ def approved(
     settings: settings_module.Settings, kind: str | None, as_json: bool
 ) -> tuple[int, str]:
     """List the approvals the store has, newest first."""
-    rows = _guard(settings, lambda: approvals.rows(settings, settings.folder, kind))
+    rows = _guard(settings, lambda: approvals.rows(settings, kind))
     return 0, table.render(rows, as_json=as_json, limits={"Item": 60})
 
 
@@ -186,9 +186,7 @@ def controls(
     if day is None and (by or reason):
         raise Failure("Give the day before --by and --reason")
     if day is None:
-        found = _guard(
-            settings, lambda: policy.lines(settings.folder, listing.line_of(settings), now()[:10])
-        )
+        found = _guard(settings, lambda: policy.lines(listing.line_of(settings), now()[:10]))
         if as_json:
             return 0, json.dumps(dict(found), indent=2)
         return 0, "\n".join(
@@ -347,7 +345,6 @@ def _proposed(settings: settings_module.Settings, asked: Settle) -> tuple[int, s
 def settles(settings: settings_module.Settings, asked: Settle) -> tuple[int, str]:
     """Propose an acceptance, record its disposition, set a new due day, or withdraw it."""
     branch = _branch(settings)
-    folder = settings.folder
     named = asked.named or ""
     if asked.decision is None:
         if acceptance.is_identifier(named):
@@ -374,7 +371,7 @@ def settles(settings: settings_module.Settings, asked: Settle) -> tuple[int, str
         due = asked.due
         _guard(
             settings,
-            lambda: acceptance.reschedule(settings, folder, named, due, by, now(), asked.dry_run),
+            lambda: acceptance.reschedule(settings, named, due, by, now(), asked.dry_run),
         )
         line = f"The corrective action of {named} on {branch} is due {due}, set by {by}"
         return 0, "\n".join([line, *([DRY] if asked.dry_run else [])])
@@ -382,7 +379,7 @@ def settles(settings: settings_module.Settings, asked: Settle) -> tuple[int, str
     _guard(
         settings,
         lambda: acceptance.decide(
-            settings, folder, named, disposition, by, asked.reason or "", now(), asked.dry_run
+            settings, named, disposition, by, asked.reason or "", now(), asked.dry_run
         ),
     )
     line = f"Acceptance {named} on {branch} is {disposition} by {by}"
@@ -510,7 +507,7 @@ def measured(
     rows = _guard(settings, lambda: measures.release(settings, settings.folder, named))
     if as_json:
         return 0, json.dumps(rows, indent=2)
-    since = _guard(settings, lambda: audit.rows(settings, settings.folder, named, None).since)
+    since = _guard(settings, lambda: audit.rows(settings, named, None).since)
     head = f"Governance measures of {tag} since {since or 'the start'}"
     return 0, "\n".join([head, table.render(rows)])
 
@@ -529,7 +526,7 @@ def decisions(
     branch = settings.integration_branch
     clone = Path(settings.code_clone) if settings.code_clone else None
     if clone is None or not clone.is_dir():
-        path = _guard(settings, lambda: settle.export(settings, settings.folder, now(), repository))
+        path = _guard(settings, lambda: settle.export(settings, now(), repository))
         name = settings.repository or "the repository"
         return 0, "\n".join(
             [
@@ -542,7 +539,7 @@ def decisions(
     target = clone / settle.IN_A_BUILD
     earlier = _earlier(target)
     draft = clone / f".{settle.IN_A_BUILD}.new"
-    _guard(settings, lambda: settle.export(settings, settings.folder, now(), repository, draft))
+    _guard(settings, lambda: settle.export(settings, now(), repository, draft))
     lost = (
         []
         if earlier is None or replacing

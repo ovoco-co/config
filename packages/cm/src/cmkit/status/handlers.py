@@ -55,7 +55,7 @@ def changes(args: argparse.Namespace) -> tuple[int, str]:
         s,
         "changes",
         status_changes.COLUMNS,
-        lambda: status_changes.rows(s, s.folder, kind=args.type, state=args.state),
+        lambda: status_changes.rows(s, kind=args.type, state=args.state),
         _unflagged,
         args.json,
     )
@@ -70,7 +70,7 @@ def approved(args: argparse.Namespace) -> tuple[int, str]:
         s,
         "approved",
         status_changes.APPROVED_COLUMNS,
-        lambda: status_changes.approved(s, s.folder, args.iteration),
+        lambda: status_changes.approved(s, args.iteration),
         _unflagged,
         args.json,
     )
@@ -85,7 +85,7 @@ def planned(args: argparse.Namespace) -> tuple[int, str]:
         s,
         "planned",
         status_changes.PLANNED_COLUMNS,
-        lambda: status_changes.planned(s, s.folder, args.iteration),
+        lambda: status_changes.planned(s, args.iteration),
         lambda rows: not rows,
         args.json,
     )
@@ -98,7 +98,7 @@ def design_documents(args: argparse.Namespace) -> tuple[int, str]:
         s,
         "design-documents",
         status_design.COLUMNS,
-        lambda: status_design.features(s, s.folder),
+        lambda: status_design.features(s),
         bool,
         args.json,
     )
@@ -203,7 +203,7 @@ def evidence(args: argparse.Namespace) -> tuple[int, str]:
     if layout.store(s.folder).is_file():
         store.create(s.folder)
     contract = submissions.chosen(s.document_contract, args.contract)
-    found = status_evidence.rows(s, s.folder, args.deliverable, contract, args.order)
+    found = status_evidence.rows(s, args.deliverable, contract, args.order)
     path = status_evidence.write(s, found, at)
     code = 1 if status_evidence.flagged(found.rows) else 0
     if args.json:
@@ -233,7 +233,7 @@ def reviews(args: argparse.Namespace) -> tuple[int, str]:
         s,
         "reviews",
         status_reviews.COLUMNS,
-        lambda: status_reviews.rows(s, s.folder),
+        lambda: status_reviews.rows(s),
         status_reviews.flagged,
         args.json,
     )
@@ -246,7 +246,7 @@ def file_status(args: argparse.Namespace) -> tuple[int, str]:
         s,
         "file-status",
         args.release or "",
-        lambda: status_file_status.report(s, s.folder, args.release, args.since, args.iteration),
+        lambda: status_file_status.report(s, args.release, args.since, args.iteration),
         args.json,
     )
 
@@ -255,14 +255,12 @@ def trace(args: argparse.Namespace) -> tuple[int, str]:
     """Run the trace report the verb names, from TRACES."""
     s = api.settings_of(args)
     report = TRACES[args.verb]
-    return trace_command.run(
-        s, args.verb, args.tag, lambda: report(s, s.folder, args.tag), args.json
-    )
+    return trace_command.run(s, args.verb, args.tag, lambda: report(s, args.tag), args.json)
 
 
 def parents(args: argparse.Namespace) -> tuple[int, str]:
     """List each requirement's parent paragraph."""
     s = api.settings_on(args)
     return trace_command.run(
-        s, "parents", args.tag, lambda: status_parents.parents(s, s.folder, args.tag), args.json
+        s, "parents", args.tag, lambda: status_parents.parents(s, args.tag), args.json
     )

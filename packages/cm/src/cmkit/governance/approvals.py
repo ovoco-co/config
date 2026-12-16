@@ -1,6 +1,5 @@
 """The approvals of changes, transfers, revisions, findings, and commits, newest first."""
 
-from pathlib import Path
 from typing import Any
 
 from cmkit import settings as settings_module
@@ -90,9 +89,7 @@ def _findings(settings: settings_module.Settings) -> list[tuple[str, str, str, s
     ]
 
 
-def rows(
-    settings: settings_module.Settings, folder: Path, kind: str | None
-) -> list[dict[str, Any]]:
+def rows(settings: settings_module.Settings, kind: str | None) -> list[dict[str, Any]]:
     """Return each approval the records have, newest first, of one kind when a kind is named."""
     found = [
         *_work_items(settings),

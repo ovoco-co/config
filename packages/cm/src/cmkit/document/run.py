@@ -36,7 +36,7 @@ def _load(
     file: str,
     dry_run: bool,
     as_json: bool,
-    loader: Callable[[settings_module.Settings, Path, Path, bool], Any],
+    loader: Callable[[settings_module.Settings, Path, bool], Any],
     render: Callable[[Any], str],
     equal: bool = False,
 ) -> tuple[int, str]:
@@ -44,7 +44,7 @@ def _load(
         if layout.store(settings.folder).is_file():
             store.create(settings.folder)
         output.ready(settings.output_folder, dry_run)
-        return loader(settings, Path(file), settings.folder, dry_run)
+        return loader(settings, Path(file), dry_run)
 
     report = _guard(run)
     body = json.dumps(asdict(report), indent=2)
@@ -96,7 +96,7 @@ def verifies(settings: settings_module.Settings, as_json: bool) -> tuple[int, st
 
 def lists(settings: settings_module.Settings, latest: bool, as_json: bool) -> tuple[int, str]:
     """List the revisions with their review state; exit 1 when one is flagged."""
-    rows = _guard(lambda: listing.rows(settings, settings.folder, latest))
+    rows = _guard(lambda: listing.rows(settings, latest))
     return (1 if listing.flagged(rows) else 0), table.render(rows, as_json=as_json)
 
 
@@ -105,7 +105,7 @@ def delivers(
 ) -> tuple[int, str]:
     """Report and write the deliveries of a contract or all; exit 1 if overdue or disapproved."""
     contract = submissions.chosen(settings.document_contract, option)
-    report = _guard(lambda: submissions.deliveries(settings, settings.folder, contract))
+    report = _guard(lambda: submissions.deliveries(settings, contract))
     path = csvfile.write(
         settings.output_folder,
         "deliveries",

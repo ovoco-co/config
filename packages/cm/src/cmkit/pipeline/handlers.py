@@ -91,7 +91,7 @@ def audit(args: argparse.Namespace) -> tuple[int, str]:
         s,
         "audit",
         pipeline_audit.columns(s),
-        lambda: pipeline_audit.rows(s, s.folder),
+        lambda: pipeline_audit.rows(s),
         pipeline_audit.flagged,
         args.json,
         kind="pipeline",
@@ -134,7 +134,7 @@ def collect(args: argparse.Namespace) -> tuple[int, str]:
     at = datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
     if layout.store(s.folder).is_file():
         store.create(s.folder)
-    report = pipeline_atc.collect(s, s.folder, at, args.dry_run, args.reload)
+    report = pipeline_atc.collect(s, at, args.dry_run, args.reload)
     code = 1 if report.flagged() else 0
     body = json.dumps(asdict(report), indent=2)
     note = ""
@@ -148,7 +148,7 @@ def runs(args: argparse.Namespace) -> tuple[int, str]:
     s = api.settings_of(args)
     if layout.store(s.folder).is_file():
         store.create(s.folder)
-    rows = pipeline_atc.rows(s, s.folder, args.verify)
+    rows = pipeline_atc.rows(s, args.verify)
     return (1 if pipeline_atc.flagged(rows) else 0), table.render(rows, as_json=args.json)
 
 

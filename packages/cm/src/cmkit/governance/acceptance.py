@@ -133,7 +133,6 @@ def _wholes_on(settings: settings_module.Settings, commits: list[str]) -> list[t
 
 def _judged(
     settings: settings_module.Settings,
-    folder: Path,
     commits: list[str],
     integration: dict[str, dict[str, Any]] | None = None,
 ) -> dict[str, dict[str, Any]]:
@@ -143,15 +142,13 @@ def _judged(
     commits on.
     """
     judged = dict(
-        integration
-        if integration is not None
-        else {r["Commit"]: r for r in listing.rows(settings, folder)}
+        integration if integration is not None else {r["Commit"]: r for r in listing.rows(settings)}
     )
     others = {settle.gated(settings, c)[1] for c in commits if c[:8] not in judged} - {
         settings.integration_branch
     }
     for other in sorted(others):
-        judged |= {r["Commit"]: r for r in listing.rows_on(settings, folder, other)}
+        judged |= {r["Commit"]: r for r in listing.rows_on(settings, other)}
     return judged
 
 
@@ -221,9 +218,9 @@ def propose(
         _check_until(until, today or date.today().isoformat(), settings.report_period_days)
     line = listing.line_of(settings)
     branch = line.branch
-    integration = {r["Commit"]: r for r in listing.rows(settings, folder)}
+    integration = {r["Commit"]: r for r in listing.rows(settings)}
     wholes = _wholes(settings, commits)
-    judged = _judged(settings, folder, wholes, integration)
+    judged = _judged(settings, wholes, integration)
     for commit in wholes:
         held = _covering(line, commit)
         if held:
@@ -289,11 +286,9 @@ def _record(line: listing.Line, identifier: str) -> acceptances.Acceptance:
     return found
 
 
-def _changed(
-    settings: settings_module.Settings, folder: Path, held: acceptances.Acceptance
-) -> list[str]:
+def _changed(settings: settings_module.Settings, held: acceptances.Acceptance) -> list[str]:
     commits = [c.commit_id for c in held.commits]
-    judged = {c: r["Status"] for c, r in _judged(settings, folder, commits).items()}
+    judged = {c: r["Status"] for c, r in _judged(settings, commits).items()}
     return [
         f"{c.commit_id[:8]} reads {judged.get(c.commit_id[:8], 'off the branch')},"
         f" proposed {c.status}"
@@ -304,7 +299,6 @@ def _changed(
 
 def decide(
     settings: settings_module.Settings,
-    folder: Path,
     identifier: str,
     disposition: str,
     by: str,
@@ -327,7 +321,7 @@ def decide(
     if held.disposition not in FROM[disposition]:
         raise settle.Refused(f"{identifier} is {held.disposition}; it cannot be {disposition}")
     if disposition == APPROVED:
-        changed = _changed(settings, folder, held)
+        changed = _changed(settings, held)
         if changed:
             raise settle.Refused(
                 f"{identifier}'s commits changed since it was proposed: {'; '.join(changed)}."
@@ -356,12 +350,11 @@ def decide(
     records.current().acceptances.update(held)
     records.current().commit()
     if disposition == APPROVED:
-        flags.note(line, listing.rows(settings, folder), at)
+        flags.note(line, listing.rows(settings), at)
 
 
 def reschedule(
     settings: settings_module.Settings,
-    folder: Path,
     identifier: str,
     due: str,
     by: str,

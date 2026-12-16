@@ -1,6 +1,5 @@
 """Each requirement's parent paragraph, from one build of the repository."""
 
-from pathlib import Path
 from typing import Any
 
 from cmkit import settings as settings_module
@@ -51,7 +50,7 @@ def _outside(stated: list[Any]) -> list[dict[str, Any]]:
     return [dict(zip(OUTSIDE_COLUMNS, row, strict=True)) for row in rows]
 
 
-def parents(settings: settings_module.Settings, folder: Path, tag: str = "") -> Trace:
+def parents(settings: settings_module.Settings, tag: str = "") -> Trace:
     """Return each specification's requirements with their paragraphs, from one build.
 
     With a tag, the run read is that of the latest build of the commit the tag marks. Without

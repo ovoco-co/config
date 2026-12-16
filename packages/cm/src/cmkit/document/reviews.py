@@ -29,7 +29,7 @@ def _fault(cells: dict[str, str]) -> str | None:
     return fault
 
 
-def load(settings: settings_module.Settings, path: Path, folder: Path, dry_run: bool) -> Report:
+def load(settings: settings_module.Settings, path: Path, dry_run: bool) -> Report:
     """Write each review in the sheet once, keyed by document, revision, reviewer, and day."""
     started = now()
     rows = sheet.read(path, COLUMNS)

@@ -51,7 +51,7 @@ def close(
         raise settle.Refused(
             f"Release {tag} may not ship: {still} findings open or overdue; decide each first"
         )
-    judged = {r["Commit"]: r["Status"] for r in listing.rows(settings, folder)}
+    judged = {r["Commit"]: r["Status"] for r in listing.rows(settings)}
     accepted = [
         r
         for r in report.rows
@@ -81,12 +81,9 @@ def close(
         made = proposal.id
         if not dry_run:
             approver = str(accepted[0]["Accepted by"] or by)
-            acceptance.decide(
-                settings, folder, made, acceptance.APPROVED, approver, reason, at, False
-            )
+            acceptance.decide(settings, made, acceptance.APPROVED, approver, reason, at, False)
             acceptance.decide(
                 settings,
-                folder,
                 made,
                 acceptance.CLOSED,
                 by,

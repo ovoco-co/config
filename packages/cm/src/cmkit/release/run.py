@@ -79,7 +79,7 @@ def _span(tag: str, since: str | None, as_of: str) -> str:
 
 def releases(settings: settings_module.Settings, as_json: bool) -> tuple[int, str]:
     """List the releases; exit 1 when forms are stated and a tag matches none."""
-    report = _build(lambda: listing.rows(settings, settings.folder))
+    report = _build(lambda: listing.rows(settings))
     code = 1 if listing.flagged(report.rows, settings.release_types) else 0
     if as_json:
         body: dict[str, Any] = {"as_of": report.as_of, "load": report.load, "rows": report.rows}
@@ -100,7 +100,7 @@ def installs(
     """
     if files:
         return _files(settings, tag, since, as_json)
-    report = _build(lambda: contents.rows(settings, settings.folder, tag, since))
+    report = _build(lambda: contents.rows(settings, tag, since))
     path = csvfile.write(
         settings.output_folder,
         f"contents-{output.file_safe(tag)}",
@@ -130,7 +130,7 @@ def installs(
 def _files(
     settings: settings_module.Settings, tag: str, since: str | None, as_json: bool
 ) -> tuple[int, str]:
-    report = _build(lambda: contents.file_rows(settings, settings.folder, tag, since))
+    report = _build(lambda: contents.file_rows(settings, tag, since))
     path = csvfile.write(
         settings.output_folder,
         f"contents-files-{output.file_safe(tag)}",
@@ -171,7 +171,7 @@ def audits(
     With an iteration, it also compares the release with the changes planned for it.
     """
     _ready(settings)
-    report = _build(lambda: audit.rows(settings, settings.folder, tag, since, iteration))
+    report = _build(lambda: audit.rows(settings, tag, since, iteration))
     path = audit.record(settings, settings.folder, report, _now())
     line = change_listing.line_of(settings.as_code(report.repository))
     flags.note(line, [r for r in report.rows if r["Status"] != audit.OFF_BRANCH], _now())
@@ -223,8 +223,8 @@ def medias(
 
     def build() -> list[dict[str, Any]]:
         _ready(settings)
-        earlier.append(shipping.recorded_at(settings.folder, tag))
-        return shipping.record_media(settings, settings.folder, tag, Path(folder), _now(), dry_run)
+        earlier.append(shipping.recorded_at(tag))
+        return shipping.record_media(settings, tag, Path(folder), _now(), dry_run)
 
     found = _build(build)
     rows = [{"Item": i["path"], "Size": i["size"], "Hash": i["sha256"]} for i in found]
@@ -240,7 +240,7 @@ def verifies(
     settings: settings_module.Settings, tag: str, folder: str, as_json: bool
 ) -> tuple[int, str]:
     """Compare a copy of a release's media with the record; exit 1 unless it is intact."""
-    rows = _build(lambda: shipping.verify(settings.folder, tag, Path(folder)))
+    rows = _build(lambda: shipping.verify(tag, Path(folder)))
     result = "intact" if all(r["Result"] == "intact" for r in rows) else "differs"
     code = 0 if result == "intact" else 1
     if as_json:
@@ -260,9 +260,7 @@ def scanned(
 
     def build() -> shipping.Loaded:
         _ready(settings)
-        return shipping.load_scans(
-            settings, settings.folder, tag, [Path(f) for f in files], _now(), dry_run, day
-        )
+        return shipping.load_scans(settings, tag, [Path(f) for f in files], _now(), dry_run, day)
 
     report = _build(build)
     code = 1 if report.flagged() else 0
@@ -410,7 +408,7 @@ def svds(settings: settings_module.Settings, tag: str, as_json: bool) -> tuple[i
     missing = svd.absent(made)
     if not settings.svd_sections_folder:
         missing.insert(0, "absent: svd.sections_folder in the settings file")
-    path = None if missing else svd.write(settings, settings.folder, made, _now())
+    path = None if missing else svd.write(settings, made, _now())
     if as_json:
         body = {
             "tag": tag,
@@ -464,7 +462,7 @@ def _bill_lines(bill: sbom.Bill) -> list[str]:
 
 
 def _kept_bill(settings: settings_module.Settings, tag: str) -> sbom.Bill:
-    kept = sbom.recorded(settings.folder, tag)
+    kept = sbom.recorded(tag)
     if kept is None:
         raise Failure(f"No bill of materials is recorded for {tag}; run cm release sbom {tag}")
     return kept.bill
@@ -493,7 +491,7 @@ def _compared(
         heading, code = "against the CMDB", 1 if rows else 0
         verdict = f"Result: {'differs from' if rows else 'matches'} the CMDB"
     else:
-        media = sbom.media_of(settings.folder, tag)
+        media = sbom.media_of(tag)
         if not media:
             raise Failure(f"No media is recorded for {tag}; run cm release media")
         rows = sbom.against_media(bill.files, media)
@@ -544,7 +542,7 @@ def sboms(
                 raise sheet.NoFile(f"No file: {given}")
             data, source = given.read_bytes(), str(given)
         bill = sbom.read(data)
-        sbom.record(settings.folder, tag, bill, source, _now(), dry_run)
+        sbom.record(tag, bill, source, _now(), dry_run)
         return bill, source
 
     bill, source = _build(build)
@@ -577,12 +575,12 @@ def designs(
     def build() -> tuple[list[design.DesignObject], bool]:
         found = settings.require_design(database)
         _ready(settings)
-        design.require_tag(settings.folder, tag)
+        design.require_tag(tag)
         name = found.designed if side == "designed" else found.delivered
         with sql.connect(found.place, name, environ) as connection:
             rows = sql.query(connection, design.CATALOG)
         reading = design.reading_of(rows, name, found.place.server)
-        replaced = design.keep(settings.folder, database, side, tag, reading, _now(), dry_run)
+        replaced = design.keep(database, side, tag, reading, _now(), dry_run)
         return reading, replaced
 
     reading, replaced = _build(build)
@@ -607,11 +605,9 @@ def design_checks(
     def build() -> tuple[list[design.Difference], str]:
         settings.require_design(database)
         _ready(settings)
-        found = design.compare(settings.folder, database, tag)
+        found = design.compare(database, tag)
         at = _now()
-        design.keep_findings(
-            settings.folder, tag, database, "check", design.check_findings(database, found), at
-        )
+        design.keep_findings(tag, database, "check", design.check_findings(database, found), at)
         return found, at
 
     found, at = _build(build)
@@ -688,11 +684,11 @@ def design_audits(
         folders = list(settings.require_folders(database))
         clone = _clone(settings, tag)
         _ready(settings)
-        since, commits = design.release_commits(settings, settings.folder, tag, earlier)
+        since, commits = design.release_commits(settings, tag, earlier)
         if since is None:
             raise design.Refused(f"No release before {tag}; the audit compares two releases")
-        before = design.reading(settings.folder, database, "delivered", since)
-        after = design.reading(settings.folder, database, "delivered", tag)
+        before = design.reading(database, "delivered", since)
+        after = design.reading(database, "delivered", tag)
         numstat.check(clone)
         token = credentials.secret(settings.token_variable, environ) or ""
         header = "Authorization: Basic " + base64.b64encode(f":{token}".encode()).decode()
@@ -704,9 +700,7 @@ def design_audits(
         )
         found = design.audited(before, after, asked, data)
         at = _now()
-        design.keep_findings(
-            settings.folder, tag, database, "audit", design.audit_findings(database, found), at
-        )
+        design.keep_findings(tag, database, "audit", design.audit_findings(database, found), at)
         return since, found, at
 
     since, found, at = _build(build)

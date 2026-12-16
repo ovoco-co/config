@@ -253,7 +253,7 @@ def _latest_fields(field_name: str) -> dict[int, str]:
     return {item: value for item, (_, value) in found.items()}
 
 
-def bill_of(folder: Path, tag: str) -> tuple[str, str, str] | None:
+def bill_of(tag: str) -> tuple[str, str, str] | None:
     """Return the recorded bill of materials' file name, format, and SHA-256, or None."""
     heads = records.current().facts.rows("release_sbom", {"tag": tag})
     if not heads:
@@ -267,7 +267,7 @@ def bill_of(folder: Path, tag: str) -> tuple[str, str, str] | None:
 
 def gather(settings: settings_module.Settings, folder: Path, tag: str) -> Inputs:
     """Return what the SVD of a release reads, from the store and the sections folder."""
-    report = contents.rows(settings, folder, tag, None)
+    report = contents.rows(settings, tag, None)
     declared = baseline.declaration(settings, folder, tag)
     rows = values.of_release(tag)
     fixes = _latest_fields(settings.proposed_fix_field)
@@ -286,10 +286,8 @@ def gather(settings: settings_module.Settings, folder: Path, tag: str) -> Inputs
         documents=[
             (str(n), str(v or ""), str(d or "")) for p, n, v, d, _ in rows if p == "document"
         ],
-        media=[
-            (str(m["Item"]), int(m["Size"]), str(m["Hash"])) for m in shipping.media(folder, tag)
-        ],
-        sbom=bill_of(folder, tag),
+        media=[(str(m["Item"]), int(m["Size"]), str(m["Hash"])) for m in shipping.media(tag)],
+        sbom=bill_of(tag),
         changes=[
             {k: r[k] for k in ("Change", "Change request", "Type", "Title")} for r in report.rows
         ],
@@ -318,7 +316,7 @@ def gather(settings: settings_module.Settings, folder: Path, tag: str) -> Inputs
     )
 
 
-def write(settings: settings_module.Settings, folder: Path, made: Inputs, at: str) -> Path:
+def write(settings: settings_module.Settings, made: Inputs, at: str) -> Path:
     """Write the SVD under the output folder's reports folder, and return its path."""
     stamp = at.replace("-", "").replace(":", "").replace("T", "-").rstrip("Z")
     reports = output.folder(settings.output_folder) / "reports"

@@ -1,7 +1,5 @@
 """The Features that name no design document."""
 
-from pathlib import Path
-
 from cmkit import settings as settings_module
 from cmkit import sheet
 from cmkit.api import Report, moment
@@ -16,7 +14,7 @@ class NotRead(Failure):
     """The latest work item load did not read the design document field."""
 
 
-def features(settings: settings_module.Settings, folder: Path) -> Report:
+def features(settings: settings_module.Settings) -> Report:
     """Return each Feature, not withdrawn, that names no design document, in id order.
 
     Outcomes: a Feature with a design document has no row; one with none, or spaces alone, has
