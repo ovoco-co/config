@@ -296,7 +296,6 @@ flowchart LR
     `cmkit/database/controls.py`, on the records session, with its fake, contract and SQL
     Server test. The decisions file gives builds a read-only `FileControls`.
   - **2a-v, 2a-vi, 2a-vii:** closed releases, findings, then commit flags, the same way.
-  - **2a-iv onward:** findings, controls, closed releases and flags, the same way.
 
   It covers finding, control_change, commit_acceptance, closed_release, acceptance,
   and the bookkeeping commit_flag. Repositories `Findings`, `Acceptances`, `Controls`,
