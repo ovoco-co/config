@@ -11,7 +11,9 @@ as written:
 - `ADO_COLLECTION`, `ADO_PROJECT` and `ADO_REPOSITORY`, the Azure DevOps collection, a project
   and a repository in it; `CM_TOKEN`, the personal access token.
 
-A command that exits other than 0 fails the page, naming the command (Phase 6, step 6.2).
+A command that exits other than 0 fails the page, naming the command (Phase 6, step 6.2); so
+does a line of the output a page shows after a `**Check:**` paragraph that the command before
+it didn't print, read with the page's example values as the test's.
 """
 
 import importlib.util
@@ -82,3 +84,8 @@ def test_the_page_s_commands_run(
         command, said = failed[0]
         pytest.fail(f"{page.name}: {command} exited other than 0, saying:\n{said}")
     assert not fake.unanswered, f"{page.name} asked the fake server for {fake.unanswered}"
+    unshown = MANUAL.unshown(page, printed, held)
+    if unshown:
+        shown = "\n".join(f"--- command {n}:\n{said}" for n, said in enumerate(printed, 1))
+        missing = "\n".join(unshown)
+        pytest.fail(f"{page.name} shows output its commands didn't print:\n{missing}\n{shown}")
