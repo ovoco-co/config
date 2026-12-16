@@ -80,6 +80,12 @@ flowchart TB
      the arguments, the environment and the working set.
    - **trial (done):** `trial.py` is `trial/gaps.py`, `trial_commands.py` is `trial/run.py`, and
      the verbs are `trial/handlers.py`.
+   - **attest, batch, library (done):** each a subpackage with `run.py` (its `*_commands.py`)
+     and `handlers.py`; `batch.py` is `batch/sample.py` and `library.py` `library/items.py`.
+     **Design call:** the attestation logic, which the records, the schema, start and the
+     workbooks use, moves into the records subpackage as `records/attestation.py`, so the
+     `attest` noun holds only its verb, at the orchestration layer; the records and attest
+     pair, and the attest and workbooks pair, leave the layer check's allowed list.
 3. **10.3 Remove `dispatch`** once every noun has moved.
 4. **10.4 Repositories and the unit of work** for the CMDB's database access, with fakes.
 5. **10.5 `access.py` as a protocol**, with cm-kit's reads typed against it.

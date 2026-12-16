@@ -11,10 +11,7 @@ from typing import Any
 from kitcore.messages import message_of
 
 from cmdbkit import (
-    attest_commands,
-    batch_commands,
     database,
-    library_commands,
     model_upgrade,
     settings,
     start,
@@ -45,6 +42,9 @@ READERS = HANDED | SHOWN
 # The nouns moved into subpackages of their own (Phase 10, step 10.2): each one's handler,
 # imported when it runs, as cm-kit's modules name theirs.
 HANDLERS = {
+    "attest": "cmdbkit.attest.handlers:run",
+    "batch": "cmdbkit.batch.handlers:run",
+    "library": "cmdbkit.library.handlers:run",
     "trial": "cmdbkit.trial.handlers:run",
 }
 
@@ -128,24 +128,6 @@ def dispatch(arguments: argparse.Namespace, environ: Mapping[str, str]) -> int:
             environ,
             as_json,
         )
-    if noun == "attest":
-        return attest_commands.list_due(found, arguments.team, arguments.types, source, as_json)
-    if noun == "batch":
-        if verb == "sample":
-            return batch_commands.draw_sample(
-                found,
-                arguments.team,
-                arguments.types,
-                arguments.name,
-                Path(arguments.out),
-                source,
-                arguments.limit,
-                arguments.confidence,
-                arguments.seed,
-                as_json,
-            )
-        into = Path(arguments.into) if arguments.into else None
-        return batch_commands.check_sample(found, Path(arguments.workbook), into, as_json)
     if noun == "workbooks":
         if verb == "teams":
             return workbooks.show_teams(found, as_json)
@@ -182,31 +164,6 @@ def dispatch(arguments: argparse.Namespace, environ: Mapping[str, str]) -> int:
         )
     if noun == "exchange":
         return exchange.write_exchange(found, Path(arguments.out), source, as_json, environ)
-    if noun == "library":
-        if verb == "media":
-            return library_commands.media(
-                found,
-                arguments.item,
-                Path(arguments.listing),
-                Path(arguments.sums),
-                arguments.zip,
-                arguments.version,
-                arguments.location,
-                arguments.dry_run,
-                as_json,
-            )
-        return library_commands.receipt(
-            found,
-            arguments.reference,
-            Path(arguments.receipts),
-            Path(arguments.items),
-            arguments.item,
-            arguments.type,
-            arguments.version,
-            arguments.location,
-            arguments.dry_run,
-            as_json,
-        )
     if noun == "backup":
         return sets.backup(found, environ, as_json)
     return sets.rebuild_database(found, arguments.confirm, environ, as_json)

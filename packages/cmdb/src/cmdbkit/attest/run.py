@@ -3,8 +3,9 @@
 from datetime import date
 from pathlib import Path
 
-from cmdbkit import attest, model, settings
-from cmdbkit.batch_commands import batch_types
+from cmdbkit import model, settings
+from cmdbkit.batch.run import batch_types
+from cmdbkit.records import attestation as attest
 from cmdbkit.records import files
 from cmdbkit.report import FOUND, OK, show
 from cmdbkit.workbooks.commands import plural
