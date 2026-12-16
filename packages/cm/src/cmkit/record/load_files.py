@@ -14,6 +14,8 @@ from cmkit import layout, output
 from cmkit import settings as settings_module
 from cmkit.ado import Client, CredentialRefused, ServerError, Unreachable
 from cmkit.api import moment
+from cmkit.database import records
+from cmkit.database.code import CommitFile, CommitScan
 from cmkit.errors import Failure
 from cmkit.record import numstat
 from cmkit.store import store
@@ -72,20 +74,16 @@ def text(report: Report) -> str:
     return "\n".join(lines)
 
 
-def _count(db: Any, count: Counter, commits: list[str]) -> tuple[int, list[str]]:
+def _count(count: Counter, commits: list[str]) -> tuple[int, list[str]]:
     """Write each commit's line counts and mark it counted; return the count and those missing."""
+    code = records.current().code
     missing: list[str] = []
     for commit_id in commits:
         found = count(commit_id)
         if found is None:
             missing.append(commit_id)
             continue
-        db.executemany(
-            "UPDATE commit_file SET lines_added = ?, lines_removed = ?"
-            " WHERE commit_id = ? AND path = ?",
-            [(c.added, c.removed, commit_id, path) for path, c in found.items()],
-        )
-        db.execute("UPDATE commit_scan SET counted = 1 WHERE commit_id = ?", (commit_id,))
+        code.count_lines(commit_id, {path: (c.added, c.removed) for path, c in found.items()})
     return len(commits) - len(missing), missing
 
 
@@ -103,74 +101,52 @@ def load(
     _, project = settings.require_work_tracking()
     repository = settings.require_repository()
     started = _now()
-    with store.connect(folder) as db:
-        moment.of(db, "code")
-        db.execute("BEGIN IMMEDIATE")
-        commits = [
-            row[0]
-            for row in db.execute(
-                'SELECT id FROM "commit" WHERE branch = ? AND repository = ? COLLATE NOCASE'
-                " AND id NOT IN (SELECT commit_id FROM commit_scan) ORDER BY author_date",
-                (settings.integration_branch, repository),
-            )
+    session = records.current()
+    code = session.code
+    moment.of(None, "code")
+    on_branch = sorted(
+        code.commits(repository, settings.integration_branch),
+        key=lambda c: (c.author_date or "", c.id),
+    )
+    scanned = {s.commit_id for s in code.scans()}
+    commits = [c.id for c in on_branch if c.id not in scanned]
+    total = len(on_branch)
+    repository_id = reader.repository(project, repository)[0] if commits else ""
+    files = 0
+    for commit_id in commits:
+        changes = [
+            (str(c["item"]["path"]).lstrip("/"), str(c.get("changeType", "")))
+            for c in reader.commit_changes(project, repository_id, commit_id)
+            if (c.get("item") or {}).get("gitObjectType") == "blob"
         ]
-        total = db.execute(
-            'SELECT COUNT(*) FROM "commit" WHERE branch = ? AND repository = ? COLLATE NOCASE',
-            (settings.integration_branch, repository),
-        ).fetchone()[0]
-        repository_id = reader.repository(project, repository)[0] if commits else ""
-        files = 0
-        for commit_id in commits:
-            changes = [
-                (str(c["item"]["path"]).lstrip("/"), str(c.get("changeType", "")))
-                for c in reader.commit_changes(project, repository_id, commit_id)
-                if (c.get("item") or {}).get("gitObjectType") == "blob"
-            ]
-            db.executemany(
-                "INSERT OR IGNORE INTO commit_file (commit_id, path, change) VALUES (?,?,?)",
-                [(commit_id, path, change) for path, change in changes],
-            )
-            db.execute(
-                "INSERT INTO commit_scan (commit_id, files, scanned_at) VALUES (?,?,?)",
-                (commit_id, len(changes), started),
-            )
-            files += len(changes)
-        counted: int | None = None
-        missing: list[str] = []
-        if count is not None:
-            uncounted = [
-                row[0]
-                for row in db.execute(
-                    'SELECT s.commit_id FROM commit_scan s JOIN "commit" c ON c.id = s.commit_id'
-                    " WHERE c.branch = ? AND c.repository = ? COLLATE NOCASE"
-                    " AND s.counted IS NOT 1 ORDER BY c.author_date",
-                    (settings.integration_branch, repository),
-                )
-            ]
-            counted, missing = _count(db, count, uncounted)
-        result = Report(
-            LOADER,
-            started,
-            _now(),
-            dry_run,
-            read={"commit": total},
-            new={"commit_scan": len(commits), "commit_file": files},
-            counted=counted,
-            not_counted=missing,
+        code.add_files(
+            CommitScan(commit_id, len(changes), started),
+            [CommitFile(commit_id, path, change) for path, change in changes],
         )
-        if dry_run:
-            db.rollback()
-            return result
-        db.execute(
-            "INSERT INTO load_run (loader, started, finished, counts, dry_run) VALUES (?,?,?,?,0)",
-            (
-                LOADER,
-                started,
-                result.finished,
-                json.dumps({"read": result.read, "new": result.new}),
-            ),
-        )
-        db.commit()
+        files += len(changes)
+    counted: int | None = None
+    missing: list[str] = []
+    if count is not None:
+        uncounted_scans = {s.commit_id for s in code.scans() if s.counted != 1}
+        uncounted = [c.id for c in on_branch if c.id in uncounted_scans]
+        counted, missing = _count(count, uncounted)
+    result = Report(
+        LOADER,
+        started,
+        _now(),
+        dry_run,
+        read={"commit": total},
+        new={"commit_scan": len(commits), "commit_file": files},
+        counted=counted,
+        not_counted=missing,
+    )
+    if dry_run:
+        session.rollback()
+        return result
+    session.load_runs.record(
+        LOADER, started, result.finished, {"read": result.read, "new": result.new}
+    )
+    session.commit()
     return result
 
 

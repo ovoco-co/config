@@ -135,7 +135,7 @@ def rows(
         known = [row for row in on_branch if row[0] in added]
         hotfixes: set[int] = set()
         merged: set[int] = set()
-        released = listing.release_branches(db, settings, repository)
+        released = listing.release_branches(settings, repository)
         if released:
             known += [
                 (commit, author, at)
@@ -150,8 +150,8 @@ def rows(
             hotfixes, merged = _hotfixes(db, released, branch)
         items, titles, _ = listing.facts()
         approvals = listing.approved(db, settings)
-        prs, brought = listing.pull_requests(db, repository, settings)
-        promoted = listing.promotion_merges(db, settings)
+        prs, brought = listing.pull_requests(repository, settings)
+        promoted = listing.promotion_merges(settings)
         line = listing.Line(repository, branch)
         control = listing.controlled_from(line)
         accepted = listing.accepted_commits(line)
@@ -237,7 +237,7 @@ def against(
     """
     reach, _ = history.read(db)
     times = history.made(db)
-    prs, brought = listing.pull_requests(db, settings=settings)
+    prs, brought = listing.pull_requests(settings=settings)
     commits: dict[int, set[str]] = {}
     for commit_id, tied in rule.tie(prs, brought).items():
         for pr in (prs[i] for i in tied if prs[i].status == "completed"):

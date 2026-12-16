@@ -184,7 +184,7 @@ def _keep_deliveries(db: Any, settings: settings_module.Settings | None = None) 
     """Replace the store's delivering releases with those its tags and pull requests give."""
     reach, _ = history.read(db)
     times = history.made(db)
-    prs, brought = listing.pull_requests(db, settings=settings)
+    prs, brought = listing.pull_requests(settings=settings)
     tags = {
         str(name): (repository, tagged_at)
         for name, repository, tagged_at in db.execute("SELECT name, repository, tagged_at FROM tag")

@@ -305,7 +305,7 @@ class SqlServerCode:
         )
         self._insert("commit_scan", scan)
 
-    def count_lines(self, commit: str, lines: dict[str, tuple[int, int]]) -> None:
+    def count_lines(self, commit: str, lines: dict[str, tuple[int | None, int | None]]) -> None:
         """Give the commit's files their lines added and removed, and mark the commit counted."""
         for path, (added, removed) in lines.items():
             sqlserver.execute(

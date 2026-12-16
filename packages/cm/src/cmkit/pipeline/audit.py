@@ -128,7 +128,7 @@ def rows(settings: settings_module.Settings, folder: Path) -> Report:
     with store.connect(folder) as db:
         as_of = moment.of(db, LOAD)
         items, _, _ = listing.facts()
-        prs, brought = listing.pull_requests(db, settings=settings)
+        prs, brought = listing.pull_requests(settings=settings)
         votes: dict[int, list[tuple[str, int]]] = {}
         approvers: dict[int, list[tuple[str, list[str], str | None]]] = {}
         for pr_id, reviewer, vote, voted_at, voted_for in db.execute(

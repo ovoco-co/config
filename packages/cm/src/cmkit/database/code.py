@@ -189,7 +189,7 @@ class Code(Protocol):
         """Keep a commit's changed files not kept already, and its scan."""
         ...
 
-    def count_lines(self, commit: str, lines: dict[str, tuple[int, int]]) -> None:
+    def count_lines(self, commit: str, lines: dict[str, tuple[int | None, int | None]]) -> None:
         """Give the commit's files their lines added and removed, and mark the commit counted."""
         ...
 
@@ -327,7 +327,7 @@ class MemoryCode:
             self.held_files.setdefault((found.commit_id, found.path), found)
         self.held_scans[scan.commit_id] = scan
 
-    def count_lines(self, commit: str, lines: dict[str, tuple[int, int]]) -> None:
+    def count_lines(self, commit: str, lines: dict[str, tuple[int | None, int | None]]) -> None:
         """Give the commit's files their lines added and removed, and mark the commit counted."""
         for (held, path), found in list(self.held_files.items()):
             if held == commit and path in lines:
@@ -449,7 +449,7 @@ class ScopedCode:
         """Keep files as the facts do."""
         self._inner.add_files(scan, files)
 
-    def count_lines(self, commit: str, lines: dict[str, tuple[int, int]]) -> None:
+    def count_lines(self, commit: str, lines: dict[str, tuple[int | None, int | None]]) -> None:
         """Count lines as the facts do."""
         self._inner.count_lines(commit, lines)
 

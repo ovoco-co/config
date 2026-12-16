@@ -314,7 +314,7 @@ def status(settings: settings_module.Settings, folder: Path, tag: str) -> list[d
         owner = str((tagged or ["", ""])[1] or settings.repository or "")
         if on and on == settings.branch_of(owner):
             where = "integration branch"
-        elif on and on in listing.release_branches(db, settings, owner):
+        elif on and on in listing.release_branches(settings, owner):
             where = "release branch"
         else:
             where = "off branch"

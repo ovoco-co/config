@@ -30,7 +30,7 @@ def rows(settings: settings_module.Settings, folder: Path) -> Report:
     with store.connect(folder) as db:
         as_of = moment.of(db, LOAD)
         items, _, _ = listing.facts()
-        prs, _ = listing.pull_requests(db, settings=settings)
+        prs, _ = listing.pull_requests(settings=settings)
         votes: dict[int, list[tuple[str, int]]] = {}
         for pr_id, reviewer, vote in db.execute(
             "SELECT pull_request_id, reviewer, vote FROM pull_request_vote"

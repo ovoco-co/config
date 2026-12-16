@@ -93,7 +93,7 @@ def change(settings: settings_module.Settings, folder: Path, work_item_id: int) 
             raise NotAChange(
                 f"{work_item_id} is {rule.named(kind)}; its change is {walked or 'none'}"
             )
-        prs, brought = listing.pull_requests(db, settings=settings)
+        prs, brought = listing.pull_requests(settings=settings)
         result = Change(work_item_id, kind, titles[work_item_id], state)
         for pr in sorted(prs.values(), key=lambda p: p.id):
             via = next(

@@ -1,6 +1,5 @@
 """The branch list: one row per commit with its status."""
 
-import sqlite3
 from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
@@ -12,6 +11,7 @@ from cmkit.branching import Line as Line
 from cmkit.branching import line_of as line_of
 from cmkit.change import approval, rule
 from cmkit.database import acceptances, records
+from cmkit.database.code import same
 from cmkit.errors import Failure
 from cmkit.store import store
 
@@ -70,20 +70,15 @@ def approved(db: Any, settings: settings_module.Settings) -> rule.Approvals:
     }
 
 
-def commits_on(
-    db: Any, repository: str | None, branch: str
-) -> list[tuple[str, str | None, str | None]]:
-    """Return each commit the store keeps on a repository's branch, newest first."""
-    found: list[tuple[str, str | None, str | None]] = db.execute(
-        'SELECT id, author, author_date FROM "commit"'
-        " WHERE branch = ? AND repository = ? COLLATE NOCASE ORDER BY author_date DESC",
-        (branch, repository),
-    ).fetchall()
-    return found
+def commits_on(repository: str | None, branch: str) -> list[tuple[str, str | None, str | None]]:
+    """Return each commit kept on a repository's branch, newest first."""
+    found = records.current().code.commits(repository, branch)
+    ordered = sorted(found, key=lambda c: (c.author_date or "", c.id), reverse=True)
+    return [(c.id, c.author, c.author_date) for c in ordered]
 
 
 def pull_requests(
-    db: Any, repository: str | None = None, settings: settings_module.Settings | None = None
+    repository: str | None = None, settings: settings_module.Settings | None = None
 ) -> tuple[dict[int, rule.PullRequest], dict[int, list[str]]]:
     """Read the pull requests with their links and the commits they brought.
 
@@ -93,25 +88,22 @@ def pull_requests(
     merge back from it ties its own merge commit alone, since each commit it carried came by a
     pull request of its own.
     """
+    code = records.current().code
     prs: dict[int, rule.PullRequest] = {}
-    where = " WHERE repository IS NULL OR repository = ? COLLATE NOCASE" if repository else ""
-    for pr_id, status, merge_commit, bypass in db.execute(
-        "SELECT id, status, merge_commit, bypass_policy FROM pull_request" + where,
-        (repository,) if repository else (),
-    ):
-        prs[int(pr_id)] = rule.PullRequest(int(pr_id), status, merge_commit, bool(bypass))
-    for pr_id, work_item_id in db.execute(
-        "SELECT pull_request_id, work_item_id FROM pull_request_work_item"
-    ):
-        if int(pr_id) in prs:
-            prs[int(pr_id)].links.append(int(work_item_id))
+    for pull in code.pull_requests():
+        if repository and pull.repository and not same(pull.repository, repository):
+            continue
+        prs[pull.id] = rule.PullRequest(
+            pull.id, pull.status or "", pull.merge_commit, bool(pull.bypass_policy)
+        )
+    for pr_id, work_item_id in code.pull_request_work_items():
+        if pr_id in prs:
+            prs[pr_id].links.append(work_item_id)
     brought: dict[int, list[str]] = {}
-    for pr_id, commit_id in db.execute(
-        "SELECT pull_request_id, commit_id FROM pull_request_commit"
-    ):
-        brought.setdefault(int(pr_id), []).append(commit_id)
+    for pr_id, commit_id in code.pull_request_commits():
+        brought.setdefault(pr_id, []).append(commit_id)
     if settings is not None:
-        promotions, merge_backs = _crossings(db, settings)
+        promotions, merge_backs = _crossings(settings)
         for promotion in promotions:
             prs.pop(promotion, None)
             brought.pop(promotion, None)
@@ -121,28 +113,27 @@ def pull_requests(
 
 
 def release_branches(
-    db: Any, settings: settings_module.Settings, repository: str | None = None
+    settings: settings_module.Settings, repository: str | None = None
 ) -> list[str]:
-    """Return the release branches of a repository that the store has, by its scheme.
+    """Return the release branches of a repository that the facts have, by its scheme.
 
-    Outcomes: the branches the store has a commit or a pull request for that a release item
+    Outcomes: the branches the facts have a commit or a pull request for that a release item
     fits, and each item with no star; the code section's repository where none is named.
     """
     named = repository or settings.repository or ""
-    known = [
-        str(b)
-        for (b,) in db.execute(
-            'SELECT branch FROM "commit" WHERE repository = ? COLLATE NOCASE'
-            " UNION SELECT target_branch FROM pull_request"
-            " WHERE repository IS NULL OR repository = ? COLLATE NOCASE",
-            (named, named),
-        )
-        if b
-    ]
+    code = records.current().code
+    known = sorted(
+        {c.branch for c in code.commits(named) if c.branch}
+        | {
+            p.target_branch
+            for p in code.pull_requests()
+            if p.target_branch and (not p.repository or same(p.repository, named))
+        }
+    )
     return branching.of(settings, named).release_branches(known)
 
 
-def _crossings(db: Any, settings: settings_module.Settings) -> tuple[set[int], set[int]]:
+def _crossings(settings: settings_module.Settings) -> tuple[set[int], set[int]]:
     """Return the promotions into a release branch and the merge backs from one.
 
     Outcomes: a promotion is a pull request into a release branch from the integration branch
@@ -153,31 +144,28 @@ def _crossings(db: Any, settings: settings_module.Settings) -> tuple[set[int], s
     promotions: set[int] = set()
     merge_backs: set[int] = set()
     default = settings_module.folded(settings.repository or "")
-    pulls = db.execute(
-        "SELECT id, target_branch, source_branch, repository FROM pull_request"
-    ).fetchall()
+    pulls = records.current().code.pull_requests()
     for name, integration in settings.repositories():
-        released = release_branches(db, settings, name)
-        for pr, target, source, repository in pulls if released else []:
-            kept_in = settings_module.folded(str(repository)) if repository else default
+        released = release_branches(settings, name)
+        for pull in pulls if released else []:
+            kept_in = settings_module.folded(pull.repository) if pull.repository else default
             if kept_in != settings_module.folded(name):
                 continue
+            target, source = pull.target_branch, pull.source_branch
             if target in released and (source == integration or source in released):
-                promotions.add(int(pr))
+                promotions.add(pull.id)
             if target == integration and source in released:
-                merge_backs.add(int(pr))
+                merge_backs.add(pull.id)
     return promotions, merge_backs
 
 
-def promotion_merges(db: Any, settings: settings_module.Settings) -> set[str]:
+def promotion_merges(settings: settings_module.Settings) -> set[str]:
     """Return the merge commits of the completed promotions into the release branch."""
-    promotions, _ = _crossings(db, settings)
+    promotions, _ = _crossings(settings)
     return {
-        str(commit)
-        for pr, commit in db.execute(
-            "SELECT id, merge_commit FROM pull_request WHERE status = 'completed'"
-        )
-        if int(pr) in promotions and commit
+        str(p.merge_commit)
+        for p in records.current().code.pull_requests()
+        if p.status == "completed" and p.id in promotions and p.merge_commit
     }
 
 
@@ -258,13 +246,9 @@ def _reads(before: bool, status: str, accepted: bool, closed: bool = False) -> s
     return CLOSED if closed else status
 
 
-def closed_commits(db: Any, line: Line) -> set[str]:
+def closed_commits(line: Line) -> set[str]:
     """Return the ids of the commits the branch's newest closed release reaches, as kept."""
-    try:
-        found = db.execute(f"SELECT commit_id FROM closed_commit WHERE {ON_LINE}", line)
-        return {str(row[0]) for row in found}
-    except sqlite3.OperationalError:
-        return set()
+    return set(records.current().code.closed(*line))
 
 
 def accepted_commits(line: Line) -> set[str]:
@@ -310,7 +294,7 @@ def rows_of(
         branch = named
         settings = settings.as_code(repository)
     with store.connect(folder) as db:
-        commits = commits_on(db, named_repository, branch)
+        commits = commits_on(named_repository, branch)
         if not commits:
             raise NoCommits(
                 f"No commits of {named_repository} on {branch} in the store;"
@@ -320,12 +304,12 @@ def rows_of(
         approvals = approved(db, settings)
         if not items:
             raise NoWorkItems("No work items in the store; run cm record load work-items")
-        prs, brought = pull_requests(db, named_repository, settings)
-        promoted = promotion_merges(db, settings)
+        prs, brought = pull_requests(named_repository, settings)
+        promoted = promotion_merges(settings)
         line = Line(str(named_repository), branch)
         control = controlled_from(line)
         accepted = accepted_commits(line)
-        closed = set() if own else closed_commits(db, line)
+        closed = set() if own else closed_commits(line)
         if own:
             accepted = set()
     return judge(
@@ -366,15 +350,15 @@ def rows_on(settings: settings_module.Settings, folder: Path, branch: str) -> li
     repository = settings.require_repository()
     integration = settings.integration_branch
     with store.connect(folder) as db:
-        commits = commits_on(db, repository, branch)
+        commits = commits_on(repository, branch)
         items, titles, _ = facts()
         approvals = approved(db, settings)
-        prs, brought = pull_requests(db, repository, settings)
-        promoted = promotion_merges(db, settings)
+        prs, brought = pull_requests(repository, settings)
+        promoted = promotion_merges(settings)
         line = Line(repository, integration)
         control = controlled_from(line)
         accepted = accepted_commits(line)
-        closed = closed_commits(db, line)
+        closed = closed_commits(line)
     return judge(
         commits,
         items,

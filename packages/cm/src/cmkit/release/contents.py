@@ -60,7 +60,7 @@ def rows(settings: settings_module.Settings, folder: Path, tag: str, since: str 
         if stored and settings.branch_of(stored) is not None:
             settings = settings.as_code(stored)
         approvals = listing.approved(db, settings)
-        prs, brought = listing.pull_requests(db, settings=settings)
+        prs, brought = listing.pull_requests(settings=settings)
         numbers = {
             int(feature): number
             for number, feature in db.execute(
@@ -121,7 +121,7 @@ def file_rows(
         as_of = history.as_of(db, LOADS)
         earlier, added = span(db, tag, since)
         items, _, _ = listing.facts()
-        prs, brought = listing.pull_requests(db, settings=settings)
+        prs, brought = listing.pull_requests(settings=settings)
         ties = rule.tie(prs, brought)
         commits: dict[int, list[str]] = {}
         for commit_id in sorted(added):
