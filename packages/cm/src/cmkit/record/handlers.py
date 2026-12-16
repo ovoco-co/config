@@ -42,6 +42,8 @@ def start(args: argparse.Namespace) -> tuple[int, str]:
         from_clone["integration_branch"] = (first_branch, record_start.GIVEN)
     repositories = record_start.clones(found, paths, branches) if len(paths) > 1 else []
     new = not layout.settings_file(folder).exists()
+    if not args.repository and not paths:
+        raise record_start.Refused(record_start.unnamed(folder, new))
     chosen, sources = record_start.chosen_values(
         given, from_clone, record_start.defaults(folder) if new else {}
     )
