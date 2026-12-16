@@ -31,7 +31,6 @@ from cmkit.release import (
     sbom,
     shipping,
     svd,
-    values,
 )
 from cmkit.store import store
 from cmkit.transfer import manifest
@@ -400,37 +399,6 @@ def declares(
     return 0, "\n".join([*lines, *([DRY] if dry_run and made.recorded else [])])
 
 
-def loads_values(
-    settings: settings_module.Settings, path: str, dry_run: bool, as_json: bool
-) -> tuple[int, str]:
-    """Load the CMDB's release values sheet; exit 1 where a row is skipped."""
-
-    def build() -> values.Loaded:
-        _ready(settings)
-        return values.load(settings, settings.folder, Path(path), _now(), dry_run)
-
-    report = _build(build)
-    code = 1 if report.skipped else 0
-    if as_json:
-        body = {
-            "read": report.read,
-            "kept": report.kept,
-            "by_tag": report.by_tag,
-            "skipped": report.skipped,
-        }
-        return code, json.dumps(body, indent=2)
-    skipped = ", ".join(f"line {line} ({why})" for line, why in report.skipped) or "none"
-    lines = [
-        f"Release values {'loaded' if report.written else 'to load'} from {path}",
-        *([DRY] if dry_run else []),
-        *([sheet.WOULD if dry_run else sheet.NOTHING] if report.skipped else []),
-        f"Read: {report.read}",
-        *(f"{tag}: {count}" for tag, count in sorted(report.by_tag.items())),
-        f"Skipped: {skipped}",
-    ]
-    return code, "\n".join(lines)
-
-
 def svds(settings: settings_module.Settings, tag: str, as_json: bool) -> tuple[int, str]:
     """Write a release's SVD, or name what it lacks and write nothing; exit 1 for the second."""
 
@@ -516,9 +484,11 @@ def _compared(
         rows = sbom.compare(_kept_bill(settings, compare).packages, bill.packages)
         heading, verdict, code = f"against {compare}", "", 0
     elif check:
-        found = sbom.values_of(settings.folder, tag)
+        found = sbom.values_of(tag)
         if not found:
-            raise Failure(f"No release values are loaded for {tag}; run cm release values")
+            raise Failure(
+                f"The CMDB keeps no release values for {tag}; name the tag on its Release record"
+            )
         rows = sbom.check(bill.packages, found)
         heading, code = "against the CMDB", 1 if rows else 0
         verdict = f"Result: {'differs from' if rows else 'matches'} the CMDB"

@@ -5,6 +5,11 @@ that leave the kit's behavior as it was are in the commit history, not here.
 
 ## Unreleased
 
+### Phase 9, step 3f: release values read from the CMDB; step 3 done
+- The SVD and `cm release sbom --check` read a release's values from the CMDB.
+  `cm release values`, which loaded `release-values.csv`, is removed.
+- cm-kit keeps no copy of the CMDB's records: every load of one of its sheets is gone.
+
 ### Phase 9, step 3e: expected installs read from the CMDB
 - `cm install compare` reads what each site system should run from the CMDB.
   `cm install expect`, which loaded `install-expected.csv`, is removed.

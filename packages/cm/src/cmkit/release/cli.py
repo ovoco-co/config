@@ -54,9 +54,6 @@ def add_verbs(verbs: Any) -> dict[str, str]:
     confirmed.add_argument("--by", required=True, help="who confirms it")
     confirmed.add_argument("--reason", required=True, help="the reason, in a few words")
     confirmed.add_argument("--dry-run", action="store_true", help="check, write nothing")
-    valued = verbs.add_parser("values", help="load the CMDB's values of each release's SVD")
-    valued.add_argument("path", help="the release values sheet, release-values.csv")
-    valued.add_argument("--dry-run", action="store_true", help="check, write nothing")
     billed = verbs.add_parser("sbom", help="record a release's bill of materials")
     billed.add_argument("tag", help="the release's tag")
     billed.add_argument("path", nargs="?", help="the SPDX file; default the release build's")
@@ -122,7 +119,6 @@ def add_verbs(verbs: Any) -> dict[str, str]:
         "exception": "cmkit.release.handlers:exception",
         "confirm": "cmkit.release.handlers:confirm",
         "problems": "cmkit.release.handlers:problems",
-        "values": "cmkit.release.handlers:values",
         "sbom": "cmkit.release.handlers:sbom",
         "svd": "cmkit.release.handlers:svd",
         "promote": "cmkit.release.handlers:promote",

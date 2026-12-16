@@ -99,11 +99,6 @@ def problems(args: argparse.Namespace) -> tuple[int, str]:
     )
 
 
-def values(args: argparse.Namespace) -> tuple[int, str]:
-    """Load the CMDB's release values sheet."""
-    return release_run.loads_values(api.settings_of(args), args.path, args.dry_run, args.json)
-
-
 def sbom(args: argparse.Namespace) -> tuple[int, str]:
     """Record a release's bill of materials."""
     return release_run.sboms(
