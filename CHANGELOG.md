@@ -5,6 +5,15 @@ that leave the kit's behavior as it was are in the commit history, not here.
 
 ## Unreleased
 
+### Phase 9, step 2a-v: closed releases live in the CM database
+- `cm governance close` and its withdrawal record the close in the CM database. The policy
+  line, the gate's check of the newest close, the code load's closed commits, the tag load's
+  moved-tag check and `cm governance decisions` read it there. A build reads the closes from
+  `cm-decisions.json`, read-only.
+- The tag load compares closes only for the repositories it loaded. Before, it compared every
+  close in the store, so another repository's release with the same tag name could be reported
+  as moved.
+
 ### Phase 9, step 2a-iv: control days live in the CM database
 - `cm governance control` records the control day in the CM database, and the change listing,
   the release audit, the policy line and `cm governance decisions` read it there. A build reads

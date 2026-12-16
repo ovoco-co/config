@@ -10,8 +10,9 @@ from cmkit import output
 from cmkit import settings as settings_module
 from cmkit.change import listing
 from cmkit.database import acceptances, records
+from cmkit.database.closed_releases import ClosedRelease
 from cmkit.errors import Failure
-from cmkit.governance import acceptance, close, decisions_file
+from cmkit.governance import acceptance, decisions_file
 from cmkit.store import store
 
 FILE = "decisions.json"
@@ -209,6 +210,20 @@ def in_effect(path: Path, accepted: list[dict[str, Any]], given: list[dict[str, 
         )
 
 
+def _close_written(held: ClosedRelease) -> dict[str, Any]:
+    """Return the close as the decisions file keeps it."""
+    return {
+        "tag": held.tag,
+        "decided_by": held.decided_by,
+        "reason": held.reason,
+        "acceptance_id": held.acceptance_id,
+        "recorded_at": held.recorded_at,
+        "withdrawn_by": held.withdrawn_by,
+        "withdrawn_at": held.withdrawn_at,
+        "commit": held.commit_id,
+    }
+
+
 def _whole_closes(closes: Any) -> bool:
     """Return whether the file's closed releases are as export writes them."""
     return isinstance(closes, list) and all(
@@ -263,12 +278,9 @@ def export(
     store.create(folder)
     with store.connect(folder) as db:
         releases = _releases(db)
-        closes = [
-            {k: v for k, v in r.items() if k != "branch"} | {"commit": r["commit_id"]}
-            for r in close.records(db, line)
-        ]
     held = records.current().acceptances.on_branch(*line)
     day = records.current().controls.get(*line)
+    closes = [_close_written(c) for c in records.current().closed_releases.on_branch(*line)]
     held_period = acceptance.period(line)
     body = {
         "workspace": settings.name,
@@ -291,7 +303,7 @@ def export(
         if held_period
         else None,
         "releases": releases,
-        "closed_releases": [{k: v for k, v in c.items() if k != "commit_id"} for c in closes],
+        "closed_releases": closes,
     }
     path = target or output.folder(settings.output_folder) / "decisions" / repository / FILE
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -419,26 +431,6 @@ def apply(settings: settings_module.Settings, folder: Path) -> Applied | None:
         )
     line = listing.line_of(settings)
     with store.connect(folder) as db:
-        db.execute(f"DELETE FROM closed_release WHERE {listing.ON_LINE}", line)
-        db.executemany(
-            "INSERT INTO closed_release (repository, branch, tag, commit_id, decided_by, reason,"
-            " acceptance_id, recorded_at, withdrawn_by, withdrawn_at)"
-            " VALUES (?,?,?,?,?,?,?,?,?,?)",
-            [
-                (
-                    *line,
-                    c["tag"],
-                    c["commit"],
-                    c.get("decided_by"),
-                    c.get("reason"),
-                    c.get("acceptance_id"),
-                    c.get("recorded_at"),
-                    c.get("withdrawn_by"),
-                    c.get("withdrawn_at"),
-                )
-                for c in closes
-            ],
-        )
         for release in releases or []:
             tag = release["tag"]
             db.execute("DELETE FROM finding WHERE tag = ?", (tag,))
@@ -465,6 +457,7 @@ def apply(settings: settings_module.Settings, folder: Path) -> Applied | None:
             decisions_file.FileControls(
                 line.repository, line.branch, day if isinstance(day, dict) else None
             ),
+            decisions_file.FileClosedReleases(line.repository, line.branch, closes),
         )
     )
     return Applied(

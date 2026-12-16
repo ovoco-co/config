@@ -2,7 +2,6 @@
 
 import json
 import re
-import sqlite3
 import subprocess
 from dataclasses import asdict, dataclass, field
 from datetime import UTC, datetime
@@ -16,6 +15,7 @@ from cmkit import settings as settings_module
 from cmkit.ado import Client, CredentialRefused, ServerError, Unreachable
 from cmkit.change import listing
 from cmkit.change.rule import PullRequest
+from cmkit.database import records
 from cmkit.errors import Failure
 from cmkit.release import history
 from cmkit.store import store
@@ -285,7 +285,7 @@ def load(
             f"{tag} in {holder}"
             for tag, holder in inside_earlier(written, reach, stored_marks, history.made(db))
         ]
-        result.closed_moved = _closed_moved(db, marks)
+        result.closed_moved = _closed_moved([name for name, _, _ in read], marks)
         _keep_deliveries(db, settings)
         result.finished = _now()
         if dry_run:
@@ -304,15 +304,20 @@ def load(
     return result
 
 
-def _closed_moved(db: Any, marks: dict[str, str]) -> list[str]:
-    """Return the closed releases, not withdrawn, whose tag marks another commit on the server."""
-    try:
-        found = db.execute(
-            "SELECT tag, commit_id FROM closed_release WHERE withdrawn_at IS NULL ORDER BY tag"
-        ).fetchall()
-    except sqlite3.OperationalError:
-        return []
-    return [str(tag) for tag, commit in found if marks.get(str(tag), commit) != commit]
+def _closed_moved(repositories: list[str], marks: dict[str, str]) -> list[str]:
+    """Return the closed releases, not withdrawn, whose tag marks another commit on the server.
+
+    Outcomes: only the closes of the repositories the load read, so another team's release of
+    the same tag name in the CM database is not compared.
+    """
+    held = records.current().closed_releases
+    found = {
+        c.tag: c.commit_id
+        for repository in repositories
+        for c in held.in_repository(repository)
+        if not c.withdrawn_at
+    }
+    return sorted(tag for tag, commit in found.items() if marks.get(tag, commit) != commit)
 
 
 def _write(

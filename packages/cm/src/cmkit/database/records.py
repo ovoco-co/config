@@ -23,6 +23,7 @@ from typing import Any, Protocol
 from kitcore import sqlserver
 
 from cmkit.database.acceptances import Acceptances, SqlServerAcceptances
+from cmkit.database.closed_releases import ClosedReleases, SqlServerClosedReleases
 from cmkit.database.controls import Controls, SqlServerControls
 from cmkit.database.unit import SqlServerUnitOfWork
 from cmkit.errors import Failure
@@ -39,6 +40,11 @@ class Records(Protocol):
     @property
     def controls(self) -> Controls:
         """Return the control days."""
+        ...
+
+    @property
+    def closed_releases(self) -> ClosedReleases:
+        """Return the closed releases."""
         ...
 
     def commit(self) -> None:
@@ -106,6 +112,7 @@ class SqlServerRecords:
         self._unit: SqlServerUnitOfWork | None = None
         self._acceptances: SqlServerAcceptances | None = None
         self._controls: SqlServerControls | None = None
+        self._closed: SqlServerClosedReleases | None = None
 
     def _connection(self) -> Any:
         if self._unit is None:
@@ -134,6 +141,13 @@ class SqlServerRecords:
             self._controls = SqlServerControls(self._connection())
         return self._controls
 
+    @property
+    def closed_releases(self) -> SqlServerClosedReleases:
+        """Return the closed releases, opening the CM database if this is the first use."""
+        if self._closed is None:
+            self._closed = SqlServerClosedReleases(self._connection())
+        return self._closed
+
     def commit(self) -> None:
         """Commit what the command changed, if it opened the database at all."""
         if self._unit is not None:
@@ -146,3 +160,4 @@ class SqlServerRecords:
             self._unit = None
             self._acceptances = None
             self._controls = None
+            self._closed = None

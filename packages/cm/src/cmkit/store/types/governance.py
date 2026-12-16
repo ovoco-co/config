@@ -32,38 +32,6 @@ TYPES: tuple[RecordType, ...] = (
         ),
     ),
     RecordType(
-        name="closed_release",
-        kind="decision",
-        description=(
-            "A release of the integration branch whose audit is decided, closed as the team's"
-            " internal baseline, so the gate judges only the commits after it."
-        ),
-        loader="governance",
-        key=("repository", "branch", "tag"),
-        fields=(
-            Field(
-                "repository",
-                "text",
-                "The repository whose integration branch it is. The key starts with it.",
-            ),
-            Field("branch", "text", "The integration branch. With `tag`, the key."),
-            Field("tag", "text", "The release's tag."),
-            Field("commit_id", "text", "The commit the tag marked when the release was closed."),
-            Field("decided_by", "text", "Who decided the close."),
-            Field("reason", "text", "Why."),
-            Field(
-                "acceptance_id",
-                "text",
-                "The acceptance made of the findings accepted at the audit, if any.",
-            ),
-            Field("recorded_at", "text", "When the close was recorded."),
-            Field("withdrawn_by", "text", "Who withdrew the close."),
-            Field("withdrawn_at", "text", "When it was withdrawn."),
-            Field("decided_account", "text", "The signed-in account that recorded the close."),
-            Field("withdrawn_account", "text", "The signed-in account that withdrew it."),
-        ),
-    ),
-    RecordType(
         name="commit_flag",
         kind="bookkeeping",
         description=(

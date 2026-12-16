@@ -477,7 +477,7 @@ def closes(
         if not by:
             raise Failure("Give --by, the person who withdraws the close")
         named = by
-        _guard(settings, lambda: close.withdraw(settings, folder, tag, named, now(), dry_run))
+        _guard(settings, lambda: close.withdraw(settings, tag, named, now(), dry_run))
         line = f"The close of {tag} on {branch} is withdrawn by {by}"
         return 0, "\n".join([line, *([DRY] if dry_run else [])])
     if not by or not reason:
