@@ -43,6 +43,7 @@ NOUNS = (
     "status",
     "project",
     "warehouse",
+    "database",
 )
 
 

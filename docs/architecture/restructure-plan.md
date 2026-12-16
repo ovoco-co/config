@@ -192,8 +192,16 @@ Per `best-practices.md`, gaps 2 to 4:
 
 ### Phase 9: SQL Server as the system of record (ADR 0001)
 The largest phase, done one module at a time so the kit works after each step:
-1. **The frame.** A unit of work over SQL Server, versioned schema migrations for the records
-   schema run by one command, and the fake unit of work and repositories for unit tests.
+1. **The frame (done).**
+   - `kitcore.schema_migrations`: numbered migrations for a schema the code fixes, recorded in
+     `<schema>.schema_migration`, all waiting ones in one transaction, and a database ahead
+     of the kit refused.
+   - `cmkit.database`: the `records` schema and its migrations, a `UnitOfWork` protocol, a
+     `SqlServerUnitOfWork`, and `cm database status` and `upgrade`.
+   - Design call: the records schema lives in the CM database, reached through the settings
+     that already name it (the `warehouse` section's server and sign-in, and `cmdb.database`).
+     Phase 7 may rename that section, since it now serves more than the warehouse.
+   - Fakes for the repositories come with each repository, starting in step 2.
 2. **Decisions first**: governance, release decisions, transfers and receipts, excerpt marks.
    They're the records that exist nowhere but `record.db`.
 3. **Copies of the CMDB go.** Expected installs, document revisions, deliverables, interfaces,

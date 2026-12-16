@@ -5,6 +5,16 @@ that leave the kit's behavior as it was are in the commit history, not here.
 
 ## Unreleased
 
+### Phase 9, step 1: the frame of the system of record
+- New: `cm database status` prints the migration the kit's records schema is at in the CM
+  database, and any waiting. `cm database upgrade` runs the waiting ones in one transaction,
+  or lists them with `--dry-run`. The records schema, `records`, sits beside the CMDB's `cm`
+  and the warehouse's `wh`. It's reached by the settings that already name the CM database:
+  the `warehouse` section's server and sign-in, and `cmdb.database` or `warehouse.cm_database`.
+  It holds no tables yet. They arrive as each module moves off `record.db`.
+- A CM database whose records schema is at a later migration than this kit knows is refused,
+  naming both numbers.
+
 ### Restructure, phase 4b: the src layout
 - Each package's code is under `packages/<name>/src/`, so the tests run against the installed
   packages.

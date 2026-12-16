@@ -18,8 +18,8 @@ ignore = ["D203", "D213"]
 known-first-party = ["cmkit", "cm_platform"]
 
 [tool.ruff.lint.per-file-ignores]
-# A test's name says what it checks.
-"tests/*" = ["D103"]
+# A test's name says what it checks, and a test's fake says what it stands in for in its class.
+"tests/*" = ["D102", "D103", "D107"]
 
 [tool.mypy]
 strict = true
