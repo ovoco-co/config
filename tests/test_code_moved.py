@@ -77,8 +77,14 @@ class Reader:
         return []
 
 
+def _readers(reader: Any) -> Any:
+    """Return the one reader for every repository, as a load of one collection has."""
+    return lambda repository: reader
+
+
 SETTINGS: Any = SimpleNamespace(
     require_work_tracking=lambda: ("https://ado.example/dc", "Proj"),
+    server_of=lambda repository=None: ("https://ado.example/dc", "CM_TOKEN"),
     require_repository=lambda: "App",
     repositories=lambda: [("App", "develop")],
     project_of=lambda repository: "Proj",
@@ -101,7 +107,7 @@ def held(monkeypatch: pytest.MonkeyPatch) -> Iterator[FakeRecords]:
 def test_the_code_load_keeps_commits_pull_requests_and_its_run(
     held: FakeRecords, tmp_path: Path
 ) -> None:
-    result = load_code.load(SETTINGS, Reader(), dry_run=False)
+    result = load_code.load(SETTINGS, _readers(Reader()), dry_run=False)
     assert result.new["commit"] == 2 and result.new["pull_request"] == 1
     assert held.code.pull_request_work_items() == [(7, 42)]
     assert [v.reviewer for v in held.code.votes()] == ["Lead"]
@@ -111,12 +117,12 @@ def test_the_code_load_keeps_commits_pull_requests_and_its_run(
 
 
 def test_a_dry_run_rolls_back(held: FakeRecords, tmp_path: Path) -> None:
-    load_code.load(SETTINGS, Reader(), dry_run=True)
+    load_code.load(SETTINGS, _readers(Reader()), dry_run=True)
     assert held.rollbacks == 1 and held.load_runs.latest("code") is None
 
 
 def test_the_listing_reads_the_code_facts(held: FakeRecords, tmp_path: Path) -> None:
-    load_code.load(SETTINGS, Reader(), dry_run=False)
+    load_code.load(SETTINGS, _readers(Reader()), dry_run=False)
     assert [c[0] for c in listing.commits_on("app", "develop")] == [B, A]
     prs, brought = listing.pull_requests("App")
     assert prs[7].links == [42] and brought[7] == [A]
@@ -132,6 +138,6 @@ def test_a_project_s_scope_shows_its_own_repositories() -> None:
 
 
 def test_the_warehouse_reads_the_code_facts(held: FakeRecords) -> None:
-    load_code.load(SETTINGS, Reader(), dry_run=False)
+    load_code.load(SETTINGS, _readers(Reader()), dry_run=False)
     assert len(source.rows_of("commit") or []) == 2
     assert len(source.rows_of("pull_request") or []) == 1

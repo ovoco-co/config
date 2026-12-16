@@ -93,7 +93,13 @@ def run(
         loads["work-items"] = asdict(load_work_items.load(settings, reader, dry_run=False))
         alone = replace(settings, more_repositories={})
         loads["code"] = asdict(
-            load_code.load(alone, reader, dry_run=False, completed_only=in_build, protected=True)
+            load_code.load(
+                alone,
+                lambda _: reader,
+                dry_run=False,
+                completed_only=in_build,
+                protected=True,
+            )
         )
         loads["linked"] = load_work_items.load_linked(settings, reader)
     own_rows = listing.rows(settings)

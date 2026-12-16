@@ -205,8 +205,14 @@ flowchart LR
      `token_variable`; the joined settings take them from the app's entry alone, so a
      repository's file can't change its server; `Settings.server_of(repository)` gives a
      repository's collection and token variable, the app's where its entry names none.
-   - **7.5b:** the code, tag and file loaders, which go repository by repository, ask
-     `server_of` for each repository's client.
+   - **7.5b (the code load, done):** `ado.clients_of` makes one client for each collection
+     and token, when a repository first needs it, and names a variable with no token; the
+     code load reads each repository with its own and writes its facts through
+     `records.code_in(its collection)`. **Design call:** the facts stay keyed by the collection
+     they came from, since a pull request's number is its collection's; `records.code` is
+     one collection's facts where the workspace has one, and `CollectionsCode`, which reads
+     each collection's in turn and refuses writes, where it has more, so no report changes.
+   - **7.5b, next:** the tag and file loads the same way.
    - **7.5c:** the work item loader and `cm settings check` go collection by collection.
 
 ## How each step is checked

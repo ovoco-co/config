@@ -27,7 +27,7 @@ from cmkit import scope as scope_module
 from cmkit.database.acceptances import Acceptances, SqlServerAcceptances
 from cmkit.database.closed_releases import ClosedReleases, SqlServerClosedReleases
 from cmkit.database.cmdb import Cmdb, SqlServerCmdb
-from cmkit.database.code import Code, ScopedCode
+from cmkit.database.code import Code, CollectionsCode, ScopedCode
 from cmkit.database.code_sqlserver import SqlServerCode
 from cmkit.database.commit_flags import CommitFlags, SqlServerCommitFlags
 from cmkit.database.controls import Controls, SqlServerControls
@@ -133,6 +133,10 @@ class Records(Protocol):
         """Return the tag facts of the settings' collection and repositories."""
         ...
 
+    def code_in(self, collection: str) -> Code:
+        """Return the code facts of one collection, which a load of its repositories writes."""
+        ...
+
     @property
     def facts(self) -> FactRows:
         """Return the workspace's other facts, by record type."""
@@ -219,6 +223,10 @@ class Place(Protocol):
         """Return each repository the workspace reads, with its integration branch."""
         ...
 
+    def server_of(self, repository: str | None = None) -> tuple[str, str]:
+        """Return a repository's collection and token variable, the app's where it has none."""
+        ...
+
 
 class SqlServerRecords:
     """The records in the CM database, opened on the first repository a command asks for."""
@@ -241,7 +249,7 @@ class SqlServerRecords:
         self._checksums: SqlServerDocumentChecksums | None = None
         self._work_items: SqlServerWorkItems | None = None
         self._load_runs: SqlServerLoadRuns | None = None
-        self._code: SqlServerCode | None = None
+        self._code: Code | None = None
 
     def _connection(self) -> Any:
         if self._unit is None:
@@ -359,10 +367,18 @@ class SqlServerRecords:
         Outcomes: shown for the repositories a command's --project chose.
         """
         if self._code is None:
-            collection = collection_of(self._settings().require_work_tracking()[0])
-            self._code = SqlServerCode(self._connection(), collection)
+            found = self._settings()
+            collections = dict.fromkeys(
+                collection_of(found.server_of(name)[0]) for name, _ in found.repositories()
+            ) or {collection_of(found.require_work_tracking()[0]): None}
+            parts: list[Code] = [SqlServerCode(self._connection(), c) for c in collections]
+            self._code = parts[0] if len(parts) == 1 else CollectionsCode(parts)
         scope = scope_module.chosen_scope()
         return ScopedCode(self._code, scope.repositories) if scope else self._code
+
+    def code_in(self, collection: str) -> Code:
+        """Return the code facts of one collection, which a load of its repositories writes."""
+        return SqlServerCode(self._connection(), collection)
 
     @property
     def tags(self) -> Tags:
