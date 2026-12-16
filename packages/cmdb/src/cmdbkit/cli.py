@@ -12,21 +12,13 @@ from kitcore.messages import message_of
 
 from cmdbkit import (
     database,
-    model_upgrade,
     settings,
     start,
-    uaf_mapping,
 )
-from cmdbkit.exchange import commands as exchange
-from cmdbkit.records import commands as records
 from cmdbkit.records.files import Unreadable
 from cmdbkit.records.rows import Cycle
 from cmdbkit.report import FAILED, OK, show
-from cmdbkit.schema import commands as schema
-from cmdbkit.sets import commands as sets
 from cmdbkit.sets import guard
-from cmdbkit.tables import commands as tables
-from cmdbkit.workbooks import commands as workbooks
 
 # The commands that read the data files unless --from names a working set. Those that hand the
 # records to someone else refuse after the cutover; those that show them warn and go on.
@@ -43,9 +35,18 @@ READERS = HANDED | SHOWN
 # imported when it runs, as cm-kit's modules name theirs.
 HANDLERS = {
     "attest": "cmdbkit.attest.handlers:run",
+    "backup": "cmdbkit.sets.handlers:backup",
     "batch": "cmdbkit.batch.handlers:run",
+    "cutover": "cmdbkit.sets.handlers:cutover",
+    "exchange": "cmdbkit.exchange.handlers:run",
     "library": "cmdbkit.library.handlers:run",
+    "model": "cmdbkit.schema.handlers:model",
+    "rebuild": "cmdbkit.sets.handlers:rebuild",
+    "records": "cmdbkit.records.handlers:run",
+    "sets": "cmdbkit.sets.handlers:run",
+    "tables": "cmdbkit.tables.handlers:run",
     "trial": "cmdbkit.trial.handlers:run",
+    "workbooks": "cmdbkit.workbooks.handlers:run",
 }
 
 
@@ -68,7 +69,7 @@ def dispatch(arguments: argparse.Namespace, environ: Mapping[str, str]) -> int:
     if arguments.noun == "start":
         return run_start(arguments, folder)
     found = settings.load(folder)
-    noun, verb, as_json = arguments.noun, getattr(arguments, "verb", None), arguments.json
+    noun, verb = arguments.noun, getattr(arguments, "verb", None)
     source = Path(arguments.source) if getattr(arguments, "source", None) else None
     if source is None and (noun, verb) in READERS:
         stale(found, (noun, verb), environ)
@@ -76,97 +77,7 @@ def dispatch(arguments: argparse.Namespace, environ: Mapping[str, str]) -> int:
         module, name = HANDLERS[noun].split(":")
         handler: Callable[..., int] = getattr(importlib.import_module(module), name)
         return handler(found, arguments, environ, source)
-    if noun == "tables":
-        if verb == "plan":
-            return tables.show_plan(found, as_json)
-        if verb == "script":
-            return tables.write_script(found, arguments.empty, environ, as_json)
-        if verb == "check":
-            return tables.check(found, environ, as_json)
-        return tables.apply(
-            found, arguments.dry_run, environ, as_json, not arguments.no_backup_check
-        )
-    if noun == "records":
-        if verb == "check":
-            return records.check_records(found, source, as_json, arguments.grades)
-        if verb == "measures":
-            return records.show_measures(found, source, as_json)
-        if verb == "approvals":
-            return records.show_approvals(
-                found, source, arguments.expiring, arguments.missing, arguments.today, as_json
-            )
-        if verb == "add":
-            return records.add_records(
-                found,
-                Path(arguments.source),
-                arguments.dry_run,
-                environ,
-                as_json,
-                not arguments.no_backup_check,
-            )
-        return records.load_records(found, arguments.dry_run, environ, as_json)
-    if noun == "sets":
-        if verb == "export":
-            return sets.export_set(found, Path(arguments.out), environ, as_json)
-        if verb == "amend":
-            return sets.amend(
-                found, source, arguments.dry_run, not arguments.no_backup_check, environ, as_json
-            )
-        if verb == "reconcile":
-            assert source is not None
-            return sets.reconcile_set(found, source, environ, as_json)
-        return sets.round_trip(
-            found, Path(arguments.out), not arguments.no_backup_check, environ, as_json
-        )
-    if noun == "cutover":
-        return sets.cutover(
-            found,
-            verb,
-            getattr(arguments, "by", None),
-            getattr(arguments, "note", None),
-            getattr(arguments, "confirm", None),
-            environ,
-            as_json,
-        )
-    if noun == "workbooks":
-        if verb == "teams":
-            return workbooks.show_teams(found, as_json)
-        if verb == "write":
-            return workbooks.write_workbook(
-                found,
-                arguments.team,
-                Path(arguments.out),
-                source,
-                as_json,
-                arguments.types,
-                arguments.attest,
-            )
-        into = Path(arguments.into) if arguments.into else None
-        return workbooks.read_workbook(
-            found, Path(arguments.workbook), into, arguments.dry_run, as_json
-        )
-    if noun == "model":
-        if verb == "check":
-            return schema.check_model(found, as_json)
-        if verb == "mapping":
-            return uaf_mapping.show(found)
-        if verb == "upgrade":
-            return model_upgrade.upgrade_model(found, arguments.dry_run, as_json)
-        return schema.describe_types(found, arguments.types, Path(arguments.out), as_json)
-    if noun == "exchange" and verb == "people":
-        return exchange.propose_people(
-            found, Path(arguments.folder), Path(arguments.out), source, as_json
-        )
-    if noun == "exchange" and verb == "reviews":
-        into = Path(arguments.into) if arguments.into else None
-        return exchange.load_reviews(
-            found, Path(arguments.sheet), into, arguments.dry_run, as_json, environ
-        )
-    if noun == "exchange":
-        return exchange.write_exchange(found, Path(arguments.out), source, as_json, environ)
-    if noun == "backup":
-        return sets.backup(found, environ, as_json)
-    return sets.rebuild_database(found, arguments.confirm, environ, as_json)
+    raise settings.Refused(f"cm cmdb has no noun {noun}")
 
 
 def start_values(

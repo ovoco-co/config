@@ -14,8 +14,8 @@ from cmdbkit.report import FOUND, OK, show
 from cmdbkit.sources import alike, cited, exports, maps, prompts, rows, tables, text
 from cmdbkit.tables.plan import identity_of, targets_of, typed_of
 from cmdbkit.workbooks import provenance, questions, teams
-from cmdbkit.workbooks.commands import held_grades, named_types, plural, settled_line
 from cmdbkit.workbooks.intake import Returned, merged, natural
+from cmdbkit.workbooks.run import held_grades, named_types, plural, settled_line
 
 TRIAL = "trial"
 PART_LINES = 250

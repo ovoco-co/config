@@ -6,7 +6,7 @@ from pathlib import Path
 from cmdbkit import model, settings
 from cmdbkit.report import FOUND, OK, show
 from cmdbkit.schema import check, describe, uaf_rules
-from cmdbkit.workbooks.commands import named_types
+from cmdbkit.workbooks.run import named_types
 
 
 def describe_types(found: settings.Settings, names: list[str], out: Path, as_json: bool) -> int:

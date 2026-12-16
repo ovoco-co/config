@@ -86,7 +86,17 @@ flowchart TB
      workbooks use, moves into the records subpackage as `records/attestation.py`, so the
      `attest` noun holds only its verb, at the orchestration layer; the records and attest
      pair, and the attest and workbooks pair, leave the layer check's allowed list.
-3. **10.3 Remove `dispatch`** once every noun has moved.
+   - **the rest (done):** tables, records, sets (with cutover, backup and rebuild), workbooks,
+     exchange, and model (in `schema/handlers.py`) each have `handlers.py`; each subpackage's
+     `commands.py` is `run.py`, so `commands` no longer names two things.
+3. **10.3 Remove `dispatch` (done):** its `if` chain is gone. What's left is its shared
+   preamble (the settings, the working set, the cutover's warning) and the lookup in
+   `HANDLERS`; start, which runs before there are settings, stays in `cli.py`. **Design
+   call:** the parser is `arguments.py`, not `cli.py` as this plan first said: it's the
+   module `cm` loads to list the CMDB's verbs (the `cm.modules` entry point), and it imports
+   only the standard library so `cm --help` loads no CMDB code, while `cli.py` routes and so
+   imports it. A missing `--from` for `sets reconcile` is refused with a message, where an
+   `assert` stopped it before.
 4. **10.4 Repositories and the unit of work** for the CMDB's database access, with fakes.
 5. **10.5 `access.py` as a protocol**, with cm-kit's reads typed against it.
 

@@ -175,7 +175,7 @@ sequenceDiagram
    warehouse stays in `wh`. A decision can then refer to a CMDB record in the same database,
    rather than to a copy of it.
 3. **The CMDB's code takes the kit's module shape (the CMDB naming).** Today `cmdbkit/cli.py`
-   dispatches and `cmdbkit/commands.py` parses, the opposite of `cmkit`'s names. The CMDB
+   dispatched and `cmdbkit/commands.py` parsed, the opposite of `cmkit`'s names (Phase 10 made them `cli.py`, `arguments.py` and each noun's `handlers.py`). The CMDB
    moves to `cli.py` for verbs and arguments, `handlers.py` for one function per verb, and
    plain modules for the logic.
 4. **The same engineering rules** (`how-we-build.md`): the CMDB's logic reaches SQL Server

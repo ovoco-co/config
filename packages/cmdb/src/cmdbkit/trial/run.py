@@ -6,7 +6,7 @@ from cmdbkit import model, settings
 from cmdbkit.records import files
 from cmdbkit.report import FOUND, OK, show
 from cmdbkit.trial import gaps as trial
-from cmdbkit.workbooks.commands import named_types
+from cmdbkit.workbooks.run import named_types
 
 
 def show_gaps(found: settings.Settings, folder: Path, names: list[str], as_json: bool) -> int:

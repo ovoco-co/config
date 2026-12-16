@@ -13,7 +13,7 @@ from kitcore import layers as layer_check
 
 LAYERS: dict[str, int] = {
     "__init__": 0,
-    "commands": 0,
+    "arguments": 0,
     "database": 0,
     "layers": 0,
     "model": 0,

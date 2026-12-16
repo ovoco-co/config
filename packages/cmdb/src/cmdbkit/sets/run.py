@@ -9,8 +9,8 @@ from kitcore import account
 
 from cmdbkit import database, model, settings
 from cmdbkit.names import name_of, quote
-from cmdbkit.records import commands as records
 from cmdbkit.records import held, load
+from cmdbkit.records import run as records
 from cmdbkit.report import FOUND, OK, show
 from cmdbkit.sets import approved, export, guard, manifest, rebuild, reconcile, remove
 from cmdbkit.tables import compare, listing, plan
