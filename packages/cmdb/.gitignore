@@ -4,8 +4,8 @@
 .env
 # A workspace made inside the kit's folder keeps the team's own work, which stays out
 # of the kit's history: the trials, the settings file, and the filled manual.
-trial/
-trial-*/
+/trial/
+/trial-*/
 settings.toml
 output/
 docs/marketing/
