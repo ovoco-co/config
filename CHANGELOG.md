@@ -5,6 +5,10 @@ that leave the kit's behavior as it was are in the commit history, not here.
 
 ## Unreleased
 
+### Phase 7, step 7.2a: every fault in a settings file at once
+- A settings file with several unknown lines, unknown sections or values of the wrong kind is
+  refused once, naming each of them, rather than one per run.
+
 ### Phase 7, step 7.1: every settings line declared once
 - `docs/reference/settings.md` lists every line of `settings.toml`, `cm-repository.toml` and
   `cm-local.toml`, with its type, default, whether a project may set it, and its meaning.

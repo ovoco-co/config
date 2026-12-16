@@ -159,7 +159,14 @@ flowchart LR
    since the one-file layout's list form goes in 7.3.
 2. **7.2 The parser.** Make reading, placement and `cm settings show` work from the table,
    with every fault at once. Remove the old tables `KNOWN`, `REPOSITORY_FILE_LINES`,
-   `LIST_HOME` and the like.
+   `LIST_HOME` and the like. **Design call: in two parts.**
+   - **7.2a (done):** `lines.faults` checks each section, line and type of a file against the
+     table, the tables of tables (a repository's, a design database's) included, and the
+     parser raises one `BadSettingsFile` naming every fault, a module's sections' faults with
+     them. It replaces the `KNOWN` loop, and its messages read as the old ones did.
+   - **7.2b, with 7.3:** placement (which file a line belongs in) from the table. Most of
+     today's placement rules (`LIST_HOME`, the one-file layout's homes) exist for the layout
+     7.3 removes, so they go with it rather than being rewritten first.
 3. **7.3 One layout.** Remove the one-file layout. `cm record start` writes the split layout.
 4. **7.4 The database section.**
 5. **7.5 A collection for each repository**, through the loaders and the settings check, tested

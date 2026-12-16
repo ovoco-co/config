@@ -9,6 +9,7 @@ from kitcore.sqlserver import NO_CERTIFICATE, Place
 
 from cmkit import extensions as packages
 from cmkit import layout
+from cmkit.settings import lines as settings_lines
 from cmkit.settings.files import _toml
 from cmkit.settings.model import (
     DESIGN_LINES,
@@ -123,27 +124,25 @@ def parse_data(data: dict[str, Any], path: Path) -> Settings:
             filled(section, str(key), [str(key), str(found)])
         return {str(key): str(found) for key, found in lines.items()}
 
+    # every fault of the file at once: the modules' sections by their own lines and checks,
+    # the kit's by the table of lines (Phase 7, step 7.2)
+    found: list[str] = []
     package_lines: dict[str, dict[str, Any]] = {}
-    for section, lines in data.items():
-        if section in packages.APP_SECTIONS and section not in KNOWN:
-            known, check = packages.APP_SECTIONS[section]
-            if not isinstance(lines, dict):
-                raise BadSettingsFile(f"Settings file {section} has to be a section of lines")
-            for key in lines:
-                if key not in known:
-                    raise BadSettingsFile(f"Settings file has no line {section}.{key}")
-            faults = check(lines)
-            if faults:
-                raise BadSettingsFile(f"Settings file: {faults[0]}")
-            package_lines[section] = dict(lines)
+    added = tuple(s for s in packages.APP_SECTIONS if s not in KNOWN)
+    for section in added:
+        if section not in data:
             continue
-        if section not in KNOWN:
-            raise BadSettingsFile(f"Settings file has no section {section}")
-        allowed = KNOWN[section]
-        if isinstance(lines, dict) and allowed is not None:
-            for key in lines:
-                if key not in allowed:
-                    raise BadSettingsFile(f"Settings file has no line {section}.{key}")
+        held = data[section]
+        known, check = packages.APP_SECTIONS[section]
+        if not isinstance(held, dict):
+            found.append(f"Settings file {section} has to be a section of lines")
+            continue
+        found += [f"Settings file has no line {section}.{key}" for key in held if key not in known]
+        found += [f"Settings file: {fault}" for fault in check(held)]
+        package_lines[section] = dict(held)
+    found += settings_lines.faults(data, settings_lines.APP, skipped=added)
+    if found:
+        raise BadSettingsFile("\n".join(found))
     workspace = table("workspace")
     tracking = table("work_tracking")
     output = table("output")
