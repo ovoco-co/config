@@ -5,6 +5,10 @@ that leave the kit's behavior as it was are in the commit history, not here.
 
 ## Unreleased
 
+### Phase 6, step 6.4b: accept a commit the audit flags
+- `docs/manual/how-to/accept-a-commit.md`: audit, propose an acceptance, approve it, audit
+  again; run in CI. A manual page states a command's meant exit code with `# exits <code>`.
+
 ### Phase 6, step 6.4a: add a team's repository
 - `cm settings repository <name> --integration-branch <branch> [--project <project>]` adds a
   repository's section to the app's settings file, refusing one it lists already.

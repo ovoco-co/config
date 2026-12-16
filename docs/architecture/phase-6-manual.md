@@ -125,6 +125,11 @@ flowchart LR
      call:** `cm settings repository <name> --integration-branch <branch> [--project]` adds
      the section, as `cm database settings` adds the database's, refusing a listed name and
      putting the file back where it then can't be read; start's message names it.
+   - **6.4b Accept a commit the audit flags (done):** `how-to/accept-a-commit.md`: audit,
+     propose, approve, audit again. The fake's history gains a commit pushed to `main` with no
+     pull request, tagged `v1.1`. **Design call:** a command a page means to fail is preceded,
+     in both shells, by `# exits <code>`; the runner holds it to that code, and the twin check
+     to both blocks saying so, as a failed audit is part of the job.
 5. **6.5 The explanation pages**, drawing on `docs/architecture/` without copying it.
 6. **6.6 `README.md`**, short, pointing to the manual's index. The packages'
    `pyproject.toml` files name it again.
