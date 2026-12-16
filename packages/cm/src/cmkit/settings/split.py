@@ -46,6 +46,8 @@ ENTRY_LINES = (
     "area",
     "release",
     "parent_branch",
+    "collection",
+    "token_variable",
 )
 
 
@@ -404,6 +406,10 @@ def joined(
                     table[key] = own["branching"][key]
             if "runs" in own.get("atc", {}):
                 table["atc"] = own["atc"]["runs"]
+        # the server's lines are the app's entry's alone: a repository's file can't change them
+        for key in ("collection", "token_variable"):
+            if key in entry:
+                table[key] = entry[key]
         if folded(name) in clones:
             table["clone"] = clones[folded(name)]
         tables[name] = table

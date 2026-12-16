@@ -62,6 +62,8 @@ REPOSITORY_LINES = (
     "release",
     "parent_branch",
     "project",
+    "collection",
+    "token_variable",
 )
 
 
@@ -89,6 +91,9 @@ class RepositoryLines:
     release: str = ""
     parent_branch: str = ""
     project: str = ""
+    # the repository's own collection and token, where it isn't in the app's (Phase 7.5)
+    collection: str = ""
+    token_variable: str = ""
 
 
 @dataclass(frozen=True)
@@ -282,6 +287,28 @@ class Settings:
         if not self.project:
             raise SettingMissing("Settings file names no work_tracking.project")
         return self.collection, self.project
+
+    def server_of(self, repository: str | None = None) -> tuple[str, str]:
+        """Return the collection and token variable of a repository's server calls.
+
+        Outcomes: the repository's own, where its entry names them, else the app's work
+        tracking section's; SettingMissing where neither names a collection. With no
+        repository, the app's.
+        """
+        held = self.repository_lines.get(repository or "") if repository else None
+        if held is None and repository:
+            held = next(
+                (
+                    lines
+                    for name, lines in self.repository_lines.items()
+                    if folded(name) == folded(repository)
+                ),
+                None,
+            )
+        collection = (held.collection if held else "") or self.collection or ""
+        if not collection:
+            raise SettingMissing("Settings file names no work_tracking.collection")
+        return collection, (held.token_variable if held else "") or self.token_variable
 
     def repositories(self) -> list[tuple[str, str]]:
         """Return each repository with its integration branch, the code section's first."""
