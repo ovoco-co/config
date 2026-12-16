@@ -106,7 +106,7 @@ class SqlServerProblemDeclarations:
         """Return the release's declarations by number, each with the problems it lists."""
         heads = sqlserver.query(
             self._connection,
-            f"SELECT [number], {', '.join(f'[{c}]' for c in HEAD)}"
+            f"SELECT [repository], [number], {', '.join(f'[{c}]' for c in HEAD)}"
             " FROM [records].[problem_declaration] WHERE [repository] = %s AND [tag] = %s"
             " ORDER BY [number];",
             (repository, tag),
@@ -119,14 +119,14 @@ class SqlServerProblemDeclarations:
             (repository, tag),
         )
         found = []
-        for number, *values in heads:
+        for stored, number, *values in heads:
             held = {n: _from_sql(n, v) for n, v in zip(HEAD, values, strict=True)}
             listed = [
                 DeclaredProblem(**dict(zip(LISTED, rest, strict=True)))
                 for declaration, *rest in rows
                 if declaration == number
             ]
-            found.append(ProblemDeclaration(repository, tag, int(number), **held, listed=listed))
+            found.append(ProblemDeclaration(stored, tag, int(number), **held, listed=listed))
         return found
 
     def add(self, declaration: ProblemDeclaration) -> None:
