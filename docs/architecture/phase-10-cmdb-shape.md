@@ -1,0 +1,80 @@
+# Phase 10: the CMDB module in the kit's shape
+
+Status: the architect's plan, 2026-12-15. This is the "CMDB naming" item of
+`restructure-plan.md`, given a number. It brings `cmdb-kit` to the rules in `how-we-build.md`.
+The design of its schema is in `cmdb-schema.md`.
+
+## Where it starts
+
+`cmkit` was restructured in Phases 2 and 3. `cmdbkit`, the CMDB module's code, wasn't, and it
+names things the opposite way:
+
+| | cmkit | cmdbkit today |
+| --- | --- | --- |
+| Verbs and arguments | `<module>/cli.py`, light, lazy | `commands.py`, 295 lines, every noun at once |
+| Running a verb | `<module>/handlers.py`, one function per verb, imported when it runs | `cli.py`, 315 lines, one `dispatch` with an `if` for each noun |
+| Orchestration | `<module>/run.py` | `*_commands.py` at the top (attest, batch, library, trial) and `commands.py` in seven subpackages (exchange, records, schema, sets, sources, tables, workbooks) |
+| Layers | `layers.py`, checked by the gate | none |
+| Database access | moving to repositories and a unit of work (Phase 9) | `database.py` helpers, called directly |
+
+So one word, `commands`, means "the parser" in one package and "the orchestration" in the
+other. A reader has to learn both.
+
+## Where it ends
+
+```mermaid
+flowchart TB
+    subgraph cmdbkit
+        cli["cli.py<br/>the cm cmdb nouns and verbs, lazy"]
+        subgraph each["each noun: tables, records, sets, cutover, attest, batch,<br/>workbooks, trial, model, exchange, library, backup, rebuild"]
+            h["handlers.py<br/>one function per verb"]
+            r["run.py<br/>where a verb needs more than one call"]
+            logic["the logic<br/>plain modules"]
+        end
+        ports{{"ports.py<br/>repositories, unit of work"}}
+        sql["sqlserver.py<br/>the SQL Server adapter"]
+        access["access.py<br/>the read interface cm-kit uses"]
+    end
+    cli -. "names each handler" .-> h
+    h --> r --> logic --> ports
+    ports -.-> sql
+    access --> ports
+```
+
+## Design
+
+- **Each noun is a subpackage** with `handlers.py`, plus `run.py` and logic modules where it
+  needs them. The four top-level `*_commands.py` files become the subpackages `attest`,
+  `batch`, `library` and `trial`. The subpackages' `commands.py` files, which hold
+  orchestration, become `run.py`.
+- **`cli.py` names each verb's handler** as `"cmdbkit.<noun>.handlers:<verb>"`, as `cmkit`'s
+  modules do. `cm cmdb --help` then imports no handler, and the long `dispatch` goes.
+- **The layer check comes to `cmdbkit`.** `cmkit/layers.py`'s check moves to kit-core as a
+  function any package can run with its own table of layers. The gate runs it on both packages.
+- **Repositories and the unit of work.** The CMDB's reads and writes (records load, sets
+  amend, tables apply, cutover, attest) go through repository protocols and the unit of work
+  from Phase 9, with fakes for unit tests. The integration tests that already run the amend
+  against SQL Server keep proving the SQL.
+- **`access.py` becomes a declared interface:** a protocol of what cm-kit may read from the
+  CMDB. It's the one door Phase 9, step 3 opens when the copies become reads.
+- **Command names, arguments and output don't change.** It's a change of structure. The
+  generated command reference proves the commands are the same before and after.
+
+## The steps
+
+1. **10.1 The layer check in kit-core**, run on both packages. Give `cmdbkit` its table of
+   layers, and fix anything that imports upward.
+2. **10.2 One noun at a time:** move each noun to its subpackage with `handlers.py` and
+   `run.py`, and register its verbs in `cli.py` lazily. The reference must not change.
+3. **10.3 Remove `dispatch`** once every noun has moved.
+4. **10.4 Repositories and the unit of work** for the CMDB's database access, with fakes.
+5. **10.5 `access.py` as a protocol**, with cm-kit's reads typed against it.
+
+## How each step is checked
+
+| Check | What it proves |
+| --- | --- |
+| The command reference, unchanged byte for byte | No command, argument or help text changed |
+| `cm cmdb --help` imports no handler, checked by a test that times or inspects the imports | The parser stays light |
+| The layer check on `cmdbkit` | No import points up |
+| The integration tests: tables, amend, renames, guard | The SQL is the same after the move to repositories |

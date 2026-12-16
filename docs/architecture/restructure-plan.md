@@ -175,6 +175,8 @@ server is given. It covers:
   updates the held row in place, tested in `tests/integration/test_cmdb_amend.py`.
 
 ### Phase 7: one settings layout, declared once (decided)
+The design, step by step, is in `phase-7-settings.md`.
+
 See `settings-layouts.md`, "Decided". It runs after the CMDB naming and before the manual, so
 the manual describes the final shape:
 1. A declarative table of every settings line, and a generator for its JSON Schema and its
@@ -184,6 +186,8 @@ the manual describes the final shape:
 4. `collection` and `token_variable` per repository, resolved for every server call.
 
 ### Phase 8: the outside world, done as its owners advise
+The design, step by step, is in `phase-8-outside-world.md`.
+
 Per `best-practices.md`, gaps 2 to 4:
 - the Azure DevOps client honors Retry-After and backs off on 429 and 503, tested against a
   fake server;
@@ -217,10 +221,13 @@ The largest phase, done one module at a time so the kit works after each step:
 
 ## Order from here
 4b (done), then 9 (system of record), then 7 (settings), then 8 (the outside world),
-then the CMDB naming, then 6 (the manual). Phase 9 comes before 7 because the workspace stops
+then 10 (the CMDB in the kit's shape, was "the CMDB naming"; see `phase-10-cmdb-shape.md`),
+then 6 (the manual). What's done is recorded in `phases-done.md`. Phase 9 comes before 7 because the workspace stops
 holding data, which simplifies the settings.
 
 ### Phase 6: the manual
+The design, step by step, is in `phase-6-manual.md`.
+
 Write a new manual from the code:
 - installation and first run
 - an architecture page (this layering and the registry)
