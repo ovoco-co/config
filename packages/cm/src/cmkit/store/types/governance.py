@@ -32,32 +32,6 @@ TYPES: tuple[RecordType, ...] = (
         ),
     ),
     RecordType(
-        name="control_change",
-        kind="decision",
-        description="The day from which the rule governs a branch, and who decided it.",
-        loader="governance",
-        key=(
-            "repository",
-            "branch",
-        ),
-        fields=(
-            Field(
-                "repository",
-                "text",
-                "The repository whose integration branch it is. The key starts with it.",
-            ),
-            Field("branch", "text", "The integration branch. The key."),
-            Field(
-                "controlled_from", "text", "The first day the rule governs commits on the branch."
-            ),
-            Field("decided_by", "text", "Who decided the day."),
-            Field("reason", "text", "Why the day was chosen."),
-            Field("recorded_at", "text", "When the row was written."),
-            Field("plan", "text", "The part of the program's CM plan that names the milestone."),
-            Field("decided_account", "text", "The signed-in account that recorded the day."),
-        ),
-    ),
-    RecordType(
         name="closed_release",
         kind="decision",
         description=(

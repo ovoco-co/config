@@ -1,6 +1,7 @@
 """In-memory records for unit tests, with a count of the commits asked for."""
 
 from fakes.acceptances import FakeAcceptances
+from fakes.controls import FakeControls
 
 
 class FakeRecords:
@@ -8,6 +9,7 @@ class FakeRecords:
 
     def __init__(self) -> None:
         self.acceptances = FakeAcceptances()
+        self.controls = FakeControls()
         self.commits = 0
 
     def commit(self) -> None:

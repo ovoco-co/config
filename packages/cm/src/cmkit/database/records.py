@@ -23,6 +23,7 @@ from typing import Any, Protocol
 from kitcore import sqlserver
 
 from cmkit.database.acceptances import Acceptances, SqlServerAcceptances
+from cmkit.database.controls import Controls, SqlServerControls
 from cmkit.database.unit import SqlServerUnitOfWork
 from cmkit.errors import Failure
 
@@ -33,6 +34,11 @@ class Records(Protocol):
     @property
     def acceptances(self) -> Acceptances:
         """Return the acceptances."""
+        ...
+
+    @property
+    def controls(self) -> Controls:
+        """Return the control days."""
         ...
 
     def commit(self) -> None:
@@ -99,6 +105,7 @@ class SqlServerRecords:
         self._settings = settings
         self._unit: SqlServerUnitOfWork | None = None
         self._acceptances: SqlServerAcceptances | None = None
+        self._controls: SqlServerControls | None = None
 
     def _connection(self) -> Any:
         if self._unit is None:
@@ -120,6 +127,13 @@ class SqlServerRecords:
             self._acceptances = SqlServerAcceptances(self._connection())
         return self._acceptances
 
+    @property
+    def controls(self) -> SqlServerControls:
+        """Return the control days, opening the CM database if this is the first use."""
+        if self._controls is None:
+            self._controls = SqlServerControls(self._connection())
+        return self._controls
+
     def commit(self) -> None:
         """Commit what the command changed, if it opened the database at all."""
         if self._unit is not None:
@@ -131,3 +145,4 @@ class SqlServerRecords:
             self._unit.__exit__(None, None, None)
             self._unit = None
             self._acceptances = None
+            self._controls = None

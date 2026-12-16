@@ -153,7 +153,7 @@ def rows(
         prs, brought = listing.pull_requests(db, repository, settings)
         promoted = listing.promotion_merges(db, settings)
         line = listing.Line(repository, branch)
-        control = listing.controlled_from(db, line)
+        control = listing.controlled_from(line)
         accepted = listing.accepted_commits(line)
         area = settings.area_of(repository) or None
         plan = (

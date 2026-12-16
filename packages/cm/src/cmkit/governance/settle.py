@@ -209,11 +209,6 @@ def in_effect(path: Path, accepted: list[dict[str, Any]], given: list[dict[str, 
         )
 
 
-def _text(value: Any) -> str | None:
-    """Return the value where it is text, and None for an entry an earlier kit did not write."""
-    return value if isinstance(value, str) else None
-
-
 def _whole_closes(closes: Any) -> bool:
     """Return whether the file's closed releases are as export writes them."""
     return isinstance(closes, list) and all(
@@ -267,17 +262,13 @@ def export(
     branch = line.branch
     store.create(folder)
     with store.connect(folder) as db:
-        day = db.execute(
-            "SELECT controlled_from, decided_by, reason, recorded_at, plan FROM control_change"
-            f" WHERE {listing.ON_LINE}",
-            line,
-        ).fetchone()
         releases = _releases(db)
         closes = [
             {k: v for k, v in r.items() if k != "branch"} | {"commit": r["commit_id"]}
             for r in close.records(db, line)
         ]
     held = records.current().acceptances.on_branch(*line)
+    day = records.current().controls.get(*line)
     held_period = acceptance.period(line)
     body = {
         "workspace": settings.name,
@@ -285,7 +276,13 @@ def export(
         "repository": line.repository,
         "branch": branch,
         "written_at": at,
-        "controlled_from": dict(zip(("day", "by", "reason", "at", "plan"), day, strict=True))
+        "controlled_from": {
+            "day": day.controlled_from,
+            "by": day.decided_by,
+            "reason": day.reason,
+            "at": day.recorded_at,
+            "plan": day.plan,
+        }
         if day
         else None,
         "accepted": _accepted(held),
@@ -422,13 +419,6 @@ def apply(settings: settings_module.Settings, folder: Path) -> Applied | None:
         )
     line = listing.line_of(settings)
     with store.connect(folder) as db:
-        db.execute(f"DELETE FROM control_change WHERE {listing.ON_LINE}", line)
-        if isinstance(day, dict):
-            db.execute(
-                "INSERT INTO control_change (repository, branch, controlled_from, decided_by,"
-                " reason, recorded_at, plan) VALUES (?,?,?,?,?,?,?)",
-                (*line, day["day"], day["by"], day["reason"], day["at"], _text(day.get("plan"))),
-            )
         db.execute(f"DELETE FROM closed_release WHERE {listing.ON_LINE}", line)
         db.executemany(
             "INSERT INTO closed_release (repository, branch, tag, commit_id, decided_by, reason,"
@@ -471,7 +461,10 @@ def apply(settings: settings_module.Settings, folder: Path) -> Applied | None:
     # the build's gate reads the file's acceptances, not the CM database's
     records.instead(
         decisions_file.FileRecords(
-            decisions_file.FileAcceptances(line.repository, line.branch, given, accepted)
+            decisions_file.FileAcceptances(line.repository, line.branch, given, accepted),
+            decisions_file.FileControls(
+                line.repository, line.branch, day if isinstance(day, dict) else None
+            ),
         )
     )
     return Applied(

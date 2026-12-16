@@ -1,22 +1,22 @@
 """The integration branch's policy in effect, one line for each part."""
 
 from pathlib import Path
-from typing import Any
 
 from cmkit.change import listing
+from cmkit.database import records
 from cmkit.governance import acceptance, close
 from cmkit.store import store
 
 NONE = "none"
 
 
-def _control(db: Any, line: listing.Line) -> str:
-    day = db.execute(
-        f"SELECT controlled_from, decided_by, plan FROM control_change WHERE {listing.ON_LINE}",
-        line,
-    ).fetchone()
+def _control(line: listing.Line) -> str:
+    day = records.current().controls.get(*line)
     if day:
-        return f"from {day[0]}, decided by {day[1]}; plan {day[2] or 'not stated'}"
+        return (
+            f"from {day.controlled_from}, decided by {day.decided_by};"
+            f" plan {day.plan or 'not stated'}"
+        )
     return NONE
 
 
@@ -34,8 +34,8 @@ def lines(folder: Path, line: listing.Line, today: str) -> list[tuple[str, str]]
         and r["disposition"] in acceptance.IN_EFFECT
         and not r["withdrawn_at"]
     ]
+    point = _control(line)
     with store.connect(folder) as db:
-        point = _control(db, line)
         closed = close.newest(db, line)
     reporting = (
         f"{period[0]} {'until' if today <= period[1] else 'ended'} {period[1]}" if period else NONE
