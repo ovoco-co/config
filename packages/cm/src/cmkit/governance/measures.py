@@ -27,7 +27,7 @@ def _days(start: str, end: str) -> float:
 
 def _report_days(db: Any, line: listing.Line, since: str | None, tag: str) -> int:
     """Return the days of an approved report period after the earlier release, through this one."""
-    dates = {str(n): str(at or "")[:10] for n, at in db.execute("SELECT name, tagged_at FROM tag")}
+    dates = {t.name: str(t.tagged_at or "")[:10] for t in records.current().tags.tags()}
     end = date.fromisoformat(dates[tag])
     start = date.fromisoformat(dates[since]) + timedelta(days=1) if since else None
     days: set[date] = set()
@@ -106,15 +106,10 @@ def release(settings: settings_module.Settings, folder: Path, tag: str) -> list[
 
 def trend(settings: settings_module.Settings, folder: Path) -> list[dict[str, str]]:
     """Return each release's flagged commits and findings, oldest first, with mean and spread."""
-    with store.connect(folder) as db:
-        reach, _ = history.read(db)
-        named = [
-            str(n)
-            for (n,) in db.execute(
-                "SELECT name FROM tag WHERE repository = ? COLLATE NOCASE",
-                (settings.require_repository(),),
-            )
-        ]
+    with store.connect(folder):
+        reach, _ = history.read()
+        own = settings.require_repository().casefold()
+        named = [t.name for t in records.current().tags.tags() if t.repository.casefold() == own]
     rows = []
     for tag in sorted(named, key=lambda t: (len(reach.get(t, set())), t)):
         flagged = audit.rows(settings, folder, tag, None).flagged

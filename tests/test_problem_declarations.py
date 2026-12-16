@@ -1,6 +1,5 @@
 """Problem declarations on the records session: the contract, declaring, and declaring again."""
 
-import sqlite3
 from collections.abc import Callable, Iterator
 from pathlib import Path
 from typing import Any
@@ -12,6 +11,7 @@ from fakes.records import FakeRecords
 
 from cmkit.database import records
 from cmkit.database.problem_declarations import ProblemDeclarations
+from cmkit.database.tags import Tag
 from cmkit.database.work_items import Revision
 from cmkit.governance import decisions_file
 from cmkit.release import baseline
@@ -36,13 +36,9 @@ def held() -> Iterator[FakeRecords]:
 
 
 @pytest.fixture
-def folder(tmp_path: Path) -> Path:
+def folder(tmp_path: Path, held: FakeRecords) -> Path:
     store.create(tmp_path)
-    with sqlite3.connect(tmp_path / "record.db") as db:
-        db.execute(
-            "INSERT INTO tag (name, repository, commit_id, tagged_at) VALUES (?,?,?,?)",
-            ("v1.0", "app", "a" * 40, "2026-12-10T12:00:00Z"),
-        )
+    held.tags.put(Tag("v1.0", "app", "a" * 40, tagged_at="2026-12-10T12:00:00Z"), [])
     return tmp_path
 
 

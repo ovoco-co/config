@@ -2,6 +2,7 @@
 
 from cmkit.database.code import MemoryCode
 from cmkit.database.load_runs import MemoryLoadRuns
+from cmkit.database.tags import MemoryTags
 from cmkit.database.work_items import MemoryWorkItems
 from fakes.acceptances import FakeAcceptances
 from fakes.closed_releases import FakeClosedReleases
@@ -35,6 +36,7 @@ class FakeRecords:
         self.work_items = MemoryWorkItems()
         self.load_runs = MemoryLoadRuns()
         self.code = MemoryCode()
+        self.tags = MemoryTags()
         self.commits = 0
         self.rollbacks = 0
 

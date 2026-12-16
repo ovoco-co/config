@@ -12,6 +12,7 @@ from cmkit.change import listing
 from cmkit.database import closed_releases, records
 from cmkit.database.closed_releases import ClosedRelease
 from cmkit.governance import acceptance, findings, settle
+from cmkit.release import history
 from cmkit.store import store
 
 
@@ -42,8 +43,8 @@ def close(
     classification given.
     """
     line = listing.line_of(settings)
-    with store.connect(folder) as db:
-        marked = db.execute("SELECT commit_id FROM tag WHERE name = ?", (tag,)).fetchone()
+    with store.connect(folder):
+        marked = history.tag_row(tag, "commit_id")
     if marked is None:
         raise settle.Refused(f"No tag {tag} in the store; run cm record load tags")
     report = findings.rows(settings, folder, tag, None)

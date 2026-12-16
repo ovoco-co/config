@@ -115,7 +115,7 @@ def rows(
     with store.connect(folder) as db:
         as_of = history.as_of(db, contents.LOADS)
         earlier, added = contents.span(db, tag, since)
-        (stored,) = db.execute("SELECT repository FROM tag WHERE name = ?", (tag,)).fetchone()
+        (stored,) = history.require_tag_row(tag, "repository")
         repository = stored or settings.require_repository()
         branch = settings.branch_of(repository)
         if branch is None:
@@ -238,8 +238,8 @@ def against(
     with an area, a planned change whose area path is neither the area nor a path under it
     does not read planned, not delivered, and still counts as planned where the tag delivers it.
     """
-    reach, _ = history.read(db)
-    times = history.made(db)
+    reach, _ = history.read()
+    times = history.made()
     prs, brought = listing.pull_requests(settings=settings)
     commits: dict[int, set[str]] = {}
     for commit_id, tied in rule.tie(prs, brought).items():

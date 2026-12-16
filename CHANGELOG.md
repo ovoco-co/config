@@ -5,6 +5,14 @@ that leave the kit's behavior as it was are in the commit history, not here.
 
 ## Unreleased
 
+### Phase 9, step 4c: tag facts live in the CM database
+- `cm record load tags` keeps each release tag, the commits it reaches, and the release that
+  first delivered each work item in the CM database's facts schema, for the collection and
+  the workspace's repositories, with its run. Within a workspace a tag name is still one tag;
+  in the CM database two repositories may tag the same name.
+- Every reader of tags, the release history, audits, baselines, the SVD and SBOM, bundles,
+  measures and traces, reads them there; `cm record export` writes their files from them.
+
 ### Phase 9, step 4b: code facts live in the CM database
 - `cm record load code` and `cm record load files` keep commits, pull requests with their
   work items, votes and commits, changed files and their line counts, closed commits and the

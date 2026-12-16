@@ -46,7 +46,7 @@ class Confirmation:
 
 def tag_commit(db: Any, tag: str) -> str:
     """Return the commit the tag names in the store; NoTag when the store has no such tag."""
-    found = db.execute("SELECT commit_id FROM tag WHERE name = ?", (tag,)).fetchone()
+    found = history.tag_row(tag, "commit_id")
     if not found:
         raise history.NoTag(f"Tag {tag} is not in the store; run cm record load tags")
     return str(found[0] or "")
@@ -59,8 +59,8 @@ def repository_of(settings: settings_module.Settings, folder: Path, tag: str) ->
     stored with none, or one the store lacks.
     """
     store.create(folder)
-    with store.connect(folder) as db:
-        found = db.execute("SELECT repository FROM tag WHERE name = ?", (tag,)).fetchone()
+    with store.connect(folder):
+        found = history.tag_row(tag, "repository")
     return str(found[0]) if found and found[0] else settings.require_repository()
 
 
@@ -279,8 +279,8 @@ def area_of(settings: settings_module.Settings, folder: Path, tag: str) -> str |
     tag the store lacks.
     """
     store.create(folder)
-    with store.connect(folder) as db:
-        found = db.execute("SELECT repository FROM tag WHERE name = ?", (tag,)).fetchone()
+    with store.connect(folder):
+        found = history.tag_row(tag, "repository")
     if not found:
         raise history.NoTag(f"Tag {tag} is not in the store; run cm record load tags")
     return settings.area_of(str(found[0] or settings.repository or "")) or None
@@ -308,8 +308,8 @@ def declare(
     if earlier is None and again is not None:
         raise NoDeclaration(f"{tag} has no declaration to make again; leave --again out")
     standing = confirmation(settings, folder, tag)
-    with store.connect(folder) as db:
-        tagged = db.execute("SELECT tagged_at FROM tag WHERE name = ?", (tag,)).fetchone()[0]
+    with store.connect(folder):
+        tagged = history.require_tag_row(tag, "tagged_at")[0]
         if standing.state == "confirmed":
             day, source = _day(standing.at), CONFIRMED
         else:

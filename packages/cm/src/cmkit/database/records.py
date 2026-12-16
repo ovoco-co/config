@@ -39,6 +39,8 @@ from cmkit.database.problem_declarations import (
     SqlServerProblemDeclarations,
 )
 from cmkit.database.release_decisions import ReleaseDecisions, SqlServerReleaseDecisions
+from cmkit.database.tags import Tags
+from cmkit.database.tags_sqlserver import SqlServerTags
 from cmkit.database.transfers import Receipts, SqlServerReceipts, SqlServerTransfers, Transfers
 from cmkit.database.unit import SqlServerUnitOfWork
 from cmkit.database.work_items import ScopedWorkItems, WorkItems
@@ -125,6 +127,11 @@ class Records(Protocol):
         """Return the code facts of the settings' collection."""
         ...
 
+    @property
+    def tags(self) -> Tags:
+        """Return the tag facts of the settings' collection and repositories."""
+        ...
+
     def commit(self) -> None:
         """Keep every change made through the repositories so far."""
         ...
@@ -200,6 +207,10 @@ class Place(Protocol):
 
     def require_work_tracking(self) -> tuple[str, str]:
         """Return the collection and the project, or raise naming the missing setting."""
+        ...
+
+    def repositories(self) -> list[tuple[str, str]]:
+        """Return each repository the workspace reads, with its integration branch."""
         ...
 
 
@@ -346,6 +357,15 @@ class SqlServerRecords:
             self._code = SqlServerCode(self._connection(), collection)
         scope = store.chosen_scope()
         return ScopedCode(self._code, scope.repositories) if scope else self._code
+
+    @property
+    def tags(self) -> Tags:
+        """Return the tag facts, for the workspace's repositories or the project's chosen."""
+        found = self._settings()
+        scope = store.chosen_scope()
+        names = scope.repositories if scope else tuple(r for r, _ in found.repositories())
+        collection = collection_of(found.require_work_tracking()[0])
+        return SqlServerTags(self._connection(), collection, names)
 
     @property
     def load_runs(self) -> SqlServerLoadRuns:

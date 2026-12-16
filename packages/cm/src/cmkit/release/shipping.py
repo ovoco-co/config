@@ -45,7 +45,7 @@ class Loaded:
 
 
 def _known(db: Any, tag: str) -> None:
-    if not db.execute("SELECT 1 FROM tag WHERE name = ?", (tag,)).fetchone():
+    if not history.tag_row(tag, "name"):
         raise history.NoTag(f"Tag {tag} is not in the store; run cm record load tags")
 
 
@@ -300,12 +300,8 @@ def status(settings: settings_module.Settings, folder: Path, tag: str) -> list[d
             " FROM release_sbom s WHERE tag = ?",
             (tag,),
         ).fetchone()
-        marked_repository = db.execute(
-            "SELECT repository FROM tag WHERE name = ?", (tag,)
-        ).fetchone()
-        marked = db.execute(
-            "SELECT commit_id, repository FROM tag WHERE name = ?", (tag,)
-        ).fetchone()
+        marked_repository = history.tag_row(tag, "repository")
+        marked = history.tag_row(tag, "commit_id", "repository")
         tagged = None
         if marked is not None:
             owner_of = str(marked[1] or "") or settings.repository or ""
@@ -325,9 +321,7 @@ def status(settings: settings_module.Settings, folder: Path, tag: str) -> list[d
         stepped = gates.reading(db, str((marked_repository or [""])[0] or settings.repository))
         ran = None
         if settings.atc_evidence_store:
-            marked = db.execute(
-                "SELECT commit_id, repository FROM tag WHERE name = ?", (tag,)
-            ).fetchone()
+            marked = history.require_tag_row(tag, "commit_id", "repository")
             branch = settings.branch_of(str(marked[1] or "")) or settings.integration_branch
             ran = atc.of_commit(db, str(marked[0]), branch, tag) or (
                 "not run",

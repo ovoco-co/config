@@ -14,7 +14,6 @@ from cmkit.database import records
 from cmkit.database.findings import Finding
 from cmkit.errors import Failure
 from cmkit.release import audit, baseline, design
-from cmkit.store import store
 
 COLUMNS = ["Commit", "Status", "Change", "Owner", "Due", "Disposition", "Accepted by", "Reason"]
 STOPPING = ("open", "overdue")
@@ -114,14 +113,11 @@ def _finding(
         return commit
     if commit in {found.id for found in design.findings_of(folder, tag)}:
         return commit
-    with store.connect(folder) as db:
-        full = [
-            str(row[0])
-            for row in db.execute(
-                "SELECT commit_id FROM tag_commit WHERE tag = ? AND commit_id LIKE ?",
-                (tag, commit + "%"),
-            )
-        ]
+    full = [
+        reached
+        for name, reached in records.current().tags.reach()
+        if name == tag and reached.startswith(commit)
+    ]
     if len(commit) >= 8 and len(full) == 1 and full[0][:8] in flagged:
         return full[0][:8]
     what = commit if "/" in commit else f"Commit {commit}"

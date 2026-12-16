@@ -101,7 +101,7 @@ def release_runs(db: Any, tag: str) -> list[Run]:
     A run of a pull request's merge ref is left out, and so is a run whose evidence is not
     loaded.
     """
-    marked = db.execute("SELECT commit_id FROM tag WHERE name = ?", (tag,)).fetchone()
+    marked = history.tag_row(tag, "commit_id")
     if marked is None:
         raise history.NoTag(f"Tag {tag} is not in the store; run cm record load tags")
     return branch_runs(db, "r.commit_hash = ?", marked[0])

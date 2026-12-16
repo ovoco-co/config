@@ -648,8 +648,8 @@ def _clone(settings: settings_module.Settings, tag: str) -> Path:
 
     Outcomes: the folder; SettingMissing where that repository's table has no clone line.
     """
-    with store.connect(settings.folder) as db:
-        found = db.execute("SELECT repository FROM tag WHERE name = ?", (tag,)).fetchone()
+    with store.connect(settings.folder):
+        found = history.tag_row(tag, "repository")
     if found is not None and settings.branch_of(str(found[0])) is not None:
         settings = settings.as_code(str(found[0]))
     if not settings.code_clone:

@@ -5,6 +5,7 @@ from typing import Any
 
 from cmkit import settings as settings_module
 from cmkit.api import Report
+from cmkit.database import records
 from cmkit.record import kinds
 from cmkit.release import history, load_tags
 from cmkit.store import store
@@ -21,9 +22,11 @@ def rows(settings: settings_module.Settings, folder: Path) -> Report:
     """
     with store.connect(folder) as db:
         as_of = history.as_of(db, (LOAD,))
-        reach, marks = history.read(db)
-        times = history.made(db)
-        tags = db.execute("SELECT name, commit_id, tagged_by, tagged_at FROM tag").fetchall()
+        reach, marks = history.read()
+        times = history.made()
+        tags = [
+            (t.name, t.commit_id, t.tagged_by, t.tagged_at) for t in records.current().tags.tags()
+        ]
     report = Report(as_of, LOAD)
     for name, commit, by, at in sorted(tags, key=lambda t: (-len(reach[t[0]]), t[0])):
         report.rows.append(
