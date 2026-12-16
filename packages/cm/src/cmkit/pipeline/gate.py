@@ -19,7 +19,6 @@ from cmkit.database import records
 from cmkit.errors import Failure
 from cmkit.governance import acceptance, close, policy, settle
 from cmkit.record import load_code, load_work_items
-from cmkit.store import store
 
 __all__ = ["Client", "NotOnBranch", "Reader", "Result", "command", "run"]
 
@@ -88,7 +87,6 @@ def run(
     same rule, with the integration branch's decisions, and the load reads those branches too;
     NotOnBranch for a commit on no such branch.
     """
-    store.create(folder)
     applied = settle.apply(settings, folder)
     loads: dict[str, Any] = {}
     if load:
@@ -334,8 +332,6 @@ def command(
         CredentialRefused,
         Unreachable,
         ServerError,
-        store.NotAStore,
-        store.StoreBusy,
         settle.Refused,
     ) as error:
         raise Failure(str(error)) from error

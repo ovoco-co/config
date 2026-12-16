@@ -59,35 +59,6 @@ cm record start [-h] [--name NAME] [--network NETWORK] [--clone CLONE] [--collec
 | `--integration-branch` `<integration-branch>` | option | the branch pull requests complete into |
 | `--dry-run` | option | print what it would make |
 
-### `cm record create`
-
-Create the record store in the workspace folder.
-
-```text
-cm record create [-h]
-```
-
-### `cm record status`
-
-Count the rows of each record type.
-
-```text
-cm record status [-h]
-```
-
-### `cm record join`
-
-Copy a project workspace's records into the store.
-
-```text
-cm record join [-h] [--dry-run] project-workspace
-```
-
-| Argument | Kind | Meaning |
-| --- | --- | --- |
-| `<project-workspace>` | required | the project workspace's folder |
-| `--dry-run` | option | name the counts, write nothing |
-
 ### `cm record types`
 
 List the record types and their fields.
@@ -132,17 +103,17 @@ Write the kit's modules and record types for a modeling tool.
 cm record model [-h]
 ```
 
-### `cm record export`
+### `cm record accounts`
 
-Write the records as CSV files for the warehouse, in the output folder.
+Write the accounts and memberships for cm cmdb exchange people.
 
 ```text
-cm record export [-h] [--type TYPE]
+cm record accounts [-h] --out OUT
 ```
 
 | Argument | Kind | Meaning |
 | --- | --- | --- |
-| `--type` `<type>` | option | a record type to write; default every one |
+| `--out` `<out>` | required | the folder to write the two files into |
 
 ### `cm record load`
 

@@ -5,14 +5,13 @@ from collections.abc import Callable
 from dataclasses import asdict
 from pathlib import Path
 
-from cmkit import layout, output, sheet, table
+from cmkit import output, sheet, table
 from cmkit import settings as settings_module
 from cmkit.api import moment
 from cmkit.change import show
 from cmkit.errors import Failure
 from cmkit.excerpt import components, sheets
 from cmkit.release import history
-from cmkit.store import store
 
 FAULTS = (
     sheet.NoFile,
@@ -21,16 +20,11 @@ FAULTS = (
     show.NotAChange,
     show.NotInStore,
     history.NoTag,
-    store.NoStore,
-    store.NotAStore,
-    store.StoreBusy,
 )
 
 
 def _guard[Built](settings: settings_module.Settings, build: Callable[[], Built]) -> Built:
     try:
-        if layout.store(settings.folder).is_file():
-            store.create(settings.folder)
         return build()
     except FAULTS as error:
         raise Failure(str(error)) from error

@@ -112,7 +112,7 @@ def export_text(folder: Path, file: str) -> str:
     try:
         return path.read_bytes().decode("utf-8")
     except UnicodeDecodeError as error:
-        raise settings.Refused(f"{path}: not a file cm record export wrote ({error})") from error
+        raise settings.Refused(f"{path}: not a file cm record accounts wrote ({error})") from error
 
 
 def people_lines(found: accounts.Proposal) -> list[str]:

@@ -7,12 +7,11 @@ from typing import Any, Protocol
 
 from kitcore import credentials
 
-from cmkit import layout, output
+from cmkit import output
 from cmkit import settings as settings_module
 from cmkit.ado import Client, CredentialRefused, ServerError, Unreachable
 from cmkit.database import records
 from cmkit.errors import Failure
-from cmkit.store import store
 
 __all__ = ["Client", "PeopleReader", "Report", "command", "differences", "load", "text"]
 
@@ -212,16 +211,11 @@ def command(settings: settings_module.Settings, dry_run: bool, as_json: bool) ->
     if not token:
         raise Failure(credentials.missing(settings.token_variable))
     try:
-        if layout.store(settings.folder).is_file():
-            store.create(settings.folder)
         result = load(settings, Client(collection, token), dry_run)
     except (
         CredentialRefused,
         Unreachable,
         ServerError,
-        store.NoStore,
-        store.NotAStore,
-        store.StoreBusy,
     ) as error:
         raise Failure(str(error)) from error
     body = json.dumps(asdict(result), indent=2)

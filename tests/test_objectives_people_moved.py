@@ -7,8 +7,8 @@ import pytest
 from fakes.records import FakeRecords
 
 from cmkit.database import records
-from cmkit.record import export, load_objectives
-from cmkit.store import store
+from cmkit.record import load_objectives
+from cmkit.warehouse import source
 
 
 @pytest.fixture
@@ -35,9 +35,6 @@ def test_the_objectives_load_keeps_each_row_with_its_run(held: FakeRecords, tmp_
     assert held.load_runs.latest("objectives") == "2026-12-15T10:00:00Z"
 
 
-def test_the_export_writes_the_people_from_the_facts(held: FakeRecords, tmp_path: Path) -> None:
+def test_the_warehouse_reads_the_people_from_the_facts(held: FakeRecords) -> None:
     held.facts.add("account", [{"unique_name": r"corp\lead", "display_name": "Lead"}])
-    store.create(tmp_path)
-    written = export.write(tmp_path, tmp_path / "out", ["account"], "app", "local")
-    assert [(w.file, w.rows) for w in written] == [("account.csv", 1)]
-    assert r"corp\lead" in (tmp_path / "out" / "account.csv").read_text(encoding="utf-8")
+    assert source.rows_of("account") == [(r"corp\lead", "Lead")]

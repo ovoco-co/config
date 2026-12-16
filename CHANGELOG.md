@@ -5,6 +5,14 @@ that leave the kit's behavior as it was are in the commit history, not here.
 
 ## Unreleased
 
+### Phase 9, step 6d-ii: record.db is gone
+- Removed: `record.db`, `cm record create`, `cm record status`, `cm record join` and
+  `cm record export`, and the workspace lock. A workspace holds settings, output and its pin.
+- `cm record start` writes the settings and the pin; its next steps begin with
+  `cm database upgrade`. `cm workspace upgrade` pins the kit.
+- New: `cm record accounts --out <folder>` writes `account.csv` and `group_member.csv` from
+  the people facts, the files `cm cmdb exchange people` reads.
+
 ### Phase 9, step 6d-i: the record types and the project scope leave the store
 - `cmkit.store.types` is `cmkit.database.types`, and the `--project` scope is `cmkit.scope`;
   nothing a command does changes.

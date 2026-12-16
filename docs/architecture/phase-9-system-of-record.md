@@ -648,18 +648,35 @@ In small parts, the kit working after each:
 - **6d-i (done):** what outlives record.db leaves `cmkit/store/`: the record types, which
   name the facts' fields and made migration 10, move to `cmkit/database/types/`, and the
   `--project` scope to `cmkit/scope.py`.
-- **6d-ii:** the store itself, as below.
+- **6d-ii (done):** the store itself:
+  - removed: `record.db`; `cmkit/store/`; `cm record create`, `status`, `join` and `export`;
+    the store's migrations and its format in the pin; the workspace lock, since SQL Server's
+    transactions take its place;
+  - `cm record start` writes the settings and the pin, and its next steps name
+    `cm database upgrade` first;
+  - `cm workspace upgrade` pins the kit, and nothing else (`cmkit/workspace/upgrade.py`);
+  - the warehouse's source keeps the rows the export made (`rows_of`), since it reads them;
+  - **design call:** `cm cmdb exchange people` still reads two CSV files, since cmdb-kit stands
+    alone and cm-kit is the package that depends on the other. A narrow `cm record accounts`
+    writes them from the people facts. It's the plain export for people that this document
+    allowed, not a step the warehouse depends on.
+- **6e:** `cm database status` counts each table's rows for the workspace, which
+  `cm record status` did for record.db.
 
-Removed:
-- `record.db`;
-- `cmkit/store/`, kept until here only for the types catalog, which moves to
-  `cmkit/database/`;
-- `cm record create`, `join` and `export`;
-- the store's migrations, and the store format in the workspace pin;
-- the workspace lock, since SQL Server's transactions take its place.
+A workspace is a folder of settings, output and its pin, with no data:
 
-`cm record status` becomes the row counts of `cm database status`. A workspace becomes a folder
-of settings and output, with no data.
+```mermaid
+flowchart LR
+    ado["Azure DevOps,<br/>builds, sheets"] -- "cm record load ...<br/>cm atc collect ..." --> facts[("CM database<br/>facts")]
+    people(["People's decisions"]) -- "cm governance ...<br/>cm release decide ..." --> rec[("CM database<br/>records")]
+    cmdb[("CM database<br/>cm, the CMDB")]
+    facts --> reports["Reports and checks"]
+    rec --> reports
+    cmdb --> reports
+    facts -- "cm warehouse facts" --> wh[("wh")]
+    cmdb -- "cm warehouse dimensions" --> wh
+    ws["Workspace folder:<br/>settings.toml, workspace.toml,<br/>output/"] -. "names the database,<br/>holds the reports" .- reports
+```
 
 ## How each step is checked
 

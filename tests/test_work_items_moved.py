@@ -11,8 +11,8 @@ from fakes.records import FakeRecords
 from cmkit.change import approval, listing, paths
 from cmkit.database import records
 from cmkit.database.work_items import Revision, ScopedWorkItems
-from cmkit.record import export, load_work_items
-from cmkit.store import store
+from cmkit.record import load_work_items
+from cmkit.warehouse import source
 
 
 def _revision(item: int, rev: int, state: str, by: str, area: str = "App") -> dict[str, Any]:
@@ -119,10 +119,8 @@ def test_a_project_s_scope_shows_its_own_items() -> None:
     assert [r.id for r in ScopedWorkItems(facts, "app").latest()] == [7, 9]
 
 
-def test_the_export_writes_the_work_items_from_the_facts(held: FakeRecords, tmp_path: Path) -> None:
+def test_the_warehouse_reads_the_work_items_from_the_facts(held: FakeRecords) -> None:
     load_work_items.load(SETTINGS, Reader(), dry_run=False)
-    store.create(tmp_path)
-    out = tmp_path / "export"
-    written = export.write(tmp_path, out, ["work_item", "iteration"], "app", "local")
-    assert {w.file: w.rows for w in written} == {"work_item.csv": 3, "iteration.csv": 2}
-    assert "Item 7" in (out / "work_item.csv").read_text(encoding="utf-8")
+    items = source.rows_of("work_item") or []
+    assert len(items) == 3 and any("Item 7" in row for row in items)
+    assert len(source.rows_of("iteration") or []) == 2

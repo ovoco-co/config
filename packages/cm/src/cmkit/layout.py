@@ -7,18 +7,14 @@ from kitcore.workspace import Layout, Workspace
 
 from cmkit import __version__
 
-STORE_FILE = "record.db"
 SETTINGS_FILE = "settings.toml"
 LOCAL_FILE = "cm-local.toml"
-LOCK_FILE = "cm.lock"
 WORKSPACE_FILE = "workspace.toml"
 ENVS = "envs"
 LAYOUT = Layout(
     files={
-        "store": STORE_FILE,
         "settings": SETTINGS_FILE,
         "local": LOCAL_FILE,
-        "lock": LOCK_FILE,
         "workspace": WORKSPACE_FILE,
     }
 )
@@ -34,11 +30,6 @@ def of(folder: Path, output: Path | None = None) -> Workspace:
     return Workspace(LAYOUT, folder, output)
 
 
-def store(folder: Path) -> Path:
-    """Return the record store's path in a workspace folder."""
-    return of(folder).path("store")
-
-
 def settings_file(folder: Path) -> Path:
     """Return the settings file's path in a workspace folder."""
     return of(folder).path("settings")
@@ -52,11 +43,6 @@ def local_file(folder: Path) -> Path:
 def output(folder: Path, configured: str = "") -> Path:
     """Return the output folder: the configured one, relative to the workspace, else `output`."""
     return folder / configured if configured else of(folder).output
-
-
-def lock_file(folder: Path) -> Path:
-    """Return the workspace lock's file in a workspace folder."""
-    return of(folder).path("lock")
 
 
 def backups(folder: Path) -> Path:

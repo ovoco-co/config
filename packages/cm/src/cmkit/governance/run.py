@@ -8,8 +8,8 @@ from typing import Any
 
 from kitcore import credentials
 
-from cmkit import layout, table
 from cmkit import settings as settings_module
+from cmkit import table
 from cmkit.ado import Client, CredentialRefused, ServerError, Unreachable
 from cmkit.api import moment
 from cmkit.api import now as now
@@ -27,7 +27,6 @@ from cmkit.governance import (
     settle,
 )
 from cmkit.release import audit, baseline, history
-from cmkit.store import store
 
 DRY = "Dry run: nothing written"
 FAULTS = (
@@ -38,16 +37,11 @@ FAULTS = (
     history.NoTag,
     audit.UnknownRepository,
     moment.NoLoad,
-    store.NoStore,
-    store.NotAStore,
-    store.StoreBusy,
 )
 
 
 def _guard[Built](settings: settings_module.Settings, build: Callable[[], Built]) -> Built:
     try:
-        if layout.store(settings.folder).is_file():
-            store.create(settings.folder)
         return build()
     except FAULTS as error:
         raise Failure(str(error)) from error

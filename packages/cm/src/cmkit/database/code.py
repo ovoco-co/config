@@ -361,8 +361,8 @@ class MemoryCode:
 class ScopedCode:
     """The code facts as a report shown for one project reads them.
 
-    A command's `--project` shows record.db for the project's repositories; this does the same
-    for the code facts: their commits and pull requests, and what hangs from those. Writing goes
+    A command's `--project` shows its reports for the project's repositories; for the code
+    facts that is their commits and pull requests, and what hangs from those. Writing goes
     through as it is, since a load is never scoped.
     """
 

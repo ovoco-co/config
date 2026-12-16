@@ -6,14 +6,17 @@ so the facts are made exactly as before. The CM database is the whole source: ea
 read, empty or not, and none is absent.
 """
 
-from dataclasses import dataclass, field
+from collections.abc import Callable
+from dataclasses import astuple, dataclass, field
 from datetime import UTC, datetime
 from typing import Any
 
+from cmkit import scope as scope_module
 from cmkit import settings as settings_module
+from cmkit.database import fact_rows, records
+from cmkit.database.work_items import under
 from cmkit.errors import Failure
 from cmkit.install import expected
-from cmkit.record import export as record_export
 
 Fact = dict[str, str | None]
 # The types the load reads, each with the fields it reads.
@@ -106,6 +109,51 @@ def _text(value: Any) -> str | None:
     return None if value is None or value == "" else str(value)
 
 
+def rows_of(name: str) -> list[tuple[Any, ...]] | None:
+    """Return a record type's rows from the CM database, in its fields' order, or None.
+
+    The rows are the project's where a command's --project chose one, as the reports read them.
+    """
+    code = records.current().code
+    from_code: dict[str, Callable[[], list[Any]]] = {
+        "commit": lambda: [astuple(c) for c in code.commits()],
+        "managed_repository": lambda: [astuple(r) for r in code.repositories()],
+        "pull_request": lambda: [astuple(p) for p in code.pull_requests()],
+        "pull_request_work_item": lambda: list(code.pull_request_work_items()),
+        "pull_request_vote": lambda: [astuple(v) for v in code.votes()],
+        "pull_request_commit": lambda: list(code.pull_request_commits()),
+        "commit_file": lambda: [astuple(f) for f in code.files()],
+        "commit_scan": lambda: [astuple(s) for s in code.scans()],
+        "closed_commit": lambda: list(code.all_closed()),
+        "tag": lambda: [astuple(tag) for tag in records.current().tags.tags()],
+        "tag_commit": lambda: list(records.current().tags.reach()),
+        "work_item_release": lambda: [astuple(r) for r in records.current().tags.releases()],
+    }
+    if name in from_code:
+        return list(from_code[name]())
+    if name in fact_rows.MOVED:
+        fields = [f.name for f in fact_rows.kind_of(name).fields]
+        return [tuple(r.get(f) for f in fields) for r in records.current().facts.rows(name)]
+    held = records.current().work_items
+    scope = scope_module.chosen_scope()
+    project = scope.project if scope else None
+    latest = held.latest()
+    kept = {
+        r.id for r in latest if project is None or not r.area_path or under(r.area_path, project)
+    }
+    if name == "work_item":
+        return [astuple(r) for r in held.revisions() if r.id in kept]
+    if name == "work_item_state":
+        return [astuple(s) for s in held.states() if s.work_item_id in kept]
+    if name == "work_item_field":
+        return [astuple(f) for f in held.fields() if f.work_item_id in kept]
+    if name == "work_item_state_category":
+        return [(k, s, c) for (k, s), c in sorted(held.categories().items())]
+    if name == "iteration":
+        return [astuple(i) for i in held.iterations() if project is None or under(i.path, project)]
+    return None
+
+
 def _rows(type_name: str) -> list[Fact]:
     """Return a type's records from the records session, as the load reads them."""
     if type_name == "site_expected":
@@ -114,8 +162,8 @@ def _rows(type_name: str) -> list[Fact]:
             {n: _text(v) for n, v in zip(names, held, strict=True)}
             for held in expected.held().values()
         ]
-    fields = [f.name for f in record_export.chosen([type_name])[0].fields]
-    found = record_export.rows_of(type_name)
+    fields = [f.name for f in fact_rows.kind_of(type_name).fields]
+    found = rows_of(type_name)
     if found is None:
         raise Failure(f"{type_name} is not kept in the CM database")
     return [{n: _text(v) for n, v in zip(fields, row, strict=True)} for row in found]

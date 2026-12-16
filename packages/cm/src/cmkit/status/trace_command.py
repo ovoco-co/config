@@ -4,13 +4,12 @@ import json
 from collections.abc import Callable
 from datetime import UTC, datetime
 
-from cmkit import layout, output, table
+from cmkit import output, table
 from cmkit import settings as settings_module
 from cmkit.api import csvfile, moment
 from cmkit.errors import Failure
 from cmkit.release import history
 from cmkit.status.traces import Trace
-from cmkit.store import store
 
 LIMITS = {"Title": 40}
 
@@ -28,15 +27,10 @@ def run(
 ) -> tuple[int, str]:
     """Build the report, write a CSV file for each table, and return the exit code and text."""
     try:
-        if layout.store(settings.folder).is_file():
-            store.create(settings.folder)
         trace = build()
     except (
         moment.NoLoad,
         history.NoTag,
-        store.NoStore,
-        store.NotAStore,
-        store.StoreBusy,
     ) as error:
         raise Failure(str(error)) from error
     time = csvfile.stamp(_now())

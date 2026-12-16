@@ -9,7 +9,6 @@ from cmkit import settings as settings_module
 from cmkit import sheet
 from cmkit.database import records
 from cmkit.intake import export
-from cmkit.store import store
 
 LOADER = "intake"
 
@@ -115,7 +114,6 @@ def run(
     """
     settings.require_intake()
     own = _repository(settings, export_folder, repository)
-    store.create(folder)
     if settings.categories and not settings.category_field:
         raise settings_module.SettingMissing(
             "Settings file names no intake.category_field; the intake.categories section maps"

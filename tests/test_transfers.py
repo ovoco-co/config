@@ -13,7 +13,6 @@ from cmkit.database import records
 from cmkit.database.transfers import Receipts, Transfers
 from cmkit.governance import approvals, decisions_file
 from cmkit.record import find
-from cmkit.store import store
 from cmkit.transfer import book, receipts
 
 FACTS = {
@@ -100,7 +99,6 @@ def test_a_receipt_is_numbered_listed_and_found(
     assert made.reference == "unclass-R1"
     assert receipts.rows()[0]["Items"] == 1
     sha = made.items[0]["sha256"]
-    store.create(tmp_path)
     assert [m.kind for m in find.matches(settings, sha)] == ["receipt item"]
 
 

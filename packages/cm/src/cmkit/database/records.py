@@ -344,7 +344,7 @@ class SqlServerRecords:
     def work_items(self) -> WorkItems:
         """Return the work item facts, opening the CM database if this is the first use.
 
-        Outcomes: shown for the project a command's --project chose, as record.db is.
+        Outcomes: shown for the project a command's --project chose.
         """
         if self._work_items is None:
             collection = collection_of(self._settings().require_work_tracking()[0])
@@ -356,7 +356,7 @@ class SqlServerRecords:
     def code(self) -> Code:
         """Return the code facts, opening the CM database if this is the first use.
 
-        Outcomes: shown for the repositories a command's --project chose, as record.db is.
+        Outcomes: shown for the repositories a command's --project chose.
         """
         if self._code is None:
             collection = collection_of(self._settings().require_work_tracking()[0])
@@ -377,7 +377,7 @@ class SqlServerRecords:
     def facts(self) -> FactRows:
         """Return the workspace's other facts, opening the CM database if this is the first use.
 
-        Outcomes: shown for the repositories a command's --project chose, as record.db is.
+        Outcomes: shown for the repositories a command's --project chose.
         """
         found = SqlServerFactRows(self._connection(), self._settings().name)
         scope = scope_module.chosen_scope()

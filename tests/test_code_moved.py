@@ -11,8 +11,8 @@ from fakes.records import FakeRecords
 from cmkit.change import listing
 from cmkit.database import records
 from cmkit.database.code import Commit, MemoryCode, PullRequest, ScopedCode
-from cmkit.record import export, load_code
-from cmkit.store import store
+from cmkit.record import load_code
+from cmkit.warehouse import source
 
 A, B = "a" * 40, "b" * 40
 
@@ -131,8 +131,7 @@ def test_a_project_s_scope_shows_its_own_repositories() -> None:
     assert [c.id for c in scoped.commits()] == [A] and scoped.pull_requests() == []
 
 
-def test_the_export_writes_the_code_facts(held: FakeRecords, tmp_path: Path) -> None:
+def test_the_warehouse_reads_the_code_facts(held: FakeRecords) -> None:
     load_code.load(SETTINGS, Reader(), dry_run=False)
-    store.create(tmp_path)
-    written = export.write(tmp_path, tmp_path / "out", ["commit", "pull_request"], "app", "local")
-    assert {w.file: w.rows for w in written} == {"commit.csv": 2, "pull_request.csv": 1}
+    assert len(source.rows_of("commit") or []) == 2
+    assert len(source.rows_of("pull_request") or []) == 1

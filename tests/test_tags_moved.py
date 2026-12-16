@@ -10,9 +10,8 @@ from fakes.records import FakeRecords
 
 from cmkit.database import records
 from cmkit.database.tags import Tag
-from cmkit.record import export
 from cmkit.release import history, load_tags
-from cmkit.store import store
+from cmkit.warehouse import source
 
 A, B = "a" * 40, "b" * 40
 
@@ -81,8 +80,7 @@ def test_a_missing_tag_is_refused_where_one_is_required(held: FakeRecords) -> No
         history.require_tag_row("v9.9", "commit_id")
 
 
-def test_the_export_writes_the_tag_facts(held: FakeRecords, tmp_path: Path) -> None:
+def test_the_warehouse_reads_the_tag_facts(held: FakeRecords) -> None:
     load_tags.load(SETTINGS, Reader(), dry_run=False)
-    store.create(tmp_path)
-    written = export.write(tmp_path, tmp_path / "out", ["tag", "tag_commit"], "app", "local")
-    assert {w.file: w.rows for w in written} == {"tag.csv": 2, "tag_commit.csv": 3}
+    assert len(source.rows_of("tag") or []) == 2
+    assert len(source.rows_of("tag_commit") or []) == 3

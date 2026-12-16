@@ -16,14 +16,13 @@ class Field:
 
 @dataclass(frozen=True)
 class RecordType:
-    """One record type: its fields, its key, its loader, and whether an export writes it unasked."""
+    """One record type: its fields, its key, its loader, and its kind."""
 
     name: str
     description: str
     loader: str
     key: tuple[str, ...]
     fields: tuple[Field, ...]
-    exported: bool = True
     # fact: read from a system or made by the kit's own runs; decision: a record a person makes;
     # copy: a copy of a record the CMDB keeps; bookkeeping: the kit's own, or worked out from rows
     kind: str = "fact"

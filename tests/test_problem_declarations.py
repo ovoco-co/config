@@ -15,7 +15,6 @@ from cmkit.database.tags import Tag
 from cmkit.database.work_items import Revision
 from cmkit.governance import decisions_file
 from cmkit.release import baseline
-from cmkit.store import store
 
 
 class Settings:
@@ -37,7 +36,6 @@ def held() -> Iterator[FakeRecords]:
 
 @pytest.fixture
 def folder(tmp_path: Path, held: FakeRecords) -> Path:
-    store.create(tmp_path)
     held.tags.put(Tag("v1.0", "app", "a" * 40, tagged_at="2026-12-10T12:00:00Z"), [])
     return tmp_path
 

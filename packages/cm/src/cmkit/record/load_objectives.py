@@ -9,7 +9,6 @@ from cmkit import settings as settings_module
 from cmkit import sheet
 from cmkit.database import records
 from cmkit.errors import Failure
-from cmkit.store import store
 
 LOADER = "objectives"
 
@@ -153,7 +152,7 @@ def command(
     at = datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
     try:
         made = load(settings, Path(path), dry_run, at)
-    except (sheet.NoFile, sheet.NoColumn, store.NotAStore, store.StoreBusy) as error:
+    except (sheet.NoFile, sheet.NoColumn) as error:
         raise Failure(str(error)) from error
     code = 1 if made.skipped else 0
     return code, json.dumps(asdict(made), indent=2) if as_json else text(made)
