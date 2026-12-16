@@ -122,10 +122,14 @@ def _loaded() -> set[str]:
 
 
 def _in_order(nouns: Any) -> None:
-    """Put the modules in the order of NOUNS, with any other package's after them."""
+    """Put the modules in the order of NOUNS, with any other package's after them by name."""
     place = {noun: at for at, noun in enumerate(NOUNS)}
-    nouns._choices_actions.sort(key=lambda action: place.get(action.dest, len(NOUNS)))
-    ordered = sorted(nouns.choices.items(), key=lambda item: place.get(item[0], len(NOUNS)))
+
+    def key(name: str) -> tuple[int, str]:
+        return place.get(name, len(NOUNS)), name
+
+    nouns._choices_actions.sort(key=lambda action: key(action.dest))
+    ordered = sorted(nouns.choices.items(), key=lambda item: key(item[0]))
     nouns.choices.clear()
     nouns.choices.update(ordered)
 

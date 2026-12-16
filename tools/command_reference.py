@@ -8,6 +8,7 @@ With --check it writes nothing and exits 1 if the page differs from what the par
 """
 
 import argparse
+import difflib
 import os
 import sys
 from pathlib import Path
@@ -127,6 +128,10 @@ def main(argv: list[str]) -> int:
                 f"{args.page} differs from the parser; run tools/command_reference.py",
                 file=sys.stderr,
             )
+            diff = difflib.unified_diff(
+                held.splitlines(), made.splitlines(), "held", "parser", lineterm="", n=1
+            )
+            print("\n".join(list(diff)[:60]), file=sys.stderr)
             return 1
         return 0
     args.page.parent.mkdir(parents=True, exist_ok=True)
