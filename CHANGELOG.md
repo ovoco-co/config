@@ -5,6 +5,10 @@ that leave the kit's behavior as it was are in the commit history, not here.
 
 ## Unreleased
 
+### Phase 8, step 8.2: every page of the lists Azure DevOps pages by token
+- The branch policies, a tag's builds, the projects and the pipelines are read to their last
+  page; a project with more than one page of any of them was read short before.
+
 ### Phase 8, step 8.1: the kit waits when Azure DevOps asks it to
 - Every call to Azure DevOps waits out a `Retry-After`, backs off when the server answers 429
   or 503 without one, and gives up after 6 tries or 5 minutes, naming the waits.
