@@ -84,7 +84,7 @@ def test_start_with_no_repository_says_to_name_one(
     assert cli.main(START) == 0
     capsys.readouterr()
     assert cli.main(["record", "start"]) == 2
-    assert "is already started; give its repository again" in capsys.readouterr().err
+    assert "add a repository with cm settings repository" in capsys.readouterr().err
 
 
 def test_a_section_the_kit_has_not_is_refused(isolated: Path) -> None:

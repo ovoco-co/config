@@ -232,7 +232,8 @@ def unshown(page: Path, printed: list[str], environ: Mapping[str, str]) -> list[
     """Return each shown output line a command didn't print, naming the command's number.
 
     The example values the page gives its variables are read as the values the run gave
-    them, so a page can show `cm_tutorial` where the test's database has another name.
+    them, so a page can show `cm_tutorial` where the test's database has another name. Runs of
+    spaces count as one, as a table's columns widen with its values.
     """
     text = page.read_text(encoding="utf-8")
     swaps = {
@@ -242,12 +243,12 @@ def unshown(page: Path, printed: list[str], environ: Mapping[str, str]) -> list[
     }
     faults = []
     for check in checks_of(text):
-        said_lines = {line.strip() for line in printed[check.after - 1].splitlines()}
+        said_lines = {" ".join(line.split()) for line in printed[check.after - 1].splitlines()}
         for line in check.lines:
             wanted = line
             for example, value in swaps.items():
                 wanted = wanted.replace(example, value)
-            if wanted not in said_lines:
+            if " ".join(wanted.split()) not in said_lines:
                 faults.append(f"command {check.after} didn't print: {wanted}")
     return faults
 

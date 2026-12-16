@@ -119,6 +119,12 @@ flowchart LR
      linked to work items, tagged `v1.0`. The fake's answers take the fields the kit's
      client reads, so a change to what the client reads shows as a failing page.
 4. **6.4 The how-to guides**, one job per page, written and run.
+   - **6.4a Add a team's repository (done):** `how-to/add-a-repository.md`. Writing it found
+     no command to add one: `cm record start` checks a started workspace against its options
+     and changes nothing, and its message said a new repository would be added. **Design
+     call:** `cm settings repository <name> --integration-branch <branch> [--project]` adds
+     the section, as `cm database settings` adds the database's, refusing a listed name and
+     putting the file back where it then can't be read; start's message names it.
 5. **6.5 The explanation pages**, drawing on `docs/architecture/` without copying it.
 6. **6.6 `README.md`**, short, pointing to the manual's index. The packages'
    `pyproject.toml` files name it again.

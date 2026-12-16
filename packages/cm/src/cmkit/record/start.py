@@ -161,8 +161,8 @@ def unnamed(folder: Path, new: bool) -> str:
             " --project, or --clone <folder> of one"
         )
     return (
-        f"{folder} is already started; give its repository again to check it, or a new one"
-        " to add it"
+        f"{folder} is already started; give its options again to check them, or add a"
+        " repository with cm settings repository <name> --integration-branch <branch>"
     )
 
 
