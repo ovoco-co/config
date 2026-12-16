@@ -5,7 +5,7 @@ from pathlib import Path
 
 from kitcore import pin as kitpin
 
-from cmkit import api, layout, settings
+from cmkit import layout, settings
 from cmkit import pin as pin_module
 from cmkit.errors import Failure
 from cmkit.workspace import upgrade as workspace_upgrade
@@ -14,7 +14,7 @@ from cmkit.workspace import wheels as wheel_cleanup
 
 def upgrade(args: argparse.Namespace) -> tuple[int, str]:
     """Pin the workspace to this kit, or to the kit named."""
-    folder = api.settings_of(args).folder
+    folder = settings.workspace_folder(args.workspace)
     if args.kit:
         code = pin_module.upgrade_to(folder, args.kit, args.wheels, args.dry_run)
         if code is not None:

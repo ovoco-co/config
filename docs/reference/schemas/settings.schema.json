@@ -27,10 +27,6 @@
           "type": "string",
           "description": "The Azure DevOps collection the work items are in"
         },
-        "project": {
-          "type": "string",
-          "description": "The Azure DevOps project of the app"
-        },
         "token_variable": {
           "type": "string",
           "description": "The variable, or Credential Manager entry, that holds the personal access token",
@@ -137,31 +133,6 @@
     "code": {
       "type": "object",
       "properties": {
-        "repository": {
-          "type": "string",
-          "description": "The repository, where the file lists one"
-        },
-        "integration_branch": {
-          "type": "string",
-          "description": "The branch pull requests complete into"
-        },
-        "release_branch": {
-          "type": "string",
-          "description": "The branch a release is cut from, where it isn't the tag's"
-        },
-        "repositories": {
-          "type": "object",
-          "additionalProperties": {
-            "type": "object",
-            "properties": {
-              "<repository>": {
-                "type": "string",
-                "description": "The project the repository is in"
-              }
-            }
-          },
-          "description": "The other repositories, each with its integration branch"
-        },
         "team_lead_group": {
           "type": "string",
           "description": "The group of team leads",
@@ -192,14 +163,6 @@
           "type": "string",
           "description": "The name of the unit test evidence a pull request carries",
           "default": "unit test"
-        },
-        "clone": {
-          "type": "string",
-          "description": "Where the repository is cloned on this computer"
-        },
-        "default": {
-          "type": "string",
-          "description": "The default repository among the tables of code.repositories"
         }
       },
       "additionalProperties": false

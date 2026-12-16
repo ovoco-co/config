@@ -44,8 +44,6 @@ from cmkit.settings.model import (
 )
 from cmkit.settings.parse import (
     CodeForm,
-    load,
-    parse,
     parse_data,
 )
 from cmkit.settings.placement import (
@@ -71,16 +69,18 @@ from cmkit.settings.split import (
     branch_policies,
     from_clone,
     joined,
-    layout_warning,
+    load_app,
     load_joined,
     local_kit,
     output_line,
+    parse_app,
     read_app,
     repository_placement,
     settings_branch,
 )
 from cmkit.settings.start import (
     START_LINES,
+    local_text,
     start_text,
     write_start,
 )
@@ -135,20 +135,20 @@ __all__ = [
     "from_clone",
     "is_app_file",
     "joined",
-    "layout_warning",
     "listed_repositories",
-    "load",
+    "load_app",
     "load_joined",
+    "parse_app",
     "local_kit",
     "nearest_workspace",
     "origin_of",
     "output_line",
-    "parse",
     "parse_data",
     "read_app",
     "settings_branch",
     "repository_placement",
     "shown_lines",
+    "local_text",
     "start_text",
     "under_workspace",
     "unique",

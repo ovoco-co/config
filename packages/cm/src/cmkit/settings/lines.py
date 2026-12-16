@@ -10,11 +10,16 @@ The files:
 - `settings.toml`, the app's file: the team's rules for every repository;
 - `cm-repository.toml`, a repository's file, in the repository's own settings folder;
 - `cm-local.toml`, this computer's file: its clones, its wheels, and its certificates.
+
+A line marked `JOINED` is made by the kit as it joins them, and is in no file.
 """
 
 from dataclasses import dataclass
 
 APP, REPOSITORY, LOCAL = "settings.toml", "cm-repository.toml", "cm-local.toml"
+# A line the kit makes as it joins the files, from the repositories list and this computer's
+# clones; the parser reads it, and no file holds it.
+JOINED = "joined"
 
 TEXT = "text"
 INT = "integer"
@@ -77,7 +82,7 @@ LINES: tuple[Line, ...] = (
     Line("workspace.network", TEXT, "The network the workspace is on, such as low or high"),
     # work tracking
     Line("work_tracking.collection", URL, "The Azure DevOps collection the work items are in"),
-    Line("work_tracking.project", TEXT, "The Azure DevOps project of the app"),
+    Line("work_tracking.project", TEXT, "The Azure DevOps project of the app", files=(JOINED,)),
     Line(
         "work_tracking.token_variable",
         TEXT,
@@ -143,42 +148,94 @@ LINES: tuple[Line, ...] = (
     ),
     _field("workaround_field", "The field of a defect's workaround", "Custom.Workaround"),
     # code
-    Line("code.repository", TEXT, "The repository, where the file lists one"),
-    Line("code.integration_branch", TEXT, "The branch pull requests complete into"),
-    Line("code.release_branch", TEXT, "The branch a release is cut from, where it isn't the tag's"),
-    Line("code.repositories", PAIRS, "The other repositories, each with its integration branch"),
+    Line("code.repository", TEXT, "The repository, where the file lists one", files=(JOINED,)),
+    Line(
+        "code.integration_branch", TEXT, "The branch pull requests complete into", files=(JOINED,)
+    ),
+    Line(
+        "code.release_branch",
+        TEXT,
+        "The branch a release is cut from, where it isn't the tag's",
+        files=(JOINED,),
+    ),
+    Line(
+        "code.repositories",
+        PAIRS,
+        "The other repositories, each with its integration branch",
+        files=(JOINED,),
+    ),
     Line(
         "code.repositories.<repository>.integration_branch",
         TEXT,
         "The branch the repository's pull requests complete into",
+        files=(JOINED,),
     ),
-    Line("code.repositories.<repository>.release_branch", TEXT, "The repository's release branch"),
+    Line(
+        "code.repositories.<repository>.release_branch",
+        TEXT,
+        "The repository's release branch",
+        files=(JOINED,),
+    ),
     Line(
         "code.repositories.<repository>.release_branches",
         TEXTS,
         "The repository's release branches, as names or patterns",
+        files=(JOINED,),
     ),
     Line(
         "code.repositories.<repository>.protected_branches",
         TEXTS,
         "The repository's branches no one pushes to but through a pull request",
+        files=(JOINED,),
     ),
-    Line("code.repositories.<repository>.clone", PATH, "Where the repository is cloned"),
-    Line("code.repositories.<repository>.build", TEXT, "The build that gates the repository"),
+    Line(
+        "code.repositories.<repository>.clone",
+        PATH,
+        "Where the repository is cloned",
+        files=(JOINED,),
+    ),
+    Line(
+        "code.repositories.<repository>.build",
+        TEXT,
+        "The build that gates the repository",
+        files=(JOINED,),
+    ),
     Line(
         "code.repositories.<repository>.approvers",
         TEXTS,
         "The people who may approve the repository's changes",
+        files=(JOINED,),
     ),
-    Line("code.repositories.<repository>.atc", BOOL, "Whether the repository's builds run ATC"),
-    Line("code.repositories.<repository>.area", TEXT, "The area path of the repository's work"),
-    Line("code.repositories.<repository>.release", TEXT, "The release the repository is part of"),
+    Line(
+        "code.repositories.<repository>.atc",
+        BOOL,
+        "Whether the repository's builds run ATC",
+        files=(JOINED,),
+    ),
+    Line(
+        "code.repositories.<repository>.area",
+        TEXT,
+        "The area path of the repository's work",
+        files=(JOINED,),
+    ),
+    Line(
+        "code.repositories.<repository>.release",
+        TEXT,
+        "The release the repository is part of",
+        files=(JOINED,),
+    ),
     Line(
         "code.repositories.<repository>.parent_branch",
         TEXT,
         "The branch the repository's integration branch was made from",
+        files=(JOINED,),
     ),
-    Line("code.repositories.<repository>.project", TEXT, "The project the repository is in"),
+    Line(
+        "code.repositories.<repository>.project",
+        TEXT,
+        "The project the repository is in",
+        files=(JOINED,),
+    ),
     Line("code.team_lead_group", TEXT, "The group of team leads", "Team Leads"),
     Line("code.project_lead_group", TEXT, "The group of project leads", "Project Leads"),
     Line(
@@ -194,8 +251,13 @@ LINES: tuple[Line, ...] = (
         "The name of the unit test evidence a pull request carries",
         "unit test",
     ),
-    Line("code.clone", PATH, "Where the repository is cloned on this computer", files=(APP, LOCAL)),
-    Line("code.default", TEXT, "The default repository among the tables of code.repositories"),
+    Line("code.clone", PATH, "Where the repository is cloned on this computer", files=(JOINED,)),
+    Line(
+        "code.default",
+        TEXT,
+        "The default repository among the tables of code.repositories",
+        files=(JOINED,),
+    ),
     # intake
     Line("intake.export_type", TEXT, "The work item type the tracker's export holds"),
     Line("intake.number_field", TEXT, "The export's field of a change request's number"),
@@ -430,7 +492,7 @@ def known() -> dict[str, tuple[str, ...] | None]:
     """
     found: dict[str, list[str] | None] = {}
     for line in LINES:
-        if APP not in line.files or line.section in SPLIT_SECTIONS:
+        if not {APP, JOINED} & set(line.files) or line.section in SPLIT_SECTIONS:
             continue
         if line.key.startswith("<"):
             found[line.section] = None
@@ -497,7 +559,9 @@ def _line(name: str) -> "Line | None":
     return None
 
 
-def faults(data: dict[str, object], file: str, skipped: tuple[str, ...] = ()) -> list[str]:
+def faults(
+    data: dict[str, object], file: str | tuple[str, ...], skipped: tuple[str, ...] = ()
+) -> list[str]:
     """Return every fault of a file's tables against the table: each section, line and type.
 
     Outcomes: an unknown section or line, a section that is no table, and a value of the wrong
@@ -505,7 +569,8 @@ def faults(data: dict[str, object], file: str, skipped: tuple[str, ...] = ()) ->
     which another reader checks, nor for the `format` line.
     """
     found: list[str] = []
-    sections = {line.section for line in LINES if file in line.files}
+    files = (file,) if isinstance(file, str) else file
+    sections = {line.section for line in LINES if set(files) & set(line.files)}
     for section, lines in data.items():
         if section == "format" or section in skipped:
             continue

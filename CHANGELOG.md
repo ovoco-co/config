@@ -5,6 +5,13 @@ that leave the kit's behavior as it was are in the commit history, not here.
 
 ## Unreleased
 
+### Phase 7, step 7.3: one settings layout
+- `cm record start` writes the split layout: `settings.toml` with an entry for each
+  repository under `[repositories]` and the settings repository named, and `cm-local.toml`
+  with the clones it was given. A one-file `settings.toml` is no longer read.
+- Every command reads each repository's `cm-repository.toml` from the server, or from its
+  clone where the server can't be reached; a repository with none uses its entry's lines.
+
 ### Phase 7, step 7.2a: every fault in a settings file at once
 - A settings file with several unknown lines, unknown sections or values of the wrong kind is
   refused once, naming each of them, rather than one per run.

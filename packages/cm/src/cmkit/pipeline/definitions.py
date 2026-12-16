@@ -116,7 +116,7 @@ def listed_repositories(settings: settings_module.Settings, folder: Path) -> dic
     _, workspaces = settings_module.local_kit(folder)
     for other in workspaces.values():
         try:
-            found = settings_module.load(Path(other))
+            found = settings_module.load_app(Path(other))
         except (settings_module.SettingMissing, settings_module.BadSettingsFile, OSError):
             continue
         names |= {settings_module.folded(r): b for r, b in found.repositories()}

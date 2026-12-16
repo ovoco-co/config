@@ -35,7 +35,6 @@ __all__ = [
 ]
 
 SettingsClient = Client
-_WARNED: list[str] = []
 
 
 def joined_settings(folder: Path, repository: str | None) -> settings.Settings:
@@ -43,7 +42,8 @@ def joined_settings(folder: Path, repository: str | None) -> settings.Settings:
     try:
         server = settings.app_server(folder)
         if server is None:
-            found = settings.load(folder)
+            # no app's file: the joined reader names what's missing, the file or its repositories
+            found = settings.load_app(folder)
         else:
             collection, variable = server
             token = credentials.secret(variable)
@@ -67,10 +67,6 @@ def joined_settings(folder: Path, repository: str | None) -> settings.Settings:
                 print(note, file=sys.stderr)
     except (settings.NoSettingsFile, settings.BadSettingsFile, settings.SettingMissing) as error:
         raise Failure(str(error)) from error
-    warning = settings.layout_warning(found, os.environ)
-    if warning and not _WARNED:
-        _WARNED.append(warning)
-        print(warning, file=sys.stderr)
     return found
 
 

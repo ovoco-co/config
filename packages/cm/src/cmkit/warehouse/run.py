@@ -598,7 +598,7 @@ def write_settings(
     section = "\n".join(["[warehouse]", *lines])
     path.write_text(before.rstrip("\n") + "\n\n" + section + "\n", encoding="utf-8", newline="\n")
     try:
-        settings_module.load(found.folder).require_warehouse()
+        settings_module.load_app(found.folder).require_warehouse()
     except (settings_module.BadSettingsFile, settings_module.SettingMissing) as error:
         path.write_text(before, encoding="utf-8", newline="\n")
         raise Failure(f"{error}; the settings file is as it was") from error

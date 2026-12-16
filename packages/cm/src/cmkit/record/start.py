@@ -280,7 +280,7 @@ def plan(
     found = None
     if path.exists():
         try:
-            found = settings_module.load(folder)
+            found = settings_module.load_app(folder)
         except errors as error:
             raise Refused(str(error)) from error
     # The values are checked as the file they would make; a started folder lends its own name
@@ -290,7 +290,7 @@ def plan(
         checked.setdefault("name", found.name)
         checked.setdefault("network", found.network)
     try:
-        settings_module.parse(settings_module.start_text(checked, repositories, projects), path)
+        settings_module.parse_app(settings_module.start_text(checked, repositories, projects), path)
     except errors as error:
         raise Refused(str(error)) from error
     planned = Planned(
@@ -318,7 +318,9 @@ def make(folder: Path, planned: Planned) -> None:
     folder.mkdir(exist_ok=True)
     if settings_module.SETTINGS_FILE in planned.made:
         text_of = settings_module.start_text(planned.values, planned.repositories, planned.projects)
-        settings_module.write_start(folder, text_of)
+        settings_module.write_start(
+            folder, text_of, settings_module.local_text(planned.repositories)
+        )
     workspace_upgrade.upgrade(folder, dry_run=False)
 
 

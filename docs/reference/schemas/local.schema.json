@@ -6,16 +6,6 @@
     "format": {
       "type": "integer"
     },
-    "code": {
-      "type": "object",
-      "properties": {
-        "clone": {
-          "type": "string",
-          "description": "Where the repository is cloned on this computer"
-        }
-      },
-      "additionalProperties": false
-    },
     "warehouse": {
       "type": "object",
       "properties": {

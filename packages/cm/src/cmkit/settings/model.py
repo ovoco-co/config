@@ -259,7 +259,7 @@ class Settings:
     repository_lines: dict[str, RepositoryLines] = field(default_factory=dict)
     branching: BranchingLines = field(default_factory=BranchingLines)
     code_tables: bool = False
-    layout: str = "single"
+    layout: str = "joined"
     settings_repository: str = ""
     settings_branch: str = "main"
     settings_project: str = ""
