@@ -26,7 +26,7 @@ Every command also takes the global options before the module name:
 - [`document`](#document): controlled documents and their deliveries
 - [`transfer`](#transfer): transfers between the networks
 - [`excerpt`](#excerpt): the components a change touched
-- [`service`](#service): the shared services and their requests
+- [`service`](#service): the shared services the CMDB keeps, and their requests
 - [`governance`](#governance): findings, acceptances, and approvals
 - [`status`](#status): the status reports, read from the store
 - [`project`](#project): the project's process on the server
@@ -1020,20 +1020,7 @@ cm excerpt check [-h] [--since SINCE] tag
 
 ## service
 
-The shared services and their requests.
-
-### `cm service register`
-
-Load the register of shared services.
-
-```text
-cm service register [-h] [--dry-run] file
-```
-
-| Argument | Kind | Meaning |
-| --- | --- | --- |
-| `<file>` | required | the CSV file |
-| `--dry-run` | option | print the report, write nothing |
+The shared services the cmdb keeps, and their requests.
 
 ### `cm service list`
 

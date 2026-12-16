@@ -1,11 +1,10 @@
 """The services a change to one service reaches through dependencies."""
 
-from pathlib import Path
 from typing import Any
 
 from cmkit import sheet
 from cmkit.errors import Failure
-from cmkit.store import store
+from cmkit.service import register
 
 COLUMNS = ["Service", "Criticality", "Through"]
 
@@ -34,16 +33,9 @@ def reached(start: str, needs: dict[str, list[str]]) -> dict[str, list[str]]:
     return found
 
 
-def rows(folder: Path, service: str) -> list[dict[str, Any]]:
+def rows(service: str) -> list[dict[str, Any]]:
     """Return the services a change to the service reaches; raises NoService when unknown."""
-    with store.connect(folder) as db:
-        known = {
-            str(key): (str(name), str(criticality or ""), str(depends or ""))
-            for key, name, criticality, depends in db.execute(
-                "SELECT service_key, name, criticality, depends_on FROM service"
-                " ORDER BY service_key"
-            )
-        }
+    known = {s.key: (s.name, s.criticality, s.depends_on) for s in register.held()}
     start = sheet.key(service)
     if start not in known:
         raise NoService(f"Service {service.strip()} is not in the register")

@@ -425,8 +425,11 @@ and the copy can't fall behind the CMDB.
   removed. A build reads no sheet, as before.
   **Noted for Phase 7:** the CM database is named twice, in cm-kit's `warehouse` section and
   the CMDB's `cmdb` section. One section should name it.
-- **3b to 3f:** services, document revisions, contract deliverables, expected installs and
-  release values, the same way.
+- **3b (services, done):** `cm service list`, `support`, `impact` and `requests` read the
+  services from the CMDB; `cm service register` and record.db's `service` table are removed.
+  `cm service support` reports as of now, since the services are read when asked.
+- **3c to 3f:** document revisions, contract deliverables, expected installs and release
+  values, the same way.
 
 ### Step 4: facts, loader by loader
 In this order, each with its records' tables in one migration:

@@ -5,16 +5,13 @@ from typing import Any
 from cmkit import __version__
 
 NAME = "service"
-HELP = "the shared services and their requests"
+HELP = "the shared services the CMDB keeps, and their requests"
 CM_KIT = f"=={__version__}"
 LAYER = 4
 
 
 def add_verbs(verbs: Any) -> dict[str, str]:
     """Add the service verbs, and return each verb's handler by name."""
-    serviced = verbs.add_parser("register", help="load the register of shared services")
-    serviced.add_argument("file", help="the CSV file")
-    serviced.add_argument("--dry-run", action="store_true", help="print the report, write nothing")
     verbs.add_parser("list", help="list the shared services")
     supported = verbs.add_parser(
         "support", help="list the services whose support ended or ends soon"
@@ -26,7 +23,6 @@ def add_verbs(verbs: Any) -> dict[str, str]:
         "requests", help="check the service requests and changes the work item load stored"
     )
     return {
-        "register": "cmkit.service.handlers:register",
         "list": "cmkit.service.handlers:list_services",
         "support": "cmkit.service.handlers:support",
         "impact": "cmkit.service.handlers:impact",

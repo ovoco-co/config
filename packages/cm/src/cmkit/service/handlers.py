@@ -6,11 +6,6 @@ from cmkit import api
 from cmkit.service import run as service_run
 
 
-def register(args: argparse.Namespace) -> tuple[int, str]:
-    """Load the services sheet."""
-    return service_run.registers(api.settings_of(args), args.file, args.dry_run, args.json)
-
-
 def list_services(args: argparse.Namespace) -> tuple[int, str]:
     """List the services."""
     return service_run.lists(api.settings_of(args), args.json)

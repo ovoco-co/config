@@ -12,7 +12,6 @@ LOADS = {
     "files": "cm record load files",
     "collect": "cm pipeline collect",
     "map": "cm excerpt map <file>",
-    "services": "cm service register <file>",
     "expected": "cm install expect <file>",
     "installs": "cm install report <file>",
     "submissions": "cm document submissions <file>",
