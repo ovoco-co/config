@@ -131,6 +131,18 @@ The CMDB module (`cmdb/cmdbkit`) has its own dispatcher design, where `cli.py` d
 ### Phase 5: fix the review's defects
 Work through `docs/architecture/review-2026-12.md` (the review findings), each fix with a test.
 
+### Phase 5b: SQL Server integration tests
+Several of the review's findings live in SQL that only a server can judge: transactions,
+collation, unique indexes, and the order of statements. Add a test suite that runs against SQL
+Server 2022 in a container (a GitHub Actions service on the Linux runner), and skips where no
+server is given. It covers:
+- the warehouse tables, dimensions and facts load;
+- the CMDB tables apply, records load and sets amend;
+- review finding 6: `cm cmdb sets amend` adds records before it removes them, so a rename that
+  keeps an identity, or that changes only capitals, collides with the old row. Fix it only
+  with a test against a server. Running removals first breaks a kept row that still names a
+  removed row until the amend moves it.
+
 ### Phase 6: the manual
 Write a new manual from the code:
 - installation and first run

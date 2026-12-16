@@ -5,6 +5,13 @@ that leave the kit's behavior as it was are in the commit history, not here.
 
 ## Unreleased
 
+### Restructure, phase 5: the review's defects (part 4)
+- `cm cmdb sets amend` can remove records that share an identity of optional references, such
+  as two Actual Resource Relationships of one kind. Before a delete, it used to set every
+  optional reference of the removed rows to NULL, which made them alike and broke the identity
+  index. Now it clears only the references the delete order needs cleared: those to the row's
+  own table, or to a table deleted earlier.
+
 ### Restructure, phase 5: the review's defects (part 3)
 - `cm warehouse facts` matches a fact to the row the warehouse holds as SQL Server's unique
   index does: without regard to capitals or to spaces at the end. If a sheet changes a site
