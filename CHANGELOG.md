@@ -5,6 +5,10 @@ that leave the kit's behavior as it was are in the commit history, not here.
 
 ## Unreleased
 
+### Phase 9, step 2c-i: the transfer records' tables
+- `cm database upgrade` adds migration 4: transfers, their items, receipts and their files,
+  in the records schema. Nothing uses them yet.
+
 ### Phase 9, step 2b-iii: problem declarations live in the CM database
 - `cm release problems` records the declaration, and the problems it lists, in the CM
   database, kept for the tag's repository; declaring again marks the earlier one withdrawn
