@@ -5,6 +5,10 @@ that leave the kit's behavior as it was are in the commit history, not here.
 
 ## Unreleased
 
+### Phase 6, step 6.4e: run the gate in a pipeline
+- `docs/manual/how-to/run-the-gate.md`: the gate on a commit it passes and one it stops, and
+  the pipelines that run it; run in CI.
+
 ### Phase 6, step 6.4d: load the records on a schedule
 - `docs/manual/how-to/load-on-a-schedule.md`: the loads by hand, then each night in a pipeline
   that signs in with its own token; its commands run in CI.
