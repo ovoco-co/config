@@ -500,7 +500,22 @@ In this order, each with its records' tables in one migration:
   **Design calls:** every work item fact carries its **collection**, since work item numbers
   are unique only within one; `load_run` carries the **workspace**, so two teams' loads of the
   same kind don't read as one; Azure DevOps times keep their milliseconds (`datetime2(3)`).
-- **4a-ii:** the work item ports, the loader through them, and every reader.
+- **4a-ii:** work items switched whole, on one branch merged only when every part is done,
+  since the loader and the readers must move together:
+  - **load runs:** a load's run is kept where its facts are, in the same unit of work, since
+    the run is what says the facts are whole. **Design call, replacing "load_run moves with
+    the first loader":** `facts.load_run` holds the runs of loaders whose facts are in SQL
+    Server, and record.db's `load_run` the others', until each loader moves. `moment` asks
+    the right one by the loader's name.
+  - **the `WorkItems` port:** the loader's writes (revisions, states, fields, categories,
+    iterations) and the questions the readers ask (the latest revision of each item, each
+    item's latest state, an item's fields, the iterations), with a SQL Server adapter, a fake
+    and a contract.
+  - **the readers:** the change listing and approvals, paths, the baseline's problems, the
+    SVD's fields, service requests, design and the matrix, intake's list (its join with
+    change requests done in Python until those move in 4e), the export's area filter.
+  - **the export:** `cm record export` writes the work item files from the port, so the
+    warehouse keeps working until step 5 loads it from SQL Server directly.
 
 The work-item loader also moves to the reporting revisions API, with backoff and
 `Retry-After` (Phase 8 and research section 7), since this is the load Microsoft names as the
