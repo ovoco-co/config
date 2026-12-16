@@ -5,6 +5,10 @@ that leave the kit's behavior as it was are in the commit history, not here.
 
 ## Unreleased
 
+### Phase 9, step 5: done, with set-based SQL deferred
+- Design call recorded: the warehouse's rules stay in Python, reading and writing the CM
+  database, until a measured load outgrows its window; step 6 comes next.
+
 ### Phase 9, step 5a: the warehouse reads the CM database, not an export
 - `cm warehouse facts` reads its records straight from the CM database; `--from` and the
   export folder it named are gone. Every type is read, so an empty one empties its fact

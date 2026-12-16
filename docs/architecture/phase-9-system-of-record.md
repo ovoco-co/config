@@ -606,9 +606,16 @@ Rewriting them in T-SQL in one step would change every rule at once. So:
   source, so every type is read, empty or not; the "absent type, left as it was" path goes,
   and the expected installs come from the CMDB, where the export had stopped carrying them
   since step 3.
-- **5b: set-based SQL.** Each fact's rule moves into a statement from `facts` and `records`
-  into `wh`, one fact at a time, each checked against the Python rule's result on the same
-  rows before the Python goes.
+- **5b: set-based SQL, deferred until it's measured to be needed.** **Design call, made after
+  5a:** 5a met what ADR 0001 asks of the warehouse: each fact has one home, and no file or
+  second copy sits between it and `wh`. What set-based SQL would add is speed. Against that,
+  moving the rules would keep each one in two forms while it moved, where they can drift, and
+  it would tie `wh` to the CM database, which the settings still let be a database of its
+  own. Nobody has measured the Python load as too slow. So the rules stay in one tested place,
+  and a fact's rule moves into an `INSERT ... SELECT` only when the facts load, run on a real
+  workspace's volume, outgrows its nightly window (Phase 11 schedules it). The largest, the
+  work item transitions and revisions, would move first, each checked against the Python
+  rule's result on the same rows before the Python goes.
 
 ```mermaid
 flowchart LR
@@ -621,7 +628,7 @@ flowchart LR
         f2[("CM database<br/>facts, records")] -- "the ports" --> py2["the rules<br/>in Python"]
         py2 --> wh2[("wh")]
     end
-    subgraph b["5b"]
+    subgraph b["5b, when measured to be needed"]
         f3[("CM database<br/>facts, records")] -- "INSERT ... SELECT" --> wh3[("wh")]
     end
 ```
