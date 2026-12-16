@@ -1,0 +1,10 @@
+# Every package of the repository, editable, and the tools the gate and CI run.
+# python -m pip install -r requirements-dev.txt
+-e ./packages/core[sqlserver]
+-e ./packages/cm
+-e ./packages/cmdb
+-e ./packages/platform
+ruff
+mypy
+pytest
+build

@@ -1,0 +1,164 @@
+# Changelog
+
+Changes that the people running the kit would notice, newest first. Changes inside the code
+that leave the kit's behavior as it was are in the commit history, not here.
+
+## Unreleased
+
+### Restructure, phase 4b: the src layout
+- Each package's code is under `packages/<name>/src/`, so the tests run against the installed
+  packages.
+- The CMDB's UAF model ships inside the `cmdb-kit` package, as package data in
+  `cmdbkit/data/schema/uaf`. It used to be installed into the environment's `share/` folder and
+  found by searching three places. `cm cmdb start` and `cm cmdb model upgrade` now find it in
+  the package.
+- CI builds every package's wheel, installs the wheels in a clean environment, and runs the
+  tests against them.
+
+### Restructure, phase 4: the repository's layout
+- The four packages live under `packages/` (`core`, `cm`, `cmdb`, `platform`), each with its
+  own `pyproject.toml`. Install them all for development with
+  `python -m pip install -r requirements-dev.txt`. The root `pyproject.toml` is no longer the
+  cm-kit package, so `pip install .` at the root no longer works.
+- The model pages for cm-kit and the CMDB are in `docs/model/`, and the CMDB's draft schema
+  workbook is in `docs/model/cmdb/drafts/`.
+- `uv.lock` is removed. Run `uv lock` to make a new one.
+
+### Restructure, phase 5: the review's defects (part 10, the last)
+- The CMDB's backup guard reads each backup's time with the UTC offset in force when the backup
+  ran, not today's. Across a daylight-saving change it used to be up to an hour off, which
+  could let a write pass as backed up. A backup written to the `NUL` device keeps nothing, so
+  it no longer counts. A copy-only backup on disk still counts.
+- `cm workspace upgrade` runs every migration in one transaction. If one fails, the store keeps
+  the format it had, and the pin goes back to the kit that reads it. Before, the migrations
+  that had run stayed, and the old kit could no longer read the store.
+- A workspace that is a clone of a product repository is refused in the split layout too. The
+  check used to read no repositories from an app's settings file, and let any clone pass.
+- In the split layout, a clone in `cm-local.toml` is matched to its repository in any capitals,
+  as `cm settings check` already matched it. `work_tracking.token_variable` must be a variable
+  name, and is read without spaces at either end.
+
+### Restructure, phase 5: the review's defects (part 9)
+- `cm settings check` refuses `atc.minimum_gates` written as text, not as a list. Such a line
+  used to be read one character per gate and give false "Fewer gates" faults. A project
+  table's `atc.minimum_gates` now applies to that project's repositories. It used to be
+  accepted and then ignored.
+- A project table entry that isn't a table, such as `projects.Alpha = "x"` or
+  `projects.Alpha.intake = "x"`, is a settings fault naming the line. It used to end in a
+  traceback.
+- A repository's project written with a space at either end now finds its project table.
+  `cm settings show` already did, so it listed lines the commands didn't read.
+- `cm settings check` no longer stops with a traceback on a `cm-repository.toml` whose
+  `repository` is a line, not a section. It reports the file instead.
+
+### Restructure, phase 5: the review's defects (part 8)
+- The warehouse's `dim_iteration` and `dim_area_path` keep each workspace's rows apart, by
+  network and workspace, as the fact tables already do. Two workspaces that load one
+  warehouse with a project of the same name used to retire each other's area paths and
+  iterations on every load, so which rows were current depended on who loaded last. Each
+  table gains `network` and `workspace` columns, and its one current row is per source and
+  Name.
+
+### Restructure, phase 5: the review's defects (part 7)
+- `cm warehouse facts` removes a fact row the export no longer has, such as a site system taken
+  off the expected-releases sheet, a fixed design finding, or a deleted tag. Such rows used to
+  stay forever and be counted in the metrics. Only rows of the export's own network and
+  workspace are removed. A fact table the export doesn't have at all is left as it was. Each
+  fact's line counts the rows removed, and `--dry-run` lists them.
+
+### Restructure, phase 5: the review's defects (part 6)
+- A SQL login (`authentication = "sql"`) to the warehouse, a design database or the CM database
+  is refused when its section has no `certificate` line. Without a certificate the kit asked
+  for no encryption, so the password crossed the network in the clear, with no warning. Name
+  the certificate of the authority that signed the server's certificate. To accept an
+  unencrypted connection, such as for a test server, write `certificate = "none"`. A Windows
+  sign-in sends no password and still needs no certificate.
+
+### Restructure, phase 5: the review's defects (part 5)
+- `cm cmdb sets amend` and `cm cmdb records load` treat a record renamed in the data files as a
+  rename. That's a record whose Name differs only in capitals, or whose identity is the same
+  under a new Name. The held row keeps its id and takes the new Name, so the records that refer
+  to it still do. Such an amend used to add a second row, collide with the old one on the Name
+  or identity index, and roll back. The dry run reported it as fine. The amend now lists each
+  rename as `<table> <old>: renamed <new>`.
+
+### Restructure, phase 5: the review's defects (part 4)
+- `cm cmdb sets amend` can remove records that share an identity of optional references, such
+  as two Actual Resource Relationships of one kind. Before a delete, it used to set every
+  optional reference of the removed rows to NULL, which made them alike and broke the identity
+  index. Now it clears only the references the delete order needs cleared: those to the row's
+  own table, or to a table deleted earlier.
+
+### Restructure, phase 5: the review's defects (part 3)
+- `cm warehouse facts` matches a fact to the row the warehouse holds as SQL Server's unique
+  index does: without regard to capitals or to spaces at the end. If a sheet changes a site
+  from `Site A` to `SITE A`, the load now updates the held row to the new spelling. It used to
+  insert a second row, break the unique index, and fail on every run.
+- A backup that fails partway, for example on a full disk, no longer leaves a half-made folder
+  in `backups/`. The newest backup folder is always a whole backup.
+
+### Restructure, phase 5: the review's defects (part 2)
+- `cm settings check` reads the settings repository's files from the same branch as every other
+  command: the `settings.branch` line, else the settings repository's integration branch,
+  else main. It used to fall back to main alone, and reported every repository as different.
+- A known difference's `ends` must be written as YYYY-MM-DD, and it's compared as a date. A
+  value such as `20261201` used to pass, then compare as text and stay in effect until the end
+  of the year.
+- `output.folder` must be under the workspace folder on every system. `/x`, `D:x` and `\x`
+  were accepted on Windows and landed outside it. `cm settings check` checks the line too.
+
+### Restructure, phase 5: the review's defects (part 1)
+- `cm warehouse facts` no longer fails on every run once an Azure DevOps area path has changed
+  only in capitals, such as `Proj\team` to `Proj\Team`. The area path dimension keeps one
+  row under the latest spelling. Any dimension given two records with one natural key keeps
+  the last.
+- `cm warehouse facts` no longer reports story points as changed on every run when the
+  warehouse stored them rounded to two places. A number now matches the decimal SQL Server
+  stored for it.
+- `cm cmdb tables apply` no longer drops a table that a release removed and a later model
+  added back. Before the cutover it used to drop that table even with rows in it.
+- Versions sort in PEP 440's order everywhere the kit compares them: the workspace pin, the
+  upgrade, and the wheel cleanup. For example, `rc10` now comes after `rc2`, and `post10`
+  after `post2`.
+- The rules `cm cmdb start` writes for an assistant ship as `assistant-rules.md`. As
+  `agents.md`, coding assistants took them as rules for anyone editing the kit itself.
+
+### Restructure, phase 3: the two largest files split
+- `cm record status`, `cm record types` and `cm record model` list the record types grouped by
+  the module that owns them, in the order `cm --help` lists the modules. They used to be
+  interleaved. The types themselves are unchanged.
+
+### Restructure, phase 1b: no compatibility with earlier releases
+No one runs the kit yet, so the code that read workspaces, stores and files made by earlier
+releases is gone.
+- The record store starts at format 1, a single baseline. Migrations 2 and 3 (keys that
+  changed, and the dropped control commit tables) are gone, along with the guards that stopped
+  a write until `cm workspace upgrade` had run. The migration framework stays for later
+  releases.
+- `cm cmdb adopt`, which moved a CMDB workspace from before 0.18.0 into cm-kit's, is removed.
+- The CMDB's list of removed types and attributes, `removed.json`, starts empty. The
+  mechanism that drops what a release removes stays for later releases.
+- A repository file with the `[platform]` section retired in 0.13.0 is no longer let through
+  and reported. It's now an unknown section like any other.
+- A decisions file with `controlled_from_commit` is no longer refused with a message about
+  earlier releases.
+- `cm record join` no longer counts or reports decisions with no repository, which only stores
+  from earlier releases had.
+
+### Restructure, phase 1: the manual fill is gone
+- `cm record manual` is removed, along with the `[manual]` section of the settings file. A
+  `[manual]` section is now refused as an unknown section.
+- `cm record start` no longer writes a `[manual]` section. It ends by saying where to put the
+  token and which loads to run next, instead of pointing at a manual that no longer exists.
+- The `AGENTS.md` that `cm cmdb start` writes no longer sends the assistant to manual pages. It
+  points to `cm cmdb model describe`, which lists every type.
+- A missing `release.types` now says to add a `release.types` table to `settings.toml`.
+
+### Restructure, phase 0: safety net
+- No change to the kit's behavior.
+- Added a test suite (`tests/`) that needs no server: every command's help, a first run in a
+  temporary workspace, and the defects the December review confirmed.
+- The gate (`check.py`) runs only checks that exist, and GitHub Actions runs the same checks
+  on Windows and Linux for every push.
+- Added a command reference, `docs/reference/commands.md`, generated from the parser and
+  checked against it.

@@ -27,6 +27,19 @@ rules are the counterweight. They make drift visible and the right structure the
 These are the patterns of *Architecture Patterns with Python* (Percival and Gregory), applied
 to this kit:
 
+```mermaid
+flowchart LR
+    cli["cli.main<br/>composition root"] --> handlers["handlers<br/>one per verb"]
+    handlers --> domain["Domain logic<br/>plain Python"]
+    domain --> ports{{"Ports<br/>typing.Protocol"}}
+    ports -.-> sql["SQL Server adapter<br/>repositories, unit of work"]
+    ports -.-> ado["Azure DevOps adapter"]
+    ports -.-> files["Settings files adapter"]
+    ports -.-> fakes["In-memory fakes<br/>unit tests"]
+    cli -- "builds and wires" --> sql
+    cli -- "builds and wires" --> ado
+```
+
 - **Domain logic is plain Python.** What makes a commit flagged, or a release shippable,
   depends on no database, no server and no file. It's tested with plain values.
 - **Ports are `typing.Protocol`s.** A module that needs records names what it needs, such as
