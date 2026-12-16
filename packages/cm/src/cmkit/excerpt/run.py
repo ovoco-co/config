@@ -39,8 +39,8 @@ def _guard[Built](settings: settings_module.Settings, build: Callable[[], Built]
 def loads(
     settings: settings_module.Settings, which: str, file: str, dry_run: bool, as_json: bool
 ) -> tuple[int, str]:
-    """Load the map or the interfaces sheet; exit 1 for a skipped row."""
-    loader = sheets.load_map if which == "map" else sheets.load_interfaces
+    """Load the file to component map; exit 1 for a skipped row."""
+    loader = sheets.load_map
     output.ready(settings.output_folder, dry_run)
     report = _guard(settings, lambda: loader(settings, Path(file), settings.folder, dry_run))
     body = json.dumps(asdict(report), indent=2)
@@ -100,9 +100,7 @@ def marks(
         raise Failure(str(error)) from error
     named = _guard(settings, lambda: components.spelled(settings.folder, component))
     if named is None:
-        raise Failure(
-            f"{component} is not a component of the map or an interface of the interfaces sheet"
-        )
+        raise Failure(f"{component} is not a component of the map or an interface the CMDB keeps")
     component = named
     replaced = _guard(
         settings,

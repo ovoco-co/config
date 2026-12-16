@@ -18,12 +18,14 @@ import os
 from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 from contextvars import ContextVar
+from pathlib import Path
 from typing import Any, Protocol
 
 from kitcore import sqlserver
 
 from cmkit.database.acceptances import Acceptances, SqlServerAcceptances
 from cmkit.database.closed_releases import ClosedReleases, SqlServerClosedReleases
+from cmkit.database.cmdb import Cmdb, SqlServerCmdb
 from cmkit.database.commit_flags import CommitFlags, SqlServerCommitFlags
 from cmkit.database.controls import Controls, SqlServerControls
 from cmkit.database.excerpt_marks import ExcerptMarks, SqlServerExcerptMarks
@@ -91,6 +93,11 @@ class Records(Protocol):
         """Return the components marked as not affected by a change."""
         ...
 
+    @property
+    def cmdb(self) -> Cmdb:
+        """Return the CMDB's sheets, read from its records."""
+        ...
+
     def commit(self) -> None:
         """Keep every change made through the repositories so far."""
         ...
@@ -146,6 +153,11 @@ class Place(Protocol):
         """Return the CM database's name, or raise naming the missing setting."""
         ...
 
+    @property
+    def folder(self) -> Path:
+        """Return the workspace folder, whose cmdb section names the CMDB's model."""
+        ...
+
 
 class SqlServerRecords:
     """The records in the CM database, opened on the first repository a command asks for."""
@@ -164,6 +176,7 @@ class SqlServerRecords:
         self._transfers: SqlServerTransfers | None = None
         self._receipts: SqlServerReceipts | None = None
         self._marks: SqlServerExcerptMarks | None = None
+        self._cmdb: SqlServerCmdb | None = None
 
     def _connection(self) -> Any:
         if self._unit is None:
@@ -248,6 +261,13 @@ class SqlServerRecords:
             self._marks = SqlServerExcerptMarks(self._connection())
         return self._marks
 
+    @property
+    def cmdb(self) -> SqlServerCmdb:
+        """Return the CMDB's sheets, opening the CM database if this is the first use."""
+        if self._cmdb is None:
+            self._cmdb = SqlServerCmdb(self._connection(), self._settings().folder)
+        return self._cmdb
+
     def commit(self) -> None:
         """Commit what the command changed, if it opened the database at all."""
         if self._unit is not None:
@@ -268,3 +288,4 @@ class SqlServerRecords:
             self._transfers = None
             self._receipts = None
             self._marks = None
+            self._cmdb = None

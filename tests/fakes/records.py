@@ -2,6 +2,7 @@
 
 from fakes.acceptances import FakeAcceptances
 from fakes.closed_releases import FakeClosedReleases
+from fakes.cmdb import FakeCmdb
 from fakes.commit_flags import FakeCommitFlags
 from fakes.controls import FakeControls
 from fakes.excerpt_marks import FakeExcerptMarks
@@ -25,6 +26,7 @@ class FakeRecords:
         self.transfers = FakeTransfers()
         self.receipts = FakeReceipts()
         self.excerpt_marks = FakeExcerptMarks()
+        self.cmdb = FakeCmdb()
         self.commits = 0
 
     def commit(self) -> None:

@@ -12,15 +12,9 @@ LAYER = 4
 
 def add_verbs(verbs: Any) -> dict[str, str]:
     """Add the excerpt verbs, and return each verb's handler by name."""
-    for verb, text in (
-        ("map", "load the file to component map"),
-        ("interfaces", "load the interfaces"),
-    ):
-        mapped = verbs.add_parser(verb, help=text)
-        mapped.add_argument("file", help="the CSV file")
-        mapped.add_argument(
-            "--dry-run", action="store_true", help="print the report, write nothing"
-        )
+    mapped = verbs.add_parser("map", help="load the file to component map")
+    mapped.add_argument("file", help="the CSV file")
+    mapped.add_argument("--dry-run", action="store_true", help="print the report, write nothing")
     listed_parts = verbs.add_parser(
         "components", help="list the components and interfaces a change touched"
     )
@@ -38,7 +32,6 @@ def add_verbs(verbs: Any) -> dict[str, str]:
     checked.add_argument("--since", help="the base release's tag")
     return {
         "map": "cmkit.excerpt.handlers:map_components",
-        "interfaces": "cmkit.excerpt.handlers:interfaces",
         "components": "cmkit.excerpt.handlers:components",
         "mark": "cmkit.excerpt.handlers:mark",
         "check": "cmkit.excerpt.handlers:check",

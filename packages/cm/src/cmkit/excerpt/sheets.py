@@ -1,4 +1,4 @@
-"""Load the file to component map and the interfaces."""
+"""Load the file to component map."""
 
 import json
 from dataclasses import dataclass, field
@@ -11,7 +11,6 @@ from cmkit.store import store
 
 MAP_COLUMNS = ["Pattern", "Component"]
 MAP_OPTIONAL = ("Repository",)
-INTERFACE_COLUMNS = ["Interface", "Side A", "Side B"]
 
 
 @dataclass
@@ -117,12 +116,3 @@ def load_map(settings: settings_module.Settings, path: Path, folder: Path, dry_r
     """
     store.create(folder)
     return _replace("map", "component_map", MAP_COLUMNS, path, folder, dry_run, False, MAP_OPTIONAL)
-
-
-def load_interfaces(
-    settings: settings_module.Settings, path: Path, folder: Path, dry_run: bool
-) -> Loaded:
-    """Make the interfaces equal to the sheet's valid rows, each interface once."""
-    return _replace(
-        "interfaces", "interface", INTERFACE_COLUMNS, path, folder, dry_run, unique=True
-    )

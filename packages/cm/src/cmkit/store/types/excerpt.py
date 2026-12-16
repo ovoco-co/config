@@ -22,18 +22,6 @@ TYPES: tuple[RecordType, ...] = (
         ),
     ),
     RecordType(
-        name="interface",
-        kind="copy",
-        description="One interface of the product, with the component on each side.",
-        loader="excerpt",
-        key=("name",),
-        fields=(
-            Field("name", "text", "The interface's name. The key."),
-            Field("side_a", "text", "The component on one side."),
-            Field("side_b", "text", "The component on the other side."),
-        ),
-    ),
-    RecordType(
         name="excerpt",
         description="One component list produced for a change, with its counts and its file.",
         loader="excerpt",
