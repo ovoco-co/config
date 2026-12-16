@@ -14,6 +14,7 @@ from cmkit import (
     api,
     extensions,
     settings,
+    waits,
 )
 from cmkit import pin as pin_module
 from cmkit import scope as scope_module
@@ -205,6 +206,10 @@ def main(argv: list[str] | None = None) -> int:
         return 2
     finally:
         scope_module.scope(None)
+        slowed = waits.waits_text(waits.WAITED)
+        waits.WAITED.clear()
+        if slowed:
+            print(slowed, file=sys.stderr)
     code, text = result
     if text:
         print(text)
