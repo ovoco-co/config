@@ -386,6 +386,19 @@ class Client:
                 return items
         raise ServerError(f"{self.collection} gave more than {PAGES} pages for {url}")
 
+    def first_page(self, url: str) -> tuple[dict[str, Any], bool]:
+        """Return a list's first page as the server gave it, and whether it named a next one.
+
+        For `tools/capture_reporting.py`, which records a server's answers as they come.
+        """
+        body, headers = self._exchange(Request(url, method="GET"), "application/json")
+        answer: dict[str, Any] = json.loads(body)
+        more = bool(
+            (headers.get("x-ms-continuationtoken") if headers else None)
+            or answer.get("continuationToken")
+        )
+        return answer, more
+
     def _paged(self, url: str, top_name: str, skip_name: str) -> list[dict[str, Any]]:
         items: list[dict[str, Any]] = []
         skip = 0

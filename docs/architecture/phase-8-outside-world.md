@@ -105,6 +105,15 @@ personal access tokens on Azure DevOps Server, as Microsoft's 2026 guidance does
    shapes of its identity references and link records have to match the team's Azure DevOps
    Server version, which no test here can confirm. It moves when a capture of the server's
    real answers can be the test's fixture.
+   **The capture (done):** `tools/capture_reporting.py <collection> <project> capture.json`
+   asks for the first page of `reporting/workitemrevisions` (the loader's fields, identity
+   references, deleted items) and of `reporting/workitemlinks`, and writes them with every
+   person as `Person n`, the server's address, the project and every GUID replaced, and each
+   field's text reduced to its length or depth; ids, revisions, states, types, reasons and
+   dates are kept, since the loader reads them. A list the server refuses is recorded as
+   refused, which says the server is too old for it. **Design call:** a script in `tools/`,
+   not a `cm` command, since it's run once to hand a fixture over, not by a workspace; it
+   signs in as the kit does and sends nothing but to the server.
 4. **8.4 Entra ID tokens (done)** through the Azure CLI, and `auth = "pipeline"`:
    `work_tracking.auth` is `pat` (the default), `entra` or `pipeline`; `cmkit/signin.py` gives
    the token, whether it's Bearer, git's header, and what to do where there's none, and every
