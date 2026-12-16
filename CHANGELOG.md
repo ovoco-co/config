@@ -5,6 +5,11 @@ that leave the kit's behavior as it was are in the commit history, not here.
 
 ## Unreleased
 
+### Phase 9, step 4f: gate records live in the CM database
+- `cm pipeline gate` and `cm pipeline release-check` keep their runs, with the path of each
+  run's evidence file, in the CM database's facts schema; `cm pipeline policies` keeps each
+  repository's gate step reading there, which the release audit and shipping read.
+
 ### Phase 9, step 4e: change requests live in the CM database
 - `cm intake convert` keeps the change requests in the CM database's facts schema, with its
   run; `cm intake create` records each Feature it makes there at once, so a later failure

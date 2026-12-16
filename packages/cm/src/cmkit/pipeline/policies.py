@@ -4,7 +4,6 @@ import json
 import re
 from dataclasses import asdict, dataclass
 from datetime import UTC, datetime
-from pathlib import Path
 from typing import Any, Protocol
 
 from kitcore import credentials
@@ -707,10 +706,9 @@ def _gate_row(
     return Result(repository, GATE_STEP, reading, detail or f"{name}, {path}")
 
 
-def keep_readings(folder: Path, report: Report) -> None:
-    """Keep each repository's gate step reading in the store, in place of the one before."""
+def keep_readings(report: Report) -> None:
+    """Keep each repository's gate step reading, in place of the one before."""
     gates.keep(
-        folder,
         [(r.repository, r.result, r.detail) for r in report.rows if r.policy == GATE_STEP],
         report.as_of,
     )
@@ -746,7 +744,7 @@ def command(
     except (CredentialRefused, Unreachable, ServerError, NoBranch) as error:
         raise Failure(str(error)) from error
     rows = _rows(report)
-    keep_readings(settings.folder, report)
+    keep_readings(report)
     evidence = output.evidence_path(settings.output_folder, "policies", report.as_of)
     kept = {
         "workspace": settings.name,
