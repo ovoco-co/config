@@ -1,6 +1,7 @@
 # ADR 0001: SQL Server is the system of record; the local record store goes
 
 Status: accepted, 2026-12-15. The owner set the direction, and the architect recorded it.
+The full research behind this document, with every source's findings, conflicts and gaps, is in `research-2026-12-15.md`. Sections 11 to 14 bear on this decision.
 
 ## Context
 

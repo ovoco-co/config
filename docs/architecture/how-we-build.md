@@ -1,7 +1,7 @@
 # How this kit is built
 
 Status: the engineering rules for ovoco-config from 2026-12-15, drawn from the research in
-`best-practices.md` and the sources below. Every change is held to them. Where the code doesn't
+`research-2026-12-15.md` (the full record) and `best-practices.md`, and from the sources below. Every change is held to them. Where the code doesn't
 meet a rule yet, the restructure plan says when it will.
 
 The kit was written almost entirely by AI, and it drifted: the same idea written several ways,

@@ -1,6 +1,6 @@
 # Best practices for a kit like this one, and where cm-kit stands
 
-Status: architect's review, 2026-12-15. This compares current guidance for Python command-line
+Status: architect's review, 2026-12-15. The full research behind this document, with every source's findings, conflicts and gaps, is in `research-2026-12-15.md`. This compares current guidance for Python command-line
 tools that read settings files, call a web API, and keep a local store, against the code.
 Several sources are community guides rather than standards, so each verdict below says which
 kind of source supports it. The sources are at the end.

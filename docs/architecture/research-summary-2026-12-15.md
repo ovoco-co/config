@@ -1,7 +1,8 @@
 # Research summary: how the kit should be built, and the record store
 
-Date: 2026-12-15. This summarizes the research and the decisions it led to. The full
-documents are linked at each step.
+Date: 2026-12-15. This summarizes the research and the decisions it led to. The full record of
+the research, with every source's findings, conflicts and gaps, is in `research-2026-12-15.md`.
+The decisions are in the documents linked at each step.
 
 ## Is an intermediate record store bad practice?
 
