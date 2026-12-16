@@ -1,0 +1,5 @@
+# The chart's values in CI's kind cluster: the image built in the same job and loaded into
+# the cluster, never pulled. CI sets image.tag to the kit's VERSION.
+image:
+  repository: cm-kit
+  pullPolicy: Never

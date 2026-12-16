@@ -1,0 +1,8 @@
+# This network's local file in the chart's test. The test server has no certificate, so the
+# connection isn't encrypted, on purpose; a real network names its authority's certificate.
+# The cmdb section is here, as a job can't write to the files the ConfigMap mounts.
+
+[database]
+certificate = "none"
+
+[cmdb]

@@ -679,7 +679,27 @@ it. The examples in KEDA's documentation are for Azure DevOps Services.
    network's `cm-local.toml` carries the `[cmdb]` section; the warehouse's dimensions and
    facts are two CronJobs an hour apart, as a CronJob runs one command; the chart's version
    follows `VERSION`, written by `tools/bump_version.py` and held by the version test.
-3. **11.3 The chart tested in CI** on `kind`, with SQL Server.
+3. **11.3 The chart tested in CI** on `kind`, with SQL Server. **(done)** CI's `kind` job
+   builds the image, makes a kind cluster, and runs SQL Server and the fake Azure DevOps of
+   the manual's tests in it (`deploy/kind/`). It installs the chart, whose hook updates the
+   database, then runs the hourly work-item load by hand and waits for it to complete. On a
+   failure, the pods, each job's log and the chart's pods' events become an annotation.
+   **Design calls:** the fake Azure DevOps runs alone as a server (`python ado_server.py
+   <port>`), from a ConfigMap of the test's own file, so the cluster's test and the manual's
+   read the same history; the image is loaded into the cluster and never pulled; the share is
+   a claim on kind's own volumes, as the test has one node.
+
+   ```mermaid
+   flowchart LR
+       ci["CI's kind job"] --> cluster["kind cluster"]
+       cluster --> sql["SQL Server"]
+       cluster --> fake["fake Azure DevOps"]
+       cluster --> hook["the chart's update hook"]
+       hook --> sql
+       cluster --> load["load-work-items, run by hand"]
+       load --> fake
+       load --> sql
+   ```
 4. **11.4 The build agents** (step 9), as a separate, optional part of the chart.
 5. **11.5 The how-to guide** in the manual.
 

@@ -5,6 +5,10 @@ that leave the kit's behavior as it was are in the commit history, not here.
 
 ## Unreleased
 
+### Phase 11, step 11.3: the chart tested on kind
+- CI installs the chart into a kind cluster with SQL Server and the fake Azure DevOps, lets
+  its database update run, and runs a scheduled load by hand.
+
 ### Phase 11, step 11.2: the Helm chart
 - `deploy/helm/cm-kit/`: the kit's scheduled jobs as CronJobs and the database update as a
   pre-install and pre-upgrade hook, each keeping the safety rules, which CI checks.
