@@ -5,9 +5,9 @@ from pathlib import Path
 
 from cmdbkit import model, settings
 from cmdbkit.batch.run import batch_types
-from cmdbkit.records import attestation as attest
 from cmdbkit.records import files
 from cmdbkit.report import FOUND, OK, show
+from cmdbkit.workbooks import attestation as attest
 from cmdbkit.workbooks.run import plural
 
 

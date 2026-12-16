@@ -9,9 +9,9 @@ from typing import Any
 
 from cmdbkit import model, settings
 from cmdbkit.arguments import SECTION
-from cmdbkit.records import attestation as attest
 from cmdbkit.records import files
 from cmdbkit.tables.plan import kind_of, targets_of
+from cmdbkit.workbooks import attestation as attest
 from cmdbkit.workbooks import teams
 
 MODEL = "model"

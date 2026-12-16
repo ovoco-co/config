@@ -1,10 +1,10 @@
 """The layer of each unit of the CMDB module, and the check that keeps imports pointing down.
 
-The check is kit-core's, which cm-kit runs on its own table too (Phase 10, step 10.1). The CMDB
-module was written before layers were, and some of its units import each other; `ALLOWED`
-names those pairs, so the gate passes today and fails on any new one. Each pair leaves the
-list as Phase 10 untangles it, and the gate fails where a pair no longer imports and is still
-listed, so the list only shrinks.
+The check is kit-core's, which cm-kit runs on its own table too (Phase 10, step 10.1). Each
+noun's `run` and `handlers` are units of their own at layer 4, so a verb may use other nouns
+while the noun's library code stays at its own layer. `ALLOWED` held the pairs of units that
+imported each other when the check began; Phase 10 untangled them, and it is empty: a pair
+added to it is a cycle let back in.
 """
 
 from pathlib import Path
@@ -20,9 +20,9 @@ LAYERS: dict[str, int] = {
     "names": 0,
     "report": 0,
     "settings": 0,
-    "sets": 1,
+    "records": 1,
     "tables": 1,
-    "records": 2,
+    "sets": 2,
     "workbooks": 2,
     "access": 3,
     "exchange": 3,
@@ -40,24 +40,22 @@ LAYERS: dict[str, int] = {
 
 NAMES: dict[int, str] = {
     0: "core: names, the model, settings, the database and reports",
-    1: "the tables and the record sets in SQL Server",
-    2: "the records, their attestation, and the workbooks",
+    1: "the records in their files, and the tables in SQL Server",
+    2: "the record sets in SQL Server, and the workbooks with their attestation",
     3: "what's made of the records: sources, schema, exchange, access, trials, batches",
     4: "the verbs' orchestration",
     5: "the command line",
 }
 
 # The pairs of units that import each other or upward today, to be untangled by Phase 10.
-ALLOWED: frozenset[tuple[str, str]] = frozenset(
-    {
-        ("records", "workbooks"),
-        ("sets", "records"),
-        ("sets", "tables"),
-        ("workbooks", "sources"),
-    }
-)
+ALLOWED: frozenset[tuple[str, str]] = frozenset()
+
+# The modules of each noun's subpackage that run its verbs: units of their own, at layer 4.
+ORCHESTRATION = frozenset({"run", "handlers"})
 
 
 def check(package: Path) -> list[str]:
     """Return each fault of the CMDB module's layers, for the gate's layers step."""
-    return layer_check.check(package, LAYERS, NAMES, "cmdbkit/layers.py", ALLOWED)
+    return layer_check.check(
+        package, LAYERS, NAMES, "cmdbkit/layers.py", ALLOWED, (ORCHESTRATION, 4)
+    )

@@ -83,7 +83,8 @@ flowchart TB
    - **attest, batch, library (done):** each a subpackage with `run.py` (its `*_commands.py`)
      and `handlers.py`; `batch.py` is `batch/sample.py` and `library.py` `library/items.py`.
      **Design call:** the attestation logic, which the records, the schema, start and the
-     workbooks use, moves into the records subpackage as `records/attestation.py`, so the
+     workbooks use, moves into the records subpackage as `records/attestation.py` (and on to
+     `workbooks/attestation.py` in 10.6, below), so the
      `attest` noun holds only its verb, at the orchestration layer; the records and attest
      pair, and the attest and workbooks pair, leave the layer check's allowed list.
    - **the rest (done):** tables, records, sets (with cutover, backup and rebuild), workbooks,
@@ -115,7 +116,7 @@ flowchart TB
      W --> T[one transaction: rows, then the stamp, then commit]
    ```
 
-   - **10.4b The reads (done):** `records/store.py`'s `Reads` protocol names what a write's
+   - **10.4b The reads (done):** `records/store.py`'s (now `sets/store.py`'s) `Reads` protocol names what a write's
      plan reads: the schema's listing, the held rows, the cutover and the times.
      `SqlServerReads` reads them on one connection with the statements as before;
      `MemoryReads` is the fake. `records.prepare`, shared by records load, sets amend and
@@ -141,6 +142,23 @@ flowchart TB
      P[platform baselines] --> A
      A --> Q[SqlServerAccess: SELECT on the cm schema]
      A -.tests.-> F[a fake of stated tables]
+   ```
+6. **10.6 The allowed list emptied (done).** Each of the four pairs left came mostly from a
+   noun's `run.py` using other nouns. **Design call:** kit-core's layer check takes the names
+   of a package's orchestration modules; in the CMDB, each subpackage's `run` and `handlers`
+   are units of their own at layer 4, so a verb may use any noun below it while the noun's
+   library code keeps to its layer. The cycles left in library code went with two moves:
+   attestation to `workbooks/attestation.py`, since it reads the teams and intake of the
+   workbooks; and the reads protocol to `sets/store.py`, beside the guard it reads. `records`
+   now sits below `sets` (layer 1, with the tables), and `ALLOWED` is empty.
+
+   ```mermaid
+   flowchart BT
+     L0["0 names, model, settings, database"] --> L1["1 records, tables"]
+     L1 --> L2["2 sets, workbooks"]
+     L2 --> L3["3 sources, schema, exchange, access, start"]
+     L3 --> L4["4 each noun's run and handlers; attest, batch, library, trial"]
+     L4 --> L5["5 cli"]
    ```
 
 ## How each step is checked
