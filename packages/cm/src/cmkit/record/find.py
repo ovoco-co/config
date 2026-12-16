@@ -8,7 +8,7 @@ from pathlib import Path
 from typing import Any
 
 from cmkit import settings as settings_module
-from cmkit.database import records
+from cmkit.database import fact_rows, records
 from cmkit.store import store
 
 HEX = re.compile(r"^[0-9a-fA-F]{64}$")
@@ -68,10 +68,18 @@ def matches(settings: settings_module.Settings, folder: Path, checksum: str) -> 
             ("release_media", "tag", "path"),
             ("delivery_bundle", "tag", "file"),
         ):
-            for a, b in db.execute(
-                f"SELECT {first}, {second} FROM {table} WHERE sha256 = ? ORDER BY 1, 2",
-                (checksum,),
-            ):
+            pairs = (
+                sorted(
+                    (str(r[first]), str(r[second]))
+                    for r in held.facts.rows(table, {"sha256": checksum})
+                )
+                if table in fact_rows.MOVED
+                else db.execute(
+                    f"SELECT {first}, {second} FROM {table} WHERE sha256 = ? ORDER BY 1, 2",
+                    (checksum,),
+                )
+            )
+            for a, b in pairs:
                 found.append(Match(table.replace("_", " "), f"{a} {b}"))
         runs = sorted(str(r["folder"]) for r in records.current().facts.rows("atc_run"))
     found += _runs(settings, runs, checksum)

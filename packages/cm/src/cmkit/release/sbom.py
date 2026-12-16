@@ -7,9 +7,9 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Protocol
 
+from cmkit.database import records
 from cmkit.errors import Failure
 from cmkit.release import history, values
-from cmkit.store import store
 
 VERSIONS = {"SPDX-2.2": "2.2", "SPDX-2.3": "2.3"}
 MANIFEST = "_manifest/spdx_2.2/manifest.spdx.json"
@@ -200,73 +200,114 @@ def record(folder: Path, tag: str, bill: Bill, source: str, at: str, dry_run: bo
     Outcomes: the four records replaced; nothing written on a dry run; history.NoTag for a tag
     the store lacks.
     """
-    with store.connect(folder) as db:
-        if not history.tag_row(tag, "name"):
-            raise history.NoTag(f"Tag {tag} is not in the store; run cm record load tags")
-        if dry_run:
-            return
-        db.execute("BEGIN IMMEDIATE")
-        for table in ("release_sbom", "release_package", "release_sbom_file", "release_advisory"):
-            db.execute(f"DELETE FROM {table} WHERE tag = ?", (tag,))
-        db.execute(
-            "INSERT INTO release_sbom VALUES (?,?,?,?,?,?,?,?)",
-            (tag, source, bill.sha256, bill.form, bill.version, bill.created, bill.creators, at),
-        )
-        db.executemany(
-            "INSERT INTO release_package VALUES (?,?,?,?,?,?,?)",
-            [
-                (tag, p.name, p.version, p.supplier, p.license, p.purl, int(p.described))
-                for p in bill.packages
-            ],
-        )
-        db.executemany(
-            "INSERT OR REPLACE INTO release_sbom_file VALUES (?,?,?)",
-            [(tag, path, sha256) for path, sha256 in bill.files],
-        )
-        db.executemany(
-            "INSERT OR REPLACE INTO release_advisory VALUES (?,?,?,?,?,?)",
-            [
-                (tag, a.package, a.version, a.identifier, a.severity, a.summary)
-                for a in bill.advisories
-            ],
-        )
-        db.commit()
+    if not history.tag_row(tag, "name"):
+        raise history.NoTag(f"Tag {tag} is not in the store; run cm record load tags")
+    if dry_run:
+        return
+    session = records.current()
+    facts = session.facts
+    facts.replace(
+        "release_sbom",
+        [
+            {
+                "tag": tag,
+                "source": source,
+                "sha256": bill.sha256,
+                "form": bill.form,
+                "version": bill.version,
+                "created": bill.created,
+                "creators": bill.creators,
+                "recorded_at": at,
+            }
+        ],
+        {"tag": tag},
+    )
+    facts.replace(
+        "release_package",
+        [
+            {
+                "tag": tag,
+                "name": p.name,
+                "version": p.version,
+                "supplier": p.supplier,
+                "license": p.license,
+                "purl": p.purl,
+                "described": int(p.described),
+            }
+            for p in bill.packages
+        ],
+        {"tag": tag},
+    )
+    # a file or advisory the bill names twice is kept as it is named last
+    files = {path.casefold(): (path, sha256) for path, sha256 in bill.files}
+    facts.replace(
+        "release_sbom_file",
+        [{"tag": tag, "path": path, "sha256": sha256} for path, sha256 in files.values()],
+        {"tag": tag},
+    )
+    advisories = {
+        (a.package.casefold(), a.version.casefold(), a.identifier.casefold()): a
+        for a in bill.advisories
+    }
+    facts.replace(
+        "release_advisory",
+        [
+            {
+                "tag": tag,
+                "package": a.package,
+                "version": a.version,
+                "identifier": a.identifier,
+                "severity": a.severity,
+                "summary": a.summary,
+            }
+            for a in advisories.values()
+        ],
+        {"tag": tag},
+    )
+    session.commit()
 
 
 def recorded(folder: Path, tag: str) -> Recorded | None:
     """Return the tag's recorded bill of materials, or None where none is recorded."""
-    with store.connect(folder) as db:
-        head = db.execute(
-            "SELECT source, sha256, form, version, created, creators, recorded_at"
-            " FROM release_sbom WHERE tag = ?",
-            (tag,),
-        ).fetchone()
-        if head is None:
-            return None
-        source, sha256, form, version, created, creators, at = (str(v or "") for v in head)
-        bill = Bill(sha256, form, version, created, creators)
-        bill.packages = [
-            Package(str(n), str(v or ""), str(s or ""), str(lic or ""), str(u or ""), bool(d))
-            for n, v, s, lic, u, d in db.execute(
-                "SELECT name, version, supplier, license, purl, described FROM release_package"
-                " WHERE tag = ? ORDER BY name COLLATE NOCASE, version",
-                (tag,),
-            )
-        ]
-        bill.files = [
-            (str(p), str(h or ""))
-            for p, h in db.execute(
-                "SELECT path, sha256 FROM release_sbom_file WHERE tag = ? ORDER BY path", (tag,)
-            )
-        ]
-        bill.advisories = [
-            Advisory(*(str(v or "") for v in row))
-            for row in db.execute(
-                "SELECT package, version, identifier, severity, summary FROM release_advisory"
-                " WHERE tag = ? ORDER BY package COLLATE NOCASE, identifier",
-                (tag,),
-            )
-        ]
+    facts = records.current().facts
+    heads = facts.rows("release_sbom", {"tag": tag})
+    if not heads:
+        return None
+    head = heads[0]
+    source, sha256, form, version, created, creators, at = (
+        str(head[n] or "")
+        for n in ("source", "sha256", "form", "version", "created", "creators", "recorded_at")
+    )
+    bill = Bill(sha256, form, version, created, creators)
+    packages = sorted(
+        facts.rows("release_package", {"tag": tag}),
+        key=lambda r: (str(r["name"]).casefold(), str(r["version"] or "")),
+    )
+    bill.packages = [
+        Package(
+            str(r["name"]),
+            str(r["version"] or ""),
+            str(r["supplier"] or ""),
+            str(r["license"] or ""),
+            str(r["purl"] or ""),
+            bool(r["described"]),
+        )
+        for r in packages
+    ]
+    bill.files = [
+        (str(r["path"]), str(r["sha256"] or ""))
+        for r in sorted(facts.rows("release_sbom_file", {"tag": tag}), key=lambda r: str(r["path"]))
+    ]
+    advisories = sorted(
+        facts.rows("release_advisory", {"tag": tag}),
+        key=lambda r: (str(r["package"]).casefold(), str(r["identifier"])),
+    )
+    bill.advisories = [
+        Advisory(
+            *(str(r[n] or "") for n in ("package", "version", "identifier", "severity", "summary"))
+        )
+        for r in advisories
+    ]
     return Recorded(source, at, bill)
 
 
@@ -435,10 +476,5 @@ def values_of(tag: str) -> list[tuple[str, str, str, str]]:
 
 def media_of(folder: Path, tag: str) -> list[tuple[str, str]]:
     """Return the tag's recorded media files with their hashes."""
-    with store.connect(folder) as db:
-        return [
-            (str(p), str(h))
-            for p, h in db.execute(
-                "SELECT path, sha256 FROM release_media WHERE tag = ? ORDER BY path", (tag,)
-            )
-        ]
+    found = records.current().facts.rows("release_media", {"tag": tag})
+    return [(str(r["path"]), str(r["sha256"])) for r in sorted(found, key=lambda r: str(r["path"]))]

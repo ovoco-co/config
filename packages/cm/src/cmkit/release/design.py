@@ -10,6 +10,7 @@ from typing import Any
 from cmkit import output
 from cmkit import settings as settings_module
 from cmkit.api import csvfile
+from cmkit.database import records
 from cmkit.errors import Failure
 from cmkit.release import audit, contents, history, scripts
 from cmkit.store import store
@@ -149,40 +150,43 @@ def keep(
     dry_run: bool,
 ) -> bool:
     """Keep a reading in place of an earlier one of its three, and say whether one was there."""
-    reading = (database, side, tag)
-    where = "database = ? AND side = ? AND release = ?"
-    with store.connect(folder) as db:
-        _require_tag(db, tag)
-        earlier = db.execute(f"SELECT 1 FROM design_object WHERE {where}", reading).fetchone()
-        if not dry_run:
-            db.execute(f"DELETE FROM design_object WHERE {where}", reading)
-            db.executemany(
-                "INSERT INTO design_object VALUES (?,?,?,?,?,?,?,?)",
-                [(*reading, *astuple(o), at) for o in found],
-            )
-    return earlier is not None
+    _require_tag(tag)
+    reading = {"database": database, "side": side, "release": tag}
+    session = records.current()
+    earlier = bool(session.facts.rows("design_object", reading))
+    if not dry_run:
+        fields = ("object_type", "parent_object", "object_name", "data_type")
+        session.facts.replace(
+            "design_object",
+            [
+                {**reading, **dict(zip(fields, astuple(o), strict=True)), "read_at": at}
+                for o in found
+            ],
+            reading,
+        )
+        session.commit()
+    return earlier
 
 
-def _require_tag(db: Any, tag: str) -> None:
+def _require_tag(tag: str) -> None:
     if not history.tag_row(tag, "name"):
         raise history.NoTag(f"Tag {tag} is not in the store; run cm record load tags")
 
 
 def require_tag(folder: Path, tag: str) -> None:
     """Raise NoTag where the store has no tag of the name, before a database is read for it."""
-    with store.connect(folder) as db:
-        _require_tag(db, tag)
+    _require_tag(tag)
 
 
 def kept(folder: Path, database: str, side: str, tag: str) -> list[DesignObject]:
     """Return the reading kept for a database, a side, and a tag, in the order it was read."""
-    with store.connect(folder) as db:
-        rows = db.execute(
-            "SELECT object_type, parent_object, object_name, data_type FROM design_object"
-            " WHERE database = ? AND side = ? AND release = ? ORDER BY rowid",
-            (database, side, tag),
-        ).fetchall()
-    return [DesignObject(*row) for row in rows]
+    rows = records.current().facts.rows(
+        "design_object", {"database": database, "side": side, "release": tag}
+    )
+    return [
+        DesignObject(r["object_type"], r["parent_object"], r["object_name"], r["data_type"])
+        for r in rows
+    ]
 
 
 def _side(found: DesignObject | None) -> str:
@@ -513,31 +517,29 @@ def keep_findings(
     folder: Path, tag: str, database: str, source: str, found: Sequence[Finding], at: str
 ) -> None:
     """Keep a run's findings in place of the earlier ones of its tag, database, and source."""
-    with store.connect(folder) as db:
-        db.execute(
-            "DELETE FROM design_finding WHERE tag = ? AND database = ? AND source = ?",
-            (tag, database, source),
-        )
-        db.executemany(
-            "INSERT INTO design_finding VALUES (?,?,?,?,?,?,?)",
-            [(tag, database, source, f.id, f.detail, f.change, at) for f in found],
-        )
+    session = records.current()
+    where = {"tag": tag, "database": database, "source": source}
+    session.facts.replace(
+        "design_finding",
+        [
+            {**where, "finding": f.id, "detail": f.detail, "change": f.change, "found_at": at}
+            for f in found
+        ],
+        where,
+    )
+    session.commit()
 
 
 def found_at_of(folder: Path, tag: str) -> dict[str, str]:
     """Return when each design finding kept for a tag was last found, by its id."""
-    with store.connect(folder) as db:
-        rows = db.execute(
-            "SELECT finding, found_at FROM design_finding WHERE tag = ?", (tag,)
-        ).fetchall()
-    return {str(finding): str(at) for finding, at in rows}
+    rows = records.current().facts.rows("design_finding", {"tag": tag})
+    return {str(r["finding"]): str(r["found_at"]) for r in rows}
 
 
 def findings_of(folder: Path, tag: str) -> list[Finding]:
     """Return the design findings kept for a tag, in id order."""
-    with store.connect(folder) as db:
-        rows = db.execute(
-            "SELECT finding, detail, change FROM design_finding WHERE tag = ? ORDER BY finding",
-            (tag,),
-        ).fetchall()
-    return [Finding(*row) for row in rows]
+    rows = sorted(
+        records.current().facts.rows("design_finding", {"tag": tag}),
+        key=lambda r: str(r["finding"]),
+    )
+    return [Finding(r["finding"], r["detail"], r["change"]) for r in rows]

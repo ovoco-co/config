@@ -9,7 +9,6 @@ from cmkit import output
 from cmkit import settings as settings_module
 from cmkit.database import records
 from cmkit.release import baseline, contents, shipping, values
-from cmkit.store import store
 
 TAILORED = "This paragraph has been tailored out."
 REQUIRED = {
@@ -256,13 +255,12 @@ def _latest_fields(field_name: str) -> dict[int, str]:
 
 def bill_of(folder: Path, tag: str) -> tuple[str, str, str] | None:
     """Return the recorded bill of materials' file name, format, and SHA-256, or None."""
-    with store.connect(folder) as db:
-        found = db.execute(
-            "SELECT source, form, version, sha256 FROM release_sbom WHERE tag = ?", (tag,)
-        ).fetchone()
-    if found is None:
+    heads = records.current().facts.rows("release_sbom", {"tag": tag})
+    if not heads:
         return None
-    source, form, version, sha256 = (str(v) for v in found)
+    source, form, version, sha256 = (
+        str(heads[0][n]) for n in ("source", "form", "version", "sha256")
+    )
     name = PureWindowsPath(source.rsplit(", ", 1)[-1]).name
     return name, f"{form} {version}", sha256
 

@@ -268,57 +268,57 @@ def record(settings: settings_module.Settings, folder: Path, report: Report, ran
     """Write the evidence file and the release audit row, and return the file's path."""
     evidence_folder = output.folder(settings.output_folder) / "evidence"
     evidence_folder.mkdir(exist_ok=True)
-    with store.connect(folder) as db:
-        cursor = db.execute(
-            "INSERT INTO release_audit (tag, since_tag, ran_at, commits, flagged, off_branch,"
-            " result, evidence, repository) VALUES (?,?,?,?,?,?,?,?,?)",
-            (
-                report.tag,
-                report.since,
-                ran_at,
-                report.commits,
-                report.flagged,
-                report.off_branch,
-                report.result,
-                "",
-                report.repository,
-            ),
-        )
-        run = cursor.lastrowid
-        stepped = gates.reading(report.repository or settings.repository or "")
-        name = f"release-audit-{output.file_safe(report.tag)}-{csvfile.stamp(ran_at)}-{run}.json"
-        path = evidence_folder / name
-        path.write_text(
-            json.dumps(
-                {
-                    "workspace": settings.name,
-                    "network": settings.network,
-                    "project": settings.project,
-                    "tag": report.tag,
-                    "repository": report.repository,
-                    "since": report.since,
-                    "as_of": report.as_of,
-                    "ran_at": ran_at,
-                    "rows": report.rows,
-                    "commits": report.commits,
-                    "flagged": report.flagged,
-                    "off_branch": report.off_branch,
-                    "result": report.result,
-                    "exit": report.exit,
-                    "iteration": report.iteration,
-                    "area": report.area,
-                    "plan": report.plan,
-                    "gate_step": dict(zip(("reading", "detail", "read_at"), stepped, strict=True))
-                    if stepped
-                    else None,
-                },
-                indent=2,
-            ),
-            encoding="utf-8",
-            newline="\n",
-        )
-        db.execute(
-            "UPDATE release_audit SET evidence = ? WHERE id = ?",
-            (output.shown(path, folder), run),
-        )
+    session = records.current()
+    run = 1 + max((r["id"] for r in session.facts.rows("release_audit")), default=0)
+    session.facts.add(
+        "release_audit",
+        [
+            {
+                "id": run,
+                "tag": report.tag,
+                "since_tag": report.since,
+                "ran_at": ran_at,
+                "commits": report.commits,
+                "flagged": report.flagged,
+                "off_branch": report.off_branch,
+                "result": report.result,
+                "evidence": "",
+                "repository": report.repository,
+            }
+        ],
+    )
+    stepped = gates.reading(report.repository or settings.repository or "")
+    name = f"release-audit-{output.file_safe(report.tag)}-{csvfile.stamp(ran_at)}-{run}.json"
+    path = evidence_folder / name
+    path.write_text(
+        json.dumps(
+            {
+                "workspace": settings.name,
+                "network": settings.network,
+                "project": settings.project,
+                "tag": report.tag,
+                "repository": report.repository,
+                "since": report.since,
+                "as_of": report.as_of,
+                "ran_at": ran_at,
+                "rows": report.rows,
+                "commits": report.commits,
+                "flagged": report.flagged,
+                "off_branch": report.off_branch,
+                "result": report.result,
+                "exit": report.exit,
+                "iteration": report.iteration,
+                "area": report.area,
+                "plan": report.plan,
+                "gate_step": dict(zip(("reading", "detail", "read_at"), stepped, strict=True))
+                if stepped
+                else None,
+            },
+            indent=2,
+        ),
+        encoding="utf-8",
+        newline="\n",
+    )
+    session.facts.update("release_audit", {"id": run}, {"evidence": output.shown(path, folder)})
+    session.commit()
     return path
