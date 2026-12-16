@@ -5,9 +5,12 @@ DevOps, then judges each commit the release's tag adds, and says whether the rel
 It takes about fifteen minutes.
 
 An **audit** asks one question of each commit a release adds: did it reach the integration
-branch through a completed pull request that a reviewer approved and that names a work item?
-A commit that did is **passing**. One that didn't is **flagged**, and the release fails the
-audit until a person accepts the commit, saying why, or the history is put right.
+branch through a completed pull request linked to an approved change? A **change** is a work
+item of a change type (a Feature, unless your settings name others, or a Bug with no parent),
+and it's **approved** once a person moved it to the Approved state. A commit that came this way
+is **authorized**. One that didn't is **flagged** (unlinked, unapproved or unauthorized), and
+the release fails the audit until a person accepts the commit, saying why, or the history is
+put right.
 
 ```mermaid
 flowchart LR

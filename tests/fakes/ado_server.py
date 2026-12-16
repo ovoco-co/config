@@ -86,24 +86,42 @@ class PullRequest:
 
 @dataclass
 class WorkItem:
-    """A work item: its id, type, title and state."""
+    """A work item: its id, type and title, and its states in order, each with who and when.
+
+    The default history is the approval the kit's rule asks for: proposed, approved by a
+    person, then closed once the work is in.
+    """
 
     id: int
     kind: str
     title: str
-    state: str = "Closed"
+    history: tuple[tuple[str, str, str], ...] = (
+        ("New", "Morgan Lee", "2026-01-05T09:00:00Z"),
+        ("Approved", "Alex Kim", "2026-01-05T15:00:00Z"),
+        ("Closed", "Morgan Lee", "2026-01-07T11:00:00Z"),
+    )
 
-    def fields(self) -> Body:
-        """Return the work item's fields by reference name."""
+    def fields(self, rev: int | None = None) -> Body:
+        """Return the work item's fields by reference name, at a revision or the latest."""
+        state, by, at = self.history[(rev or len(self.history)) - 1]
+        person = {"displayName": by, "uniqueName": f"{by.split()[0].lower()}@example.com"}
         return {
             "System.Id": self.id,
             "System.WorkItemType": self.kind,
             "System.Title": self.title,
-            "System.State": self.state,
+            "System.State": state,
             "System.TeamProject": "Demo",
-            "System.ChangedDate": "2026-01-06T10:00:00Z",
-            "System.CreatedDate": "2026-01-05T09:00:00Z",
+            "System.ChangedBy": person,
+            "System.ChangedDate": at,
+            "System.CreatedDate": self.history[0][2],
         }
+
+    def revisions(self) -> list[Body]:
+        """Return each revision, as the revisions read gives them."""
+        return [
+            {"id": self.id, "rev": rev, "fields": self.fields(rev)}
+            for rev in range(1, len(self.history) + 1)
+        ]
 
 
 @dataclass
@@ -263,7 +281,9 @@ class FakeAdo:
 
     def _work_item_bodies(self, ids: list[int]) -> list[Body]:
         return [
-            {"id": w.id, "rev": 1, "fields": w.fields()} for w in self.work_items if w.id in ids
+            {"id": w.id, "rev": len(w.history), "fields": w.fields()}
+            for w in self.work_items
+            if w.id in ids
         ]
 
     def _work_items_batch(self, body: Body, **_: Any) -> tuple[int, Body]:
@@ -289,15 +309,18 @@ class FakeAdo:
 
     def _revisions(self, item: str, query: dict[str, list[str]], **_: Any) -> tuple[int, Body]:
         skip = int(query.get("$skip", ["0"])[0])
-        found = self._work_item_bodies([int(item)])
-        return self._listed([] if skip else found)
+        found = next((w for w in self.work_items if w.id == int(item)), None)
+        if found is None:
+            return 404, {"message": f"TF401232: Work item {item} does not exist"}
+        return self._listed(found.revisions()[skip:])
 
 
 def demo(fake: FakeAdo, repository: str = "app") -> FakeAdo:
     """Give the fake a release's history: three commits through two pull requests, tagged.
 
     The first commit came before the control day. The two after it each came through a
-    completed pull request, approved and linked to a work item; the tag v1.0 is on the newest.
+    completed pull request linked to a change (a Feature, and a Bug with no parent) that a
+    person moved to Approved; the tag v1.0 is on the newest.
     """
     fake.repositories = [repository]
     fake.commits = [
@@ -324,7 +347,7 @@ def demo(fake: FakeAdo, repository: str = "app") -> FakeAdo:
     ]
     fake.tags = {"v1.0": "c" * 40}
     fake.work_items = [
-        WorkItem(101, "User Story", "Bill a customer"),
+        WorkItem(101, "Feature", "Bill a customer"),
         WorkItem(102, "Bug", "The ledger rounds half down"),
     ]
     return fake
