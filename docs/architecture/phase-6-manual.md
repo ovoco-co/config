@@ -87,6 +87,13 @@ flowchart LR
    the server, the database and the password to the reader, as `SQL_SERVER`, `SQL_DATABASE`
    and `CM_DATABASE_PASSWORD`, which the test sets for its server. The fake Azure DevOps
    server joins when the first page needs it, in 6.3 or 6.4.
+   - **6.2b The output a page shows is checked too (done).** A `text` block after a
+     paragraph that begins `**Check:**` is the output of the `cm` command before it; the
+     integration test fails a page where a line of it (other than `...`, lines left out) isn't
+     a line the command printed. **Design call:** a page shows its own example values (a
+     database named `cm_tutorial`), and the test reads each as the value the run gave that
+     variable, from the page's `export` lines, so a reader sees output like their own and the
+     test holds it to the real thing.
 3. **6.3 The tutorials**, written and run.
    - **6.3a Your first workspace (done):** `tutorials/first-workspace.md` starts a workspace,
      names the CM database, and builds and checks its tables, run in CI against SQL Server and

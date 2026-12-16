@@ -183,6 +183,75 @@ def run_page(
     return ran
 
 
+@dataclass(frozen=True)
+class Check:
+    """A page's shown output: the command it follows, by count of commands run, and its lines."""
+
+    after: int
+    lines: tuple[str, ...]
+
+
+def checks_of(text: str) -> list[Check]:
+    """Return each output a page shows after a `**Check:**` paragraph, with the command it follows.
+
+    The output is a `text` block whose paragraph before it begins with `**Check:**`; it follows
+    the last `cm` command of the bash blocks before it. A line `...` stands for lines left out.
+    """
+    lines = text.splitlines()
+    found, commands = [], 0
+    for block in blocks_of(text):
+        if block.language == "bash":
+            commands += sum(1 for s in said(block) if s[0] == "cm")
+            continue
+        if block.language != "text" or not commands:
+            continue
+        at = block.line - 2
+        while at >= 0 and not lines[at].strip():
+            at -= 1
+        while at > 0 and lines[at - 1].strip():
+            at -= 1
+        if at >= 0 and lines[at].startswith("**Check:**"):
+            shown = tuple(line.strip() for line in block.lines if line.strip() not in ("", "..."))
+            found.append(Check(commands, shown))
+    return found
+
+
+def examples_of(text: str) -> dict[str, str]:
+    """Return the example value a page gives each variable, in its `export` lines of text."""
+    found = {}
+    for block in blocks_of(text):
+        if block.language == "text":
+            for line in block.lines:
+                setting = EXPORT.match(line.strip())
+                if setting:
+                    found[setting.group(1)] = _unquoted(setting.group(2))
+    return found
+
+
+def unshown(page: Path, printed: list[str], environ: Mapping[str, str]) -> list[str]:
+    """Return each shown output line a command didn't print, naming the command's number.
+
+    The example values the page gives its variables are read as the values the run gave
+    them, so a page can show `cm_tutorial` where the test's database has another name.
+    """
+    text = page.read_text(encoding="utf-8")
+    swaps = {
+        example: environ[name]
+        for name, example in examples_of(text).items()
+        if name in environ and len(example) > 3
+    }
+    faults = []
+    for check in checks_of(text):
+        said_lines = {line.strip() for line in printed[check.after - 1].splitlines()}
+        for line in check.lines:
+            wanted = line
+            for example, value in swaps.items():
+                wanted = wanted.replace(example, value)
+            if wanted not in said_lines:
+                faults.append(f"command {check.after} didn't print: {wanted}")
+    return faults
+
+
 def expanded(text: str, environ: Mapping[str, str]) -> str:
     """Return the text with each `$NAME` the variables hold put in its place."""
     held = {**environ}

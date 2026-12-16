@@ -5,6 +5,11 @@ that leave the kit's behavior as it was are in the commit history, not here.
 
 ## Unreleased
 
+### Phase 6, step 6.2b: the manual's shown output checked
+- The output a tutorial shows after a check is held, line by line, to what its command printed,
+  in the integration test. The fake Azure DevOps server gains a small history (commits, pull
+  requests, a tag and work items) for the release-audit tutorial to come.
+
 ### Phase 6, step 6.3b: the second tutorial
 - `docs/manual/tutorials/first-decision.md`: record the control day, try it first with
   `--dry-run`, and read back the policy in effect; run in CI against SQL Server.
