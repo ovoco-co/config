@@ -32,6 +32,7 @@ from cmkit.database.commit_flags import CommitFlags, SqlServerCommitFlags
 from cmkit.database.controls import Controls, SqlServerControls
 from cmkit.database.document_checksums import DocumentChecksums, SqlServerDocumentChecksums
 from cmkit.database.excerpt_marks import ExcerptMarks, SqlServerExcerptMarks, collection_of
+from cmkit.database.fact_rows import FactRows, SqlServerFactRows
 from cmkit.database.findings import Findings, SqlServerFindings
 from cmkit.database.load_runs import LoadRuns, SqlServerLoadRuns
 from cmkit.database.problem_declarations import (
@@ -130,6 +131,11 @@ class Records(Protocol):
     @property
     def tags(self) -> Tags:
         """Return the tag facts of the settings' collection and repositories."""
+        ...
+
+    @property
+    def facts(self) -> FactRows:
+        """Return the workspace's other facts, by record type."""
         ...
 
     def commit(self) -> None:
@@ -366,6 +372,11 @@ class SqlServerRecords:
         names = scope.repositories if scope else tuple(r for r, _ in found.repositories())
         collection = collection_of(found.require_work_tracking()[0])
         return SqlServerTags(self._connection(), collection, names)
+
+    @property
+    def facts(self) -> FactRows:
+        """Return the workspace's other facts, opening the CM database if this is the first use."""
+        return SqlServerFactRows(self._connection(), self._settings().name)
 
     @property
     def load_runs(self) -> SqlServerLoadRuns:

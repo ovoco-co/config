@@ -5,6 +5,11 @@ that leave the kit's behavior as it was are in the commit history, not here.
 
 ## Unreleased
 
+### Phase 9, step 4d: objectives and people live in the CM database
+- `cm record load objectives` and `cm record load people` keep their rows in the CM
+  database's facts schema, for the workspace, with their runs; `cm record export` writes them
+  from there. `cm database upgrade` adds migration 10, the tables of the facts still to move.
+
 ### Phase 9, step 4c: tag facts live in the CM database
 - `cm record load tags` keeps each release tag, the commits it reaches, and the release that
   first delivered each work item in the CM database's facts schema, for the collection and

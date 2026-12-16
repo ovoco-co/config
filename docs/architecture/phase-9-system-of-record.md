@@ -555,6 +555,11 @@ In this order, each with its records' tables in one migration:
   unique key of the workspace and the type's key. Values stay as the kit writes them (text
   for text); the warehouse types them in step 5. Each family then moves on this port as the
   others did: its loader, its readers and the export, one branch at a time.
+  - **4d (objectives and people, done):** their loaders keep the rows through `FactRows`, with
+    their runs; nothing else reads them but the export.
+  - **4e on:** intake's change requests; the pipeline's gate records; ATC's records; the
+    release's audits, media, scans, design and bills of materials; installs; documents'
+    reviews, submissions and bundles; the excerpt's map and lists.
 
 The work-item loader also moves to the reporting revisions API, with backoff and
 `Retry-After` (Phase 8 and research section 7), since this is the load Microsoft names as the

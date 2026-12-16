@@ -16,6 +16,7 @@ from cmkit.database.commit_flags import CommitFlag
 from cmkit.database.controls import Control
 from cmkit.database.document_checksums import DocumentChecksums
 from cmkit.database.excerpt_marks import ExcerptMarks
+from cmkit.database.fact_rows import MemoryFactRows
 from cmkit.database.findings import Finding
 from cmkit.database.load_runs import MemoryLoadRuns
 from cmkit.database.problem_declarations import ProblemDeclaration
@@ -352,6 +353,7 @@ class FileRecords:
         self.load_runs = MemoryLoadRuns()
         self.code = MemoryCode()
         self.tags = MemoryTags()
+        self.facts = MemoryFactRows()
 
     @property
     def transfers(self) -> Transfers:
