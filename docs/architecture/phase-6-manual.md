@@ -151,6 +151,14 @@ flowchart LR
      signed in: the requester's account can't approve. The test runs as one account, as a
      reader trying it alone would, so the approval and the receipt, each another person's
      job, are shown and not run.
+   - **6.4g Start the CMDB and cut over (done):** `how-to/start-the-cmdb.md`: start, build the
+     tables, load and check the records, record the cutover, and see a load refused after it.
+     Writing it found `cm cmdb start` writing its own server and database, `localhost` and
+     `CM`, though the workspace's `[database]` section names the CM database the CMDB's `cm`
+     schema is in since Phase 9. **Design call:** the CMDB signs in as the workspace does,
+     from that section (and the local file's certificate); a line of the `cmdb` section takes
+     the place of its namesake, for a CMDB kept elsewhere; no `cmdb` line is required, and
+     start writes only what it's given.
 5. **6.5 The explanation pages**, drawing on `docs/architecture/` without copying it.
 6. **6.6 `README.md`**, short, pointing to the manual's index. The packages'
    `pyproject.toml` files name it again.

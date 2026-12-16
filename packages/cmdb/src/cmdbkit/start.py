@@ -127,8 +127,8 @@ def write_agents(folder: Path) -> Path:
 def start(
     model_folder: Path,
     workspace: Path,
-    server: str,
-    database: str,
+    server: str | None,
+    database: str | None,
     port: int | None = None,
     user: str = "",
     authentication: str | None = None,
@@ -142,7 +142,9 @@ def start(
         raise settings.Refused(
             f"No model in {model_folder}: it needs {' and '.join(MODEL_FILES[:2])}"
         )
-    given: dict[str, object] = {"server": server, "database": database, "port": port}
+    given: dict[str, object] = {
+        k: v for k, v in (("server", server), ("database", database), ("port", port)) if v
+    }
     if user:
         given["user"] = user
     if authentication:

@@ -30,7 +30,9 @@ SECTION_LINES: dict[str, type] = {
     "data": str,
     "library": str,
 }
-REQUIRED = ("server", "database")
+# No line is required: the connection is the workspace's database section, where the
+# cmdb section names none (Phase 6, step 6.4g).
+REQUIRED: tuple[str, ...] = ()
 SIGN_INS = ("sql", "windows")
 KIND_WORDS: dict[type, str] = {str: "text", int: "a whole number", bool: "true or false"}
 # The commands that only read the workspace, so two of them run at once; each other writes.

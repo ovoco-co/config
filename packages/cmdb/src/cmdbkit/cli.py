@@ -83,9 +83,10 @@ def dispatch(arguments: argparse.Namespace, environ: Mapping[str, str]) -> int:
 def start_values(
     arguments: argparse.Namespace, workspace: Path, kit: Path
 ) -> tuple[dict[str, Any], dict[str, tuple[object, str]]]:
-    """Return start's values and each one's source: given, the section, or the default.
+    """Return start's values and each one's source: given, or the section's.
 
-    A workspace without the section takes the defaults; one with it takes the values it states.
+    A workspace without the section writes only what's given: the connection is the
+    workspace's database section; one with the section takes the values it states.
     """
     names = ("server", "database", "port", "user", "authentication")
     chosen: dict[str, Any] = {n: getattr(arguments, n) for n in names if getattr(arguments, n)}
@@ -98,13 +99,6 @@ def start_values(
         chosen["model"] = arguments.model or str(settings.module_folder(workspace) / start.MODEL)
         return chosen, sources
     own = kit / "schema" / "uaf"
-    defaults: dict[str, tuple[object, str]] = {
-        "server": ("localhost", "the default"),
-        "database": ("CM", "the default"),
-    }
-    for n, (value, source) in defaults.items():
-        if n not in chosen:
-            chosen[n], sources[n] = value, (value, source)
     chosen["model"] = arguments.model or (
         str(own) if (own / start.MODEL_FILES[0]).is_file() else None
     )
@@ -121,8 +115,8 @@ def run_start(arguments: argparse.Namespace, workspace: Path) -> int:
     made = start.start(
         Path(chosen["model"]),
         workspace,
-        chosen["server"],
-        chosen["database"],
+        chosen.get("server"),
+        chosen.get("database"),
         chosen.get("port"),
         chosen.get("user") or "",
         chosen.get("authentication"),
