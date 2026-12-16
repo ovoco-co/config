@@ -6,9 +6,10 @@ from datetime import date
 from pathlib import Path
 from typing import Any
 
-from cmdbkit import attest, database, model, settings
+from cmdbkit import database, model, settings
 from cmdbkit.names import name_of
 from cmdbkit.records import add, approvals, changes, check, files, held, load, rows
+from cmdbkit.records import attestation as attest
 from cmdbkit.report import FOUND, OK, show
 from cmdbkit.sets import export, guard
 from cmdbkit.tables import compare, listing, plan

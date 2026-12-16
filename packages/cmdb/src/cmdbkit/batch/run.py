@@ -9,7 +9,8 @@ from xml.etree.ElementTree import ParseError
 
 from kitcore.messages import message_of
 
-from cmdbkit import batch, model, settings
+from cmdbkit import model, settings
+from cmdbkit.batch import sample as batch
 from cmdbkit.records import check, files
 from cmdbkit.report import FOUND, OK, show
 from cmdbkit.sources import cited, text

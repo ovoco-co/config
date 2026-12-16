@@ -7,8 +7,9 @@ from importlib import resources
 from pathlib import Path
 from typing import Any
 
-from cmdbkit import attest, model, settings
+from cmdbkit import model, settings
 from cmdbkit.commands import SECTION
+from cmdbkit.records import attestation as attest
 from cmdbkit.records import files
 from cmdbkit.tables.plan import kind_of, targets_of
 from cmdbkit.workbooks import teams

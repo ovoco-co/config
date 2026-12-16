@@ -10,7 +10,8 @@ from xml.etree.ElementTree import ParseError
 
 from kitcore.messages import message_of
 
-from cmdbkit import attest, model, settings
+from cmdbkit import model, settings
+from cmdbkit.records import attestation as attest
 from cmdbkit.records import check, files
 from cmdbkit.report import FOUND, OK, show
 from cmdbkit.sources import cited, text

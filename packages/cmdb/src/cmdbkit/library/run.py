@@ -5,7 +5,8 @@ import sys
 from pathlib import Path
 from typing import Any
 
-from cmdbkit import library, settings
+from cmdbkit import settings
+from cmdbkit.library import items as library
 from cmdbkit.records import commands as records
 from cmdbkit.records import files
 from cmdbkit.report import FAILED, FOUND, OK, show
