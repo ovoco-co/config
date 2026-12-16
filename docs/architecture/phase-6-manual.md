@@ -166,7 +166,10 @@ flowchart LR
    history), checked against the code as written, and links to the architecture documents
    for the reasons rather than repeating them.
 6. **6.6 `README.md`**, short, pointing to the manual's index. The packages'
-   `pyproject.toml` files name it again.
+   `pyproject.toml` files name it again. **(done)** `README.md` and `docs/manual/index.md`,
+   which says what to read first and lists every page. **Design call:** setuptools takes a
+   package's readme from its own folder only, so each package has a short `README.md` of its
+   own, named in its `pyproject.toml`, that says what the package is and links to the manual.
 
 ## Sources
 
