@@ -5,6 +5,11 @@ that leave the kit's behavior as it was are in the commit history, not here.
 
 ## Unreleased
 
+### Phase 8, step 8.4: sign in with Entra ID or the pipeline's token
+- `work_tracking.auth = "entra"` signs in with a Microsoft Entra ID token from the Azure CLI
+  (`az login`, or a service principal or managed identity); `"pipeline"` uses the run's
+  `System.AccessToken`; `"pat"`, the default, a personal access token as before.
+
 ### Phase 8, step 8.2: every page of the lists Azure DevOps pages by token
 - The branch policies, a tag's builds, the projects and the pipelines are read to their last
   page; a project with more than one page of any of them was read short before.

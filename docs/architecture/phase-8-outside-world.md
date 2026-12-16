@@ -97,9 +97,21 @@ personal access tokens on Azure DevOps Server, as Microsoft's 2026 guidance does
    last 10 builds, the newest finished build) keeps its `$top`; the Git lists keep `$top` and
    `$skip`, which is how they page.
 3. **8.3 The reporting revisions API** for the work-item loader, with its watermark in
-   `load_run`. This step lands with Phase 9, step 4, the work-item facts.
-4. **8.4 Entra ID tokens** through the Azure CLI, and `auth = "pipeline"`. Tested with a fake
-   `az` on the path.
+   `load_run`. **Design call: deferred until it can be checked against the team's server.**
+   The load already reads only the items whose revision moved since the last load, and
+   since 8.1 it waits when the server asks; what the reporting API would add is fewer calls
+   on a first load. Against that, it returns no relations, so the Duplicate Of link each
+   revision carries would need the work item links reporting API merged in too, and the
+   shapes of its identity references and link records have to match the team's Azure DevOps
+   Server version, which no test here can confirm. It moves when a capture of the server's
+   real answers can be the test's fixture.
+4. **8.4 Entra ID tokens (done)** through the Azure CLI, and `auth = "pipeline"`:
+   `work_tracking.auth` is `pat` (the default), `entra` or `pipeline`; `cmkit/signin.py` gives
+   the token, whether it's Bearer, git's header, and what to do where there's none, and every
+   place the kit signs in asks it. An Entra ID token is asked of `az` once for the run.
+   **Design call:** the tests pass a fake `az` as a function rather than a program on the
+   path, which proves the call and the caching with no shell; one way of signing in covers
+   the workspace, since a program's collections sign in alike.
 
 ## How each step is checked
 

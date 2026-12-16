@@ -3,9 +3,7 @@
 import argparse
 from datetime import UTC, datetime
 
-from kitcore import credentials
-
-from cmkit import api, layout, output, settings
+from cmkit import api, layout, output, settings, signin
 from cmkit.ado import CredentialRefused, MissingToken, ServerError, Unreachable, clients_of
 from cmkit.configuration import check as settings_check
 from cmkit.configuration import kit_check
@@ -20,7 +18,12 @@ def check(args: argparse.Namespace) -> tuple[int, str]:
     server = settings.app_server(folder)
     if server is None:
         raise Failure(f"{layout.settings_file(folder)} is not the app's settings file")
-    readers = clients_of(settings.entry_server(app, server), credentials.secret)
+    auth = str(app.get("work_tracking", {}).get("auth") or signin.PAT)
+    readers = clients_of(
+        settings.entry_server(app, server),
+        lambda variable: signin.token(auth, variable),
+        signin.bearer(auth),
+    )
     try:
         branch = settings.settings_branch(app)
         facts = settings_check.read_facts(app, readers, f"refs/heads/{branch}")
@@ -28,7 +31,7 @@ def check(args: argparse.Namespace) -> tuple[int, str]:
         kit_faults, workspaces = kit_check.check(folder)
         found += kit_faults
     except MissingToken as error:
-        raise Failure(credentials.missing(str(error))) from error
+        raise Failure(signin.missing(auth, str(error))) from error
     except (CredentialRefused, Unreachable, ServerError) as error:
         raise Failure(str(error)) from error
     as_of = datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")

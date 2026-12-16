@@ -4,10 +4,8 @@ import json
 from dataclasses import asdict, dataclass
 from typing import Any
 
-from kitcore import credentials
-
 from cmkit import settings as settings_module
-from cmkit import table
+from cmkit import signin, table
 from cmkit.ado import FILE_TRIGGER, Client, CredentialRefused, ServerError, Unreachable
 from cmkit.errors import Failure
 
@@ -202,11 +200,18 @@ def command(
         found.require_repository()
     except settings_module.SettingMissing as error:
         raise Failure(str(error)) from error
-    token = credentials.secret(found.token_variable)
+    token = signin.token(found.auth, found.token_variable)
     if not token:
-        raise Failure(credentials.missing(found.token_variable))
+        raise Failure(signin.missing(found.auth, found.token_variable))
     try:
-        rows = _setup(found, Client(collection, token), branch, write, "/" + file.lstrip("/"), name)
+        rows = _setup(
+            found,
+            Client(collection, token, bearer=signin.bearer(found.auth)),
+            branch,
+            write,
+            "/" + file.lstrip("/"),
+            name,
+        )
     except (CredentialRefused, Unreachable, ServerError) as error:
         raise Failure(str(error)) from error
     shown = [{"Part": r.part, "Result": r.result, "Detail": r.detail} for r in rows]

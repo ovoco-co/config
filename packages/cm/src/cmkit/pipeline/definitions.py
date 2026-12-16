@@ -7,10 +7,8 @@ from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Any
 
-from kitcore import credentials
-
 from cmkit import settings as settings_module
-from cmkit import table
+from cmkit import signin, table
 from cmkit.ado import Client, CredentialRefused, ServerError, Unreachable
 from cmkit.errors import Failure
 
@@ -188,12 +186,12 @@ def command(settings: settings_module.Settings, as_json: bool) -> tuple[int, str
         collection, _ = settings.require_work_tracking()
     except settings_module.SettingMissing as error:
         raise Failure(str(error)) from error
-    token = credentials.secret(settings.token_variable)
+    token = signin.token(settings.auth, settings.token_variable)
     if not token:
-        raise Failure(credentials.missing(settings.token_variable))
+        raise Failure(signin.missing(settings.auth, settings.token_variable))
     listed = listed_repositories(settings, settings.folder)
     try:
-        found = rows_of(Client(collection, token), listed)
+        found = rows_of(Client(collection, token, bearer=signin.bearer(settings.auth)), listed)
     except (CredentialRefused, Unreachable, ServerError) as error:
         return 1, f"Could not read {collection}: {error}"
     if as_json:

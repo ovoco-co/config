@@ -8,7 +8,7 @@ from typing import Any
 from kitcore.sqlserver import NO_CERTIFICATE, Place
 
 from cmkit import extensions as packages
-from cmkit import layout
+from cmkit import layout, signin
 from cmkit.settings import lines as settings_lines
 from cmkit.settings.model import (
     DESIGN_LINES,
@@ -207,6 +207,7 @@ def parse_data(data: dict[str, Any], path: Path) -> Settings:
         collection=text("work_tracking", tracking, "collection") or None,
         project=text("work_tracking", tracking, "project") or None,
         token_variable=text("work_tracking", tracking, "token_variable") or "CM_TOKEN",
+        auth=_auth(text("work_tracking", tracking, "auth")),
         approved_state=text("work_tracking", tracking, "approved_state") or "Approved",
         output_folder=layout.output(folder, out),
         export_type=text("intake", intake, "export_type"),
@@ -694,3 +695,13 @@ def _reviewer(lines: Any) -> RequiredReviewer:
         )
     branches = _branches("policies.required_reviewers", "branches", lines)
     return RequiredReviewer(group.strip(), tuple(patterns), branches)
+
+
+def _auth(given: str) -> str:
+    """Return how the kit signs in, pat where the settings name none; refuse another word."""
+    found = given or signin.PAT
+    if found not in signin.AUTHS:
+        raise BadSettingsFile(
+            f"Settings file work_tracking.auth is {found}; write one of {', '.join(signin.AUTHS)}"
+        )
+    return found

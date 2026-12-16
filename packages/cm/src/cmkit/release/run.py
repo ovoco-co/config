@@ -1,6 +1,5 @@
 """Run the release commands: render, write the file or the evidence."""
 
-import base64
 import json
 from collections.abc import Callable, Mapping
 from dataclasses import asdict
@@ -8,10 +7,9 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
-from kitcore import credentials
 from kitcore import sqlserver as sql
 
-from cmkit import output, sheet, table
+from cmkit import output, sheet, signin, table
 from cmkit import settings as settings_module
 from cmkit.ado import Client, CredentialRefused, ServerError, Unreachable
 from cmkit.api import csvfile, moment
@@ -299,10 +297,15 @@ PROBLEM_COLUMNS = ["Work item", "Type", "Category", "Title", "State at delivery"
 def _require_area(settings: settings_module.Settings, area: str) -> None:
     """Raise NoArea where the server's area tree of the project has no such area path."""
     collection, project = settings.require_work_tracking()
-    token = credentials.secret(settings.token_variable)
+    token = signin.token(settings.auth, settings.token_variable)
     if not token:
-        raise Failure(credentials.missing(settings.token_variable))
-    if not baseline.known_area(baseline.area_paths(Client(collection, token).areas(project)), area):
+        raise Failure(signin.missing(settings.auth, settings.token_variable))
+    if not baseline.known_area(
+        baseline.area_paths(
+            Client(collection, token, bearer=signin.bearer(settings.auth)).areas(project)
+        ),
+        area,
+    ):
         raise baseline.NoArea(
             f"The project {project} has no area {area}; give the path as a work item's Area"
             " field shows it, the project's name then each level after a backslash"
@@ -515,10 +518,12 @@ def sboms(
     def build() -> tuple[sbom.Bill, str]:
         if path is None:
             collection, project = settings.require_work_tracking()
-            token = credentials.secret(settings.token_variable)
+            token = signin.token(settings.auth, settings.token_variable)
             if not token:
-                raise Failure(credentials.missing(settings.token_variable))
-            data, source = sbom.from_build(Client(collection, token), project, tag)
+                raise Failure(signin.missing(settings.auth, settings.token_variable))
+            data, source = sbom.from_build(
+                Client(collection, token, bearer=signin.bearer(settings.auth)), project, tag
+            )
         else:
             given = Path(path)
             if not given.is_file():
@@ -670,8 +675,8 @@ def design_audits(
         before = design.reading(database, "delivered", since)
         after = design.reading(database, "delivered", tag)
         numstat.check(clone)
-        token = credentials.secret(settings.token_variable, environ) or ""
-        header = "Authorization: Basic " + base64.b64encode(f":{token}".encode()).decode()
+        token = signin.token(settings.auth, settings.token_variable, environ) or ""
+        header = signin.git_header(settings.auth, token)
         asked, data = design.requested(
             commits,
             lambda c: numstat.shown(

@@ -5,9 +5,7 @@ from collections.abc import Callable, Iterable
 from datetime import UTC, datetime
 from typing import Any, Protocol
 
-from kitcore import credentials
-
-from cmkit import branching, output
+from cmkit import branching, output, signin
 from cmkit import settings as settings_module
 from cmkit.ado import CredentialRefused, MissingToken, ServerError, Unreachable, clients_of
 from cmkit.database import closed_releases, records
@@ -488,9 +486,17 @@ def command(settings: settings_module.Settings, dry_run: bool, as_json: bool) ->
     except settings_module.SettingMissing as error:
         raise Failure(str(error)) from error
     try:
-        result = load(settings, clients_of(settings.server_of, credentials.secret), dry_run)
+        result = load(
+            settings,
+            clients_of(
+                settings.server_of,
+                lambda variable: signin.token(settings.auth, variable),
+                signin.bearer(settings.auth),
+            ),
+            dry_run,
+        )
     except MissingToken as error:
-        raise Failure(credentials.missing(str(error))) from error
+        raise Failure(signin.missing(settings.auth, str(error))) from error
     except (CredentialRefused, Unreachable, ServerError) as error:
         raise Failure(str(error)) from error
     note = ""

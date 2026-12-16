@@ -17,6 +17,7 @@ to an editor that reads them, such as VS Code with Even Better TOML.
 | `workspace.network` | text |  |  | The network the workspace is on, such as low or high |
 | `work_tracking.collection` | address |  |  | The Azure DevOps collection the work items are in |
 | `work_tracking.token_variable` | text | `"CM_TOKEN"` |  | The variable, or Credential Manager entry, that holds the personal access token |
+| `work_tracking.auth` | pat or entra or pipeline | `"pat"` | yes | How the kit signs in to Azure DevOps: a personal access token, Entra ID through the Azure CLI, or the pipeline's own token |
 | `work_tracking.approved_state` | text | `"Approved"` | yes | The state a change is in once it's approved |
 | `work_tracking.withdrawn_states` | list of text | `["Removed"]` | yes | The states that withdraw a change's approval |
 | `work_tracking.approver_group` | text | `"Product Owners"` | yes | The group whose members may approve a change |

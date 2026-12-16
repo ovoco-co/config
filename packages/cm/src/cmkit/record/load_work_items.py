@@ -3,9 +3,7 @@
 from datetime import UTC, datetime
 from typing import Any, Protocol
 
-from kitcore import credentials
-
-from cmkit import output
+from cmkit import output, signin
 from cmkit import settings as settings_module
 from cmkit.ado import Client, CredentialRefused, ServerError, Unreachable
 from cmkit.database import records
@@ -391,10 +389,10 @@ def command(
         collection, variable = settings.server_of_project(project)
     except settings_module.SettingMissing as error:
         raise Failure(str(error)) from error
-    token = credentials.secret(variable)
+    token = signin.token(settings.auth, variable)
     if not token:
-        raise Failure(credentials.missing(variable))
-    client = Client(collection, token)
+        raise Failure(signin.missing(settings.auth, variable))
+    client = Client(collection, token, bearer=signin.bearer(settings.auth))
     try:
         result = load(settings, client, dry_run, reload)
     except (CredentialRefused, Unreachable, ServerError) as error:

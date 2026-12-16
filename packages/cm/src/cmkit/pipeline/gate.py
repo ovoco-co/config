@@ -9,9 +9,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any, Protocol
 
-from kitcore import credentials
-
-from cmkit import branching, output, table
+from cmkit import branching, output, signin, table
 from cmkit import settings as settings_module
 from cmkit.ado import Client, CredentialRefused, ServerError, Unreachable
 from cmkit.change import flags, listing
@@ -317,10 +315,10 @@ def command(
             settings.require_repository()
         except settings_module.SettingMissing as error:
             raise Failure(str(error)) from error
-        token = credentials.secret(settings.token_variable)
+        token = signin.token(settings.auth, settings.token_variable)
         if not token:
-            raise Failure(credentials.missing(settings.token_variable))
-        reader = Client(collection, token)
+            raise Failure(signin.missing(settings.auth, settings.token_variable))
+        reader = Client(collection, token, bearer=signin.bearer(settings.auth))
     try:
         result = run(
             settings,

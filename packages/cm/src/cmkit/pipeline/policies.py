@@ -6,9 +6,7 @@ from dataclasses import asdict, dataclass
 from datetime import UTC, datetime
 from typing import Any, Protocol
 
-from kitcore import credentials
-
-from cmkit import branching, gates, output, table
+from cmkit import branching, gates, output, signin, table
 from cmkit import settings as settings_module
 from cmkit.ado import Client, CredentialRefused, ServerError, Unreachable
 from cmkit.errors import Failure
@@ -735,11 +733,11 @@ def command(
         settings.require_repository()
     except settings_module.SettingMissing as error:
         raise Failure(str(error)) from error
-    token = credentials.secret(settings.token_variable)
+    token = signin.token(settings.auth, settings.token_variable)
     if not token:
-        raise Failure(credentials.missing(settings.token_variable))
+        raise Failure(signin.missing(settings.auth, settings.token_variable))
     try:
-        client = Client(collection, token)
+        client = Client(collection, token, bearer=signin.bearer(settings.auth))
         report = check(settings, client, _now(), client if write else None)
     except (CredentialRefused, Unreachable, ServerError, NoBranch) as error:
         raise Failure(str(error)) from error
