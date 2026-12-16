@@ -16,6 +16,7 @@ from cmkit.ado import Client, CredentialRefused, ServerError, Unreachable
 from cmkit.api import moment
 from cmkit.database import records
 from cmkit.database.code import CommitFile, CommitScan
+from cmkit.database.excerpt_marks import collection_of
 from cmkit.errors import Failure
 from cmkit.record import numstat
 
@@ -96,11 +97,13 @@ def load(
 
     With a counter, also read the line counts of each commit read and not yet counted.
     """
-    _, project = settings.require_work_tracking()
+    _, default = settings.require_work_tracking()
     repository = settings.require_repository()
+    project = settings.project_of(repository) or default
     started = _now()
     session = records.current()
-    code = session.code
+    # the repository's files are kept with its commits, under its own collection
+    code = session.code_in(collection_of(settings.server_of(repository)[0]))
     moment.of("code")
     on_branch = sorted(
         code.commits(repository, settings.integration_branch),
@@ -165,13 +168,14 @@ def _counter(settings: settings_module.Settings, token: str) -> Counter | None:
 def command(settings: settings_module.Settings, dry_run: bool, as_json: bool) -> tuple[int, str]:
     """Run the files load from the command."""
     try:
-        collection, _ = settings.require_work_tracking()
-        settings.require_repository()
+        settings.require_work_tracking()
+        repository = settings.require_repository()
+        collection, variable = settings.server_of(repository)
     except settings_module.SettingMissing as error:
         raise Failure(str(error)) from error
-    token = credentials.secret(settings.token_variable)
+    token = credentials.secret(variable)
     if not token:
-        raise Failure(credentials.missing(settings.token_variable))
+        raise Failure(credentials.missing(variable))
     count = _counter(settings, token)
     try:
         result = load(settings, Client(collection, token), dry_run, count)

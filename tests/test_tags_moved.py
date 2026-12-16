@@ -59,19 +59,19 @@ def held(monkeypatch: pytest.MonkeyPatch) -> Iterator[FakeRecords]:
 
 
 def test_the_tag_load_keeps_tags_their_reach_and_its_run(held: FakeRecords, tmp_path: Path) -> None:
-    result = load_tags.load(SETTINGS, Reader(), dry_run=False)
+    result = load_tags.load(SETTINGS, lambda _: Reader(), dry_run=False)
     assert result.new == {"tag": 2, "tag_commit": 3}
     reach, marks = history.read()
     assert marks == {"v1.0": A, "v1.1": B} and reach["v1.1"] == {A, B}
     assert history.tag_row("v1.0", "repository") == ("App",)
     assert held.load_runs.latest("tags") == result.finished
-    again = load_tags.load(SETTINGS, Reader(), dry_run=False)
+    again = load_tags.load(SETTINGS, lambda _: Reader(), dry_run=False)
     assert again.new == {"tag": 0, "tag_commit": 0}
 
 
 def test_a_tag_absent_from_the_server_is_taken_out(held: FakeRecords, tmp_path: Path) -> None:
     held.tags.put(Tag("v0.9", "App", A), [A])
-    result = load_tags.load(SETTINGS, Reader(), dry_run=False)
+    result = load_tags.load(SETTINGS, lambda _: Reader(), dry_run=False)
     assert result.absent == ["v0.9"] and held.tags.get("v0.9") is None
 
 
@@ -81,6 +81,17 @@ def test_a_missing_tag_is_refused_where_one_is_required(held: FakeRecords) -> No
 
 
 def test_the_warehouse_reads_the_tag_facts(held: FakeRecords) -> None:
-    load_tags.load(SETTINGS, Reader(), dry_run=False)
+    load_tags.load(SETTINGS, lambda _: Reader(), dry_run=False)
     assert len(source.rows_of("tag") or []) == 2
     assert len(source.rows_of("tag_commit") or []) == 3
+
+
+def test_each_repository_is_read_with_its_own_server_s_reader(held: FakeRecords) -> None:
+    asked: list[str] = []
+
+    def readers(repository: str) -> Reader:
+        asked.append(repository)
+        return Reader()
+
+    load_tags.load(SETTINGS, readers, dry_run=False)
+    assert asked and set(asked) == {"App"}
