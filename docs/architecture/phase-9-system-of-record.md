@@ -634,6 +634,15 @@ flowchart LR
 ```
 
 ### Step 6: record.db goes
+In small parts, the kit working after each:
+- **6a (done):** every loader's runs are in the CM database, so `moment.of` and
+  `history.as_of` read them there alone and take no connection; the commands that opened
+  record.db only for them no longer open it.
+- **6b:** the functions that still take a connection they no longer use lose it, and with it
+  the last opens of record.db outside the store's own commands.
+- **6c:** the arguments that named the workspace folder only to find record.db go.
+- **6d:** the store itself, as below.
+
 Removed:
 - `record.db`;
 - `cmkit/store/`, kept until here only for the types catalog, which moves to

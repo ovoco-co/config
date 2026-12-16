@@ -156,7 +156,7 @@ def report(
     arrivals = listing.rows(settings, folder)
     audits = {int(row["Pull request"]): row for row in audit.rows(settings, folder).rows}
     with store.connect(folder) as db:
-        as_of = history.as_of(db, (*LOADS, "tags") if tag else LOADS)
+        as_of = history.as_of((*LOADS, "tags") if tag else LOADS)
         ids = [str(row[0]) for row in listing.commits_on(repository, branch)]
         added = contents.span(db, tag, since)[1] if tag else set(ids)
         items, titles, _ = listing.facts()

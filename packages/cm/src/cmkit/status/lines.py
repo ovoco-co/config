@@ -170,7 +170,7 @@ def command(
         raise Failure(str(error)) from error
     try:
         with store.connect(settings.folder) as db:
-            as_of = moment.of(db, "files")
+            as_of = moment.of("files")
             rows, uncounted = counts(db, tracked, _commits(db, settings, release, period))
     except (moment.NoLoad, history.NoTag, store.NoStore, store.NotAStore, store.StoreBusy) as error:
         raise Failure(str(error)) from error

@@ -12,7 +12,6 @@ from cmkit.change import listing, rule
 from cmkit.change import review as reviews
 from cmkit.database import records
 from cmkit.database.code import same
-from cmkit.store import store
 
 LOAD = "code"
 COLUMNS = [
@@ -127,48 +126,47 @@ def _instant(text: str) -> datetime:
 def rows(settings: settings_module.Settings, folder: Path) -> Report:
     """Return one row per completed pull request into the integration branch, newest first."""
     settings.require_repository()
-    with store.connect(folder) as db:
-        as_of = moment.of(db, LOAD)
-        items, _, _ = listing.facts()
-        prs, brought = listing.pull_requests(settings=settings)
-        votes: dict[int, list[tuple[str, int]]] = {}
-        approvers: dict[int, list[tuple[str, list[str], str | None]]] = {}
-        code = records.current().code
-        for pr_id, reviewer, vote, voted_at, voted_for in sorted(
-            (v.pull_request_id, v.reviewer, v.vote, v.voted_at, v.voted_for) for v in code.votes()
-        ):
-            votes.setdefault(int(pr_id), []).append((reviewer or "", int(vote or 0)))
-            if int(vote or 0) >= 5:
-                roles = roles_of(voted_for, settings)
-                approvers.setdefault(int(pr_id), []).append((reviewer or "", roles, voted_at))
-        ran = atc.of_pull_requests() if settings.atc_evidence_store else None
-        into = [
-            p
-            for p in code.pull_requests()
-            if p.target_branch == settings.integration_branch
-            and (not p.repository or same(p.repository, settings.repository))
-        ]
-        completed = [
-            (
-                p.id,
-                p.title,
-                p.created_by,
-                p.closed_by,
-                p.bypass_policy,
-                p.last_push_at,
-                p.dod_open,
-                p.dod_unit_test,
-            )
-            for p in sorted(
-                (p for p in into if p.status == "completed"),
-                key=lambda p: (p.closed_at or "", p.id),
-                reverse=True,
-            )
-        ]
-        open_or_dropped: dict[str, int] = {}
-        for p in into:
-            if p.status in ("active", "abandoned"):
-                open_or_dropped[str(p.status)] = open_or_dropped.get(str(p.status), 0) + 1
+    as_of = moment.of(LOAD)
+    items, _, _ = listing.facts()
+    prs, brought = listing.pull_requests(settings=settings)
+    votes: dict[int, list[tuple[str, int]]] = {}
+    approvers: dict[int, list[tuple[str, list[str], str | None]]] = {}
+    code = records.current().code
+    for pr_id, reviewer, vote, voted_at, voted_for in sorted(
+        (v.pull_request_id, v.reviewer, v.vote, v.voted_at, v.voted_for) for v in code.votes()
+    ):
+        votes.setdefault(int(pr_id), []).append((reviewer or "", int(vote or 0)))
+        if int(vote or 0) >= 5:
+            roles = roles_of(voted_for, settings)
+            approvers.setdefault(int(pr_id), []).append((reviewer or "", roles, voted_at))
+    ran = atc.of_pull_requests() if settings.atc_evidence_store else None
+    into = [
+        p
+        for p in code.pull_requests()
+        if p.target_branch == settings.integration_branch
+        and (not p.repository or same(p.repository, settings.repository))
+    ]
+    completed = [
+        (
+            p.id,
+            p.title,
+            p.created_by,
+            p.closed_by,
+            p.bypass_policy,
+            p.last_push_at,
+            p.dod_open,
+            p.dod_unit_test,
+        )
+        for p in sorted(
+            (p for p in into if p.status == "completed"),
+            key=lambda p: (p.closed_at or "", p.id),
+            reverse=True,
+        )
+    ]
+    open_or_dropped: dict[str, int] = {}
+    for p in into:
+        if p.status in ("active", "abandoned"):
+            open_or_dropped[str(p.status)] = open_or_dropped.get(str(p.status), 0) + 1
     report = Report(as_of, LOAD)
     used = settings.runs_atc()
     if open_or_dropped:

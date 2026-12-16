@@ -16,7 +16,6 @@ from cmkit.change import show
 from cmkit.database import cmdb, excerpt_marks, records
 from cmkit.database.excerpt_marks import ExcerptMark
 from cmkit.release import contents
-from cmkit.store import store
 
 COLUMNS = ["Kind", "Name", "Files", "Note"]
 CHECK_COLUMNS = ["Change", "Type", "Title", "Excerpt", "Produced at"]
@@ -70,10 +69,9 @@ def rows(settings: settings_module.Settings, folder: Path, change_id: int) -> Li
     shown with its reason and brings in no interface. A marked interface is shown with its reason.
     A commit of the change whose files the files load has not read is named as unread.
     """
-    with store.connect(folder) as db:
-        moment.of(db, "files")
-        moment.of(db, "map")
-        lines = _map()
+    moment.of("files")
+    moment.of("map")
+    lines = _map()
     known = _interfaces()
     marks = {
         m.component: f"not affected: {m.reason} ({m.marked_by})"
@@ -83,17 +81,16 @@ def rows(settings: settings_module.Settings, folder: Path, change_id: int) -> Li
     commits = {
         commit for pr in change.pull_requests if pr.status == "completed" for commit in pr.commits
     }
-    with store.connect(folder) as db:
-        _, unread = show.files_of(sorted(commits))
-        code = records.current().code
-        repository_of = {c.id: c.repository for c in code.commits()}
-        files = sorted(
-            {
-                (repository_of.get(commit, ""), found.path)
-                for commit in commits
-                for found in code.files(commit)
-            }
-        )
+    _, unread = show.files_of(sorted(commits))
+    code = records.current().code
+    repository_of = {c.id: c.repository for c in code.commits()}
+    files = sorted(
+        {
+            (repository_of.get(commit, ""), found.path)
+            for commit in commits
+            for found in code.files(commit)
+        }
+    )
     counts: dict[str, int] = {}
     listed = Listed(change_id, unread=unread)
     for repository, path in files:

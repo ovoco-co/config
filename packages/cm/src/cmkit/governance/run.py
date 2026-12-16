@@ -442,8 +442,7 @@ def _of_tag(
     Failure where the repository given is not the tag's.
     """
     try:
-        with store.connect(settings.folder):
-            found = history.tag_row(tag, "repository")
+        found = history.tag_row(tag, "repository")
         own = str(found[0]) if found and found[0] else ""
         if own and repository and own.casefold() != repository.casefold():
             raise Failure(f"Tag {tag} is in {own}, not {repository}")

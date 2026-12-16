@@ -118,9 +118,9 @@ def added(tag: str, since: str | None, reach: Reach) -> set[str]:
     return reach[tag] - (reach[since] if since else set())
 
 
-def as_of(db: Any, loads: tuple[str, ...]) -> str:
+def as_of(loads: tuple[str, ...]) -> str:
     """Return the earliest of the loads' latest finish times; raises NoLoad for the tags first."""
-    return min(moment.of(db, loader) for loader in loads)
+    return min(moment.of(loader) for loader in loads)
 
 
 def delivering(commits: set[str], reach: Reach, times: Made | None = None) -> str | None:

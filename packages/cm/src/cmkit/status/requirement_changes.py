@@ -88,7 +88,7 @@ def changes(settings: settings_module.Settings, folder: Path, tag: str) -> Trace
     scanned, or no run is loaded; NoLoad; NoTag.
     """
     with store.connect(folder) as db:
-        as_of = history.as_of(db, traces.LOADS)
+        as_of = history.as_of(traces.LOADS)
         earlier, added = contents.span(db, tag, None)
         _, installed = matrix.changes(db, settings, tag)
         made = {commit: change for change in installed for commit in change.commits}

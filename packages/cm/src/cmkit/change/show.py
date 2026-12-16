@@ -7,7 +7,6 @@ from cmkit import settings as settings_module
 from cmkit.change import listing, rule
 from cmkit.database import records
 from cmkit.errors import Failure
-from cmkit.store import store
 
 
 class NotAChange(Failure):
@@ -83,48 +82,45 @@ def files_of(commits: list[str]) -> tuple[list[FileChange], list[str]]:
 
 def change(settings: settings_module.Settings, folder: Path, work_item_id: int) -> Change:
     """Return the change with its pull requests, raising NotAChange or NotInStore."""
-    with store.connect(folder):
-        items, titles, _ = listing.facts()
-        if work_item_id not in items:
-            raise NotInStore(f"Work item {work_item_id} is not in the store")
-        kind, _, state = items[work_item_id]
-        if rule.walk(work_item_id, items, settings.change_types) != work_item_id:
-            walked = rule.walk(work_item_id, items, settings.change_types)
-            raise NotAChange(
-                f"{work_item_id} is {rule.named(kind)}; its change is {walked or 'none'}"
+    items, titles, _ = listing.facts()
+    if work_item_id not in items:
+        raise NotInStore(f"Work item {work_item_id} is not in the store")
+    kind, _, state = items[work_item_id]
+    if rule.walk(work_item_id, items, settings.change_types) != work_item_id:
+        walked = rule.walk(work_item_id, items, settings.change_types)
+        raise NotAChange(f"{work_item_id} is {rule.named(kind)}; its change is {walked or 'none'}")
+    prs, brought = listing.pull_requests(settings=settings)
+    code = records.current().code
+    result = Change(work_item_id, kind, titles[work_item_id], state)
+    for pr in sorted(prs.values(), key=lambda p: p.id):
+        via = next(
+            (
+                link
+                for link in pr.links
+                if rule.walk(link, items, settings.change_types) == work_item_id
+            ),
+            None,
+        )
+        if via is None:
+            continue
+        held = next(p for p in code.pull_requests() if p.id == pr.id)
+        closed_by, closed_at = held.closed_by, held.closed_at
+        votes = [
+            (v.reviewer, int(v.vote or 0), bool(v.required))
+            for v in code.votes()
+            if v.pull_request_id == pr.id
+        ]
+        commits = sorted(c for c in brought.get(pr.id, []) if c != pr.merge_commit) + (
+            [pr.merge_commit] if pr.merge_commit else []
+        )
+        result.pull_requests.append(
+            PullRequestView(
+                pr.id, pr.status, closed_by, closed_at, pr.bypass_policy, via, votes, commits
             )
-        prs, brought = listing.pull_requests(settings=settings)
-        code = records.current().code
-        result = Change(work_item_id, kind, titles[work_item_id], state)
-        for pr in sorted(prs.values(), key=lambda p: p.id):
-            via = next(
-                (
-                    link
-                    for link in pr.links
-                    if rule.walk(link, items, settings.change_types) == work_item_id
-                ),
-                None,
-            )
-            if via is None:
-                continue
-            held = next(p for p in code.pull_requests() if p.id == pr.id)
-            closed_by, closed_at = held.closed_by, held.closed_at
-            votes = [
-                (v.reviewer, int(v.vote or 0), bool(v.required))
-                for v in code.votes()
-                if v.pull_request_id == pr.id
-            ]
-            commits = sorted(c for c in brought.get(pr.id, []) if c != pr.merge_commit) + (
-                [pr.merge_commit] if pr.merge_commit else []
-            )
-            result.pull_requests.append(
-                PullRequestView(
-                    pr.id, pr.status, closed_by, closed_at, pr.bypass_policy, via, votes, commits
-                )
-            )
-        commits = list(dict.fromkeys(c for p in result.pull_requests for c in p.commits))
-        result.files, result.unread = files_of(commits)
-        return result
+        )
+    commits = list(dict.fromkeys(c for p in result.pull_requests for c in p.commits))
+    result.files, result.unread = files_of(commits)
+    return result
 
 
 def text(result: Change) -> str:

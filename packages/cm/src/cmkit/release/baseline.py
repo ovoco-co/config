@@ -59,8 +59,7 @@ def repository_of(settings: settings_module.Settings, folder: Path, tag: str) ->
     stored with none, or one the store lacks.
     """
     store.create(folder)
-    with store.connect(folder):
-        found = history.tag_row(tag, "repository")
+    found = history.tag_row(tag, "repository")
     return str(found[0]) if found and found[0] else settings.require_repository()
 
 
@@ -279,8 +278,7 @@ def area_of(settings: settings_module.Settings, folder: Path, tag: str) -> str |
     tag the store lacks.
     """
     store.create(folder)
-    with store.connect(folder):
-        found = history.tag_row(tag, "repository")
+    found = history.tag_row(tag, "repository")
     if not found:
         raise history.NoTag(f"Tag {tag} is not in the store; run cm record load tags")
     return settings.area_of(str(found[0] or settings.repository or "")) or None
@@ -308,32 +306,29 @@ def declare(
     if earlier is None and again is not None:
         raise NoDeclaration(f"{tag} has no declaration to make again; leave --again out")
     standing = confirmation(settings, folder, tag)
-    with store.connect(folder):
-        tagged = history.require_tag_row(tag, "tagged_at")[0]
-        if standing.state == "confirmed":
-            day, source = _day(standing.at), CONFIRMED
-        else:
-            day, source = _day(str(tagged)), "tagged"
-        dr_types = {k for k, v in settings.categories.items() if v == DR}
-        problems, duplicates = open_problems(
-            _revisions(), day, settings.defect_types, dr_types, area
-        )
-        made = Declaration(tag, day.isoformat(), source, at, problems, duplicates, recorded=True)
-        made.now = {p.number: p.state for p in problems}
-        made.area = area or ""
-        if earlier is not None and again is not None:
-            made.number = earlier.number + 1
-            made.withdrawn = [
-                *earlier.withdrawn,
-                Withdrawn(
-                    earlier.number,
-                    earlier.day,
-                    len(earlier.problems),
-                    again.by,
-                    at,
-                    again.reason,
-                ),
-            ]
+    tagged = history.require_tag_row(tag, "tagged_at")[0]
+    if standing.state == "confirmed":
+        day, source = _day(standing.at), CONFIRMED
+    else:
+        day, source = _day(str(tagged)), "tagged"
+    dr_types = {k for k, v in settings.categories.items() if v == DR}
+    problems, duplicates = open_problems(_revisions(), day, settings.defect_types, dr_types, area)
+    made = Declaration(tag, day.isoformat(), source, at, problems, duplicates, recorded=True)
+    made.now = {p.number: p.state for p in problems}
+    made.area = area or ""
+    if earlier is not None and again is not None:
+        made.number = earlier.number + 1
+        made.withdrawn = [
+            *earlier.withdrawn,
+            Withdrawn(
+                earlier.number,
+                earlier.day,
+                len(earlier.problems),
+                again.by,
+                at,
+                again.reason,
+            ),
+        ]
     if not dry_run:
         session = records.current()
         repository = repository_of(settings, folder, tag)

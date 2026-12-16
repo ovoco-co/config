@@ -10,7 +10,6 @@ from cmkit import sheet
 from cmkit.atc import atc
 from cmkit.database import records
 from cmkit.release import history
-from cmkit.store import store
 
 LOADS = ("tags", atc.LOADER)
 LOADED = "tags and collect loads"
@@ -154,10 +153,9 @@ def unimplemented(settings: settings_module.Settings, folder: Path, tag: str) ->
     the builds that say so and the first reason stated; no row for a requirement a run has
     code for; nothing listed, and flagged, for a release with no loaded run; NoLoad; NoTag.
     """
-    with store.connect(folder) as db:
-        as_of = history.as_of(db, LOADS)
-        runs = release_runs(tag)
-        stated = _of_runs(runs, "atc_implementation", ("requirement", "state", "reason"))
+    as_of = history.as_of(LOADS)
+    runs = release_runs(tag)
+    stated = _of_runs(runs, "atc_implementation", ("requirement", "state", "reason"))
     if not runs:
         return _unread(as_of, tag, "an implemented")
     implemented = {sheet.key(name) for _, (name, state, _) in stated if state == "implemented"}
@@ -277,32 +275,31 @@ def test_trace(settings: settings_module.Settings, folder: Path, tag: str) -> Tr
     flagged for a failing or unverified requirement; nothing listed, and flagged, for a
     release with no loaded run; NoLoad; NoTag.
     """
-    with store.connect(folder) as db:
-        as_of = history.as_of(db, LOADS)
-        runs = release_runs(tag)
-        links = _of_runs(
-            runs,
-            "atc_verification",
-            (
-                "requirement",
-                "test_case",
-                "procedure",
-                "sub_case",
-                "by_hand",
-                "result",
-                "status",
-                "test_type",
-                "environment",
-                "result_time",
-                "requirement_type",
-            ),
-        )
-        named = [row[0] for _, row in _of_runs(runs, "atc_implementation", ("requirement",))]
-        totals = _of_runs(
-            runs,
-            "atc_test_total",
-            ("test_type", "name", "tests", "passes", "failures", "disabled"),
-        )
+    as_of = history.as_of(LOADS)
+    runs = release_runs(tag)
+    links = _of_runs(
+        runs,
+        "atc_verification",
+        (
+            "requirement",
+            "test_case",
+            "procedure",
+            "sub_case",
+            "by_hand",
+            "result",
+            "status",
+            "test_type",
+            "environment",
+            "result_time",
+            "requirement_type",
+        ),
+    )
+    named = [row[0] for _, row in _of_runs(runs, "atc_implementation", ("requirement",))]
+    totals = _of_runs(
+        runs,
+        "atc_test_total",
+        ("test_type", "name", "tests", "passes", "failures", "disabled"),
+    )
     if not runs:
         return _unread(as_of, tag, "a verified")
     found, loose = _gather(links, named)

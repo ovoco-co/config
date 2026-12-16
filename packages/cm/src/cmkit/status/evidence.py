@@ -11,7 +11,6 @@ from cmkit.api import csvfile, moment
 from cmkit.database import records
 from cmkit.document import cdrls, listing, register, submissions
 from cmkit.errors import Failure
-from cmkit.store import store
 
 COLUMNS = ["Item", "State", "Detail"]
 GAPS = {
@@ -58,55 +57,54 @@ def rows(
     it; Ambiguous when it is on more than one contract or order; NoLoad when no submissions
     load has run.
     """
-    with store.connect(folder) as db:
-        as_of = moment.of(db, submissions.LOADER)
-        facts = records.current().facts
-        read = (
-            "deliverable",
-            "document_key",
-            "document",
-            "revision",
-            "due",
-            "submitted",
-            "letter",
-            "tracking",
-            "decision",
-            "decided",
-            "contract",
-            "delivery_order",
+    as_of = moment.of(submissions.LOADER)
+    facts = records.current().facts
+    read = (
+        "deliverable",
+        "document_key",
+        "document",
+        "revision",
+        "due",
+        "submitted",
+        "letter",
+        "tracking",
+        "decision",
+        "decided",
+        "contract",
+        "delivery_order",
+    )
+    found = [
+        tuple(r[n] for n in read)
+        for r in sorted(
+            facts.rows("submission", {"deliverable_key": sheet.key(deliverable)}),
+            key=lambda r: str(r["due"]),
+            reverse=True,
         )
-        found = [
-            tuple(r[n] for n in read)
+        if (not contract or r["contract_key"] == sheet.key(contract))
+        and (not order or r["delivery_order_key"] == sheet.key(order))
+    ]
+    if not found:
+        raise NoDeliverable(f"Deliverable {deliverable.strip()} is not in the submissions")
+    places = sorted({(str(r[10] or ""), str(r[11] or "")) for r in found})
+    if len(places) > 1:
+        on = submissions.joined([submissions.where(c, o) for c, o in places])
+        wanted = "--contract" if len({c for c, _ in places}) > 1 else "--order"
+        raise Ambiguous(f"Deliverable {deliverable.strip()} is on {on}; give {wanted}")
+    (name, key, document, revision, due, submitted, letter, tracking, decision, decided) = found[0][
+        :10
+    ]
+    on_contract, on_order = places[0]
+    listed = cdrl_row(on_contract, on_order, str(name))
+    reviewed = [
+        (str(reviewer), str(day), int(still))
+        for reviewer, day, still in (
+            (r["reviewer"], r["reviewed_on"], r["open"])
             for r in sorted(
-                facts.rows("submission", {"deliverable_key": sheet.key(deliverable)}),
-                key=lambda r: str(r["due"]),
-                reverse=True,
+                facts.rows("document_review", {"document_key": key, "revision": revision}),
+                key=lambda r: (str(r["reviewed_on"]), int(r["id"])),
             )
-            if (not contract or r["contract_key"] == sheet.key(contract))
-            and (not order or r["delivery_order_key"] == sheet.key(order))
-        ]
-        if not found:
-            raise NoDeliverable(f"Deliverable {deliverable.strip()} is not in the submissions")
-        places = sorted({(str(r[10] or ""), str(r[11] or "")) for r in found})
-        if len(places) > 1:
-            on = submissions.joined([submissions.where(c, o) for c, o in places])
-            wanted = "--contract" if len({c for c, _ in places}) > 1 else "--order"
-            raise Ambiguous(f"Deliverable {deliverable.strip()} is on {on}; give {wanted}")
-        (name, key, document, revision, due, submitted, letter, tracking, decision, decided) = (
-            found[0][:10]
         )
-        on_contract, on_order = places[0]
-        listed = cdrl_row(on_contract, on_order, str(name))
-        reviewed = [
-            (str(reviewer), str(day), int(still))
-            for reviewer, day, still in (
-                (r["reviewer"], r["reviewed_on"], r["open"])
-                for r in sorted(
-                    facts.rows("document_review", {"document_key": key, "revision": revision}),
-                    key=lambda r: (str(r["reviewed_on"]), int(r["id"])),
-                )
-            )
-        ]
+    ]
     result = Assembled(str(name), as_of, contract=on_contract, delivery_order=on_order)
     state = submissions.status(due, submitted or "", moment.day(as_of))
     detail = f"due {due}"

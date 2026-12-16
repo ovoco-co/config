@@ -54,7 +54,7 @@ def rows(settings: settings_module.Settings, folder: Path, tag: str, since: str 
     """
     settings.require_repository()
     with store.connect(folder) as db:
-        as_of = history.as_of(db, LOADS)
+        as_of = history.as_of(LOADS)
         earlier, added = span(db, tag, since)
         items, titles, _ = listing.facts()
         (stored,) = history.require_tag_row(tag, "repository")
@@ -121,7 +121,7 @@ def file_rows(
     """
     settings.require_repository()
     with store.connect(folder) as db:
-        as_of = history.as_of(db, LOADS)
+        as_of = history.as_of(LOADS)
         earlier, added = span(db, tag, since)
         items, _, _ = listing.facts()
         prs, brought = listing.pull_requests(settings=settings)

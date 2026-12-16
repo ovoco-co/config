@@ -76,7 +76,7 @@ def rows(
     state row; only the rows of the type or the state asked for; NoLoad with no work-items load.
     """
     with store.connect(folder) as db:
-        as_of = moment.of(db, LOAD)
+        as_of = moment.of(LOAD)
         items, titles, latest = listing.facts()
         approvals = listing.approved(db, settings)
         numbers = {
@@ -142,19 +142,18 @@ def planned(settings: settings_module.Settings, folder: Path, iteration: str) ->
     iteration path have none; UnknownIteration where no work item is in the iteration; NoLoad
     with no work-items load.
     """
-    with store.connect(folder) as db:
-        as_of = moment.of(db, LOAD)
-        items, titles, _ = listing.facts()
-        paths = item_paths.iterations()
-        item_paths.known(paths, iteration)
-        numbers = {
-            int(feature): number
-            for number, feature in (
-                (r["number"], r["feature_id"])
-                for r in records.current().facts.rows("change_request")
-                if r["feature_id"] is not None
-            )
-        }
+    as_of = moment.of(LOAD)
+    items, titles, _ = listing.facts()
+    paths = item_paths.iterations()
+    item_paths.known(paths, iteration)
+    numbers = {
+        int(feature): number
+        for number, feature in (
+            (r["number"], r["feature_id"])
+            for r in records.current().facts.rows("change_request")
+            if r["feature_id"] is not None
+        )
+    }
     report = Report(as_of, LOAD)
     for change in item_paths.planned_changes(items, paths, iteration, settings.change_types):
         kind, _, state = items[change]

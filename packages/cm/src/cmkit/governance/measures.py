@@ -106,10 +106,9 @@ def release(settings: settings_module.Settings, folder: Path, tag: str) -> list[
 
 def trend(settings: settings_module.Settings, folder: Path) -> list[dict[str, str]]:
     """Return each release's flagged commits and findings, oldest first, with mean and spread."""
-    with store.connect(folder):
-        reach, _ = history.read()
-        own = settings.require_repository().casefold()
-        named = [t.name for t in records.current().tags.tags() if t.repository.casefold() == own]
+    reach, _ = history.read()
+    own = settings.require_repository().casefold()
+    named = [t.name for t in records.current().tags.tags() if t.repository.casefold() == own]
     rows = []
     for tag in sorted(named, key=lambda t: (len(reach.get(t, set())), t)):
         flagged = audit.rows(settings, folder, tag, None).flagged
