@@ -5,6 +5,10 @@ that leave the kit's behavior as it was are in the commit history, not here.
 
 ## Unreleased
 
+### Phase 6, step 6.5: the explanation pages
+- `docs/manual/explanation/`: what the kit is for, the system of record, how a commit is tied
+  to an approved change, the CMDB's lifecycle, and how the kit is built.
+
 ### Phase 6, step 6.4g: start the CMDB and cut over
 - The CMDB signs in to the workspace's CM database, from its `[database]` section, where it
   had its own server and database lines, which `cm cmdb start` wrote as `localhost` and `CM`.
