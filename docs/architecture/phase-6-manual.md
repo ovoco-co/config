@@ -141,6 +141,9 @@ flowchart LR
      **Design call:** the kit prints no scheduled pipeline of its own (`cm pipeline template`
      is the gate's), so the guide gives one to copy; Phase 11's CronJobs schedule the same
      commands on Kubernetes.
+   - **6.4e Run the gate in a pipeline (done):** `how-to/run-the-gate.md`: the gate by hand
+     on a commit it passes and one it stops (`# exits 1`), the repository's pipeline, and the
+     compliance stage it extends from the settings repository.
 5. **6.5 The explanation pages**, drawing on `docs/architecture/` without copying it.
 6. **6.6 `README.md`**, short, pointing to the manual's index. The packages'
    `pyproject.toml` files name it again.
