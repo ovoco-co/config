@@ -5,7 +5,6 @@ from pathlib import Path
 from cmkit.change import listing
 from cmkit.database import records
 from cmkit.governance import acceptance, close
-from cmkit.store import store
 
 NONE = "none"
 
@@ -35,8 +34,7 @@ def lines(folder: Path, line: listing.Line, today: str) -> list[tuple[str, str]]
         and not r["withdrawn_at"]
     ]
     point = _control(line)
-    with store.connect(folder) as db:
-        closed = close.newest(db, line)
+    closed = close.newest(line)
     reporting = (
         f"{period[0]} {'until' if today <= period[1] else 'ended'} {period[1]}" if period else NONE
     )

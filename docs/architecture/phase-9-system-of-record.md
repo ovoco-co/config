@@ -295,7 +295,11 @@ flowchart LR
   - **2a-iv (control days, done):** the `Controls` port (`get`, `put`) in
     `cmkit/database/controls.py`, on the records session, with its fake, contract and SQL
     Server test. The decisions file gives builds a read-only `FileControls`.
-  - **2a-v, 2a-vi, 2a-vii:** closed releases, findings, then commit flags, the same way.
+  - **2a-v (closed releases, done):** the `ClosedReleases` port (`get`, `on_branch`,
+    `in_repository`, `put`) and the rule `newest`, in `cmkit/database/closed_releases.py`.
+    The tag load now asks only for the repositories it loaded: in a CM database that several
+    teams share, comparing every close by tag name alone would be wrong.
+  - **2a-vi, 2a-vii:** findings, then commit flags, the same way.
 
   It covers finding, control_change, commit_acceptance, closed_release, acceptance,
   and the bookkeeping commit_flag. Repositories `Findings`, `Acceptances`, `Controls`,

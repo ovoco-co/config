@@ -1,6 +1,5 @@
 """A closed release: the team's internal baseline of a release whose audit is decided."""
 
-import sqlite3
 from dataclasses import dataclass
 from datetime import date
 from pathlib import Path
@@ -10,20 +9,10 @@ from kitcore import account
 
 from cmkit import settings as settings_module
 from cmkit.change import listing
+from cmkit.database import closed_releases, records
+from cmkit.database.closed_releases import ClosedRelease
 from cmkit.governance import acceptance, findings, settle
 from cmkit.store import store
-
-COLUMNS = (
-    "branch",
-    "tag",
-    "commit_id",
-    "decided_by",
-    "reason",
-    "acceptance_id",
-    "recorded_at",
-    "withdrawn_by",
-    "withdrawn_at",
-)
 
 
 @dataclass(frozen=True)
@@ -107,61 +96,41 @@ def close(
                 False,
             )
     if not dry_run:
-        with store.connect(folder) as db:
-            db.execute(
-                "INSERT OR REPLACE INTO closed_release"
-                " (repository, branch, tag, commit_id, decided_by, reason, acceptance_id,"
-                " recorded_at, decided_account) VALUES (?,?,?,?,?,?,?,?,?)",
-                (*line, tag, marked[0], by, reason, made, at, account.signed_in()),
+        session = records.current()
+        session.closed_releases.put(
+            ClosedRelease(
+                *line,
+                tag,
+                commit_id=str(marked[0]),
+                decided_by=by,
+                reason=reason,
+                acceptance_id=made or None,
+                recorded_at=at,
+                decided_account=account.signed_in(),
             )
+        )
+        session.commit()
     return Closed(tag, str(marked[0]), made)
 
 
-def withdraw(
-    settings: settings_module.Settings, folder: Path, tag: str, by: str, at: str, dry_run: bool
-) -> None:
+def withdraw(settings: settings_module.Settings, tag: str, by: str, at: str, dry_run: bool) -> None:
     """Mark a close withdrawn and keep it; Refused where the release is not closed."""
     line = listing.line_of(settings)
-    with store.connect(folder) as db:
-        held = db.execute(
-            f"SELECT 1 FROM closed_release WHERE {listing.ON_LINE} AND tag = ?"
-            " AND withdrawn_at IS NULL",
-            (*line, tag),
-        ).fetchone()
-        if not held:
-            raise settle.Refused(f"Release {tag} is not closed on {line.branch}")
-        if not dry_run:
-            db.execute(
-                "UPDATE closed_release SET withdrawn_by = ?, withdrawn_at = ?,"
-                f" withdrawn_account = ? WHERE {listing.ON_LINE} AND tag = ?",
-                (by, at, account.signed_in(), *line, tag),
-            )
+    session = records.current()
+    held = session.closed_releases.get(*line, tag)
+    if held is None or held.withdrawn_at:
+        raise settle.Refused(f"Release {tag} is not closed on {line.branch}")
+    if not dry_run:
+        held.withdrawn_by, held.withdrawn_at = by, at
+        held.withdrawn_account = account.signed_in()
+        session.closed_releases.put(held)
+        session.commit()
 
 
-def newest(db: Any, line: listing.Line) -> tuple[str, str] | None:
+def newest(line: listing.Line) -> tuple[str, str] | None:
     """Return the tag and commit of the branch's newest close not withdrawn, or None."""
-    try:
-        found = db.execute(
-            f"SELECT tag, commit_id FROM closed_release WHERE {listing.ON_LINE}"
-            " AND withdrawn_at IS NULL ORDER BY recorded_at DESC, tag DESC LIMIT 1",
-            line,
-        ).fetchone()
-    except sqlite3.OperationalError:
-        return None
-    return (str(found[0]), str(found[1])) if found else None
-
-
-def records(db: Any, line: listing.Line) -> list[dict[str, Any]]:
-    """Return the branch's closes, withdrawn ones too, oldest first."""
-    try:
-        found = db.execute(
-            f"SELECT {', '.join(COLUMNS)} FROM closed_release WHERE {listing.ON_LINE}"
-            " ORDER BY recorded_at, tag",
-            line,
-        ).fetchall()
-    except sqlite3.OperationalError:
-        return []
-    return [dict(zip(COLUMNS, row, strict=True)) for row in found]
+    found = closed_releases.newest(records.current().closed_releases.on_branch(*line))
+    return (found.tag, str(found.commit_id)) if found else None
 
 
 class TagReader(Protocol):
@@ -185,7 +154,7 @@ def fault(
     Outcomes: its commit is not on the branch in the store; its tag marks another commit on the
     server, where a reader is given; blank otherwise, and with no close.
     """
-    held = newest(db, listing.Line(repository, branch))
+    held = newest(listing.Line(repository, branch))
     if held is None:
         return ""
     tag, commit = held

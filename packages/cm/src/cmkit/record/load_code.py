@@ -2,7 +2,6 @@
 
 import json
 import re
-import sqlite3
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any, Protocol
@@ -12,6 +11,7 @@ from kitcore import credentials
 from cmkit import branching, layout, output
 from cmkit import settings as settings_module
 from cmkit.ado import Client, CredentialRefused, ServerError, Unreachable
+from cmkit.database import closed_releases, records
 from cmkit.errors import Failure
 from cmkit.record import report
 from cmkit.store import store
@@ -162,18 +162,11 @@ def _closed(
     Outcomes: none kept with no close not withdrawn, or where its commit is not among the
     commits the server listed on the branch, which the gate then stops on.
     """
-    try:
-        held = db.execute(
-            f"SELECT commit_id FROM closed_release WHERE {branching.ON_LINE}"
-            " AND withdrawn_at IS NULL ORDER BY recorded_at DESC, tag DESC LIMIT 1",
-            line,
-        ).fetchone()
-    except sqlite3.OperationalError:
-        return
+    held = closed_releases.newest(records.current().closed_releases.on_branch(*line))
     db.execute(f"DELETE FROM closed_commit WHERE {branching.ON_LINE}", line)
-    if held is None or held[0] not in listed:
+    if held is None or held.commit_id not in listed:
         return
-    reached = [str(c["commitId"]) for c in reader.history(project, repository_id, held[0])]
+    reached = [str(c["commitId"]) for c in reader.history(project, repository_id, held.commit_id)]
     db.executemany(
         "INSERT OR IGNORE INTO closed_commit (repository, branch, commit_id) VALUES (?,?,?)",
         [(*line, c) for c in reached],

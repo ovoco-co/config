@@ -9,6 +9,7 @@ read-only: a build records no decision.
 from typing import Any
 
 from cmkit.database.acceptances import Acceptance, Covered
+from cmkit.database.closed_releases import ClosedRelease
 from cmkit.database.controls import Control
 from cmkit.errors import Failure
 
@@ -148,13 +149,69 @@ class FileControls:
         raise ReadOnly("A build records no control day; record it in a workspace")
 
 
+CLOSE_FIELDS = (
+    "decided_by",
+    "reason",
+    "acceptance_id",
+    "recorded_at",
+    "withdrawn_by",
+    "withdrawn_at",
+)
+
+
+class FileClosedReleases:
+    """The closed releases the decisions file gives, read-only."""
+
+    def __init__(self, repository: str, branch: str, closes: list[dict[str, Any]]) -> None:
+        """Keep the file's closes, as `cm governance decisions` wrote them."""
+        self._line = (repository.casefold(), branch.casefold())
+        self._held = sorted(
+            (
+                ClosedRelease(
+                    repository,
+                    branch,
+                    str(c["tag"]),
+                    commit_id=c.get("commit"),
+                    **{k: c.get(k) or None for k in CLOSE_FIELDS},
+                )
+                for c in closes
+            ),
+            key=lambda c: (c.recorded_at or "", c.tag),
+        )
+
+    def get(self, repository: str, branch: str, tag: str) -> ClosedRelease | None:
+        """Return the file's close of the tag, when the branch is the file's."""
+        return next(
+            (c for c in self.on_branch(repository, branch) if c.tag.casefold() == tag.casefold()),
+            None,
+        )
+
+    def on_branch(self, repository: str, branch: str) -> list[ClosedRelease]:
+        """Return the file's closes when the branch is the file's, else none."""
+        return list(self._held) if (repository.casefold(), branch.casefold()) == self._line else []
+
+    def in_repository(self, repository: str) -> list[ClosedRelease]:
+        """Return the file's closes when the repository is the file's, else none."""
+        return list(self._held) if repository.casefold() == self._line[0] else []
+
+    def put(self, closed: ClosedRelease) -> None:
+        """Refuse: a build closes no release."""
+        raise ReadOnly("A build closes no release; close it in a workspace")
+
+
 class FileRecords:
     """The decisions file's records, for the rest of a build's command."""
 
-    def __init__(self, acceptances: FileAcceptances, controls: FileControls) -> None:
+    def __init__(
+        self,
+        acceptances: FileAcceptances,
+        controls: FileControls,
+        closed_releases: FileClosedReleases,
+    ) -> None:
         """Keep the file's repositories."""
         self.acceptances = acceptances
         self.controls = controls
+        self.closed_releases = closed_releases
 
     def commit(self) -> None:
         """Do nothing: the file's records are read-only, so there's nothing to keep."""
