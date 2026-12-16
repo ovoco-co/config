@@ -1,7 +1,12 @@
 """The table of settings lines: each line declared once, and the parser's sections from it."""
 
+from pathlib import Path
+
+import pytest
+
 from cmkit.settings import lines
-from cmkit.settings.model import KNOWN
+from cmkit.settings.model import KNOWN, BadSettingsFile
+from cmkit.settings.parse import parse
 
 
 def test_each_line_is_declared_once() -> None:
@@ -26,3 +31,26 @@ def test_a_project_may_set_a_rule_and_not_the_server() -> None:
     assert by_name["work_tracking.approved_state"].project
     assert not by_name["work_tracking.collection"].project
     assert not by_name["warehouse.server"].project
+
+
+def test_a_file_s_faults_are_named_together(tmp_path: Path) -> None:
+    body = (
+        'format = 1\n[workspace]\nname = "app"\nnetwork = "local"\ncolour = "blue"\n'
+        '[code]\nreport_period_days = "ninety"\n[nonsense]\nx = 1\n'
+    )
+    with pytest.raises(BadSettingsFile) as raised:
+        parse(body, tmp_path / "settings.toml")
+    said = str(raised.value)
+    assert "no line workspace.colour" in said
+    assert "code.report_period_days has to be a whole number" in said
+    assert "no section nonsense" in said
+
+
+def test_a_repository_table_s_lines_are_checked() -> None:
+    found = lines.faults(
+        {"code": {"repositories": {"app": {"integration_branch": 7, "colour": "x"}}}}, lines.APP
+    )
+    assert found == [
+        "Settings file code.repositories.app.integration_branch has to be text in quotation marks",
+        "Settings file has no line code.repositories.app.colour",
+    ]

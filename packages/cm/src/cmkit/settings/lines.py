@@ -439,3 +439,117 @@ def known() -> dict[str, tuple[str, ...] | None]:
         if held is not None and line.key not in held:
             held.append(line.key)
     return {s: (tuple(k) if k is not None else None) for s, k in found.items()}
+
+
+_TEXTS = (TEXT, PATH, URL, PATTERN)
+_SAID = {
+    INT: "a whole number",
+    BOOL: "true or false",
+    TEXTS: "a list in square brackets, each value in quotation marks",
+    PAIRS: "a table of lines, each value in quotation marks",
+    LISTS: "a table of lists in square brackets",
+    TABLES: "a list of tables",
+    FREE: "a section of lines",
+}
+
+
+def _fits(kind: str | tuple[str, ...], value: object) -> bool:
+    """Return whether a value is of a line's type."""
+    if isinstance(kind, tuple):
+        return isinstance(value, str)
+    if kind in _TEXTS:
+        return isinstance(value, str)
+    if kind == INT:
+        return isinstance(value, int) and not isinstance(value, bool)
+    if kind == BOOL:
+        return isinstance(value, bool)
+    if kind == TEXTS:
+        return isinstance(value, list) and all(isinstance(v, str) for v in value)
+    if kind == PAIRS:
+        return isinstance(value, dict) and all(
+            isinstance(v, str) or isinstance(v, dict) for v in value.values()
+        )
+    if kind == LISTS:
+        return isinstance(value, dict) and all(isinstance(v, list) for v in value.values())
+    if kind == TABLES:
+        return isinstance(value, list) and all(isinstance(v, dict) for v in value)
+    return isinstance(value, dict)
+
+
+def _said(kind: str | tuple[str, ...]) -> str:
+    if isinstance(kind, tuple):
+        return "one of " + ", ".join(kind)
+    return _SAID.get(kind, "text in quotation marks")
+
+
+def _line(name: str) -> "Line | None":
+    """Return the line of a dotted name, a placeholder's line where the name fills one."""
+    found = _BY_NAME.get(name)
+    if found is not None:
+        return found
+    parts = name.split(".")
+    for line in LINES:
+        held = line.name.split(".")
+        if len(held) == len(parts) and all(
+            h == p or h.startswith("<") for h, p in zip(held, parts, strict=True)
+        ):
+            return line
+    return None
+
+
+def faults(data: dict[str, object], file: str, skipped: tuple[str, ...] = ()) -> list[str]:
+    """Return every fault of a file's tables against the table: each section, line and type.
+
+    Outcomes: an unknown section or line, a section that is no table, and a value of the wrong
+    type, each named by its dotted key, in the file's order; none for a section in `skipped`,
+    which another reader checks, nor for the `format` line.
+    """
+    found: list[str] = []
+    sections = {line.section for line in LINES if file in line.files}
+    for section, lines in data.items():
+        if section == "format" or section in skipped:
+            continue
+        if section not in sections:
+            found.append(f"Settings file has no section {section}")
+            continue
+        whole = _line(section)
+        if whole is None and not isinstance(lines, dict):
+            found.append(f"Settings file {section} has to be a section of lines")
+            continue
+        if not isinstance(lines, dict) or (whole is not None and whole.type == FREE):
+            continue
+        named = any(
+            line.name.startswith(f"{section}.<") and line.name.count(".") == 2 for line in LINES
+        )
+        for key, value in lines.items():
+            line = _line(f"{section}.{key}")
+            if named and isinstance(value, dict):
+                # a section of named tables, such as one table for each design database
+                found += _table_faults(section, {key: value})
+            elif line is None:
+                found.append(f"Settings file has no line {section}.{key}")
+            elif line.type == FREE:
+                continue
+            elif not _fits(line.type, value):
+                found.append(f"Settings file {section}.{key} has to be {_said(line.type)}")
+            elif isinstance(value, dict) and any(isinstance(v, dict) for v in value.values()):
+                found += _table_faults(f"{section}.{key}", value)
+    return found
+
+
+def _table_faults(name: str, tables: dict[str, object]) -> list[str]:
+    """Return the faults of a table of tables, such as one table for each repository."""
+    found = []
+    for member, lines in tables.items():
+        if not isinstance(lines, dict):
+            continue
+        for key, value in lines.items():
+            line = _line(f"{name}.{member}.{key}")
+            if line is None:
+                found.append(f"Settings file has no line {name}.{member}.{key}")
+            elif line.type != FREE and not _fits(line.type, value):
+                found.append(f"Settings file {name}.{member}.{key} has to be {_said(line.type)}")
+    return found
+
+
+_BY_NAME = {line.name: line for line in LINES}
