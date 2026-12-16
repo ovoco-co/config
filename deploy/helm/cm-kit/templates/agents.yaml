@@ -1,0 +1,52 @@
+{{- if .Values.agents.enabled }}
+# Build agents that start per build (Phase 11, level 3): KEDA starts one agent for each build
+# waiting in the pool, and none when it's empty. It needs KEDA in the cluster, and an agent
+# image the program builds by Microsoft's guide to a self-hosted agent in a container, with
+# the kit's wheels installed in it.
+apiVersion: keda.sh/v1alpha1
+kind: ScaledJob
+metadata:
+  name: build-agents
+  labels:
+    {{- include "cm-kit.labels" . | nindent 4 }}
+spec:
+  pollingInterval: {{ .Values.agents.pollingInterval }}
+  maxReplicaCount: {{ .Values.agents.maxReplicaCount }}
+  successfulJobsHistoryLimit: {{ .Values.safety.successfulJobsHistoryLimit }}
+  failedJobsHistoryLimit: {{ .Values.safety.failedJobsHistoryLimit }}
+  jobTargetRef:
+    backoffLimit: 0
+    activeDeadlineSeconds: {{ .Values.agents.deadlineSeconds }}
+    template:
+      metadata:
+        labels:
+          {{- include "cm-kit.labels" . | nindent 10 }}
+          cm-kit/job: build-agent
+      spec:
+        restartPolicy: Never
+        containers:
+          - name: agent
+            image: {{ .Values.agents.image }}
+            env:
+              - name: AZP_URL
+                value: {{ required "agents.url names the Azure DevOps collection" .Values.agents.url | quote }}
+              - name: AZP_POOL
+                value: {{ .Values.agents.pool | quote }}
+              - name: AZP_TOKEN
+                valueFrom:
+                  secretKeyRef:
+                    name: {{ .Values.secrets.name }}
+                    key: {{ .Values.agents.tokenKey }}
+            volumeMounts:
+              - {name: share, mountPath: /share/atc-evidence, subPath: atc-evidence}
+        volumes:
+          - name: share
+            persistentVolumeClaim:
+              claimName: {{ .Values.share.claim }}
+  triggers:
+    - type: azure-pipelines
+      metadata:
+        poolName: {{ .Values.agents.pool | quote }}
+        organizationURLFromEnv: AZP_URL
+        personalAccessTokenFromEnv: AZP_TOKEN
+{{- end }}

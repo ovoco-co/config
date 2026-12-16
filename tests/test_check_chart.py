@@ -77,3 +77,16 @@ def test_the_database_update_is_never_retried() -> None:
     assert _tool().faults_of([CRONJOB, upgrade]) == [
         "Job cm-upgrade-0-25-21: the database update is retried; backoffLimit must be 0"
     ]
+
+
+def test_build_agents_are_capped_and_timed() -> None:
+    agents = {
+        "kind": "ScaledJob",
+        "metadata": {"name": "build-agents"},
+        "spec": {"jobTargetRef": {"template": {"spec": {"restartPolicy": "OnFailure"}}}},
+    }
+    assert _tool().faults_of([CRONJOB, agents]) == [
+        "ScaledJob build-agents: no cap on the agents started at once",
+        "ScaledJob build-agents: no time limit on an agent's run",
+        "ScaledJob build-agents: an agent restarts; restartPolicy must be Never",
+    ]

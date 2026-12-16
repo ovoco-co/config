@@ -145,6 +145,12 @@ jobs:
         run: |
           python -m pip install pyyaml
           python tools/check_chart.py rendered.yaml
+      - name: With the build agents, the chart is valid and keeps the rules too
+        run: |
+          helm template cm-kit deploy/helm/cm-kit --set agents.enabled=true --set agents.url=https://dev.azure.com/example > agents.yaml
+          grep -q "kind: ScaledJob" agents.yaml
+          ./kubeconform -strict -summary -schema-location default -schema-location 'https://raw.githubusercontent.com/datreeio/CRDs-catalog/main/{{.Group}}/{{.ResourceKind}}_{{.ResourceAPIVersion}}.json' agents.yaml
+          python tools/check_chart.py agents.yaml
 
   kind:
     # Install the chart into a throwaway kind cluster with SQL Server and the fake Azure DevOps,

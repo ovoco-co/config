@@ -5,6 +5,10 @@ that leave the kit's behavior as it was are in the commit history, not here.
 
 ## Unreleased
 
+### Phase 11, step 11.4: the build agents
+- The chart's `agents` values add a KEDA ScaledJob of build agents, one per build waiting in
+  the pool, off unless enabled.
+
 ### Phase 11, step 11.3: the chart tested on kind
 - CI installs the chart into a kind cluster with SQL Server and the fake Azure DevOps, lets
   its database update run, and runs a scheduled load by hand.
