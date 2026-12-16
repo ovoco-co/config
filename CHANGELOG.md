@@ -5,6 +5,10 @@ that leave the kit's behavior as it was are in the commit history, not here.
 
 ## Unreleased
 
+### Phase 9, step 3b: services read from the CMDB
+- `cm service list`, `support`, `impact` and `requests` read the shared services from the
+  CMDB. `cm service register`, which loaded `services.csv`, is removed.
+
 ### Phase 9, step 3a: the CMDB's records are read, not copied; interfaces first
 - cm-kit reads the CMDB's sheets straight from the CM database, made by the CMDB from its
   records, instead of loading files `cm cmdb exchange write` wrote. cm-kit now installs
