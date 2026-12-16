@@ -576,7 +576,12 @@ In this order, each with its records' tables in one migration:
     The joins the status reports made in SQL (a requirement's rows with their run, a release's
     loaded runs) are made in Python over the rows as kept, which keeps record.db's `rowid`
     order and its newest-run rule. ATC had no unit test before; it has three now.
-  - **4h on:** the
+  - **4h (the release's records, done):** media, scans, the bill of materials, the design
+    readings and findings, and the release audit. Each record a release keeps in place of an
+    earlier one is a `replace` filtered by its tag (and its database and side, or source), then
+    a commit; a scan sheet with a skipped row writes nothing, as before. A file or advisory a
+    bill names twice keeps the one named last, as `INSERT OR REPLACE` did.
+  - **4i on:** the
     release's audits, media, scans, design and bills of materials; installs; documents'
     reviews, submissions and bundles; the excerpt's map and lists.
 

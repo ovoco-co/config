@@ -43,6 +43,15 @@ MOVED = {
     "atc_authorship",
     "atc_requirement_parent",
     "atc_measure",
+    "release_audit",
+    "release_media",
+    "release_scan",
+    "design_object",
+    "design_finding",
+    "release_sbom",
+    "release_package",
+    "release_sbom_file",
+    "release_advisory",
 }
 
 

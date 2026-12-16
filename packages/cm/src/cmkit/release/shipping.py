@@ -14,7 +14,6 @@ from cmkit.database import records
 from cmkit.database.release_decisions import ReleaseDecision
 from cmkit.errors import Failure
 from cmkit.release import baseline, history, sarif
-from cmkit.store import store
 from cmkit.transfer import manifest
 
 SCAN_SHEET = ["Tool", "Category", "Findings", "Scanned On"]
@@ -44,7 +43,7 @@ class Loaded:
         return bool(self.skipped)
 
 
-def _known(db: Any, tag: str) -> None:
+def _known(tag: str) -> None:
     if not history.tag_row(tag, "name"):
         raise history.NoTag(f"Tag {tag} is not in the store; run cm record load tags")
 
@@ -58,35 +57,46 @@ def record_media(
     dry_run: bool,
 ) -> list[dict[str, Any]]:
     """Record the files of a release's media with their hashes, in place of an earlier record."""
-    with store.connect(folder) as db:
-        _known(db, tag)
+    _known(tag)
     found = manifest.items(media_folder)
     if not dry_run:
-        with store.connect(folder) as db:
-            db.execute("DELETE FROM release_media WHERE tag = ?", (tag,))
-            db.executemany(
-                "INSERT INTO release_media VALUES (?,?,?,?,?)",
-                [(tag, i["path"], i["size"], i["sha256"], at) for i in found],
-            )
+        session = records.current()
+        session.facts.replace(
+            "release_media",
+            [
+                {
+                    "tag": tag,
+                    "path": i["path"],
+                    "size": i["size"],
+                    "sha256": i["sha256"],
+                    "recorded_at": at,
+                }
+                for i in found
+            ],
+            {"tag": tag},
+        )
+        session.commit()
     return found
+
+
+def _media_rows(tag: str) -> list[dict[str, Any]]:
+    """Return a release's recorded media files, by path."""
+    found = records.current().facts.rows("release_media", {"tag": tag})
+    return sorted(found, key=lambda r: str(r["path"]))
 
 
 def recorded_at(folder: Path, tag: str) -> str | None:
     """Return when a release's media was recorded, or None where it has no record."""
-    with store.connect(folder) as db:
-        row = db.execute(
-            "SELECT MAX(recorded_at) FROM release_media WHERE tag = ?", (tag,)
-        ).fetchone()
-    return str(row[0]) if row and row[0] else None
+    found = [str(r["recorded_at"]) for r in _media_rows(tag) if r["recorded_at"]]
+    return max(found) if found else None
 
 
 def media(folder: Path, tag: str) -> list[dict[str, Any]]:
     """Return the recorded media files of a release."""
-    with store.connect(folder) as db:
-        found = db.execute(
-            "SELECT path, size, sha256 FROM release_media WHERE tag = ? ORDER BY path", (tag,)
-        ).fetchall()
-    return [dict(zip(MEDIA_COLUMNS, row, strict=True)) for row in found]
+    return [
+        dict(zip(MEDIA_COLUMNS, (r["path"], r["size"], r["sha256"]), strict=True))
+        for r in _media_rows(tag)
+    ]
 
 
 def verify(folder: Path, tag: str, copy: Path) -> list[dict[str, Any]]:
@@ -130,55 +140,59 @@ def load_scans(
         rows += [(line, cells, "sarif") for line, cells in sarif.rows(found, day)]
     report = Loaded("scans", tag, dry_run, read=len(rows))
     seen: dict[tuple[str, str], tuple[int, str]] = {}
-    with store.connect(folder) as db:
-        _known(db, tag)
-        db.execute("BEGIN IMMEDIATE")
-        db.execute("DELETE FROM release_scan WHERE tag = ?", (tag,))
-        for line, cells, source in rows:
-            blank = next((c for c in SCAN_SHEET if not cells[c]), None)
-            fault = f"no {blank}" if blank else None
-            if not fault and not sheet.whole(cells["Findings"]):
-                fault = f"Findings {cells['Findings']} is not a whole number"
-            fault = fault or sheet.bad_day(cells["Scanned On"])
-            at_key = (sheet.key(cells["Tool"]), sheet.key(cells["Category"]))
-            if not fault and at_key in seen:
-                first, spelled = seen[at_key]
-                fault = f"{spelled} is on line {first} already"
-            if fault:
-                report.skipped.append((line, fault))
-                continue
-            seen[at_key] = (line, f"{cells['Tool']} category {cells['Category']}")
-            report.kept += 1
-            db.execute(
-                "INSERT INTO release_scan VALUES (?,?,?,?,?,?)",
-                (
-                    tag,
-                    cells["Tool"],
-                    cells["Category"],
-                    int(cells["Findings"]),
-                    cells["Scanned On"],
-                    source,
-                ),
-            )
-        if not rows:
-            report.skipped.append((1, "the sheet has no rows"))
-        report.written = not dry_run and not report.skipped
-        if report.written:
-            db.commit()
-        else:
-            db.rollback()
+    _known(tag)
+    kept: list[dict[str, Any]] = []
+    for line, cells, source in rows:
+        blank = next((c for c in SCAN_SHEET if not cells[c]), None)
+        fault = f"no {blank}" if blank else None
+        if not fault and not sheet.whole(cells["Findings"]):
+            fault = f"Findings {cells['Findings']} is not a whole number"
+        fault = fault or sheet.bad_day(cells["Scanned On"])
+        at_key = (sheet.key(cells["Tool"]), sheet.key(cells["Category"]))
+        if not fault and at_key in seen:
+            first, spelled = seen[at_key]
+            fault = f"{spelled} is on line {first} already"
+        if fault:
+            report.skipped.append((line, fault))
+            continue
+        seen[at_key] = (line, f"{cells['Tool']} category {cells['Category']}")
+        report.kept += 1
+        kept.append(
+            {
+                "tag": tag,
+                "tool": cells["Tool"],
+                "category": cells["Category"],
+                "findings": int(cells["Findings"]),
+                "scanned_on": cells["Scanned On"],
+                "source": source,
+            }
+        )
+    if not rows:
+        report.skipped.append((1, "the sheet has no rows"))
+    report.written = not dry_run and not report.skipped
+    if report.written:
+        session = records.current()
+        session.facts.replace("release_scan", kept, {"tag": tag})
+        session.commit()
     return report
 
 
 def scans(folder: Path, tag: str) -> list[dict[str, Any]]:
     """Return the scan results of a release, by tool and category."""
-    with store.connect(folder) as db:
-        found = db.execute(
-            "SELECT tool, category, findings, scanned_on FROM release_scan WHERE tag = ?"
-            " ORDER BY tool, category",
-            (tag,),
-        ).fetchall()
-    return [dict(zip(SCAN_COLUMNS, row, strict=True)) for row in found]
+    found = sorted(
+        records.current().facts.rows("release_scan", {"tag": tag}),
+        key=lambda r: (str(r["tool"]), str(r["category"])),
+    )
+    return [
+        dict(
+            zip(
+                SCAN_COLUMNS,
+                (r["tool"], r["category"], r["findings"], r["scanned_on"]),
+                strict=True,
+            )
+        )
+        for r in found
+    ]
 
 
 def scan_state(
@@ -251,8 +265,7 @@ def decide(
     dry_run: bool,
 ) -> None:
     """Record a named person's decision about a release, in place of an earlier one of its kind."""
-    with store.connect(folder) as db:
-        _known(db, tag)
+    _known(tag)
     if not dry_run:
         session = records.current()
         session.release_decisions.put(
@@ -282,54 +295,54 @@ def status(settings: settings_module.Settings, folder: Path, tag: str) -> list[d
             baseline.repository_of(settings, folder, tag), tag
         )
     }
-    with store.connect(folder) as db:
-        _known(db, tag)
-        scanned = [
-            (str(c), int(n), str(source or "sheet"))
-            for c, n, source in db.execute(
-                "SELECT category, findings, source FROM release_scan WHERE tag = ?", (tag,)
-            )
-        ]
-        files, recorded = db.execute(
-            "SELECT COUNT(*), MAX(recorded_at) FROM release_media WHERE tag = ?", (tag,)
-        ).fetchone()
-        billed = db.execute(
-            "SELECT source, sha256,"
-            " (SELECT COUNT(*) FROM release_package p WHERE p.tag = s.tag),"
-            " (SELECT COUNT(*) FROM release_advisory a WHERE a.tag = s.tag)"
-            " FROM release_sbom s WHERE tag = ?",
-            (tag,),
-        ).fetchone()
-        marked_repository = history.tag_row(tag, "repository")
-        marked = history.tag_row(tag, "commit_id", "repository")
-        tagged = None
-        if marked is not None:
-            owner_of = str(marked[1] or "") or settings.repository or ""
-            branch_of_tag = next(
-                (c.branch for c in records.current().code.commits(owner_of) if c.id == marked[0]),
-                None,
-            )
-            tagged = (branch_of_tag, marked[1])
-        on = str((tagged or [""])[0] or "")
-        owner = str((tagged or ["", ""])[1] or settings.repository or "")
-        if on and on == settings.branch_of(owner):
-            where = "integration branch"
-        elif on and on in listing.release_branches(settings, owner):
-            where = "release branch"
-        else:
-            where = "off branch"
-        stepped = gates.reading(str((marked_repository or [""])[0] or settings.repository))
-        ran = None
-        if settings.atc_evidence_store:
-            marked = history.require_tag_row(tag, "commit_id", "repository")
-            branch = settings.branch_of(str(marked[1] or "")) or settings.integration_branch
-            ran = atc.of_commit(str(marked[0]), branch, tag) or (
-                "not run",
-                "",
-                "",
-            )
-            if not settings.runs_atc(str(marked[1] or "")):
-                ran = ("not used", "", "")
+    _known(tag)
+    facts = records.current().facts
+    scanned = [
+        (str(r["category"]), int(r["findings"]), str(r["source"] or "sheet"))
+        for r in facts.rows("release_scan", {"tag": tag})
+    ]
+    files, recorded = len(_media_rows(tag)), recorded_at(folder, tag)
+    bills = facts.rows("release_sbom", {"tag": tag})
+    billed = (
+        (
+            bills[0]["source"],
+            bills[0]["sha256"],
+            len(facts.rows("release_package", {"tag": tag})),
+            len(facts.rows("release_advisory", {"tag": tag})),
+        )
+        if bills
+        else None
+    )
+    marked_repository = history.tag_row(tag, "repository")
+    marked = history.tag_row(tag, "commit_id", "repository")
+    tagged = None
+    if marked is not None:
+        owner_of = str(marked[1] or "") or settings.repository or ""
+        branch_of_tag = next(
+            (c.branch for c in records.current().code.commits(owner_of) if c.id == marked[0]),
+            None,
+        )
+        tagged = (branch_of_tag, marked[1])
+    on = str((tagged or [""])[0] or "")
+    owner = str((tagged or ["", ""])[1] or settings.repository or "")
+    if on and on == settings.branch_of(owner):
+        where = "integration branch"
+    elif on and on in listing.release_branches(settings, owner):
+        where = "release branch"
+    else:
+        where = "off branch"
+    stepped = gates.reading(str((marked_repository or [""])[0] or settings.repository))
+    ran = None
+    if settings.atc_evidence_store:
+        marked = history.require_tag_row(tag, "commit_id", "repository")
+        branch = settings.branch_of(str(marked[1] or "")) or settings.integration_branch
+        ran = atc.of_commit(str(marked[0]), branch, tag) or (
+            "not run",
+            "",
+            "",
+        )
+        if not settings.runs_atc(str(marked[1] or "")):
+            ran = ("not used", "", "")
     excepted = decisions.get("scan exception")
     state, count = scan_state(
         scanned,
