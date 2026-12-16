@@ -5,15 +5,33 @@ live in the schema `records`, beside the CMDB's `cm` and the warehouse's `wh`. E
 the schema is a numbered migration below, applied by `cm database upgrade`.
 """
 
+from importlib import resources
+
 from kitcore.schema_migrations import SchemaMigration, checked
 
 SCHEMA = "records"
 KIT = "cm-kit"
 
+
+def script(name: str) -> tuple[str, ...]:
+    """Return a migration file's statements, the batches between its GO lines, comments left out.
+
+    The files are in cmkit/database/migrations, shipped with the package, one per migration.
+    """
+    text = (resources.files("cmkit.database") / "migrations" / name).read_text(encoding="utf-8")
+    batches: list[list[str]] = [[]]
+    for line in text.splitlines():
+        if line.strip().upper() == "GO":
+            batches.append([])
+        elif not line.lstrip().startswith("--"):
+            batches[-1].append(line)
+    return tuple(s for s in ("\n".join(b).strip() for b in batches) if s)
+
+
 MIGRATIONS: tuple[SchemaMigration, ...] = checked(
     [
-        # The schema and its migration table alone; the records' tables follow, module by
-        # module, as Phase 9 of the restructure moves each module out of record.db.
+        # The schema and its migration table alone.
         SchemaMigration(1, "records schema"),
+        SchemaMigration(2, "governance records", script("0002_governance_records.sql")),
     ]
 )

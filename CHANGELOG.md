@@ -5,6 +5,12 @@ that leave the kit's behavior as it was are in the commit history, not here.
 
 ## Unreleased
 
+### Phase 9, step 2a-i: governance's tables in the CM database
+- `cm database upgrade` adds migration 2: governance's tables (acceptance, commit_acceptance,
+  control_change, closed_release, finding, commit_flag) in the `records` schema. The decisions
+  are temporal tables, so the CM database keeps every earlier version of a decision in
+  `records_history`. The commands still use `record.db` until their repositories move over.
+
 ### Phase 9, step 1: the frame of the system of record
 - New: `cm database status` prints the migration the kit's records schema is at in the CM
   database, and any waiting. `cm database upgrade` runs the waiting ones in one transaction,
