@@ -4,8 +4,6 @@ import json
 from dataclasses import asdict
 from pathlib import Path
 
-from kitcore.messages import message_of
-
 from cmkit import layout, output, sheet, table
 from cmkit import settings as settings_module
 from cmkit.api import csvfile, moment
@@ -19,44 +17,6 @@ FAULTS = (sheet.NoFile, sheet.NoColumn, store.NoStore, store.NotAStore, store.St
 def _ready(settings: settings_module.Settings) -> None:
     if layout.store(settings.folder).is_file():
         store.create(settings.folder)
-
-
-def expect(
-    settings: settings_module.Settings, file: str, dry_run: bool, as_json: bool
-) -> tuple[int, str]:
-    """Load the sheet of what each site system should run, with its report file.
-
-    Outcomes: exit 0 with the store and the report file written; exit 1 when a row was skipped,
-    with neither written; Failure where the report file cannot be written, with the store as
-    it was.
-    """
-    kept: list[Path] = []
-
-    def keep(report: expected.Report) -> None:
-        """Write the load's report file, or raise Failure where it cannot be written."""
-        try:
-            kept.append(output.report_path(settings.output_folder, report.loader, report.started))
-            kept[-1].write_text(
-                json.dumps(asdict(report), indent=2), encoding="utf-8", newline="\n"
-            )
-        except OSError as error:
-            raise Failure(
-                "The report file could not be written, so the load wrote nothing: "
-                f"{message_of(error)}"
-            ) from error
-
-    try:
-        _ready(settings)
-        output.ready(settings.output_folder, dry_run)
-        report = expected.load(settings, Path(file), settings.folder, dry_run, keep)
-    except BaseException as error:
-        for path in kept:
-            path.unlink(missing_ok=True)
-        if isinstance(error, FAULTS):
-            raise Failure(str(error)) from error
-        raise
-    shown = json.dumps(asdict(report), indent=2) if as_json else expected.text(report)
-    return (1 if report.flagged() else 0), shown
 
 
 def installs(

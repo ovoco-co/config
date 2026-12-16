@@ -440,7 +440,10 @@ and the copy can't fall behind the CMDB.
   evidence read the CDRLs from the CMDB; `cm document cdrls` and record.db's
   `contract_deliverable` are removed. Where the CMDB keeps no CDRL, submissions are left
   unchecked against them, as when no list had been loaded.
-- **3e and 3f:** expected installs and release values.
+- **3e (expected installs, done):** `cm install compare` reads what each site system should
+  run from the CMDB; `cm install expect` and record.db's `site_expected` are removed. The
+  compare is as of the installs load, since the CMDB is read when asked.
+- **3f:** release values.
 
 ### Step 4: facts, loader by loader
 In this order, each with its records' tables in one migration:

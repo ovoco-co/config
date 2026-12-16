@@ -5,9 +5,10 @@ from typing import Any
 
 from cmkit import settings as settings_module
 from cmkit.api import Report, moment
+from cmkit.install import expected as should_run
 from cmkit.store import store
 
-LOADS = ("expected", "installs")
+LOADS = ("installs",)
 COLUMNS = [
     "Site",
     "System",
@@ -41,18 +42,13 @@ def rows(settings: settings_module.Settings, folder: Path, every: bool) -> Repor
     """Return one row per site system that differs, or per site system when every is set."""
     with store.connect(folder) as db:
         as_of = min(moment.of(db, loader) for loader in LOADS)
-        expected = {
-            (site_key, system_key): (site, system, release, updates)
-            for site_key, system_key, site, system, release, updates in db.execute(
-                "SELECT site_key, system_key, site, system, release, updates FROM site_expected"
-            )
-        }
         latest: dict[tuple[str, str], tuple[str, str, str, str, str]] = {}
         for site_key, system_key, site, system, release, updates, day in db.execute(
             "SELECT site_key, system_key, site, system, release, updates, date FROM install"
             " ORDER BY date, id"
         ):
             latest[(site_key, system_key)] = (site, system, release, updates, day)
+    expected = should_run.held()
     report = Report(as_of, "expected and installs")
     for at in sorted(set(expected) | set(latest)):
         should, runs = expected.get(at), latest.get(at)
