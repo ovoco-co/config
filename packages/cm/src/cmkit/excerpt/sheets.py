@@ -1,13 +1,12 @@
 """Load the file to component map."""
 
-import json
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from pathlib import Path
 
 from cmkit import settings as settings_module
 from cmkit import sheet
-from cmkit.store import store
+from cmkit.database import fact_rows, records
 
 MAP_COLUMNS = ["Pattern", "Component"]
 MAP_OPTIONAL = ("Repository",)
@@ -68,43 +67,37 @@ def _replace(
     rows = sheet.read(path, columns, optional)
     report = Loaded(loader, started, started, dry_run, read=len(rows))
     seen: dict[str, tuple[int, str]] = {}
-    with store.connect(folder) as db:
-        db.execute("BEGIN IMMEDIATE")
-        db.execute(f"DELETE FROM {table}")
-        for line, cells in rows:
-            blank = next((c for c in columns if not cells[c]), None)
-            first = cells[columns[0]]
-            if blank:
-                report.skipped.append((line, f"no {blank}"))
-                continue
-            if unique and sheet.key(first) in seen:
-                at, spelled = seen[sheet.key(first)]
-                report.skipped.append((line, f"{spelled} is on line {at} already"))
-                continue
-            seen[sheet.key(first)] = (line, first)
-            report.kept += 1
-            values: list[object] = [cells[c] for c in columns]
-            values += [cells.get(c, "") for c in optional]
-            if not unique:
-                values = [report.kept, *values]
-            db.execute(f"INSERT INTO {table} VALUES ({','.join('?' * len(values))})", values)
-        report.finished = now()
-        if not rows:
-            report.skipped.append((1, "the sheet has no rows"))
-        if dry_run or report.skipped:
-            db.rollback()
-            return report
-        report.written = True
-        db.execute(
-            "INSERT INTO load_run (loader, started, finished, counts, dry_run) VALUES (?,?,?,?,0)",
-            (
-                loader,
-                started,
-                report.finished,
-                json.dumps({"read": report.read, "kept": report.kept}),
-            ),
-        )
-        db.commit()
+    fields = [f.name for f in fact_rows.kind_of(table).fields]
+    kept: list[dict[str, object]] = []
+    for line, cells in rows:
+        blank = next((c for c in columns if not cells[c]), None)
+        first = cells[columns[0]]
+        if blank:
+            report.skipped.append((line, f"no {blank}"))
+            continue
+        if unique and sheet.key(first) in seen:
+            at, spelled = seen[sheet.key(first)]
+            report.skipped.append((line, f"{spelled} is on line {at} already"))
+            continue
+        seen[sheet.key(first)] = (line, first)
+        report.kept += 1
+        values: list[object] = [cells[c] for c in columns]
+        values += [cells.get(c, "") for c in optional]
+        if not unique:
+            values = [report.kept, *values]
+        kept.append(dict(zip(fields, values, strict=True)))
+    report.finished = now()
+    if not rows:
+        report.skipped.append((1, "the sheet has no rows"))
+    if dry_run or report.skipped:
+        return report
+    report.written = True
+    session = records.current()
+    session.facts.replace(table, kept)
+    session.load_runs.record(
+        loader, started, report.finished, {"read": report.read, "kept": report.kept}
+    )
+    session.commit()
     return report
 
 
@@ -112,7 +105,6 @@ def load_map(settings: settings_module.Settings, path: Path, folder: Path, dry_r
     """Make the component map equal to the sheet's valid rows, in the sheet's order.
 
     Outcomes: each line kept with its repository, blank where the sheet has no Repository
-    column or the cell is empty; a store made by an earlier kit gains the column first.
+    column or the cell is empty.
     """
-    store.create(folder)
     return _replace("map", "component_map", MAP_COLUMNS, path, folder, dry_run, False, MAP_OPTIONAL)

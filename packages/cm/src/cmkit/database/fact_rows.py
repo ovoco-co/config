@@ -56,6 +56,8 @@ MOVED = {
     "document_review",
     "submission",
     "delivery_bundle",
+    "component_map",
+    "excerpt",
 }
 
 

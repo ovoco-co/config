@@ -5,6 +5,11 @@ that leave the kit's behavior as it was are in the commit history, not here.
 
 ## Unreleased
 
+### Phase 9, step 4j: the excerpt lives in the CM database; every fact has moved
+- `cm excerpt map` keeps the component map in the CM database's facts schema, with its run,
+  and each component list produced is recorded there; the excerpt and its check read them
+  there. No command reads or writes a fact in record.db now.
+
 ### Phase 9, step 4i: installs and documents live in the CM database
 - `cm install report`, the document review and submission loads, and the delivery bundle keep
   their records in the CM database's facts schema, with their runs; the install list and

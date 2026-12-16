@@ -584,7 +584,10 @@ In this order, each with its records' tables in one migration:
   - **4i (installs and documents, done):** the install, review and submission loads, the
     delivery bundle, and their readers. A dry run of a load writes nothing at all now, where
     it used to write and roll back, so it reads the same in memory as on SQL Server.
-  - **4j:** the excerpt's component map and excerpt list, the last facts in record.db.
+  - **4j (the excerpt, done):** the component map load replaces the map when the sheet is
+    whole, and the excerpt list adds a row per list produced. With it, step 4 is done: no
+    fact is read from or written to record.db, whose fact tables stay empty in its catalog
+    until step 6 removes it. The export still writes every type, now from the CM database.
 
 The work-item loader also moves to the reporting revisions API, with backoff and
 `Retry-After` (Phase 8 and research section 7), since this is the load Microsoft names as the
