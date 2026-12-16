@@ -323,7 +323,7 @@ def status(settings: settings_module.Settings, folder: Path, tag: str) -> list[d
         if settings.atc_evidence_store:
             marked = history.require_tag_row(tag, "commit_id", "repository")
             branch = settings.branch_of(str(marked[1] or "")) or settings.integration_branch
-            ran = atc.of_commit(db, str(marked[0]), branch, tag) or (
+            ran = atc.of_commit(str(marked[0]), branch, tag) or (
                 "not run",
                 "",
                 "",

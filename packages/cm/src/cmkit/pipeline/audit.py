@@ -141,7 +141,7 @@ def rows(settings: settings_module.Settings, folder: Path) -> Report:
             if int(vote or 0) >= 5:
                 roles = roles_of(voted_for, settings)
                 approvers.setdefault(int(pr_id), []).append((reviewer or "", roles, voted_at))
-        ran = atc.of_pull_requests(db) if settings.atc_evidence_store else None
+        ran = atc.of_pull_requests() if settings.atc_evidence_store else None
         into = [
             p
             for p in code.pull_requests()

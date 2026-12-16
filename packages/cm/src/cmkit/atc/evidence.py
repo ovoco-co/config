@@ -495,7 +495,7 @@ def measures(gathered: dict[str, Records]) -> list[Row]:
     return sorted(found, key=lambda row: (row["kind"], row["part"], row["measure"], row["value"]))
 
 
-def commit_ids(db: Any) -> set[str]:
+def commit_ids() -> set[str]:
     """Return the id of each commit the code facts keep."""
     return {c.id for c in session_records.current().code.commits()}
 
@@ -507,28 +507,25 @@ def lacking_commit(known: set[str], found: Evidence) -> int:
     )
 
 
-def clear(db: Any, where: str) -> None:
+def clear(where: str) -> None:
     """Delete a run's evidence rows, and the mark that says the run is loaded."""
+    facts = session_records.current().facts
     for table in (*TABLES.values(), "atc_evidence"):
-        db.execute(f"DELETE FROM {table} WHERE folder = ?", (where,))
+        facts.replace(table, [], {"folder": where})
 
 
-def write(db: Any, where: str, found: Evidence, at: str) -> None:
+def write(where: str, found: Evidence, at: str) -> None:
     """Write a run's evidence rows, each with the run's folder, and mark the run as loaded.
 
     Outcomes: each row's values go into the columns its keys name; refused for a kind whose
     rows have different keys.
     """
+    facts = session_records.current().facts
     for name, rows in found.by_kind().items():
         if not rows:
             continue
         columns = list(rows[0])
         if any(list(row) != columns for row in rows):
             raise Refused(f"the {name} rows do not all name the same columns")
-        named = ", ".join(["folder", *columns])
-        marks = ",".join("?" * (len(columns) + 1))
-        db.executemany(
-            f"INSERT INTO {TABLES[name]} ({named}) VALUES ({marks})",
-            [(where, *row.values()) for row in rows],
-        )
-    db.execute("INSERT INTO atc_evidence VALUES (?,?)", (where, at))
+        facts.add(TABLES[name], [{"folder": where, **row} for row in rows])
+    facts.add("atc_evidence", [{"folder": where, "loaded_at": at}])

@@ -101,14 +101,15 @@ def changes(settings: settings_module.Settings, folder: Path, tag: str) -> Trace
             )
         }
         files = _files(db, added, made)
-        runs = traces.release_runs(db, tag)
+        runs = traces.release_runs(tag)
         parents: dict[str, list[str]] | None = None
         if runs:
             parents = {}
-            for name, parent in db.execute(
-                "SELECT requirement, parent FROM atc_requirement_parent WHERE folder = ?"
-                " ORDER BY rowid",
-                (runs[-1].folder,),
+            for name, parent in (
+                (r["requirement"], r["parent"])
+                for r in records.current().facts.rows(
+                    "atc_requirement_parent", {"folder": runs[-1].folder}
+                )
             ):
                 listed = parents.setdefault(sheet.key(str(name)), [])
                 if parent and str(parent) not in listed:

@@ -73,7 +73,7 @@ def matches(settings: settings_module.Settings, folder: Path, checksum: str) -> 
                 (checksum,),
             ):
                 found.append(Match(table.replace("_", " "), f"{a} {b}"))
-        runs = [str(r[0]) for r in db.execute("SELECT folder FROM atc_run ORDER BY folder")]
+        runs = sorted(str(r["folder"]) for r in records.current().facts.rows("atc_run"))
     found += _runs(settings, runs, checksum)
     return found
 

@@ -73,7 +73,24 @@ def _join(values: list[Any], by: str = ", ") -> str:
     return by.join(str(value) for value in dict.fromkeys(values) if value not in ("", None))
 
 
-def spellings(db: Any) -> dict[str, str]:
+def _requirement_rows(table: str, traced: bool = False) -> list[tuple[str, tuple[str, str], Any]]:
+    """Return one evidence table's rows that name a requirement, with their run, as kept.
+
+    A row's run is when it was stored and its folder; a row of a run not loaded is left out,
+    and with traced, a design link that is not a trace.
+    """
+    facts = records.current().facts
+    stored = {r["folder"]: str(r["stored_at"] or "") for r in facts.rows("atc_run")}
+    return [
+        (str(r["requirement"]), (stored[r["folder"]], str(r["folder"])), r)
+        for r in facts.rows(table)
+        if r["requirement"]
+        and r["folder"] in stored
+        and (not traced or r.get("relation") == "traced")
+    ]
+
+
+def spellings() -> dict[str, str]:
     """Return each requirement ATC has, as the latest run that has it spells it.
 
     ATC has a requirement that a loaded run names in its requirements, its implementation
@@ -81,19 +98,14 @@ def spellings(db: Any) -> dict[str, str]:
     stored last.
     """
     newest: dict[str, tuple[tuple[str, str], str]] = {}
-    for table, where in (
-        ("atc_requirement_parent", ""),
-        ("atc_implementation", ""),
-        ("atc_verification", ""),
-        ("atc_design", "AND t.relation = 'traced'"),
+    for table, traced in (
+        ("atc_requirement_parent", False),
+        ("atc_implementation", False),
+        ("atc_verification", False),
+        ("atc_design", True),
     ):
-        found = db.execute(
-            f"SELECT t.requirement, r.stored_at, r.folder FROM {table} t"
-            f" JOIN atc_run r ON r.folder = t.folder WHERE t.requirement <> '' {where}"
-            " ORDER BY t.rowid"
-        )
-        for name, stored, folder in found:
-            key, run = sheet.key(str(name)), (str(stored or ""), str(folder))
+        for name, run, _ in _requirement_rows(table, traced):
+            key = sheet.key(name)
             if key not in newest or run > newest[key][0]:
                 newest[key] = (run, str(name))
     return {key: name for key, (_, name) in newest.items()}
@@ -128,7 +140,7 @@ def changes(
         held.work_item_id: held.value
         for held in records.current().work_items.fields(settings.atc_requirement_field)
     }
-    spelled = spellings(db)
+    spelled = spellings()
     found: dict[int, Change] = {}
     for commit in sorted(added):
         for pr in (prs[i] for i in ties.get(commit, []) if prs[i].status == "completed"):
@@ -155,7 +167,7 @@ def changes(
     return earlier, [found[key] for key in sorted(found)]
 
 
-def latest(db: Any, table: str, columns: str, where: str = "") -> Latest:
+def latest(table: str, columns: tuple[str, ...], traced: bool = False) -> Latest:
     """Return each requirement's rows of one evidence table, from the latest run with any.
 
     The latest run is the one stored last among the loaded runs that have a row for the
@@ -163,17 +175,12 @@ def latest(db: Any, table: str, columns: str, where: str = "") -> Latest:
     """
     newest: dict[str, tuple[str, str]] = {}
     kept: Latest = {}
-    found = db.execute(
-        f"SELECT t.requirement, r.stored_at, r.folder, {columns} FROM {table} t"
-        f" JOIN atc_run r ON r.folder = t.folder WHERE t.requirement <> '' {where}"
-        " ORDER BY t.rowid"
-    )
-    for name, stored, folder, *rest in found:
-        key, run = sheet.key(str(name)), (str(stored or ""), str(folder))
+    for name, run, row in _requirement_rows(table, traced):
+        key = sheet.key(name)
         if key not in newest or run > newest[key]:
             newest[key], kept[key] = run, []
         if run == newest[key]:
-            kept[key].append(tuple(rest))
+            kept[key].append(tuple(row[c] for c in columns))
     return kept
 
 
@@ -192,7 +199,7 @@ def requirements_trace(settings: settings_module.Settings, folder: Path, tag: st
     with store.connect(folder) as db:
         as_of = history.as_of(db, LOADS)
         earlier, found = changes(db, settings, tag)
-        designs = latest(db, "atc_design", "t.design_element", "AND t.relation = 'traced'")
+        designs = latest("atc_design", ("design_element",), traced=True)
     rows = []
     for change in found:
         for name in change.requirements or [""]:
@@ -283,10 +290,10 @@ def matrix(settings: settings_module.Settings, folder: Path, tag: str) -> Trace:
         as_of = history.as_of(db, LOADS)
         earlier, found = changes(db, settings, tag)
         parents = latest(
-            db, "atc_requirement_parent", "t.parent, t.verification_method, t.specification"
+            "atc_requirement_parent", ("parent", "verification_method", "specification")
         )
-        links = latest(db, "atc_verification", "t.test_case, t.procedure, t.sub_case, t.result")
-        designs = latest(db, "atc_design", "t.design_element", "AND t.relation = 'traced'")
+        links = latest("atc_verification", ("test_case", "procedure", "sub_case", "result"))
+        designs = latest("atc_design", ("design_element",), traced=True)
     matrix_rows, lists = rows(found, parents, links, designs)
     statement = (
         f"{_span(tag, earlier)}: {len(found)} changes."

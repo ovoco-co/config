@@ -7,6 +7,7 @@ from cmkit import settings as settings_module
 from cmkit import sheet
 from cmkit.api import moment
 from cmkit.atc import atc
+from cmkit.database import records
 from cmkit.release import history
 from cmkit.status import traces
 from cmkit.status.traces import Table, Trace
@@ -28,15 +29,15 @@ def paragraph(parent: str, prefixes: list[str]) -> str:
     return rest[1:] if rest[:1] in ("-", " ", ".") else rest
 
 
-def _run(db: Any, runs: list[traces.Run]) -> tuple[Any, ...] | None:
+def _run(runs: list[traces.Run]) -> tuple[Any, ...] | None:
     """Return the run of the latest build among the runs, with what the statement names."""
     if not runs:
         return None
-    found: tuple[Any, ...] | None = db.execute(
-        "SELECT folder, build_id, repository, branch, stored_at FROM atc_run WHERE folder = ?",
-        (runs[-1].folder,),
-    ).fetchone()
-    return found
+    found = records.current().facts.rows("atc_run", {"folder": runs[-1].folder})
+    if not found:
+        return None
+    r = found[0]
+    return r["folder"], r["build_id"], r["repository"], r["branch"], r["stored_at"]
 
 
 def _outside(stated: list[Any]) -> list[dict[str, Any]]:
@@ -67,14 +68,19 @@ def parents(settings: settings_module.Settings, folder: Path, tag: str = "") -> 
     repository = "" if tag else settings.require_repository()
     with store.connect(folder) as db:
         as_of = history.as_of(db, traces.LOADS) if tag else moment.of(db, atc.LOADER)
-        runs = traces.release_runs(db, tag) if tag else traces.repository_runs(db, repository)
-        run = _run(db, runs)
+        runs = traces.release_runs(tag) if tag else traces.repository_runs(repository)
+        run = _run(runs)
         stated = (
-            db.execute(
-                "SELECT requirement, parent, level, verification_method, specification"
-                " FROM atc_requirement_parent WHERE folder = ? ORDER BY rowid",
-                (run[0],),
-            ).fetchall()
+            [
+                (
+                    r["requirement"],
+                    r["parent"],
+                    r["level"],
+                    r["verification_method"],
+                    r["specification"],
+                )
+                for r in records.current().facts.rows("atc_requirement_parent", {"folder": run[0]})
+            ]
             if run
             else []
         )

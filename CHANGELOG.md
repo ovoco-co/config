@@ -5,6 +5,11 @@ that leave the kit's behavior as it was are in the commit history, not here.
 
 ## Unreleased
 
+### Phase 9, step 4g: ATC's records live in the CM database
+- `cm atc collect` keeps each run and its evidence in the CM database's facts schema, with
+  its run; `cm atc runs`, the pipeline audit, shipping, the traceability matrix, the trace
+  reports, the parents report, requirement changes and `cm record find` read them there.
+
 ### Phase 9, step 4f, amended: `--project` narrows the moved facts again
 - Under `--project`, change requests, gate runs and gate step readings show the project's
   repositories alone again, as they did before they moved. The facts are read in the order
