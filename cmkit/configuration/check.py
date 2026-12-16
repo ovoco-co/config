@@ -90,12 +90,18 @@ def _differences(app: dict[str, Any]) -> list[dict[str, str]]:
             if not isinstance(item.get(key), str) or not item[key].strip():
                 raise BadListing(f"settings.known_differences item {index} names no {key}")
         try:
+            if not DAY.fullmatch(item["ends"]):
+                raise ValueError(item["ends"])
             date.fromisoformat(item["ends"])
         except ValueError as error:
             raise BadListing(
                 f"settings.known_differences item {index} ends on {item['ends']}; write YYYY-MM-DD"
             ) from error
     return list(listed)
+
+
+# A day as YYYY-MM-DD alone: date.fromisoformat also takes 20261201 and week dates.
+DAY = re.compile(r"\d{4}-\d{2}-\d{2}")
 
 
 def _reviewer_groups(app: dict[str, Any]) -> list[str]:
@@ -229,7 +235,7 @@ def _marked(fault: Fault, listed: list[dict[str, str]], today: str) -> Fault:
         if (
             item["repository"] == fault.repository
             and item["line"] == fault.line
-            and today <= item["ends"]
+            and date.fromisoformat(today) <= date.fromisoformat(item["ends"])
         ):
             return replace(
                 fault,

@@ -34,6 +34,7 @@ from cmkit.settings.model import (
     _required,
     _web,
     folded,
+    under_workspace,
     unique,
 )
 from cmkit.settings.placement import _cmdb_database, _formatted, is_app_file
@@ -222,7 +223,7 @@ def parse_data(data: dict[str, Any], path: Path) -> Settings:
         )
     cm_database = cm_database or in_cmdb
     out = text("output", output, "folder")
-    if out and (Path(out).is_absolute() or ".." in Path(out).parts):
+    if out and not under_workspace(out):
         raise BadSettingsFile(
             "Settings file output.folder has to be a folder under the workspace folder"
         )

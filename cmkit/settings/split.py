@@ -22,6 +22,7 @@ from cmkit.settings.model import (
     SettingMissing,
     Settings,
     folded,
+    under_workspace,
 )
 from cmkit.settings.parse import parse_data
 from cmkit.settings.placement import _app_faults, _formatted, _layout_faults, is_app_file
@@ -167,6 +168,16 @@ def _settings_section(data: dict[str, Any]) -> tuple[str, str, bool]:
     if not isinstance(branch, str) or not branch.strip():
         raise BadSettingsFile("Settings file settings.branch has to be a branch's name")
     return name.strip(), branch.strip(), refuse
+
+
+def settings_branch(app: dict[str, Any]) -> str:
+    """Return the branch every command reads the settings repository's files from.
+
+    Outcomes: the settings section's branch line; else the settings repository's integration
+    branch where the app lists it; else main.
+    """
+    name, line, _ = _settings_section(app)
+    return branch_of_settings(app, name, line)
 
 
 def branch_of_settings(app: dict[str, Any], name: str, branch: str) -> str:
@@ -579,7 +590,12 @@ def output_line(data: dict[str, Any]) -> str:
     """Return a settings file's output folder line, or "" where it names none."""
     lines = data.get("output", {})
     found = lines.get("folder", "") if isinstance(lines, dict) else ""
-    return found.strip() if isinstance(found, str) else ""
+    found = found.strip() if isinstance(found, str) else ""
+    if found and not under_workspace(found):
+        raise BadSettingsFile(
+            "Settings file output.folder has to be a folder under the workspace folder"
+        )
+    return found
 
 
 def read_app(folder: Path) -> dict[str, Any]:

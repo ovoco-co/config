@@ -5,6 +5,16 @@ that leave the kit's behavior as it was are in the commit history, not here.
 
 ## Unreleased
 
+### Restructure, phase 5: the review's defects (part 2)
+- `cm settings check` reads the settings repository's files from the same branch as every other
+  command: the `settings.branch` line, else the settings repository's integration branch,
+  else main. It used to fall back to main alone, and reported every repository as different.
+- A known difference's `ends` must be written as YYYY-MM-DD, and it's compared as a date. A
+  value such as `20261201` used to pass, then compare as text and stay in effect until the end
+  of the year.
+- `output.folder` must be under the workspace folder on every system. `/x`, `D:x` and `\x`
+  were accepted on Windows and landed outside it. `cm settings check` checks the line too.
+
 ### Restructure, phase 5: the review's defects (part 1)
 - `cm warehouse facts` no longer fails on every run once an Azure DevOps area path has changed
   only in capitals, such as `Proj\team` to `Proj\Team`. The area path dimension keeps one

@@ -26,7 +26,7 @@ def check(args: argparse.Namespace) -> tuple[int, str]:
     if not token:
         raise Failure(credentials.missing(variable))
     try:
-        branch = str(app.get("settings", {}).get("branch", "main"))
+        branch = settings.settings_branch(app)
         facts = settings_check.read_facts(
             app, SettingsClient(collection, token), f"refs/heads/{branch}"
         )

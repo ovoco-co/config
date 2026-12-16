@@ -4,7 +4,7 @@ import re
 import string
 from collections.abc import Mapping
 from dataclasses import dataclass, field, replace
-from pathlib import Path
+from pathlib import Path, PurePosixPath, PureWindowsPath
 from typing import Any
 from urllib.parse import urlsplit
 
@@ -650,6 +650,18 @@ def chosen(given: str | None, environment: Mapping[str, str]) -> str | None:
     if environment.get("TF_BUILD", "").lower() != "true":
         return None
     return environment.get("BUILD_REPOSITORY_NAME") or None
+
+
+def under_workspace(text: str) -> bool:
+    """Return whether a folder's path stays under the workspace folder on every system.
+
+    Outcomes: False for a drive, a root, or a step up, on Windows or elsewhere: `/x` and `D:x`
+    land outside the workspace on Windows though Windows calls neither absolute.
+    """
+    windows = PureWindowsPath(text)
+    return not (
+        windows.drive or windows.root or PurePosixPath(text).is_absolute() or ".." in windows.parts
+    )
 
 
 def folded(name: str) -> str:

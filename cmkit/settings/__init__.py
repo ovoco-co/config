@@ -38,6 +38,7 @@ from cmkit.settings.model import (
     TrackedFiles,
     chosen,
     folded,
+    under_workspace,
     unique,
     unstarted,
 )
@@ -76,6 +77,7 @@ from cmkit.settings.split import (
     output_line,
     read_app,
     repository_placement,
+    settings_branch,
 )
 from cmkit.settings.start import (
     START_LINES,
@@ -144,9 +146,11 @@ __all__ = [
     "parse",
     "parse_data",
     "read_app",
+    "settings_branch",
     "repository_placement",
     "shown_lines",
     "start_text",
+    "under_workspace",
     "unique",
     "unstarted",
     "workspace_choice",
