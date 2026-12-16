@@ -5,6 +5,10 @@ that leave the kit's behavior as it was are in the commit history, not here.
 
 ## Unreleased
 
+### Phase 9, step 6e: row counts in cm database status; Phase 9 done
+- `cm database status --counts` lists each table of the records and facts with its rows for
+  the workspace, as `cm record status` did for record.db.
+
 ### Phase 9, step 6d-ii: record.db is gone
 - Removed: `record.db`, `cm record create`, `cm record status`, `cm record join` and
   `cm record export`, and the workspace lock. A workspace holds settings, output and its pin.
