@@ -163,9 +163,18 @@ jobs:
           python -m pip install build
           for p in core cm cmdb; do python -m build --wheel "packages/$p" -o dist; done
           docker build --build-arg BASE=public.ecr.aws/docker/library/python:3.13-slim -f deploy/container/Dockerfile -t "cm-kit:$(cat VERSION)" .
-      - uses: helm/kind-action@v1
-        with:
-          cluster_name: cm-kit
+      - name: Make the kind cluster
+        # Signed out first: Docker Hub refused this runner's stored sign-in for the base image,
+        # and kind's node image is on Docker Hub too. A failure's output becomes an annotation.
+        run: |
+          docker logout || true
+          curl -sSLo kind https://kind.sigs.k8s.io/dl/v0.27.0/kind-linux-amd64
+          chmod +x kind && sudo mv kind /usr/local/bin/kind
+          if ! kind create cluster --name cm-kit --wait 5m > cluster.log 2>&1; then
+            cat cluster.log
+            echo "::error title=The kind cluster wasn't made::$(tail -n 30 cluster.log | paste -sd '|' - | cut -c1-3000)"
+            exit 1
+          fi
       - name: Load the image, SQL Server and the fake Azure DevOps
         run: |
           kind load docker-image "cm-kit:$(cat VERSION)" --name cm-kit
