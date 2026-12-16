@@ -73,6 +73,13 @@ flowchart TB
    shrink as 10.2 to 10.4 untangle them. Pairs are listed rather than lines, which move.
 2. **10.2 One noun at a time:** move each noun to its subpackage with `handlers.py` and
    `run.py`, and register its verbs in `cli.py` lazily. The reference must not change.
+   - **Design call:** `cli.py` gains `HANDLERS`, each moved noun's
+     `"cmdbkit.<noun>.handlers:run"`, imported when it runs; the dispatch keeps its shared
+     preamble (the settings, the working set, the cutover's warning) and hands the noun on, so
+     the `if` chain shrinks noun by noun until 10.3 removes it. A handler takes the settings,
+     the arguments, the environment and the working set.
+   - **trial (done):** `trial.py` is `trial/gaps.py`, `trial_commands.py` is `trial/run.py`, and
+     the verbs are `trial/handlers.py`.
 3. **10.3 Remove `dispatch`** once every noun has moved.
 4. **10.4 Repositories and the unit of work** for the CMDB's database access, with fakes.
 5. **10.5 `access.py` as a protocol**, with cm-kit's reads typed against it.

@@ -1,9 +1,10 @@
 """cm cmdb: it reads the parsed arguments, calls a command of the module, and returns its code."""
 
 import argparse
+import importlib
 import os
 import sys
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 from pathlib import Path
 from typing import Any
 
@@ -17,7 +18,6 @@ from cmdbkit import (
     model_upgrade,
     settings,
     start,
-    trial_commands,
     uaf_mapping,
 )
 from cmdbkit.exchange import commands as exchange
@@ -28,7 +28,6 @@ from cmdbkit.report import FAILED, OK, show
 from cmdbkit.schema import commands as schema
 from cmdbkit.sets import commands as sets
 from cmdbkit.sets import guard
-from cmdbkit.sources import commands as sources
 from cmdbkit.tables import commands as tables
 from cmdbkit.workbooks import commands as workbooks
 
@@ -43,6 +42,11 @@ SHOWN = {
     ("exchange", "people"),
 }
 READERS = HANDED | SHOWN
+# The nouns moved into subpackages of their own (Phase 10, step 10.2): each one's handler,
+# imported when it runs, as cm-kit's modules name theirs.
+HANDLERS = {
+    "trial": "cmdbkit.trial.handlers:run",
+}
 
 
 def stale(
@@ -68,6 +72,10 @@ def dispatch(arguments: argparse.Namespace, environ: Mapping[str, str]) -> int:
     source = Path(arguments.source) if getattr(arguments, "source", None) else None
     if source is None and (noun, verb) in READERS:
         stale(found, (noun, verb), environ)
+    if noun in HANDLERS:
+        module, name = HANDLERS[noun].split(":")
+        handler: Callable[..., int] = getattr(importlib.import_module(module), name)
+        return handler(found, arguments, environ, source)
     if noun == "tables":
         if verb == "plan":
             return tables.show_plan(found, as_json)
@@ -155,31 +163,6 @@ def dispatch(arguments: argparse.Namespace, environ: Mapping[str, str]) -> int:
         return workbooks.read_workbook(
             found, Path(arguments.workbook), into, arguments.dry_run, as_json
         )
-    if noun == "trial":
-        if verb == "text":
-            return sources.write_text(found, as_json)
-        if verb == "tables":
-            return sources.write_tables(found, arguments.team, arguments.types, as_json)
-        if verb == "rows":
-            return sources.make_rows(found, as_json)
-        if verb == "check":
-            return sources.check_values(found, as_json)
-        if verb == "prompt":
-            return sources.write_prompt(
-                found,
-                arguments.file,
-                arguments.team,
-                arguments.types,
-                as_json,
-                arguments.second,
-                arguments.lines,
-                not arguments.no_examples,
-            )
-        if verb == "alike":
-            return sources.list_alike(found, arguments.types, as_json)
-        if verb == "take":
-            return sources.take_answer(found, arguments.file, as_json)
-        return trial_commands.show_gaps(found, Path(arguments.source), arguments.types, as_json)
     if noun == "model":
         if verb == "check":
             return schema.check_model(found, as_json)
