@@ -1,0 +1,133 @@
+"""The records session: the repositories a command reads and writes, chosen by the composition root.
+
+Code that needs records asks `current()` for the session and takes a repository from it, such
+as `current().acceptances`. It never opens a connection. Which records it gets is the
+composition root's choice, made once per command:
+- `cli.main` sets a `SqlServerRecords` for the workspace, which opens the CM database on first
+  use, so a command that reads no records never connects;
+- a build's gate sets the decisions file's records (`governance/decisions_file.py`);
+- tests set fakes (`tests/fakes/records.py`).
+
+Code that changes records calls `commit()` when its work is whole. Whatever isn't committed is
+rolled back when the session ends. This is the unit-of-work pattern, held in a context variable
+the way SQLAlchemy's scoped session is commonly used, so the dozen functions between the
+command and the repository don't each pass it along.
+"""
+
+import os
+from collections.abc import Callable, Iterator
+from contextlib import contextmanager
+from contextvars import ContextVar
+from typing import Any, Protocol
+
+from kitcore import sqlserver
+
+from cmkit.database.acceptances import Acceptances, SqlServerAcceptances
+from cmkit.database.unit import SqlServerUnitOfWork
+from cmkit.errors import Failure
+
+
+class Records(Protocol):
+    """The repositories of one command, and the commit of its changes."""
+
+    @property
+    def acceptances(self) -> Acceptances:
+        """Return the acceptances."""
+        ...
+
+    def commit(self) -> None:
+        """Keep every change made through the repositories so far."""
+        ...
+
+
+class NoRecords(Failure):
+    """A command reached for records where the composition root set none."""
+
+
+_CURRENT: ContextVar[Records | None] = ContextVar("cm_records", default=None)
+
+
+def current() -> Records:
+    """Return the records the composition root set for this command."""
+    found = _CURRENT.get()
+    if found is None:
+        raise NoRecords("This command has no records; it reads none from the CM database")
+    return found
+
+
+@contextmanager
+def using(records: Records) -> Iterator[Records]:
+    """Make the records the current ones for the block, and close them after it, if they close."""
+    token = _CURRENT.set(records)
+    try:
+        yield records
+    finally:
+        _CURRENT.reset(token)
+        close = getattr(records, "close", None)
+        if callable(close):
+            close()
+
+
+def instead(records: Records) -> None:
+    """Make other records the current ones for the rest of the command.
+
+    Only the composition root's own steps call this, such as a build's gate once it has read
+    the decisions file. The composition root's `using` restores the earlier records when the
+    command ends.
+    """
+    _CURRENT.set(records)
+
+
+class Place(Protocol):
+    """The settings a SQL Server session needs: the CM database's name and its server."""
+
+    @property
+    def cm_database_place(self) -> sqlserver.Place:
+        """Return the CM database's server and sign-in."""
+        ...
+
+    def require_cm_database(self) -> str:
+        """Return the CM database's name, or raise naming the missing setting."""
+        ...
+
+
+class SqlServerRecords:
+    """The records in the CM database, opened on the first repository a command asks for."""
+
+    def __init__(self, settings: Callable[[], Place]) -> None:
+        """Keep the way to the settings; nothing is read or opened yet."""
+        self._settings = settings
+        self._unit: SqlServerUnitOfWork | None = None
+        self._acceptances: SqlServerAcceptances | None = None
+
+    def _connection(self) -> Any:
+        if self._unit is None:
+            found = self._settings()
+            name = found.require_cm_database()
+            place = found.cm_database_place
+
+            def opener() -> Any:
+                return sqlserver.connect(place, name, os.environ, autocommit=False)
+
+            self._unit = SqlServerUnitOfWork(opener)
+            self._unit.__enter__()
+        return self._unit.connection
+
+    @property
+    def acceptances(self) -> SqlServerAcceptances:
+        """Return the acceptances, opening the CM database if this is the first use."""
+        if self._acceptances is None:
+            self._acceptances = SqlServerAcceptances(self._connection())
+        return self._acceptances
+
+    def commit(self) -> None:
+        """Commit what the command changed, if it opened the database at all."""
+        if self._unit is not None:
+            self._unit.commit()
+
+    def close(self) -> None:
+        """Roll back what wasn't committed, and close the connection."""
+        if self._unit is not None:
+            self._unit.__exit__(None, None, None)
+            self._unit = None
+            self._acceptances = None

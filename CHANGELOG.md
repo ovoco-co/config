@@ -5,6 +5,18 @@ that leave the kit's behavior as it was are in the commit history, not here.
 
 ## Unreleased
 
+### Phase 9, step 2a-iii: acceptances live in the CM database
+- Acceptances, and the commits each covers, are kept in the CM database. They're no longer in
+  `record.db`. Proposing, deciding, rescheduling and withdrawing one, and every report and gate
+  that reads them, go to the CM database. So these commands need the CM database's settings
+  (the `warehouse` section's server and `cmdb.database`), and `cm database upgrade` run once.
+- A build's gate reads acceptances straight from `cm-decisions.json`, read-only. It no longer
+  copies them into the build's `record.db`.
+- `cm governance settle --withdraw` takes an acceptance's identifier, such as `A-3`.
+  Withdrawing a bare commit, which only an earlier kit's records had, is gone, as are
+  `cm governance settled`'s list of "commits cm-kit 0.1.0 accepted" and the policy line's
+  count of them.
+
 ### Phase 9, step 2a-i: governance's tables in the CM database
 - `cm database upgrade` adds migration 2: governance's tables (acceptance, commit_acceptance,
   control_change, closed_release, finding, commit_flag) in the `records` schema. The decisions

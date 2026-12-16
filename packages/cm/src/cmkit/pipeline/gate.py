@@ -146,7 +146,7 @@ def run(
         )
     code = 0 if row["Status"] in listing.PASSING and not flagged and not closed_fault else 1
     today = today or _now()[:10]
-    period = acceptance.period(folder, listing.line_of(settings))
+    period = acceptance.period(listing.line_of(settings))
     reported = ended = ""
     if code == 1 and period and today <= period[1] and not stop and not closed_fault:
         code, reported = 0, f"{period[0]} until {period[1]}"

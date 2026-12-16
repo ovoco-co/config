@@ -1,0 +1,124 @@
+"""The decisions file's records: what a build reads in place of the CM database.
+
+A build agent may not reach the CM database. `cm governance decisions` writes the integration
+branch's decisions to `cm-decisions.json` on that branch, `cm pipeline decisions` takes the
+file into the build's folder, and the gate reads its decisions through these records. They're
+read-only: a build records no decision.
+"""
+
+from typing import Any
+
+from cmkit.database.acceptances import Acceptance, Covered
+from cmkit.errors import Failure
+
+ACCEPTANCE_FIELDS = (
+    "classification",
+    "description",
+    "justification",
+    "effectivity",
+    "until",
+    "limitations",
+    "cause",
+    "action",
+    "owner",
+    "due",
+    "closure",
+    "proposed_by",
+    "proposed_at",
+    "evidence",
+    "disposition",
+    "decided_by",
+    "decided_at",
+    "decision_reason",
+    "withdrawn_by",
+    "withdrawn_at",
+    "closed_by",
+    "closed_at",
+    "closed_reason",
+    "due_note",
+)
+
+
+class ReadOnly(Failure):
+    """A build tried to record a decision; decisions are recorded in a workspace."""
+
+
+class FileAcceptances:
+    """The acceptances the decisions file gives for its repository's integration branch."""
+
+    def __init__(
+        self,
+        repository: str,
+        branch: str,
+        given: list[dict[str, Any]],
+        accepted: list[dict[str, Any]],
+    ) -> None:
+        """Keep the file's acceptances, each with the approvals the file's accepted list gives."""
+        approvals = {(a.get("acceptance") or "", a["commit"]): a for a in accepted}
+        self._repository, self._branch = repository, branch
+        self._held = [
+            Acceptance(
+                repository,
+                branch,
+                str(record["id"]),
+                **_fields(record),
+                commits=[
+                    _covered(c, approvals.get((str(record["id"]), c))) for c in record["commits"]
+                ],
+            )
+            for record in given
+        ]
+
+    def _ours(self, repository: str, branch: str) -> bool:
+        return (repository.casefold(), branch.casefold()) == (
+            self._repository.casefold(),
+            self._branch.casefold(),
+        )
+
+    def next_id(self) -> str:
+        """Refuse: a build proposes no acceptance."""
+        raise ReadOnly("A build records no acceptance; propose it in a workspace")
+
+    def on_branch(self, repository: str, branch: str) -> list[Acceptance]:
+        """Return the file's acceptances, where it's the file of this repository's branch."""
+        return list(self._held) if self._ours(repository, branch) else []
+
+    def get(self, repository: str, branch: str, acceptance_id: str) -> Acceptance | None:
+        """Return one of the file's acceptances, or None."""
+        found = [a for a in self.on_branch(repository, branch) if a.acceptance_id == acceptance_id]
+        return found[0] if found else None
+
+    def add(self, acceptance: Acceptance) -> None:
+        """Refuse: a build records no acceptance."""
+        raise ReadOnly("A build records no acceptance; propose it in a workspace")
+
+    def update(self, acceptance: Acceptance) -> None:
+        """Refuse: a build records no decision."""
+        raise ReadOnly("A build records no decision; decide it in a workspace")
+
+
+def _fields(record: dict[str, Any]) -> dict[str, Any]:
+    """Return the acceptance fields the file's record gives."""
+    return {k: record[k] for k in ACCEPTANCE_FIELDS if record.get(k) is not None}
+
+
+def _covered(commit: str, approval: dict[str, Any] | None) -> Covered:
+    if approval is None:
+        return Covered(commit)
+    return Covered(
+        commit,
+        reason=str(approval.get("reason") or ""),
+        accepted_by=approval.get("by"),
+        accepted_at=approval.get("at"),
+    )
+
+
+class FileRecords:
+    """The decisions file's records, for the rest of a build's command."""
+
+    def __init__(self, acceptances: FileAcceptances) -> None:
+        """Keep the file's repositories."""
+        self.acceptances = acceptances
+
+    def commit(self) -> None:
+        """Do nothing: the file's records are read-only, so there's nothing to keep."""

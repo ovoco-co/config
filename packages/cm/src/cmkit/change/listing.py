@@ -11,6 +11,7 @@ from cmkit.branching import ON_LINE as ON_LINE
 from cmkit.branching import Line as Line
 from cmkit.branching import line_of as line_of
 from cmkit.change import approval, rule
+from cmkit.database import acceptances, records
 from cmkit.errors import Failure
 from cmkit.store import store
 
@@ -276,26 +277,13 @@ def closed_commits(db: Any, line: Line) -> set[str]:
         return set()
 
 
-def accepted_commits(db: Any, line: Line) -> set[str]:
+def accepted_commits(line: Line) -> set[str]:
     """Return the ids of the commits on the branch under an acceptance in effect.
 
-    Outcomes: a commit an approved or closed acceptance covers, unless it is withdrawn, and a
-    commit an earlier kit accepted on its own, unless that is withdrawn.
+    Outcomes: a commit an approved or closed acceptance covers, unless it is withdrawn, as the
+    records the command was given hold them.
     """
-    try:
-        found = db.execute(
-            "SELECT c.commit_id FROM commit_acceptance c LEFT JOIN acceptance a"
-            " ON a.repository = c.repository AND a.branch = c.branch"
-            " AND a.acceptance_id = c.acceptance_id"
-            " WHERE c.repository = ? COLLATE NOCASE AND c.branch = ?"
-            " AND ((COALESCE(c.acceptance_id, '') = ''"
-            " AND c.withdrawn_at IS NULL) OR (a.disposition IN ('approved', 'closed')"
-            " AND a.withdrawn_at IS NULL))",
-            line,
-        )
-        return {str(row[0]) for row in found}
-    except sqlite3.OperationalError:
-        return set()
+    return set(acceptances.in_effect(records.current().acceptances.on_branch(*line)))
 
 
 def rows(
@@ -346,7 +334,7 @@ def rows_of(
         promoted = promotion_merges(db, settings)
         line = Line(str(named_repository), branch)
         control = controlled_from(db, line)
-        accepted = accepted_commits(db, line)
+        accepted = accepted_commits(line)
         closed = set() if own else closed_commits(db, line)
         if own:
             accepted = set()
@@ -395,7 +383,7 @@ def rows_on(settings: settings_module.Settings, folder: Path, branch: str) -> li
         promoted = promotion_merges(db, settings)
         line = Line(repository, integration)
         control = controlled_from(db, line)
-        accepted = accepted_commits(db, line)
+        accepted = accepted_commits(line)
         closed = closed_commits(db, line)
     return judge(
         commits,
@@ -412,22 +400,10 @@ def rows_on(settings: settings_module.Settings, folder: Path, branch: str) -> li
     )
 
 
-def covering(db: Any, line: Line) -> dict[str, str]:
-    """Return the acceptance in effect for each commit it covers, `earlier` for an earlier kit's."""
-    try:
-        found = db.execute(
-            "SELECT c.commit_id, COALESCE(c.acceptance_id, '') FROM commit_acceptance c"
-            " LEFT JOIN acceptance a ON a.repository = c.repository AND a.branch = c.branch"
-            " AND a.acceptance_id = c.acceptance_id"
-            " WHERE c.repository = ? COLLATE NOCASE AND c.branch = ?"
-            " AND ((COALESCE(c.acceptance_id, '') = ''"
-            " AND c.withdrawn_at IS NULL) OR (a.disposition IN ('approved', 'closed')"
-            " AND a.withdrawn_at IS NULL))",
-            line,
-        )
-        return {str(c)[:8]: str(a) or "earlier" for c, a in found}
-    except sqlite3.OperationalError:
-        return {}
+def covering(line: Line) -> dict[str, str]:
+    """Return the acceptance in effect for each commit it covers, by the commit's short id."""
+    found = acceptances.in_effect(records.current().acceptances.on_branch(*line))
+    return {commit[:8]: held for commit, held in found.items()}
 
 
 def each(
@@ -460,8 +436,7 @@ def beside(
     """
     own = {r["Commit"]: r["Status"] for r in rows_of(settings, folder, repository, own=True)}
     named = settings.as_code(repository) if repository else settings
-    with store.connect(folder) as db:
-        held = covering(db, line_of(named))
+    held = covering(line_of(named))
     return [
         {
             **r,

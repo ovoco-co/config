@@ -154,7 +154,7 @@ def rows(
         promoted = listing.promotion_merges(db, settings)
         line = listing.Line(repository, branch)
         control = listing.controlled_from(db, line)
-        accepted = listing.accepted_commits(db, line)
+        accepted = listing.accepted_commits(line)
         area = settings.area_of(repository) or None
         plan = (
             against(db, tag, items, iteration, settings.change_types, settings, area)

@@ -129,7 +129,7 @@ def lists(
     code = 0 if report.may_ship else 1
     actions = [
         r
-        for r in _guard(settings, lambda: acceptance.rows(settings, settings.folder, now()[:10]))
+        for r in _guard(settings, lambda: acceptance.rows(settings, now()[:10]))
         if r["Action"] != "closed"
         and r["Disposition"] == acceptance.APPROVED
         and not r["Withdrawn by"]
@@ -366,10 +366,9 @@ def settles(settings: settings_module.Settings, asked: Settle) -> tuple[int, str
     if asked.decision == "withdraw":
         found = _guard(
             settings,
-            lambda: acceptance.withdraw(settings, folder, named, by, now(), asked.dry_run),
+            lambda: acceptance.withdraw(settings, named, by, now(), asked.dry_run),
         )
-        what = found if acceptance.is_identifier(found) else f"the acceptance of commit {found[:8]}"
-        line = f"{what[0].upper()}{what[1:]} on {branch} is withdrawn by {by}"
+        line = f"{found} on {branch} is withdrawn by {by}"
         return 0, "\n".join([line, *([DRY] if asked.dry_run else [])])
     if not acceptance.is_identifier(named):
         raise Failure(f"--{asked.decision} takes an acceptance's identifier, such as A-1")
@@ -426,19 +425,12 @@ def each_repository(
 
 
 def settled(settings: settings_module.Settings, as_json: bool) -> tuple[int, str]:
-    """List the acceptances of the integration branch, then the commits an earlier kit accepted."""
+    """List the acceptances of the integration branch."""
     branch = _branch(settings)
-    today = now()[:10]
-    found = _guard(settings, lambda: acceptance.rows(settings, settings.folder, today))
-    earlier = _guard(settings, lambda: acceptance.earlier(settings, settings.folder))
+    found = _guard(settings, lambda: acceptance.rows(settings, now()[:10]))
     if as_json:
-        return 0, json.dumps({"acceptances": found, "earlier": earlier}, indent=2)
-    if not found and not earlier:
-        return 0, f"No acceptance on {branch}"
-    lines = [table.render(found)] if found else [f"No acceptance on {branch}"]
-    if earlier:
-        lines += ["", "Commits cm-kit 0.1.0 accepted on their own:", table.render(earlier)]
-    return 0, "\n".join(lines)
+        return 0, json.dumps({"acceptances": found}, indent=2)
+    return 0, table.render(found) if found else f"No acceptance on {branch}"
 
 
 def _of_tag(

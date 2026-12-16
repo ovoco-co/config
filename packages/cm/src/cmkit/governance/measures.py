@@ -8,6 +8,7 @@ from typing import Any
 
 from cmkit import settings as settings_module
 from cmkit.change import listing
+from cmkit.database import records
 from cmkit.governance import acceptance, findings
 from cmkit.release import audit, history
 from cmkit.store import store
@@ -30,12 +31,14 @@ def _report_days(db: Any, line: listing.Line, since: str | None, tag: str) -> in
     end = date.fromisoformat(dates[tag])
     start = date.fromisoformat(dates[since]) + timedelta(days=1) if since else None
     days: set[date] = set()
-    for proposed, until in db.execute(
-        f"SELECT proposed_at, until FROM acceptance WHERE {listing.ON_LINE}"
-        " AND effectivity = 'period' AND disposition IN ('approved', 'closed')"
-        " AND withdrawn_at IS NULL",
-        line,
-    ):
+    periods = [
+        (a.proposed_at, a.until)
+        for a in records.current().acceptances.on_branch(*line)
+        if a.effectivity == "period"
+        and a.disposition in ("approved", "closed")
+        and not a.withdrawn_at
+    ]
+    for proposed, until in periods:
         first = max(date.fromisoformat(str(proposed)[:10]), start or date.min)
         last = min(date.fromisoformat(str(until)), end)
         days |= {first + timedelta(days=n) for n in range((last - first).days + 1)}
@@ -67,7 +70,7 @@ def release(settings: settings_module.Settings, folder: Path, tag: str) -> list[
     corrected = sum(1 for c, _, _, _ in flags if status.get(c) == "authorized")
     covering = [
         r
-        for r in acceptance.records(folder, line)
+        for r in acceptance.held(line)
         if not r["withdrawn_at"] and any(c[:8] in shorts for c in r["commits"])
     ]
     kinds = Counter(f"{r['classification']} {r['disposition']}" for r in covering)
