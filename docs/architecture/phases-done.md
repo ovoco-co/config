@@ -41,6 +41,7 @@ flowchart LR
 | `best-practices.md` | The kit set against that research |
 | `how-we-build.md` | The engineering rules every change is held to |
 | `adr-0001-sql-server-system-of-record.md` | The decision to drop `record.db` |
+| `adr-0002-no-broker-in-the-kit.md` | No message broker in the kit; an outbox table and a bridge if Bravo wants its events; RabbitMQ as a configuration item |
 | `settings-layouts.md` | The settings layouts, explained and decided |
 | `cmdb-schema.md` | The CMDB's schema, its lifecycle and its changes |
 | `phase-9-system-of-record.md`, `phase-7-settings.md`, `phase-8-outside-world.md`, `phase-10-cmdb-shape.md`, `phase-6-manual.md`, `phase-11-kubernetes.md` | The design of each phase still to come |
