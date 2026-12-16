@@ -5,6 +5,15 @@ that leave the kit's behavior as it was are in the commit history, not here.
 
 ## Unreleased
 
+### Restructure, phase 4: the repository's layout
+- The four packages live under `packages/` (`core`, `cm`, `cmdb`, `platform`), each with its
+  own `pyproject.toml`. Install them all for development with
+  `python -m pip install -r requirements-dev.txt`. The root `pyproject.toml` is no longer the
+  cm-kit package, so `pip install .` at the root no longer works.
+- The model pages for cm-kit and the CMDB are in `docs/model/`, and the CMDB's draft schema
+  workbook is in `docs/model/cmdb/drafts/`.
+- `uv.lock` is removed. Run `uv lock` to make a new one.
+
 ### Restructure, phase 5: the review's defects (part 10, the last)
 - The CMDB's backup guard reads each backup's time with the UTC offset in force when the backup
   ran, not today's. Across a daylight-saving change it used to be up to an hour off, which

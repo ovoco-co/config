@@ -15,7 +15,7 @@ from cmdbkit.records.rows import Rows  # noqa: E402
 from cmdbkit.sets import remove  # noqa: E402
 from cmdbkit.tables import compare, listing, plan  # noqa: E402
 
-UAF = Path(__file__).resolve().parents[2] / "cmdb" / "schema" / "uaf"
+UAF = Path(__file__).resolve().parents[2] / "packages" / "cmdb" / "schema" / "uaf"
 TABLE = "data_item_description"
 
 

@@ -1,52 +1,9 @@
-[build-system]
-requires = ["setuptools>=68"]
-build-backend = "setuptools.build_meta"
+# The repository's workspace: the tools' settings and the gate. Each package has its own
+# pyproject.toml under packages/: core (kit-core), cm (cm-kit), cmdb (cmdb-kit), and platform
+# (cm-kit-platform). Install them all, with the tools, by requirements-dev.txt.
 
-[project]
-name = "cm-kit"
-dynamic = ["version"]
-description = "Configuration management from the systems the developers already use"
-readme = "README.md"
-requires-python = ">=3.12"
-dependencies = ["kit-core[sqlserver]==0.25.21"]
-
-[project.scripts]
-cm = "cmkit.cli:main"
-
-[project.entry-points."cm.modules"]
-change = "cmkit.change.cli"
-document = "cmkit.document.cli"
-excerpt = "cmkit.excerpt.cli"
-governance = "cmkit.governance.cli"
-install = "cmkit.install.cli"
-intake = "cmkit.intake.cli"
-pipeline = "cmkit.pipeline.cli"
-project = "cmkit.project.cli"
-record = "cmkit.record.cli"
-release = "cmkit.release.cli"
-service = "cmkit.service.cli"
-settings = "cmkit.configuration.cli"
-status = "cmkit.status.cli"
-transfer = "cmkit.transfer.cli"
-warehouse = "cmkit.warehouse.cli"
-workspace = "cmkit.workspace.cli"
-
-[project.entry-points."cm.loaders"]
-tags = "cmkit.release.load_tags:command"
-
-[project.optional-dependencies]
-dev = ["ruff", "mypy", "build", "pytest"]
-# the CMDB module, which the warehouse and the decision reads call to read the cm tables
-cmdb = ["cmdb-kit==0.25.21"]
-
-[tool.uv.sources]
-kit-core = { path = "core", editable = true }
-
-[tool.setuptools.dynamic]
-version = {attr = "cmkit.__version__"}
-
-[tool.setuptools.packages.find]
-include = ["cmkit", "cmkit.*"]
+[tool.uv.workspace]
+members = ["packages/*"]
 
 [tool.ruff]
 line-length = 100
@@ -56,6 +13,10 @@ target-version = "py312"
 select = ["E", "F", "W", "I", "UP", "B", "D"]
 ignore = ["D203", "D213"]
 
+[tool.ruff.lint.isort]
+# cm-kit's own code sorts last, as it did when it sat at the repository's root.
+known-first-party = ["cmkit", "cm_platform"]
+
 [tool.ruff.lint.per-file-ignores]
 # A test's name says what it checks.
 "tests/*" = ["D103"]
@@ -63,29 +24,29 @@ ignore = ["D203", "D213"]
 [tool.mypy]
 strict = true
 python_version = "3.14"
-files = ["cmkit", "platform/cm_platform", "core/kitcore"]
-mypy_path = "platform:core:cmdb"
+files = ["packages/cm/cmkit", "packages/platform/cm_platform", "packages/core/kitcore"]
+mypy_path = "packages/cm:packages/platform:packages/core:packages/cmdb"
 
 [[tool.mypy.overrides]]
 module = ["pytds", "pytds.*"]
 ignore_missing_imports = true
 
 [tool.kit-gate]
-package = "cmkit"
-build-output = ["**/*.egg-info", "build", "core/build", "platform/build"]
-database-writers = ["cmkit/warehouse/load.py"]
+package = "packages/cm/cmkit"
+build-output = ["**/*.egg-info", "**/build"]
+database-writers = ["packages/cm/cmkit/warehouse/load.py"]
 
 [[tool.kit-gate.steps]]
 name = "format"
-commands = [["{python}", "-m", "ruff", "format", "--check", "cmkit", "platform", "core", "cmdb/cmdbkit", "tests", "tools", "check.py"]]
+commands = [["{python}", "-m", "ruff", "format", "--check", "packages", "tests", "tools", "check.py"]]
 
 [[tool.kit-gate.steps]]
 name = "lint"
-commands = [["{python}", "-m", "ruff", "check", "cmkit", "platform", "core", "cmdb/cmdbkit", "tests", "tools", "check.py"]]
+commands = [["{python}", "-m", "ruff", "check", "packages", "tests", "tools", "check.py"]]
 
 [[tool.kit-gate.steps]]
 name = "types"
-commands = [["{python}", "-m", "mypy"], ["{python}", "-m", "mypy", "--config-file", "cmdb/pyproject.toml", "cmdb/cmdbkit"]]
+commands = [["{python}", "-m", "mypy"], ["{python}", "-m", "mypy", "--config-file", "packages/cmdb/pyproject.toml", "packages/cmdb/cmdbkit"]]
 
 [[tool.kit-gate.steps]]
 name = "tests"
@@ -95,7 +56,7 @@ commands = [["{python}", "-m", "pytest", "-q", "-p", "no:cacheprovider", "tests"
 [[tool.kit-gate.steps]]
 name = "layers"
 # No unit of cmkit imports a unit of a higher layer, as cmkit/layers.py states the layers.
-commands = [["{python}", "-c", "import sys; from pathlib import Path; from cmkit import layers; found = layers.check(Path('cmkit')); print(chr(10).join(found) or 'each unit imports its own layer or lower, and states its layer and the systems it reaches'); sys.exit(1 if found else 0)"]]
+commands = [["{python}", "-c", "import sys; from pathlib import Path; from cmkit import layers; found = layers.check(Path('packages/cm/cmkit')); print(chr(10).join(found) or 'each unit imports its own layer or lower, and states its layer and the systems it reaches'); sys.exit(1 if found else 0)"]]
 
 [[tool.kit-gate.steps]]
 name = "reference"
@@ -112,5 +73,5 @@ commands = []
 name = "cmdb-writers"
 kind = "writers"
 commands = []
-package = "cmdb/cmdbkit"
-database-writers = ["cmdb/cmdbkit/records/load.py", "cmdb/cmdbkit/sets/remove.py", "cmdb/cmdbkit/sets/rebuild.py", "cmdb/cmdbkit/sets/guard.py"]
+package = "packages/cmdb/cmdbkit"
+database-writers = ["packages/cmdb/cmdbkit/records/load.py", "packages/cmdb/cmdbkit/sets/remove.py", "packages/cmdb/cmdbkit/sets/rebuild.py", "packages/cmdb/cmdbkit/sets/guard.py"]

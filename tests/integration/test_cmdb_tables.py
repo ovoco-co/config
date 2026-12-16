@@ -10,7 +10,7 @@ pytest.importorskip("cmdbkit")
 from cmdbkit import model  # noqa: E402
 from cmdbkit.tables import compare, listing, plan  # noqa: E402
 
-UAF = Path(__file__).resolve().parents[2] / "cmdb" / "schema" / "uaf"
+UAF = Path(__file__).resolve().parents[2] / "packages" / "cmdb" / "schema" / "uaf"
 
 
 def test_the_uaf_model_s_tables_are_made_and_then_lacking_none(connection: Any) -> None:

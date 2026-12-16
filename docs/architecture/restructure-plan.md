@@ -120,13 +120,28 @@ The CMDB module (`cmdb/cmdbkit`) has its own dispatcher design, where `cli.py` d
   catalog stays in the store, at layer 0. Having each module register its own types would make
   layer 0 depend on the modules above it.
 
-### Phase 4: repository layout
-- Move every package to `packages/<name>/` with its own `pyproject.toml`: `core`, `cm`,
-  `cmdb` and `platform`.
-- The root `pyproject.toml` becomes the workspace and gate configuration only.
-- Keep one version, in `VERSION`, read by every package at build time.
-- Merge `model/` and `cmdb/model/` into one `docs/model/`. Move `cmdb/drafts/` out of the
-  source tree.
+### Phase 4: repository layout (done)
+```
+packages/
+  core/       kit-core: the workspace layout, migrations, the lock, backups, SQL Server
+  cm/         cm-kit: the cm command and its modules
+  cmdb/       cmdb-kit: the CM database, with its UAF model under schema/
+  platform/   cm-kit-platform: the platform team's module
+docs/
+  architecture/   this plan, the review, the settings note
+  model/          the mission, capabilities and modules, for cm-kit and for the CMDB
+  reference/      the generated command reference
+tests/            unit tests, and integration tests against SQL Server
+tools/            the command reference generator and the version bump
+pyproject.toml    the workspace: the tools' settings and the gate, no package of its own
+requirements-dev.txt   every package, editable, with the tools
+VERSION           the one release number
+```
+- The four packages share one release number. `tests/test_versions.py` checks that `VERSION`,
+  each `__version__` and each pin between the packages agree.
+  `python tools/bump_version.py <version>` writes all of them.
+- `uv.lock` is gone, since it named the old paths. The root `pyproject.toml` declares a uv
+  workspace over `packages/*`, so `uv lock` makes a new one wherever uv is installed.
 
 ### Phase 5: fix the review's defects (done)
 Every finding of `docs/architecture/review-2026-12.md` is fixed, each with a test, and those

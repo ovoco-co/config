@@ -1,0 +1,44 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cm-kit"
+dynamic = ["version"]
+description = "Configuration management from the systems the developers already use"
+requires-python = ">=3.12"
+dependencies = ["kit-core[sqlserver]==0.25.21"]
+
+[project.scripts]
+cm = "cmkit.cli:main"
+
+[project.entry-points."cm.modules"]
+change = "cmkit.change.cli"
+document = "cmkit.document.cli"
+excerpt = "cmkit.excerpt.cli"
+governance = "cmkit.governance.cli"
+install = "cmkit.install.cli"
+intake = "cmkit.intake.cli"
+pipeline = "cmkit.pipeline.cli"
+project = "cmkit.project.cli"
+record = "cmkit.record.cli"
+release = "cmkit.release.cli"
+service = "cmkit.service.cli"
+settings = "cmkit.configuration.cli"
+status = "cmkit.status.cli"
+transfer = "cmkit.transfer.cli"
+warehouse = "cmkit.warehouse.cli"
+workspace = "cmkit.workspace.cli"
+
+[project.entry-points."cm.loaders"]
+tags = "cmkit.release.load_tags:command"
+
+[project.optional-dependencies]
+# the CMDB module, which the warehouse and the decision reads call to read the cm tables
+cmdb = ["cmdb-kit==0.25.21"]
+
+[tool.setuptools.dynamic]
+version = {attr = "cmkit.__version__"}
+
+[tool.setuptools.packages.find]
+include = ["cmkit", "cmkit.*"]

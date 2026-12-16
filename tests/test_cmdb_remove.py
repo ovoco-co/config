@@ -10,7 +10,7 @@ from cmdbkit.records.held import Held  # noqa: E402
 from cmdbkit.sets import remove  # noqa: E402
 from cmdbkit.tables import plan  # noqa: E402
 
-UAF = Path(__file__).resolve().parents[1] / "cmdb" / "schema" / "uaf"
+UAF = Path(__file__).resolve().parents[1] / "packages" / "cmdb" / "schema" / "uaf"
 
 
 @pytest.fixture(scope="module")
