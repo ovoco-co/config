@@ -4,24 +4,6 @@ from cmkit.store.types.model import Field, RecordType
 
 TYPES: tuple[RecordType, ...] = (
     RecordType(
-        name="site_expected",
-        kind="copy",
-        description="What one site system should run. It names the release and the updates.",
-        loader="install",
-        key=("site_key", "system_key"),
-        fields=(
-            Field("site_key", "text", "The site's name in lower case. With `system_key`, the key."),
-            Field("system_key", "text", "The system's name in lower case."),
-            Field("site", "text", "The site's name as the sheet spells it."),
-            Field("system", "text", "The system's name as the sheet spells it."),
-            Field("release", "text", "The release the system should run."),
-            Field(
-                "updates", "text", "The updates the system should have, separated by semicolons."
-            ),
-            Field("loaded_at", "text", "When the row was last written."),
-        ),
-    ),
-    RecordType(
         name="install",
         description="One install at a site system, as the install report states it.",
         loader="install",

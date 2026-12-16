@@ -5,6 +5,10 @@ that leave the kit's behavior as it was are in the commit history, not here.
 
 ## Unreleased
 
+### Phase 9, step 3e: expected installs read from the CMDB
+- `cm install compare` reads what each site system should run from the CMDB.
+  `cm install expect`, which loaded `install-expected.csv`, is removed.
+
 ### Phase 9, step 3d: the CDRL list read from the CMDB
 - `cm document submissions` and the deliverable's evidence read the contract's CDRLs from the
   CMDB. `cm document cdrls`, which loaded `cdrls.csv`, is removed.

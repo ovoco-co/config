@@ -698,19 +698,6 @@ cm release design-audit [-h] --database DATABASE [--since SINCE] tag
 
 What the sites should run and what they run.
 
-### `cm install expect`
-
-Load the sheet of what each site system should run.
-
-```text
-cm install expect [-h] [--dry-run] file
-```
-
-| Argument | Kind | Meaning |
-| --- | --- | --- |
-| `<file>` | required | the CSV file |
-| `--dry-run` | option | print the report, write nothing |
-
 ### `cm install report`
 
 Load a table of install reports.
@@ -738,7 +725,7 @@ cm install list [-h] [--site SITE]
 
 ### `cm install compare`
 
-Compare what each site system should run with what it runs.
+Compare what the CMDB says each site system should run with what it runs.
 
 ```text
 cm install compare [-h] [--all]
