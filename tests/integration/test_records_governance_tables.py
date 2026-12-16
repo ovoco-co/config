@@ -15,9 +15,20 @@ TABLES = [
     "commit_acceptance",
     "commit_flag",
     "control_change",
+    "declared_problem",
     "finding",
+    "problem_declaration",
+    "release_decision",
 ]
-DECISIONS = {"acceptance", "closed_release", "commit_acceptance", "control_change", "finding"}
+DECISIONS = {
+    "acceptance",
+    "closed_release",
+    "commit_acceptance",
+    "control_change",
+    "finding",
+    "problem_declaration",
+    "release_decision",
+}
 
 
 @pytest.fixture
@@ -27,7 +38,7 @@ def records(place: Place, database: str) -> Any:
         yield connection
 
 
-def test_migration_2_makes_governance_s_tables(records: Any) -> None:
+def test_migrations_2_and_3_make_the_decision_tables(records: Any) -> None:
     rows = sqlserver.query(
         records,
         "SELECT t.name, t.temporal_type FROM sys.tables t JOIN sys.schemas s"
@@ -80,3 +91,25 @@ def test_a_decision_s_key_is_unique(records: Any) -> None:
         sqlserver.run(records, [insert])
     with pytest.raises(sqlserver.Refusal), sqlserver.transaction(records):
         sqlserver.run(records, [insert])
+
+
+def test_a_release_decision_of_an_unknown_kind_is_refused(records: Any) -> None:
+    with pytest.raises(sqlserver.Refusal), sqlserver.transaction(records):
+        sqlserver.execute(
+            records,
+            "INSERT INTO [records].[release_decision] ([repository], [tag], [kind])"
+            " VALUES (%s, %s, %s);",
+            ("app", "v1.0", "a guess"),
+        )
+
+
+def test_two_repositories_may_decide_the_same_tag(records: Any) -> None:
+    for repository in ("app", "other"):
+        sqlserver.execute(
+            records,
+            "INSERT INTO [records].[release_decision] ([repository], [tag], [kind])"
+            " VALUES (%s, %s, %s);",
+            (repository, "v1.0", "promotion"),
+        )
+    held = sqlserver.query(records, "SELECT COUNT(*) FROM [records].[release_decision];")
+    assert held[0][0] == 2

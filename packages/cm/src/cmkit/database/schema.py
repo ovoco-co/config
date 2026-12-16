@@ -33,5 +33,6 @@ MIGRATIONS: tuple[SchemaMigration, ...] = checked(
         # The schema and its migration table alone.
         SchemaMigration(1, "records schema"),
         SchemaMigration(2, "governance records", script("0002_governance_records.sql")),
+        SchemaMigration(3, "release records", script("0003_release_records.sql")),
     ]
 )

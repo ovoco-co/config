@@ -5,6 +5,11 @@ that leave the kit's behavior as it was are in the commit history, not here.
 
 ## Unreleased
 
+### Phase 9, step 2b-i: the release records' tables
+- `cm database upgrade` adds migration 3: the release decisions, problem declarations and
+  declared problems tables in the records schema, each keyed by repository and tag. Nothing
+  uses them yet.
+
 ### Phase 9, step 2a-vii: commit flags live in the CM database
 - When a commit was first flagged and when it settled are kept in the CM database. `cm change
   list`, the release audit and approving an acceptance note them there, and the release's

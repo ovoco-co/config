@@ -336,6 +336,10 @@ flowchart LR
   `pipeline gate` and the `status` reports read decisions through the repositories.
 - **2b release:** release_decision, problem_declaration, and the bookkeeping declared_problem.
   `cm release promote`, `problems` and `confirm`.
+  - **2b-i (done):** the three tables, as migration 3. Each carries the repository in its key,
+    as findings do: `record.db` keyed them by tag alone, which can't hold in a CM database
+    several teams share. A release decision's kind is checked by the table.
+  - **2b-ii:** the ports and every caller, on the records session.
 - **2c transfer:** transfer, transfer_item, receipt, receipt_item. `cm transfer request`,
   `approve`, `receive`, `receipt`, `list` and `show`.
 - **2d excerpt:** excerpt_mark. `cm excerpt mark`.
