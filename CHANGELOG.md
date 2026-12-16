@@ -5,6 +5,11 @@ that leave the kit's behavior as it was are in the commit history, not here.
 
 ## Unreleased
 
+### Phase 7, step 7.5b: the code load reads each repository from its own collection
+- `cm record load code` reads a repository named in another collection with that
+  collection's token, and keeps its commits and pull requests under that collection; the
+  reports read every collection's.
+
 ### Phase 7, step 7.5a: a repository's own collection, in its settings
 - A `[repositories.<name>]` entry may name `collection` and `token_variable` for a repository
   in another Azure DevOps collection; the loaders use them from step 7.5b on.

@@ -468,3 +468,111 @@ class ScopedCode:
     def counts(self) -> dict[str, int]:
         """Return the counts as the facts do."""
         return self._inner.counts()
+
+
+class CollectionsCode:
+    """The code facts of a workspace whose repositories are in more than one collection.
+
+    Each collection's facts are kept under its own key, since a pull request's number is its
+    collection's; the reports read them all, so this reads each collection's in turn. A load
+    writes one repository's facts at a time, through its own collection's (`code_in`), so
+    writing here is refused.
+    """
+
+    def __init__(self, parts: list[Code]) -> None:
+        """Keep each collection's code facts, the app's first."""
+        self._parts = parts
+
+    def commits(self, repository: str | None = None, branch: str | None = None) -> list[Commit]:
+        """Return the commits of every collection."""
+        return [c for part in self._parts for c in part.commits(repository, branch)]
+
+    def pull_requests(self) -> list[PullRequest]:
+        """Return the pull requests of every collection."""
+        return [p for part in self._parts for p in part.pull_requests()]
+
+    def pull_request_work_items(self) -> list[tuple[int, int]]:
+        """Return each collection's pull requests' work items."""
+        return [w for part in self._parts for w in part.pull_request_work_items()]
+
+    def pull_request_commits(self) -> list[tuple[int, str]]:
+        """Return each collection's pull requests' commits."""
+        return [c for part in self._parts for c in part.pull_request_commits()]
+
+    def votes(self) -> list[Vote]:
+        """Return the votes of every collection."""
+        return [v for part in self._parts for v in part.votes()]
+
+    def files(self, commit: str | None = None) -> list[CommitFile]:
+        """Return the files of every collection's commits."""
+        return [f for part in self._parts for f in part.files(commit)]
+
+    def scans(self) -> list[CommitScan]:
+        """Return the scans of every collection's commits."""
+        return [s for part in self._parts for s in part.scans()]
+
+    def closed(self, repository: str, branch: str) -> list[str]:
+        """Return a repository's closed commits, from whichever collection holds them."""
+        return [c for part in self._parts for c in part.closed(repository, branch)]
+
+    def repositories(self) -> list[ManagedRepository]:
+        """Return every collection's managed repositories."""
+        return [r for part in self._parts for r in part.repositories()]
+
+    def all_closed(self) -> list[tuple[str, str, str]]:
+        """Return every collection's closed commits."""
+        return [c for part in self._parts for c in part.all_closed()]
+
+    def counts(self) -> dict[str, int]:
+        """Return each kind of code fact's rows over every collection."""
+        found: dict[str, int] = {}
+        for part in self._parts:
+            for kind, count in part.counts().items():
+                found[kind] = found.get(kind, 0) + count
+        return found
+
+    def _refused(self) -> None:
+        raise TypeError(
+            "the code facts of several collections are read here; write a repository's"
+            " through records.code_in(its collection)"
+        )
+
+    def respell(self, repository: str) -> None:
+        """Refuse a write: a load writes through the repository's own collection."""
+        self._refused()
+
+    def claim(self, repository: str, branch: str, ids: set[str]) -> None:
+        """Refuse a write."""
+        self._refused()
+
+    def put_commits(self, commits: list[Commit], keep_known: bool) -> None:
+        """Refuse a write."""
+        self._refused()
+
+    def put_pull_request(self, pull_request: PullRequest, listed: bool) -> None:
+        """Refuse a write."""
+        self._refused()
+
+    def replace_links(self, pull_request: int, work_items: list[int], votes: list[Vote]) -> None:
+        """Refuse a write."""
+        self._refused()
+
+    def add_pull_request_commits(self, pull_request: int, commits: list[str]) -> None:
+        """Refuse a write."""
+        self._refused()
+
+    def replace_closed(self, repository: str, branch: str, commits: list[str]) -> None:
+        """Refuse a write."""
+        self._refused()
+
+    def put_repositories(self, repositories: list[ManagedRepository]) -> None:
+        """Refuse a write."""
+        self._refused()
+
+    def add_files(self, scan: CommitScan, files: list[CommitFile]) -> None:
+        """Refuse a write."""
+        self._refused()
+
+    def count_lines(self, commit: str, lines: dict[str, tuple[int | None, int | None]]) -> None:
+        """Refuse a write."""
+        self._refused()

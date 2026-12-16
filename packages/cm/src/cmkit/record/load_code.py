@@ -1,6 +1,7 @@
 """The code loader: the branch's commits and pull requests into the store."""
 
 import re
+from collections.abc import Callable, Iterable
 from datetime import UTC, datetime
 from typing import Any, Protocol
 
@@ -8,13 +9,14 @@ from kitcore import credentials
 
 from cmkit import branching, output
 from cmkit import settings as settings_module
-from cmkit.ado import Client, CredentialRefused, ServerError, Unreachable
+from cmkit.ado import CredentialRefused, MissingToken, ServerError, Unreachable, clients_of
 from cmkit.database import closed_releases, records
-from cmkit.database.code import Commit, ManagedRepository, PullRequest, Vote
+from cmkit.database.code import Code, Commit, ManagedRepository, PullRequest, Vote
+from cmkit.database.excerpt_marks import collection_of
 from cmkit.errors import Failure
 from cmkit.record import report
 
-__all__ = ["Client", "CodeReader", "command", "load"]
+__all__ = ["CodeReader", "command", "load"]
 
 LOADER = "code"
 TABLES = [
@@ -166,7 +168,7 @@ def _closed(
 
 def load(
     settings: settings_module.Settings,
-    reader: CodeReader,
+    readers: Callable[[str], CodeReader],
     dry_run: bool,
     completed_only: bool = False,
     protected: bool = False,
@@ -193,6 +195,7 @@ def load(
     read = []
     for repository, branch in settings.repositories():
         project = settings.project_of(repository) or default
+        reader = readers(repository)
         repository_id, _ = reader.repository(project, repository)
         commits = reader.commits(project, repository_id, branch)
         pulls = reader.pull_requests(project, repository_id, branch)
@@ -203,6 +206,7 @@ def load(
         fitting_none: list[str] = []
         project = settings.project_of(repository) or default
         scheme = branching.of(settings, repository)
+        reader = readers(repository)
         named = _release_branches(scheme, reader, project, repository_id, fitting_none)
         alone = _protected_alone(scheme, reader, project, repository_id) if protected else []
         for release_branch in [*named, *alone]:
@@ -225,14 +229,20 @@ def load(
             )
         unfitted += [(repository, item) for item in fitting_none]
     session = records.current()
-    code = session.code
+
+    def code_of(repository: str) -> Code:
+        """Return the code facts of the repository's collection, where its facts are kept."""
+        return session.code_in(collection_of(settings.server_of(repository)[0]))
+
+    ports = {collection_of(settings.server_of(r)[0]): code_of(r) for r, *_ in read}
     for repository, branch, _, commits, _ in read:
-        code.respell(repository)
-        code.claim(repository, branch, {str(c["commitId"]) for c in commits})
-    before = code.counts()
+        code_of(repository).respell(repository)
+        code_of(repository).claim(repository, branch, {str(c["commitId"]) for c in commits})
+    before = _counted(ports.values())
     for each in read:
         _write(
-            reader,
+            readers(each[0]),
+            code_of(each[0]),
             settings.project_of(each[0]) or default,
             *each,
             evidence=settings.unit_test_evidence,
@@ -240,22 +250,23 @@ def load(
         )
     for released in releases:
         _write(
-            reader,
+            readers(released[0]),
+            code_of(released[0]),
             settings.project_of(released[0]) or default,
             *released,
             evidence=settings.unit_test_evidence,
             keep_known=True,
             completed_only=completed_only,
         )
-    code.put_repositories(
-        [
-            ManagedRepository(
-                repository, settings.project_of(repository) or default, branch, started
-            )
-            for repository, branch, _, _, _ in read
-        ]
-    )
-    after = code.counts()
+    for repository, branch, _, _, _ in read:
+        code_of(repository).put_repositories(
+            [
+                ManagedRepository(
+                    repository, settings.project_of(repository) or default, branch, started
+                )
+            ]
+        )
+    after = _counted(ports.values())
     new = {kind: after[kind] - before[kind] for kind in TABLES}
     result = report.Report(
         loader=LOADER,
@@ -374,8 +385,18 @@ def _pull_request(
     )
 
 
+def _counted(ports: Iterable[Code]) -> dict[str, int]:
+    """Return each kind of code fact's rows, over the collections' facts."""
+    found: dict[str, int] = {}
+    for port in ports:
+        for kind, count in port.counts().items():
+            found[kind] = found.get(kind, 0) + count
+    return found
+
+
 def _write(
     reader: CodeReader,
+    code: Code,
     project: str,
     repository: str,
     branch: str,
@@ -393,7 +414,6 @@ def _write(
     completed is written from the list, with no detail read, keeping the details a full load
     kept.
     """
-    code = records.current().code
     code.put_commits(
         [
             Commit(
@@ -463,21 +483,15 @@ def _write(
 def command(settings: settings_module.Settings, dry_run: bool, as_json: bool) -> tuple[int, str]:
     """Run the code load from the command."""
     try:
-        collection, _ = settings.require_work_tracking()
+        settings.require_work_tracking()
         settings.require_repository()
     except settings_module.SettingMissing as error:
         raise Failure(str(error)) from error
-    token = credentials.secret(settings.token_variable)
-    if not token:
-        raise Failure(credentials.missing(settings.token_variable))
-    client = Client(collection, token)
     try:
-        result = load(settings, client, dry_run)
-    except (
-        CredentialRefused,
-        Unreachable,
-        ServerError,
-    ) as error:
+        result = load(settings, clients_of(settings.server_of, credentials.secret), dry_run)
+    except MissingToken as error:
+        raise Failure(credentials.missing(str(error))) from error
+    except (CredentialRefused, Unreachable, ServerError) as error:
         raise Failure(str(error)) from error
     note = ""
     if not dry_run:

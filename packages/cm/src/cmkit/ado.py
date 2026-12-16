@@ -4,6 +4,7 @@ import base64
 import gzip
 import json
 import urllib.error
+from collections.abc import Callable
 from typing import Any
 from urllib.parse import quote, unquote, urlsplit
 from urllib.request import Request, urlopen
@@ -1003,3 +1004,30 @@ class Client:
         return self._call(
             f"{self.collection}/_apis/wit/workitems/{work_item_id}?$expand=relations&{API}"
         )
+
+
+def clients_of(
+    servers: Callable[[str], tuple[str, str]], secret: Callable[[str], str | None]
+) -> Callable[[str], "Client"]:
+    """Return each repository's client, one for each collection and token, made when first asked.
+
+    `servers` gives a repository's collection and token variable (`Settings.server_of`), and
+    `secret` a variable's token. Outcomes: the repository's client; MissingToken naming the
+    variable where it holds no token.
+    """
+    made: dict[tuple[str, str], Client] = {}
+
+    def client(repository: str) -> Client:
+        collection, variable = servers(repository)
+        if (collection, variable) not in made:
+            token = secret(variable)
+            if not token:
+                raise MissingToken(variable)
+            made[(collection, variable)] = Client(collection, token)
+        return made[(collection, variable)]
+
+    return client
+
+
+class MissingToken(Exception):
+    """No token is held for a variable a repository's server needs; its name is the message."""
