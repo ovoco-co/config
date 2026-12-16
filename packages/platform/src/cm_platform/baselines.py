@@ -69,7 +69,7 @@ def cm_records(found: settings.Settings, environ: Mapping[str, str]) -> dict[str
     from cmdbkit import access
 
     with database.connect(found.warehouse_place, found.cm_database, environ) as linked:
-        read = access.baselines(linked)
+        read = access.SqlServerAccess(linked).baselines()
     rows = [asdict(row) for row in read.baselines]
     links = {
         "componentInstances": [(link.source, link.target) for link in read.components],

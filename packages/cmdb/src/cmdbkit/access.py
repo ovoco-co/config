@@ -1,14 +1,15 @@
-"""The CMDB's reads of its tables, for the other modules of the CM tool.
+"""The CMDB's reads of its tables, for the other modules of the CM tool: a protocol and adapter.
 
-Each function takes a connection the caller opened to the CM database with
-`kitcore.sqlserver.connect`, and reads with SELECT alone. A table or column name not of the form
-the CMDB's tables use is refused before any SQL runs.
+`Access` names what cm-kit and the platform read of the CMDB, so they type their reads against
+it (Phase 10, step 10.5). `SqlServerAccess` reads on a connection the caller opened to the CM
+database with `kitcore.sqlserver.connect`, with SELECT alone. A table or column name not of the
+form the CMDB's tables use is refused before any SQL runs.
 """
 
 import re
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any
+from typing import Any, Protocol
 
 from kitcore import sqlserver, sqlserver_tables
 
@@ -97,58 +98,7 @@ def _table(table: str) -> str:
     return f"[{SCHEMA}].[{table}]"
 
 
-def tables(connection: Any) -> sqlserver_tables.Listing:
-    """Return the `cm` schema's tables, each with its columns and references."""
-    return sqlserver_tables.read(connection, SCHEMA)
-
-
-def names(connection: Any, table: str) -> dict[int, str]:
-    """Return a table's names by id."""
-    return dict(sqlserver.query(connection, f"SELECT [id], [name] FROM {_table(table)}"))
-
-
-def rows(connection: Any, table: str, columns: list[str]) -> list[dict[str, Any]]:
-    """Return the columns asked of each of one table's rows, by column.
-
-    Outcomes: the rows; Refused for a table or column name not of the CMDB's form, or no column.
-    """
-    qualified = _table(table)
-    if not columns:
-        raise Refused(f"The read of the rows of {table} asks for no column")
-    for column in columns:
-        if not NAME.match(column):
-            raise Refused(f"{column} is not the name of a CMDB column")
-    listed = ", ".join(f"[{column}]" for column in columns)
-    return [
-        dict(zip(columns, row, strict=True))
-        for row in sqlserver.query(connection, f"SELECT {listed} FROM {qualified}")
-    ]
-
-
-def baselines(connection: Any) -> Baselines:
-    """Return the baselines, their components and documents in order, and the versions."""
-    return Baselines(
-        tuple(BaselineRow(*row) for row in sqlserver.query(connection, BASELINES)),
-        tuple(Link(str(a), str(b)) for a, b in sqlserver.query(connection, COMPONENTS)),
-        tuple(Link(str(a), str(b)) for a, b in sqlserver.query(connection, DOCUMENTS)),
-        tuple(VersionRow(*row) for row in sqlserver.query(connection, VERSIONS)),
-    )
-
-
 Sheet = list[dict[str, str]]
-
-
-def exchange(connection: Any, workspace: Path) -> dict[str, Sheet]:
-    """Return each sheet cm-kit reads of the CMDB, made from the CM database's records.
-
-    The sheets are those `cm cmdb exchange write` writes (install-expected.csv, services.csv,
-    interfaces.csv, document-revisions.csv, cdrls.csv, release-values.csv), each a list of rows
-    by column, read straight from the database rather than from files.
-
-    Outcomes: the sheets; settings.Refused where the workspace has no cmdb section.
-    """
-    found = settings.load(workspace)
-    return sheets_of(connection, found.model_folder, found.library_folder)
 
 
 def sheets_of(connection: Any, model_folder: Path, library: str | None) -> dict[str, Sheet]:
@@ -168,3 +118,82 @@ def sheets_of(connection: Any, model_folder: Path, library: str | None) -> dict[
         sheet.file: [dict(zip(sheet.header, row, strict=True)) for row in sheet.rows]
         for sheet in made
     }
+
+
+class Access(Protocol):
+    """What the other modules read of the CMDB's tables."""
+
+    def tables(self) -> sqlserver_tables.Listing:
+        """Return the `cm` schema's tables, each with its columns and references."""
+        ...
+
+    def names(self, table: str) -> dict[int, str]:
+        """Return a table's names by id."""
+        ...
+
+    def rows(self, table: str, columns: list[str]) -> list[dict[str, Any]]:
+        """Return the columns asked of each of one table's rows, by column."""
+        ...
+
+    def baselines(self) -> Baselines:
+        """Return the baselines, their components and documents in order, and the versions."""
+        ...
+
+    def exchange(self, workspace: Path) -> dict[str, Sheet]:
+        """Return each sheet cm-kit reads of the CMDB, made from its records."""
+        ...
+
+
+class SqlServerAccess:
+    """The reads, on one connection to the CM database."""
+
+    def __init__(self, connection: Any) -> None:
+        self.connection = connection
+
+    def tables(self) -> sqlserver_tables.Listing:
+        """Return the `cm` schema's tables, each with its columns and references."""
+        return sqlserver_tables.read(self.connection, SCHEMA)
+
+    def names(self, table: str) -> dict[int, str]:
+        """Return a table's names by id."""
+        return dict(sqlserver.query(self.connection, f"SELECT [id], [name] FROM {_table(table)}"))
+
+    def rows(self, table: str, columns: list[str]) -> list[dict[str, Any]]:
+        """Return the columns asked of each of one table's rows, by column.
+
+        Outcomes: the rows; Refused for a table or column name not of the CMDB's form, or no
+        column.
+        """
+        qualified = _table(table)
+        if not columns:
+            raise Refused(f"The read of the rows of {table} asks for no column")
+        for column in columns:
+            if not NAME.match(column):
+                raise Refused(f"{column} is not the name of a CMDB column")
+        listed = ", ".join(f"[{column}]" for column in columns)
+        return [
+            dict(zip(columns, row, strict=True))
+            for row in sqlserver.query(self.connection, f"SELECT {listed} FROM {qualified}")
+        ]
+
+    def baselines(self) -> Baselines:
+        """Return the baselines, their components and documents in order, and the versions."""
+        query = sqlserver.query
+        return Baselines(
+            tuple(BaselineRow(*row) for row in query(self.connection, BASELINES)),
+            tuple(Link(str(a), str(b)) for a, b in query(self.connection, COMPONENTS)),
+            tuple(Link(str(a), str(b)) for a, b in query(self.connection, DOCUMENTS)),
+            tuple(VersionRow(*row) for row in query(self.connection, VERSIONS)),
+        )
+
+    def exchange(self, workspace: Path) -> dict[str, Sheet]:
+        """Return each sheet cm-kit reads of the CMDB, made from the CM database's records.
+
+        The sheets are those `cm cmdb exchange write` writes (install-expected.csv,
+        services.csv, interfaces.csv, document-revisions.csv, cdrls.csv, release-values.csv),
+        each a list of rows by column, read straight from the database rather than from files.
+
+        Outcomes: the sheets; settings.Refused where the workspace has no cmdb section.
+        """
+        found = settings.load(workspace)
+        return sheets_of(self.connection, found.model_folder, found.library_folder)

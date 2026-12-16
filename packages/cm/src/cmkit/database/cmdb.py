@@ -46,7 +46,7 @@ class SqlServerCmdb:
         """Return the sheet's rows, reading every sheet from the CMDB the first time."""
         if self._sheets is None:
             try:
-                self._sheets = access.exchange(self._connection, self._workspace)
+                self._sheets = access.SqlServerAccess(self._connection).exchange(self._workspace)
             except cmdb_settings.Refused as error:
                 raise Failure(str(error)) from error
         return list(self._sheets.get(name, []))

@@ -125,7 +125,23 @@ flowchart TB
      layer that can import both the guard (`sets`) and the listing (`tables`). The other
      reads (the tables' check and apply, the export, the backup) keep their connection: each
      is one call, and the integration tests already hold them.
-5. **10.5 `access.py` as a protocol**, with cm-kit's reads typed against it.
+5. **10.5 `access.py` as a protocol (done)**, with cm-kit's reads typed against it.
+   `access.Access` names the five reads the other modules make of the CMDB's tables (the
+   listing, names, rows, baselines, and the exchange sheets); `SqlServerAccess(connection)`
+   reads them. cm-kit's warehouse (`records_from`), its CMDB sheets, and the platform's
+   baselines call the adapter, and the warehouse's records are unit-tested against a fake.
+   **Design call:** `extensions.cmdb_access()`, which imported the module by name so cm-kit
+   ran without the CMDB, is gone: cm-kit depends on cmdb-kit, so the import was always
+   there, and the name hid the reads' types from mypy.
+
+   ```mermaid
+   flowchart LR
+     W[cm warehouse] --> A{{access.Access}}
+     S[cm's CMDB sheets] --> A
+     P[platform baselines] --> A
+     A --> Q[SqlServerAccess: SELECT on the cm schema]
+     A -.tests.-> F[a fake of stated tables]
+   ```
 
 ## How each step is checked
 

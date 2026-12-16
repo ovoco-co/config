@@ -6,10 +6,11 @@ from dataclasses import asdict, replace
 from datetime import datetime
 from typing import Any
 
+from cmdbkit import access
 from kitcore import sqlserver as database
 from kitcore.sqlserver import Place
 
-from cmkit import extensions, output
+from cmkit import output
 from cmkit.errors import Failure
 from cmkit.settings import Settings
 from cmkit.table import render as render_table
@@ -29,9 +30,8 @@ from cmkit.warehouse import (
 
 def cm_listing(found: Settings, environ: Mapping[str, str]) -> catalog.Listing:
     """Return what the CM database has in the schema of the CM tables, through the CMDB module."""
-    access = extensions.cmdb_access()
     with database.connect(found.warehouse_place, found.cm_database, environ) as connection:
-        listing: catalog.Listing = access.tables(connection)
+        listing: catalog.Listing = access.SqlServerAccess(connection).tables()
         return listing
 
 
@@ -186,27 +186,31 @@ def cm_records(
     found: Settings, environ: Mapping[str, str], planned: plan.Plan
 ) -> dict[str, list[records.Row]]:
     """Return each dimension's records, read from the CM tables through the CMDB module."""
-    access = extensions.cmdb_access()
-    found_records: dict[str, list[records.Row]] = {}
     with database.connect(found.warehouse_place, found.cm_database, environ) as connection:
-        names: dict[str, dict[int, str]] = {}
-        for dimension in planned.dimensions:
-            targets = {t for a in dimension.attributes for _, t in a.targets}
-            for target in targets - set(names):
-                names[target] = access.names(connection, target)
-            plain = [
-                column
-                for a in dimension.attributes
-                if a.kind != "references"
-                for column in ([c for c, _ in a.targets] if a.kind == "reference" else [a.source])
-            ]
-            rows = access.rows(connection, dimension.source, ["id", "name", *plain])
-            links: dict[str, list[records.Row]] = {}
-            for attribute in dimension.attributes:
-                if attribute.kind == "references":
-                    linked = ["source_id", "position", *(c for c, _ in attribute.targets)]
-                    links[attribute.source] = access.rows(connection, attribute.source, linked)
-            found_records[dimension.table] = records.records_of(dimension, rows, names, links)
+        return records_from(access.SqlServerAccess(connection), planned)
+
+
+def records_from(cmdb: access.Access, planned: plan.Plan) -> dict[str, list[records.Row]]:
+    """Return each dimension's records, read through the CMDB's access."""
+    found_records: dict[str, list[records.Row]] = {}
+    names: dict[str, dict[int, str]] = {}
+    for dimension in planned.dimensions:
+        targets = {t for a in dimension.attributes for _, t in a.targets}
+        for target in targets - set(names):
+            names[target] = cmdb.names(target)
+        plain = [
+            column
+            for a in dimension.attributes
+            if a.kind != "references"
+            for column in ([c for c, _ in a.targets] if a.kind == "reference" else [a.source])
+        ]
+        rows = cmdb.rows(dimension.source, ["id", "name", *plain])
+        links: dict[str, list[records.Row]] = {}
+        for attribute in dimension.attributes:
+            if attribute.kind == "references":
+                linked = ["source_id", "position", *(c for c, _ in attribute.targets)]
+                links[attribute.source] = cmdb.rows(attribute.source, linked)
+        found_records[dimension.table] = records.records_of(dimension, rows, names, links)
     return found_records
 
 
