@@ -33,12 +33,11 @@ LAYERS: dict[str, int] = {
     "schema": 3,
     "sources": 3,
     "start": 3,
-    "trial": 3,
     "uaf_mapping": 3,
     "attest_commands": 4,
     "batch_commands": 4,
     "library_commands": 4,
-    "trial_commands": 4,
+    "trial": 4,
     "cli": 5,
 }
 

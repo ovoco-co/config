@@ -2,9 +2,10 @@
 
 from pathlib import Path
 
-from cmdbkit import model, settings, trial
+from cmdbkit import model, settings
 from cmdbkit.records import files
 from cmdbkit.report import FOUND, OK, show
+from cmdbkit.trial import gaps as trial
 from cmdbkit.workbooks.commands import named_types
 
 
