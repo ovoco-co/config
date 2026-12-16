@@ -32,7 +32,7 @@ from cmkit.database.commit_flags import CommitFlags, SqlServerCommitFlags
 from cmkit.database.controls import Controls, SqlServerControls
 from cmkit.database.document_checksums import DocumentChecksums, SqlServerDocumentChecksums
 from cmkit.database.excerpt_marks import ExcerptMarks, SqlServerExcerptMarks, collection_of
-from cmkit.database.fact_rows import FactRows, SqlServerFactRows
+from cmkit.database.fact_rows import FactRows, ScopedFactRows, SqlServerFactRows
 from cmkit.database.findings import Findings, SqlServerFindings
 from cmkit.database.load_runs import LoadRuns, SqlServerLoadRuns
 from cmkit.database.problem_declarations import (
@@ -375,8 +375,15 @@ class SqlServerRecords:
 
     @property
     def facts(self) -> FactRows:
-        """Return the workspace's other facts, opening the CM database if this is the first use."""
-        return SqlServerFactRows(self._connection(), self._settings().name)
+        """Return the workspace's other facts, opening the CM database if this is the first use.
+
+        Outcomes: shown for the repositories a command's --project chose, as record.db is.
+        """
+        found = SqlServerFactRows(self._connection(), self._settings().name)
+        scope = store.chosen_scope()
+        if scope is None:
+            return found
+        return ScopedFactRows(found, scope.repositories, lambda: {t.name for t in self.tags.tags()})
 
     @property
     def load_runs(self) -> SqlServerLoadRuns:

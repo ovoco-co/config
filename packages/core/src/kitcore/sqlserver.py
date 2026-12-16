@@ -184,6 +184,17 @@ def execute(connection: Any, text: str, values: tuple[Any, ...] = ()) -> tuple[A
     return tuple(row) if row is not None else None
 
 
+def execute_many(connection: Any, text: str, rows: list[tuple[Any, ...]]) -> int:
+    """Run one statement once for each row of values, and return how many rows ran."""
+    if rows:
+        cursor = connection.cursor()
+        try:
+            cursor.executemany(text, rows)
+        except Exception as error:
+            raise Refusal(f"{text.splitlines()[0]}: {error}") from error
+    return len(rows)
+
+
 @contextmanager
 def transaction(connection: Any) -> Iterator[None]:
     """Commit what the block runs, or roll all of it back where the block raises."""
