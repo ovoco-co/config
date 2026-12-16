@@ -21,7 +21,7 @@ from cmkit.store.types import RECORD_TYPES, RecordType
 Row = dict[str, Any]
 KINDS = {kind.name: kind for kind in RECORD_TYPES}
 # The types whose loaders and readers have moved to this port, family by family (Phase 9, 4d on).
-MOVED = {"pi_objective", "account", "group_member"}
+MOVED = {"pi_objective", "account", "group_member", "change_request"}
 
 
 def kind_of(name: str) -> RecordType:

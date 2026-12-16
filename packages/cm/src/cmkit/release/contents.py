@@ -6,6 +6,7 @@ from typing import Any
 
 from cmkit import settings as settings_module
 from cmkit.change import listing, rule, show
+from cmkit.database import records
 from cmkit.release import history
 from cmkit.store import store
 
@@ -63,8 +64,10 @@ def rows(settings: settings_module.Settings, folder: Path, tag: str, since: str 
         prs, brought = listing.pull_requests(settings=settings)
         numbers = {
             int(feature): number
-            for number, feature in db.execute(
-                "SELECT number, feature_id FROM change_request WHERE feature_id IS NOT NULL"
+            for number, feature in (
+                (r["number"], r["feature_id"])
+                for r in records.current().facts.rows("change_request")
+                if r["feature_id"] is not None
             )
         }
     ties = rule.tie(prs, brought)

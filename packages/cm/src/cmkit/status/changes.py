@@ -81,8 +81,10 @@ def rows(
         approvals = listing.approved(db, settings)
         numbers = {
             int(feature): number
-            for number, feature in db.execute(
-                "SELECT number, feature_id FROM change_request WHERE feature_id IS NOT NULL"
+            for number, feature in (
+                (r["number"], r["feature_id"])
+                for r in records.current().facts.rows("change_request")
+                if r["feature_id"] is not None
             )
         }
         pull_requests, commits = _counts(db, items, settings)
@@ -147,8 +149,10 @@ def planned(settings: settings_module.Settings, folder: Path, iteration: str) ->
         item_paths.known(paths, iteration)
         numbers = {
             int(feature): number
-            for number, feature in db.execute(
-                "SELECT number, feature_id FROM change_request WHERE feature_id IS NOT NULL"
+            for number, feature in (
+                (r["number"], r["feature_id"])
+                for r in records.current().facts.rows("change_request")
+                if r["feature_id"] is not None
             )
         }
     report = Report(as_of, LOAD)

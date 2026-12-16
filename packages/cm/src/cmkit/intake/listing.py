@@ -8,11 +8,6 @@ from cmkit.change import listing
 from cmkit.database import records
 from cmkit.store import store
 
-QUERY = (
-    "SELECT number, title, feature_id, COALESCE(requirement_id, '') FROM change_request"
-    " ORDER BY number"
-)
-
 
 def _file(settings: settings_module.Settings, folder: Path, number: str) -> Path:
     """Return where ATC's requirement file of the change request is, by its requirement's id."""
@@ -28,9 +23,11 @@ def rows(settings: settings_module.Settings, folder: Path) -> list[dict[str, Any
     with store.connect(folder) as db:
         approvals = listing.approved(db, settings)
         result = []
-        # a Feature's state is the work item facts', joined here until change requests move
         states = {r.id: r.state for r in records.current().work_items.latest()}
-        for number, title, feature_id, requirement in db.execute(QUERY):
+        held = sorted(records.current().facts.rows("change_request"), key=lambda r: r["number"])
+        for number, title, feature_id, requirement in (
+            (r["number"], r["title"], r["feature_id"], r["requirement_id"] or "") for r in held
+        ):
             state = states.get(int(feature_id)) if feature_id is not None else None
             by, at = (
                 approvals.get(int(feature_id), ("", "")) if feature_id is not None else ("", "")

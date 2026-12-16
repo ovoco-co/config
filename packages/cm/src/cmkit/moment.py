@@ -23,7 +23,7 @@ class NoLoad(Failure):
 
 
 # The loaders whose facts are in the CM database: their runs are kept there with the facts.
-MOVED = ("work-items", "code", "files", "tags", "objectives", "people")
+MOVED = ("work-items", "code", "files", "tags", "objectives", "people", "intake")
 
 
 def of(db: Any, loader: str) -> str:

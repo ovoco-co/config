@@ -8,6 +8,7 @@ from typing import Any, Protocol
 
 from cmkit import settings as settings_module
 from cmkit.ado import BranchRefused, Client, ServerError
+from cmkit.database import records
 from cmkit.errors import Failure
 from cmkit.store import store
 
@@ -207,13 +208,21 @@ def run(
         raise NoNumberField(f"Settings file maps no server field for {settings.number_field}")
     report = Report(dry_run=dry_run)
     store.create(folder)
-    with store.connect(folder) as db:
-        all_rows = db.execute(
-            "SELECT number, title, fields, feature_id, COALESCE(category, ''),"
-            " COALESCE(description, ''), COALESCE(requirement_id, ''),"
-            " COALESCE(repository, '') FROM change_request"
-            " ORDER BY number"
-        ).fetchall()
+    with store.connect(folder):
+        session = records.current()
+        all_rows = [
+            (
+                r["number"],
+                r["title"],
+                r["fields"],
+                r["feature_id"],
+                r["category"] or "",
+                r["description"] or "",
+                r["requirement_id"] or "",
+                r["repository"] or "",
+            )
+            for r in sorted(session.facts.rows("change_request"), key=lambda r: r["number"])
+        ]
         elsewhere = {
             row[0]: row[7]
             for row in all_rows
@@ -263,10 +272,10 @@ def run(
             if number in found:
                 feature_id = found[number]
                 if not dry_run:
-                    db.execute(
-                        "UPDATE change_request SET feature_id = ? WHERE number = ?",
-                        (feature_id, number),
+                    session.facts.update(
+                        "change_request", {"number": number}, {"feature_id": feature_id}
                     )
+                    session.commit()
                 branch, reason = branched(number, feature_id)
                 report.rows.append(Row(number, "found", feature_id, branch, reason))
                 continue
@@ -296,11 +305,10 @@ def run(
             except ServerError as error:
                 report.rows.append(Row(number, "refused", None, "none", str(error), absent))
                 continue
-            db.execute(
-                "UPDATE change_request SET feature_id = ? WHERE number = ?", (feature_id, number)
-            )
+            # kept at once: the Feature now exists on the server, whatever happens next
+            session.facts.update("change_request", {"number": number}, {"feature_id": feature_id})
+            session.commit()
             branch, reason = branched(number, feature_id)
             report.rows.append(Row(number, "created", feature_id, branch, reason, absent))
-        db.commit()
     report.rows.sort(key=lambda r: r.number)
     return report

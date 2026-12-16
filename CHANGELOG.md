@@ -5,6 +5,12 @@ that leave the kit's behavior as it was are in the commit history, not here.
 
 ## Unreleased
 
+### Phase 9, step 4e: change requests live in the CM database
+- `cm intake convert` keeps the change requests in the CM database's facts schema, with its
+  run; `cm intake create` records each Feature it makes there at once, so a later failure
+  can't lose the link to a Feature already on the server. The intake list, release contents,
+  the status reports and the matrix read them there.
+
 ### Phase 9, step 4d: objectives and people live in the CM database
 - `cm record load objectives` and `cm record load people` keep their rows in the CM
   database's facts schema, for the workspace, with their runs; `cm record export` writes them
