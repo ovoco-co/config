@@ -5,6 +5,10 @@ that leave the kit's behavior as it was are in the commit history, not here.
 
 ## Unreleased
 
+### Phase 6, step 6.4f: move records between networks
+- `docs/manual/how-to/move-records-between-networks.md`: request, approve, receive and list a
+  transfer of a release audit's evidence; run in CI.
+
 ### Phase 6, step 6.4e: run the gate in a pipeline
 - `docs/manual/how-to/run-the-gate.md`: the gate on a commit it passes and one it stops, and
   the pipelines that run it; run in CI.
