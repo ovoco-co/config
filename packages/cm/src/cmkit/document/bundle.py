@@ -8,6 +8,7 @@ from typing import Any
 from cmkit import checksum, output
 from cmkit import settings as settings_module
 from cmkit.errors import Failure
+from cmkit.release import history
 from cmkit.store import store
 
 COLUMNS = ["Tag", "Commit", "File", "Built at", "Result"]
@@ -79,7 +80,7 @@ def build(
     commit = marked.stdout.strip()
     file = settings.output_folder / "bundles" / f"{_safe(tag)}.bundle"
     with store.connect(settings.folder) as db:
-        recorded = db.execute("SELECT commit_id FROM tag WHERE name = ?", (tag,)).fetchone()
+        recorded = history.tag_row(tag, "commit_id")
         if recorded and str(recorded[0]) != commit:
             raise Refused(
                 f"Tag {tag} marks {str(recorded[0])[:8]} in the record and {commit[:8]} in the"

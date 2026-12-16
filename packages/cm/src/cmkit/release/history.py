@@ -5,6 +5,7 @@ from functools import reduce
 from typing import Any
 
 from cmkit.api import moment
+from cmkit.database import records
 from cmkit.errors import Failure
 
 Reach = dict[str, set[str]]
@@ -15,30 +16,39 @@ class NoTag(Failure):
     """The tag is not in the store."""
 
 
-def read(db: Any) -> tuple[Reach, dict[str, str]]:
+def read() -> tuple[Reach, dict[str, str]]:
     """Return the commits each tag reaches and the commit each tag marks."""
-    marks = {
-        str(name): str(commit) for name, commit in db.execute("SELECT name, commit_id FROM tag")
-    }
+    held = records.current().tags
+    marks = {t.name: str(t.commit_id) for t in held.tags()}
     reach: Reach = {name: set() for name in marks}
-    for tag, commit in db.execute("SELECT tag, commit_id FROM tag_commit"):
-        reach.setdefault(str(tag), set()).add(str(commit))
+    for tag, commit in held.reach():
+        reach.setdefault(tag, set()).add(commit)
     return reach, marks
 
 
-def made(db: Any) -> Made:
+def tag_row(name: str, *fields: str) -> tuple[Any, ...] | None:
+    """Return the named values of the tag of the name, as a row, or None where there's no tag."""
+    found = records.current().tags.get(name)
+    return None if found is None else tuple(getattr(found, f) for f in fields)
+
+
+def require_tag_row(name: str, *fields: str) -> tuple[Any, ...]:
+    """Return the named values of the tag of the name, as a row; NoTag where there's none."""
+    found = tag_row(name, *fields)
+    if found is None:
+        raise NoTag(f"Tag {name} is not among the loaded tags; run cm record load tags")
+    return found
+
+
+def made() -> Made:
     """Return when each tag was made: its tagger's time, or a lightweight tag's first load.
 
     Outcomes: a lightweight tag's own time is its commit's, so its first load stands for it; a
-    tag the load read in its repository's first tag load, or a store before the field, has none.
+    tag the load read in its repository's first tag load has none.
     """
-    columns = {r[1] for r in db.execute("PRAGMA table_info(tag)")}
-    first = "first_loaded_at" if "first_loaded_at" in columns else "NULL"
     return {
-        str(name): (str(at) if at else None) if annotated else (str(loaded) if loaded else None)
-        for name, annotated, at, loaded in db.execute(
-            f"SELECT name, annotated, tagged_at, {first} FROM tag"
-        )
+        t.name: t.tagged_at if t.annotated else t.first_loaded_at
+        for t in records.current().tags.tags()
     }
 
 

@@ -538,7 +538,7 @@ In this order, each with its records' tables in one migration:
   through the session's new `rollback`; memory can't undo, so a build's dry run keeps its rows
   for its run. The code types stay in record.db's catalog with empty tables until step 6.
 
-- **4c (in progress):** the tag facts, the same way: migration 9 (tags and what each reaches,
+- **4c (done):** the tag facts, the same way: migration 9 (tags and what each reaches,
   kept for collection and repository), a `Tags` port opened for the collection and the
   workspace's repositories, the tag loader, and every reader (about twenty look a tag up by
   name). **Design call:** within a workspace's repositories a tag name is one tag, as

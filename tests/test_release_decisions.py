@@ -1,6 +1,5 @@
 """Release decisions on the records session: the contract, deciding, confirming, a build's file."""
 
-import sqlite3
 from collections.abc import Callable, Iterator
 from pathlib import Path
 
@@ -16,6 +15,7 @@ from cmkit.database.release_decisions import (
     ReleaseDecision,
     ReleaseDecisions,
 )
+from cmkit.database.tags import Tag
 from cmkit.governance import approvals, decisions_file, settle
 from cmkit.release import baseline, shipping
 from cmkit.store import store
@@ -39,13 +39,9 @@ def held() -> Iterator[FakeRecords]:
 
 
 @pytest.fixture
-def folder(tmp_path: Path) -> Path:
+def folder(tmp_path: Path, held: FakeRecords) -> Path:
     store.create(tmp_path)
-    with sqlite3.connect(tmp_path / "record.db") as db:
-        db.execute(
-            "INSERT INTO tag (name, repository, commit_id) VALUES (?,?,?)",
-            ("v1.0", "lib", "a" * 40),
-        )
+    held.tags.put(Tag("v1.0", "lib", "a" * 40), [])
     return tmp_path
 
 

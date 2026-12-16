@@ -201,7 +201,7 @@ def record(folder: Path, tag: str, bill: Bill, source: str, at: str, dry_run: bo
     the store lacks.
     """
     with store.connect(folder) as db:
-        if not db.execute("SELECT 1 FROM tag WHERE name = ?", (tag,)).fetchone():
+        if not history.tag_row(tag, "name"):
             raise history.NoTag(f"Tag {tag} is not in the store; run cm record load tags")
         if dry_run:
             return

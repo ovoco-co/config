@@ -164,7 +164,7 @@ def keep(
 
 
 def _require_tag(db: Any, tag: str) -> None:
-    if not db.execute("SELECT 1 FROM tag WHERE name = ?", (tag,)).fetchone():
+    if not history.tag_row(tag, "name"):
         raise history.NoTag(f"Tag {tag} is not in the store; run cm record load tags")
 
 

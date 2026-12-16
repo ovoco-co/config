@@ -4,6 +4,7 @@ import csv
 import io
 import json
 import sqlite3
+from collections.abc import Callable
 from dataclasses import asdict, astuple, dataclass
 from datetime import UTC, datetime
 from pathlib import Path
@@ -110,16 +111,19 @@ def _moved_rows(name: str) -> list[tuple[Any, ...]] | None:
     is shown for where one is chosen, so the warehouse reads the same files as before.
     """
     code = records.current().code
-    from_code = {
+    from_code: dict[str, Callable[[], list[Any]]] = {
         "commit": lambda: [astuple(c) for c in code.commits()],
         "managed_repository": lambda: [astuple(r) for r in code.repositories()],
         "pull_request": lambda: [astuple(p) for p in code.pull_requests()],
-        "pull_request_work_item": code.pull_request_work_items,
+        "pull_request_work_item": lambda: list(code.pull_request_work_items()),
         "pull_request_vote": lambda: [astuple(v) for v in code.votes()],
-        "pull_request_commit": code.pull_request_commits,
+        "pull_request_commit": lambda: list(code.pull_request_commits()),
         "commit_file": lambda: [astuple(f) for f in code.files()],
         "commit_scan": lambda: [astuple(s) for s in code.scans()],
-        "closed_commit": code.all_closed,
+        "closed_commit": lambda: list(code.all_closed()),
+        "tag": lambda: [astuple(tag) for tag in records.current().tags.tags()],
+        "tag_commit": lambda: list(records.current().tags.reach()),
+        "work_item_release": lambda: [astuple(r) for r in records.current().tags.releases()],
     }
     if name in from_code:
         return list(from_code[name]())

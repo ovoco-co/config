@@ -95,7 +95,7 @@ def run(
     evidence_folder = output.folder(settings.output_folder) / "evidence"
     evidence_folder.mkdir(exist_ok=True)
     with store.connect(folder) as db:
-        commit = str(db.execute("SELECT commit_id FROM tag WHERE name = ?", (tag,)).fetchone()[0])
+        commit = str(history.require_tag_row(tag, "commit_id")[0])
         cursor = db.execute(
             "INSERT INTO gate_run (commit_id, repository, status, ran_at, evidence)"
             " VALUES (?,?,?,?,?)",

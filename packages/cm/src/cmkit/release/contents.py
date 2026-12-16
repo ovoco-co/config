@@ -38,9 +38,9 @@ class Report:
 
 def span(db: Any, tag: str, since: str | None) -> tuple[str | None, set[str]]:
     """Return the earlier tag, named or found, and the commits the release adds."""
-    reach, marks = history.read(db)
+    reach, marks = history.read()
     history.added(tag, since, reach)
-    earlier = since if since else history.previous(tag, reach, marks, history.made(db))
+    earlier = since if since else history.previous(tag, reach, marks, history.made())
     return earlier, history.added(tag, earlier, reach)
 
 
@@ -56,7 +56,7 @@ def rows(settings: settings_module.Settings, folder: Path, tag: str, since: str 
         as_of = history.as_of(db, LOADS)
         earlier, added = span(db, tag, since)
         items, titles, _ = listing.facts()
-        (stored,) = db.execute("SELECT repository FROM tag WHERE name = ?", (tag,)).fetchone()
+        (stored,) = history.require_tag_row(tag, "repository")
         if stored and settings.branch_of(stored) is not None:
             settings = settings.as_code(stored)
         approvals = listing.approved(db, settings)

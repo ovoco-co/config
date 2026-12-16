@@ -16,6 +16,7 @@ from cmkit.ado import Client, CredentialRefused, ServerError, Unreachable
 from cmkit.change import listing
 from cmkit.change.rule import PullRequest
 from cmkit.database import records
+from cmkit.database.tags import Tag, WorkItemRelease
 from cmkit.errors import Failure
 from cmkit.release import history
 from cmkit.store import store
@@ -180,22 +181,18 @@ def deliveries(
     return {item: tag for item, tag in found.items() if tag}
 
 
-def _keep_deliveries(db: Any, settings: settings_module.Settings | None = None) -> None:
-    """Replace the store's delivering releases with those its tags and pull requests give."""
-    reach, _ = history.read(db)
-    times = history.made(db)
+def _keep_deliveries(settings: settings_module.Settings | None = None) -> None:
+    """Replace the delivering releases with those the tags and pull requests give."""
+    reach, _ = history.read()
+    times = history.made()
     prs, brought = listing.pull_requests(settings=settings)
-    tags = {
-        str(name): (repository, tagged_at)
-        for name, repository, tagged_at in db.execute("SELECT name, repository, tagged_at FROM tag")
-    }
-    db.execute("DELETE FROM work_item_release")
-    db.executemany(
-        "INSERT INTO work_item_release (work_item_id, tag, repository, tagged_at) VALUES (?,?,?,?)",
+    held = records.current().tags
+    tags = {t.name: (t.repository, t.tagged_at) for t in held.tags()}
+    held.replace_releases(
         [
-            (item, tag, *tags.get(tag, (None, None)))
+            WorkItemRelease(item, tag, *tags.get(tag, (None, None)))
             for item, tag in sorted(deliveries(prs, brought, reach, times).items())
-        ],
+        ]
     )
 
 
@@ -240,67 +237,46 @@ def load(
     named = len(read) > 1
     counted = {f"tag in {name}" if named else "tag": len(refs) for name, _, refs in read}
     result = Report(LOADER, started, started, dry_run, read=counted)
-    with store.connect(folder) as db:
-        db.execute("BEGIN IMMEDIATE")
-        for repository, _, _ in read:
-            store.respell(db, "tag", repository)
-        held = {
-            name: (repository, commit)
-            for name, repository, commit in db.execute(
-                "SELECT name, repository, commit_id FROM tag"
-            )
-        }
-        for name, repository in owners.items():
-            if name not in held or held[name][0] == repository:
-                continue
-            was, commit = held[name]
-            if settings.branch_of(was or "") is None and commit == marks[name]:
-                db.execute("UPDATE tag SET repository = ? WHERE name = ?", (repository, name))
-            else:
-                result.moved.append(name)
-                db.execute("DELETE FROM tag WHERE name = ?", (name,))
-                db.execute("DELETE FROM tag_commit WHERE tag = ?", (name,))
-        tags = commits = 0
-        written: list[str] = []
-        for repository, repository_id, refs in read:
-            clone = _clone(settings.as_code(repository))
-            project = settings.project_of(repository) or default
-            added, reached = _write(
-                db,
-                reader,
-                project,
-                repository,
-                repository_id,
-                refs,
-                result,
-                clone,
-                started,
-                written,
-            )
-            tags += added
-            commits += reached
-        result.new = {"tag": tags, "tag_commit": commits}
-        reach, stored_marks = history.read(db)
-        result.inside = [
-            f"{tag} in {holder}"
-            for tag, holder in inside_earlier(written, reach, stored_marks, history.made(db))
-        ]
-        result.closed_moved = _closed_moved([name for name, _, _ in read], marks)
-        _keep_deliveries(db, settings)
-        result.finished = _now()
-        if dry_run:
-            db.rollback()
-            return result
-        db.execute(
-            "INSERT INTO load_run (loader, started, finished, counts, dry_run) VALUES (?,?,?,?,0)",
-            (
-                LOADER,
-                started,
-                result.finished,
-                json.dumps({"read": result.read, "new": result.new}),
-            ),
+    session = records.current()
+    held = session.tags
+    for repository, _, _ in read:
+        held.respell(repository)
+    stored = {tag.name: (tag.repository, tag.commit_id) for tag in held.tags()}
+    for name, repository in owners.items():
+        if name not in stored or stored[name][0] == repository:
+            continue
+        was, commit = stored[name]
+        if settings.branch_of(was or "") is None and commit == marks[name]:
+            held.move(name, repository)
+        else:
+            result.moved.append(name)
+            held.remove(name)
+    tags = commits = 0
+    written: list[str] = []
+    for repository, repository_id, refs in read:
+        clone = _clone(settings.as_code(repository))
+        project = settings.project_of(repository) or default
+        added, reached = _write(
+            reader, project, repository, repository_id, refs, result, clone, started, written
         )
-        db.commit()
+        tags += added
+        commits += reached
+    result.new = {"tag": tags, "tag_commit": commits}
+    reach, stored_marks = history.read()
+    result.inside = [
+        f"{tag} in {holder}"
+        for tag, holder in inside_earlier(written, reach, stored_marks, history.made())
+    ]
+    result.closed_moved = _closed_moved([name for name, _, _ in read], marks)
+    _keep_deliveries(settings)
+    result.finished = _now()
+    if dry_run:
+        session.rollback()
+        return result
+    session.load_runs.record(
+        LOADER, started, result.finished, {"read": result.read, "new": result.new}
+    )
+    session.commit()
     return result
 
 
@@ -321,7 +297,6 @@ def _closed_moved(repositories: list[str], marks: dict[str, str]) -> list[str]:
 
 
 def _write(
-    db: Any,
     reader: TagReader,
     project: str,
     repository: str,
@@ -338,9 +313,10 @@ def _write(
     repository the store has no tag of yet, whose first load reads every tag at once; each
     tag written is added to `written`.
     """
-    stored = dict(
-        db.execute("SELECT name, commit_id FROM tag WHERE repository = ?", (repository,)).fetchall()
-    )
+    held = records.current().tags
+    stored = {
+        t.name: t.commit_id for t in held.tags() if t.repository.casefold() == repository.casefold()
+    }
     first_load = not stored
     tags = commits = 0
     for ref in refs:
@@ -350,8 +326,7 @@ def _write(
             continue
         if name in stored:
             result.moved.append(name)
-            db.execute("DELETE FROM tag WHERE name = ?", (name,))
-            db.execute("DELETE FROM tag_commit WHERE tag = ?", (name,))
+            held.remove(name)
         elif name not in result.moved:
             tags += 1
         reached = reader.tag_commits(project, repository_id, name)
@@ -370,10 +345,8 @@ def _write(
                 tagger_time(tagger.get("date"), clone, name) or at,
                 tag.get("message"),
             )
-        db.execute(
-            "INSERT INTO tag (name, repository, commit_id, annotated, tagged_by, tagged_at,"
-            " message, first_loaded_at) VALUES (?,?,?,?,?,?,?,?)",
-            (
+        commits += held.put(
+            Tag(
                 name,
                 repository,
                 commit,
@@ -383,21 +356,15 @@ def _write(
                 message,
                 None if first_load else loaded,
             ),
+            [str(c["commitId"]) for c in reached],
         )
         if written is not None:
             written.append(name)
-        before = db.execute("SELECT COUNT(*) FROM tag_commit").fetchone()[0]
-        db.executemany(
-            "INSERT OR IGNORE INTO tag_commit VALUES (?,?)",
-            [(name, c["commitId"]) for c in reached],
-        )
-        commits += db.execute("SELECT COUNT(*) FROM tag_commit").fetchone()[0] - before
     seen = {str(r.get("name", "")).removeprefix(PREFIX) for r in refs}
     absent = sorted(name for name in stored if name not in seen)
     result.absent = sorted([*result.absent, *absent])
     for name in absent:
-        db.execute("DELETE FROM tag WHERE name = ?", (name,))
-        db.execute("DELETE FROM tag_commit WHERE tag = ?", (name,))
+        held.remove(name)
     return tags, commits
 
 
