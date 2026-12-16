@@ -155,6 +155,13 @@ server is given. It covers:
   row that still names a removed row until the amend moves it. The load now finds renames and
   updates the held row in place, tested in `tests/integration/test_cmdb_amend.py`.
 
+### Phase 7: one settings layout, collections per repository (proposed)
+See `settings-layouts.md`. In short: keep the split layout and remove the one-file layout. Let
+each repository entry name its collection and token variable, so one settings repository and
+one workspace cover a program spread over several collections. It waits on the owner's answers
+to the questions at the end of that note. Then Phase 6, the manual, is written for the final
+shape.
+
 ### Phase 6: the manual
 Write a new manual from the code:
 - installation and first run
