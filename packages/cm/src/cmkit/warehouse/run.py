@@ -19,12 +19,12 @@ from cmkit.table import render as render_table
 from cmkit.warehouse import (
     catalog,
     compare,
-    export,
     facts,
     history,
     load,
     plan,
     records,
+    source,
     sql,
     summary,
 )
@@ -290,37 +290,20 @@ FACTS = (
     ("fact_design_reading", ("release", "database", "side")),
     ("fact_site_expected", ("site", "system")),
 )
-# A pull request's review is worked out from its votes, so an export with the pull requests
-# and without the votes would read each review as no approval.
-VOTES = "pull_request_vote"
-OPTIONAL_FACTS = {
-    "fact_work_item_release": "work_item_release",
-    "fact_pi_objective": "pi_objective",
-    "fact_atc_measure": "atc_measure",
-    "fact_pull_request": "pull_request",
-    "fact_atc_run": "atc_run",
-    "fact_release": "tag",
-    "fact_submission": "submission",
-    "fact_release_scan": "release_scan",
-    "fact_design_finding": "design_finding",
-    "fact_design_reading": "design_object",
-    "fact_site_expected": "site_expected",
-}
 
 
 def load_facts(
-    found: Settings, source: Path, dry_run: bool, environ: Mapping[str, str], as_json: bool = False
+    found: Settings, dry_run: bool, environ: Mapping[str, str], as_json: bool = False
 ) -> tuple[int, str]:
-    """Load the transitions, the revisions, and the installs from the record export, at once."""
+    """Load the facts from the CM database's records, at once."""
     found.require_warehouse()
-    read = export.read(source)
+    read = source.read(found)
     planned = plan.plan(cm_listing(found, environ), found.warehouse_schema)
     ready(planned)
     whole(planned, warehouse_listing(found, environ), found.warehouse_database)
     schema = found.warehouse_schema
     result: summary.Counts = {}
     opened: summary.Counts = {}
-    left: list[tuple[str, str]] = []
     rows: list[str] = []
     listed: dict[str, dict[str, list[list[Any]]]] = {}
     with database.connect(
@@ -386,14 +369,8 @@ def load_facts(
                 for table, _ in facts.JOINS:
                     load.add_unknown(connection, schema, table)
             for table, identity in FACTS:
-                if OPTIONAL_FACTS.get(table) in read.absent:
-                    left.append((table, OPTIONAL_FACTS[table]))
-                    continue
-                if table == "fact_pull_request" and VOTES in read.absent:
-                    left.append((table, VOTES))
-                    continue
                 found_rows = made[table]
-                # an empty export still reads the held rows' identities, to remove them
+                # an empty read still reads the held rows' identities, to remove them
                 held = load.held_facts(
                     connection,
                     schema,
@@ -423,9 +400,6 @@ def load_facts(
                 "dim_area_path": facts.area_records(read.records["work_item"]),
             }
             for dimension in planned.from_export:
-                if dimension.source in read.absent:
-                    left.append((dimension.table, dimension.source))
-                    continue
                 current = history.of_projects(
                     load.current_rows(connection, schema, dimension, read.network, read.workspace),
                     path_records[dimension.table],
@@ -443,7 +417,7 @@ def load_facts(
                     schema,
                     "facts",
                     at,
-                    read.exported_at,
+                    read.read_at,
                     summary.control_message({**result, **opened}),
                     read.network,
                     read.workspace,
@@ -453,17 +427,15 @@ def load_facts(
         body = {
             "database": found.warehouse_database,
             "dry_run": dry_run,
-            "export": read.run,
+            "read": read.run,
             "facts": result,
             "dimensions": opened,
-            "left": [table for table, _ in left],
             "unknown": unknown,
-            "not_loaded": read.not_loaded,
         }
         if dry_run:
             body["rows"] = listed
         return code, json.dumps(body, indent=2)
-    lines = summary.fact_lines(result, unknown, read.not_loaded, opened, left) + rows
+    lines = summary.fact_lines(result, unknown, opened) + rows
     return code, "\n".join(lines + ([summary.DRY_RUN] if dry_run else []))
 
 

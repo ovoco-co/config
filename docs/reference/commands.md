@@ -1593,15 +1593,14 @@ cm warehouse dimensions [-h] [--dry-run]
 
 ### `cm warehouse facts`
 
-Load the changes and the installs from the record export.
+Load the facts from the CM database's records.
 
 ```text
-cm warehouse facts [-h] --from SOURCE [--dry-run]
+cm warehouse facts [-h] [--dry-run]
 ```
 
 | Argument | Kind | Meaning |
 | --- | --- | --- |
-| `--from` `<source>` | required | the export's folder |
 | `--dry-run` | option | print the changes, make none |
 
 ### `cm warehouse control`

@@ -7,8 +7,8 @@ from typing import Any
 
 from cmkit.change.review import result as review_result
 from cmkit.errors import Failure
-from cmkit.warehouse.export import Fact
 from cmkit.warehouse.history import UNKNOWN, Version, natural, resolve, same
+from cmkit.warehouse.source import Fact
 
 Row = dict[str, Any]
 ORIGIN = "observed"

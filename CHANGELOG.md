@@ -5,6 +5,11 @@ that leave the kit's behavior as it was are in the commit history, not here.
 
 ## Unreleased
 
+### Phase 9, step 5a: the warehouse reads the CM database, not an export
+- `cm warehouse facts` reads its records straight from the CM database; `--from` and the
+  export folder it named are gone. Every type is read, so an empty one empties its fact
+  table rather than leaving it as it was, and the expected installs come from the CMDB.
+
 ### Phase 9, step 4j: the excerpt lives in the CM database; every fact has moved
 - `cm excerpt map` keeps the component map in the CM database's facts schema, with its run,
   and each component list produced is recorded there; the excerpt and its check read them

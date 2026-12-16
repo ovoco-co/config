@@ -597,6 +597,35 @@ one that triggers rate limits.
 `cm warehouse dimensions` and `facts` are built by set-based SQL from `records` and `cm` into
 `wh`. The CSV export goes as a step of the load.
 
+**Design call: two parts.** The facts load is 600 lines of typed rules (a transition from two
+states, a review from its votes, an install against the releases it names), each with tests.
+Rewriting them in T-SQL in one step would change every rule at once. So:
+- **5a (done): no file in between.** `cm warehouse facts` reads its records straight from the
+  CM database, through the records session's ports, as the export wrote them (text, an empty
+  value as None), and the rules run unchanged. `--from` goes. The CM database is the whole
+  source, so every type is read, empty or not; the "absent type, left as it was" path goes,
+  and the expected installs come from the CMDB, where the export had stopped carrying them
+  since step 3.
+- **5b: set-based SQL.** Each fact's rule moves into a statement from `facts` and `records`
+  into `wh`, one fact at a time, each checked against the Python rule's result on the same
+  rows before the Python goes.
+
+```mermaid
+flowchart LR
+    subgraph before["Before step 5"]
+        f1[("CM database<br/>facts, records")] -- "cm record export" --> csv["CSV files<br/>and manifest"]
+        csv -- "cm warehouse facts --from" --> py1["the rules<br/>in Python"]
+        py1 --> wh1[("wh")]
+    end
+    subgraph a["5a"]
+        f2[("CM database<br/>facts, records")] -- "the ports" --> py2["the rules<br/>in Python"]
+        py2 --> wh2[("wh")]
+    end
+    subgraph b["5b"]
+        f3[("CM database<br/>facts, records")] -- "INSERT ... SELECT" --> wh3[("wh")]
+    end
+```
+
 ### Step 6: record.db goes
 Removed:
 - `record.db`;
