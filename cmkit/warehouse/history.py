@@ -2,6 +2,7 @@
 
 from dataclasses import dataclass, field
 from datetime import date, datetime, time
+from decimal import ROUND_HALF_UP, Decimal
 from typing import Any
 
 from cmkit.warehouse.plan import Dimension
@@ -40,9 +41,17 @@ def row_of(dimension: Dimension, record: Row) -> Row:
 
 
 def same(stated: Any, held: Any) -> bool:
-    """Return whether a record's value and the value the database returned are equal."""
+    """Return whether a record's value and the value the database returned are equal.
+
+    Outcomes: dates compare as text; a number against a decimal the database returned compares
+    at the column's two places, rounded as SQL Server rounds when it stores one; other values
+    compare as given.
+    """
     if isinstance(stated, date) or isinstance(held, date):
         return str(stated) == str(held)
+    if isinstance(held, Decimal) and isinstance(stated, (int, float, Decimal)):
+        places = Decimal("0.01")
+        return Decimal(str(stated)).quantize(places, ROUND_HALF_UP) == held.quantize(places)
     return bool(stated == held)
 
 
@@ -57,12 +66,19 @@ class Changes:
 
 
 def changes(dimension: Dimension, records: list[Row], current: dict[str, Row]) -> Changes:
-    """Return the rows to open, the keys to close and to retire, and the count left as it is."""
+    """Return the rows to open, the keys to close and to retire, and the count left as it is.
+
+    Outcomes: records with one natural key are one row, the last record's, since the dimension
+    holds one current row for each natural key.
+    """
     found = Changes()
-    seen = set()
+    rows: dict[str, Row] = {}
     for record in records:
         row = row_of(dimension, record)
-        seen.add(row["natural_key"])
+        rows.pop(row["natural_key"], None)
+        rows[row["natural_key"]] = row
+    seen = set(rows)
+    for row in rows.values():
         held = current.get(row["natural_key"])
         if held is not None and all(same(v, held.get(c)) for c, v in row.items()):
             found.unchanged += 1

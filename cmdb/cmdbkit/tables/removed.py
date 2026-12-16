@@ -107,10 +107,13 @@ def drops(
     table's count of rows, and `valued` each removed column's count of rows that give it a value.
     `planned` gives each table of the model's plan with its columns.
     Outcomes: an empty removed table or column is dropped; one with rows is dropped before the
-    cutover, and stops the apply after it, naming the count; a column the plan has is kept.
+    cutover, and stops the apply after it, naming the count; a table or column the plan has
+    again, such as a type a later model adds back, is kept.
     """
     found = Drops()
     for table in sorted(t for t in removed.tables if t in tables_held):
+        if table in (planned or {}):
+            continue
         count = rows.get(table, 0)
         if count and cutover:
             noun, them = ("row", "it") if count == 1 else ("rows", "them")

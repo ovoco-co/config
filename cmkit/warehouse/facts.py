@@ -8,7 +8,7 @@ from typing import Any
 from cmkit.change.review import result as review_result
 from cmkit.errors import Failure
 from cmkit.warehouse.export import Fact
-from cmkit.warehouse.history import UNKNOWN, Version, resolve, same
+from cmkit.warehouse.history import UNKNOWN, Version, natural, resolve, same
 
 Row = dict[str, Any]
 ORIGIN = "observed"
@@ -395,9 +395,18 @@ def objectives(
 
 
 def area_records(work_items: list[Fact]) -> list[Row]:
-    """Return each area path the revisions name, once, as its dimension's record."""
-    named = dict.fromkeys(str(r["area_path"]) for r in work_items if r.get("area_path"))
-    return [{"Name": path} for path in named]
+    """Return each area path the revisions name, once, as its dimension's record.
+
+    Outcomes: two spellings that differ only in capitals or outer spaces are one area path,
+    which the dimension keys by its natural key, under the spelling of the latest revision.
+    """
+    named: dict[str, str] = {}
+    for r in work_items:
+        if r.get("area_path"):
+            path = str(r["area_path"])
+            named.pop(natural(path), None)
+            named[natural(path)] = path
+    return [{"Name": path} for path in named.values()]
 
 
 def _as_of(held: list[tuple[int, Row]], revision: int) -> Row:

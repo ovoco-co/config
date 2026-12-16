@@ -59,23 +59,34 @@ def read(path: Path, formats: Formats) -> Pin | None:
     return Pin(found[0], found[1], modules)
 
 
-def version_key(version: str) -> tuple[tuple[int, ...], int, str, str]:
-    """Return a version's parts for comparing two versions.
+# Each PEP 440 phase after the release numbers, in its order against the release itself, 0.
+PHASES = {"dev": -4, "a": -3, "alpha": -3, "b": -2, "beta": -2, "c": -1, "rc": -1, "post": 1}
+PHASE = re.compile(r"^[-_.]?(dev|alpha|a|beta|b|rc|c|post)[-_.]?(\d*)")
+
+
+def version_key(version: str) -> tuple[tuple[int, ...], int, int, str, str]:
+    """Return a version's parts for comparing two versions, in PEP 440's order.
 
     Outcomes: the release numbers without trailing zeros, so 0.13 and 0.13.0 are one version; a
-    pre-release, such as rc1, before the release; a post-release after it; a local version, after
-    the plus sign, after the version it builds on.
+    development release, then an alpha, a beta, and a release candidate before the release, each
+    by its number, so rc2 before rc10; a post-release after it; a local version, after the plus
+    sign, after the version it builds on; text no phase names after the phases, as given.
     """
     text, _, local = version.strip().partition("+")
     found = re.match(r"(\d+(?:\.\d+)*)(.*)$", text)
     if found is None:
-        return ((), 0, text, local)
+        return ((), 0, 0, text, local)
     numbers = [int(part) for part in found.group(1).split(".")]
     while numbers and numbers[-1] == 0:
         numbers.pop()
-    rest = found.group(2).lstrip(".")
-    rank = 0 if not rest else (1 if rest.startswith("post") else -1)
-    return (tuple(numbers), rank, rest, local)
+    rest = found.group(2)
+    if not rest:
+        return (tuple(numbers), 0, 0, "", local)
+    phase = PHASE.match(rest.lower())
+    if phase is None:
+        return (tuple(numbers), -1, 0, rest, local)
+    remaining = rest[phase.end() :]
+    return (tuple(numbers), PHASES[phase.group(1)], int(phase.group(2) or 0), remaining, local)
 
 
 def same_version(first: str, second: str) -> bool:

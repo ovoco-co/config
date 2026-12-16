@@ -117,7 +117,7 @@ def add_section(workspace: Path, lines: dict[str, object]) -> Path:
 
 def agents_text() -> str:
     """Return the rules an assistant reads before it works in the CMDB module's folder."""
-    return (resources.files("cmdbkit") / "agents.md").read_text(encoding="utf-8")
+    return (resources.files("cmdbkit") / "assistant-rules.md").read_text(encoding="utf-8")
 
 
 def write_agents(folder: Path) -> Path:

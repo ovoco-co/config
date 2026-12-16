@@ -5,6 +5,22 @@ that leave the kit's behavior as it was are in the commit history, not here.
 
 ## Unreleased
 
+### Restructure, phase 5: the review's defects (part 1)
+- `cm warehouse facts` no longer fails on every run once an Azure DevOps area path has changed
+  only in capitals, such as `Proj	eam` to `Proj\Team`. The area path dimension keeps one
+  row under the latest spelling. Any dimension given two records with one natural key keeps
+  the last.
+- `cm warehouse facts` no longer reports story points as changed on every run when the
+  warehouse stored them rounded to two places. A number now matches the decimal SQL Server
+  stored for it.
+- `cm cmdb tables apply` no longer drops a table that a release removed and a later model
+  added back. Before the cutover it used to drop that table even with rows in it.
+- Versions sort in PEP 440's order everywhere the kit compares them: the workspace pin, the
+  upgrade, and the wheel cleanup. For example, `rc10` now comes after `rc2`, and `post10`
+  after `post2`.
+- The rules `cm cmdb start` writes for an assistant ship as `assistant-rules.md`. As
+  `agents.md`, coding assistants took them as rules for anyone editing the kit itself.
+
 ### Restructure, phase 3: the two largest files split
 - `cm record status`, `cm record types` and `cm record model` list the record types grouped by
   the module that owns them, in the order `cm --help` lists the modules. They used to be

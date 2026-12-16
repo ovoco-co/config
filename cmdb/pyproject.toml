@@ -22,7 +22,7 @@ version = {attr = "cmdbkit.__version__"}
 include = ["cmdbkit*"]
 
 [tool.setuptools.package-data]
-cmdbkit = ["agents.md"]
+cmdbkit = ["assistant-rules.md"]
 
 [tool.setuptools.data-files]
 "share/cmdb-kit/schema/uaf" = ["schema/uaf/*.json", "schema/uaf/README.md"]
