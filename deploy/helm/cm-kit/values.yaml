@@ -62,3 +62,19 @@ jobs:
     schedule: "0 5 * * *"
     args: [settings, check]
     deadlineSeconds: 1800
+
+# Build agents that start per build, through KEDA (Phase 11, level 3). Off unless a program
+# runs its own agents; it needs KEDA in the cluster and an agent image of the program's own.
+agents:
+  enabled: false
+  # Microsoft's self-hosted agent in a container, with the kit's wheels installed.
+  image: registry.example.local/azp-agent-cm:latest
+  # The Azure DevOps collection, such as https://dev.azure.com/example.
+  url: ""
+  pool: cm-agents
+  # The key, in the secrets above, of the token the agents register with.
+  tokenKey: CM_TOKEN
+  pollingInterval: 30
+  maxReplicaCount: 5
+  # A build that runs longer is stopped, so an agent can't run on with no build.
+  deadlineSeconds: 7200

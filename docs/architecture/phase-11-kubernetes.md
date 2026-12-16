@@ -700,7 +700,16 @@ it. The examples in KEDA's documentation are for Azure DevOps Services.
        load --> fake
        load --> sql
    ```
-4. **11.4 The build agents** (step 9), as a separate, optional part of the chart.
+4. **11.4 The build agents** (step 9), as a separate, optional part of the chart. **(done)**
+   `templates/agents.yaml`, on with `agents.enabled`: a KEDA ScaledJob that starts one agent
+   per build waiting in the pool, capped by `maxReplicaCount`, each run timed and never
+   restarted, which `tools/check_chart.py` holds it to. CI renders the chart with it, and
+   checks it against KEDA's schema from the CRDs catalog. **Design calls:** the agents are a
+   part of the chart, off by default, not a file of their own (`deploy/keda/agents.yaml` in
+   Part 3), so they share its values, labels and version; the agent image is the program's,
+   built by Microsoft's guide to a self-hosted agent in a container with the kit's wheels
+   added, and the chart names it, as its user, tools and base are the program's to choose.
+   As step 9 says, the scaler is to be checked against an Azure DevOps Server's version.
 5. **11.5 The how-to guide** in the manual.
 
 ### How each is checked

@@ -37,8 +37,11 @@ def faults_of(docs: list[Doc]) -> list[str]:
     """Return each fault of the rendered chart's CronJobs and Jobs, by the object's name.
 
     Outcomes: a CronJob that allows two runs at once, retries more than twice, has no time
-    limit, or keeps no history; a Job that retries; a pod that may run as root, gain
-    privileges or write its root; and no CronJob at all, which renders nothing to check.
+    limit, or keeps no history; a ScaledJob of build agents with no cap, no time limit, or
+    agents that restart; a Job that retries; a pod that may run as root, gain privileges or
+    write its root; and no CronJob at all, which renders nothing to check. The agents' pods
+    run Microsoft's agent image, whose user is the program's to choose, so their user isn't
+    checked.
     """
     faults = []
     cronjobs = [d for d in docs if d.get("kind") == "CronJob"]
@@ -57,6 +60,15 @@ def faults_of(docs: list[Doc]) -> list[str]:
         if not spec.get("successfulJobsHistoryLimit") or not spec.get("failedJobsHistoryLimit"):
             faults.append(f"{name}: no history kept")
         faults += _pod_faults(name, run["template"]["spec"])
+    for agents in (d for d in docs if d.get("kind") == "ScaledJob"):
+        name = f"ScaledJob {agents['metadata']['name']}"
+        target = agents["spec"]["jobTargetRef"]
+        if not agents["spec"].get("maxReplicaCount"):
+            faults.append(f"{name}: no cap on the agents started at once")
+        if not target.get("activeDeadlineSeconds"):
+            faults.append(f"{name}: no time limit on an agent's run")
+        if target["template"]["spec"].get("restartPolicy") != "Never":
+            faults.append(f"{name}: an agent restarts; restartPolicy must be Never")
     for job in (d for d in docs if d.get("kind") == "Job"):
         name = f"Job {job['metadata']['name']}"
         if job["spec"].get("backoffLimit") != 0:
