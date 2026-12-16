@@ -39,6 +39,11 @@ def bump(version: str) -> list[Path]:
         text = PINS.sub(lambda m: f'"{m.group(1)}=={version}"', path.read_text("utf-8"))
         path.write_text(text, encoding="utf-8", newline="\n")
         written.append(path)
+    chart = ROOT / "deploy" / "helm" / "cm-kit" / "Chart.yaml"
+    text = re.sub(r"^version: .*$", f"version: {version}", chart.read_text("utf-8"), flags=re.M)
+    text = re.sub(r"^appVersion: .*$", f'appVersion: "{version}"', text, flags=re.MULTILINE)
+    chart.write_text(text, encoding="utf-8", newline="\n")
+    written.append(chart)
     return written
 
 

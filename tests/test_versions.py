@@ -29,3 +29,9 @@ def test_every_pin_on_another_package_names_the_repository_s_version() -> None:
             found = re.fullmatch(r"(kit-core|cm-kit|cmdb-kit)(\[[a-z]+\])?==(.+)", pin)
             if found:
                 assert found.group(3) == VERSION, f"{path}: {pin}"
+
+
+def test_the_chart_states_the_repository_s_version() -> None:
+    chart = (ROOT / "deploy" / "helm" / "cm-kit" / "Chart.yaml").read_text(encoding="utf-8")
+    assert f"\nversion: {VERSION}\n" in chart
+    assert f'\nappVersion: "{VERSION}"\n' in chart
