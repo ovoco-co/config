@@ -191,7 +191,14 @@ flowchart LR
      and the like) is declared with the home `joined`: the parser reads it, and no file's
      schema or reference lists it.
    - Placement from the table (7.2b) follows on its own branch.
-4. **7.4 The database section.**
+4. **7.4 The database section (done).** `[database]` holds the CM database's server, port,
+   sign-in, password variable and name (`cm_database`), and `cm-local.toml`'s `[database]` its
+   certificate; `[warehouse]` keeps its own database, schema and rebuild login. The settings
+   name them `database_*` and `cm_database`, and the warehouse's place is the CM database's.
+   **Design calls:** `cm warehouse settings` becomes `cm database settings`, which writes the
+   database section from the workspace folder alone (no server needed to write a file); the
+   warehouse's database and schema have defaults, so a team that wants others edits them;
+   the default password variable is `CM_DATABASE_PASSWORD`.
 5. **7.5 A collection for each repository**, through the loaders and the settings check, tested
    with two fake collections.
 

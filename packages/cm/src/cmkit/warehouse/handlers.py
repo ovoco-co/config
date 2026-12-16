@@ -33,19 +33,3 @@ def facts(args: argparse.Namespace) -> tuple[int, str]:
 def control(args: argparse.Namespace) -> tuple[int, str]:
     """Print each loader's last run in the warehouse."""
     return warehouse_run.control(api.settings_of(args), os.environ, args.json)
-
-
-def settings(args: argparse.Namespace) -> tuple[int, str]:
-    """Add the warehouse section to the settings file."""
-    return warehouse_run.write_settings(
-        api.settings_of(args),
-        args.server,
-        args.cm_database,
-        args.port,
-        args.authentication,
-        args.user,
-        args.password_variable,
-        args.database,
-        args.schema,
-        args.certificate,
-    )

@@ -5,7 +5,7 @@ from typing import Any
 from cmkit import __version__
 
 NAME = "database"
-HELP = "the kit's records schema in the CM database"
+HELP = "the CM database: its settings and the kit's records schema"
 CM_KIT = f"=={__version__}"
 LAYER = 0
 
@@ -22,7 +22,20 @@ def add_verbs(verbs: Any) -> dict[str, str]:
     upgraded.add_argument(
         "--dry-run", action="store_true", help="list the migrations it would run, run none"
     )
+    placed = verbs.add_parser(
+        "settings", help="add the database section: the CM database's server and name"
+    )
+    placed.add_argument("--server", required=True, help="the SQL Server's name or address")
+    placed.add_argument("--cm-database", required=True, help="the CM database's name")
+    placed.add_argument("--port", type=int, help="the SQL Server's port, 1433 when left out")
+    placed.add_argument("--authentication", choices=("sql", "windows"), help="the way to sign in")
+    placed.add_argument("--user", help="the SQL login, for a sql sign-in")
+    placed.add_argument("--password-variable", help="the variable that holds the password")
+    placed.add_argument(
+        "--certificate", help="the file of the authority's certificate that signed the server's"
+    )
     return {
+        "settings": "cmkit.database.handlers:settings",
         "status": "cmkit.database.handlers:status",
         "upgrade": "cmkit.database.handlers:upgrade",
     }

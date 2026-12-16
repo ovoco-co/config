@@ -7,7 +7,8 @@ import os
 from kitcore import schema_migrations, sqlserver
 
 from cmkit import api, table
-from cmkit.database import counts, schema
+from cmkit import settings as settings_module
+from cmkit.database import counts, schema, setup
 
 
 def _at(args: argparse.Namespace, counted: bool = False) -> tuple[str, int, dict[str, int]]:
@@ -59,3 +60,17 @@ def upgrade(args: argparse.Namespace) -> tuple[int, str]:
         ran = schema_migrations.apply(connection, schema.SCHEMA, schema.MIGRATIONS, schema.KIT)
     lines = [f"Ran migration {m.number}, {m.name}" for m in ran]
     return 0, "\n".join(lines or [f"{name}: {schema.SCHEMA} is at the latest migration"])
+
+
+def settings(args: argparse.Namespace) -> tuple[int, str]:
+    """Add the database section to the settings files."""
+    return setup.write(
+        settings_module.workspace_folder(args.workspace),
+        args.server,
+        args.cm_database,
+        args.port,
+        args.authentication,
+        args.user,
+        args.password_variable,
+        args.certificate,
+    )

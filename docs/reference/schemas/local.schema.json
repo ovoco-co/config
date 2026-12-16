@@ -6,12 +6,12 @@
     "format": {
       "type": "integer"
     },
-    "warehouse": {
+    "database": {
       "type": "object",
       "properties": {
         "certificate": {
           "type": "string",
-          "description": "The certificate of the authority that signed the server's; \"none\" accepts an unencrypted connection"
+          "description": "The certificate of the authority that signed the server's; none accepts an unencrypted connection"
         }
       },
       "additionalProperties": false

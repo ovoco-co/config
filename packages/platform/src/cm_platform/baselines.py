@@ -68,7 +68,7 @@ def cm_records(found: settings.Settings, environ: Mapping[str, str]) -> dict[str
     """Return the Baselines and the Versions the CM database has, as records of the data files."""
     from cmdbkit import access
 
-    with database.connect(found.warehouse_place, found.warehouse_cm_database, environ) as linked:
+    with database.connect(found.warehouse_place, found.cm_database, environ) as linked:
         read = access.baselines(linked)
     rows = [asdict(row) for row in read.baselines]
     links = {

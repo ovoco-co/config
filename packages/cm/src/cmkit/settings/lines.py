@@ -34,7 +34,15 @@ TABLES = "list of tables"
 FREE = "table"
 
 # Sections of the app's file a project's table may not set, and the lines the server's alone.
-APP_ALONE = ("workspace", "settings", "repositories", "projects", "warehouse", "output")
+APP_ALONE = (
+    "workspace",
+    "settings",
+    "repositories",
+    "projects",
+    "database",
+    "warehouse",
+    "output",
+)
 SERVER_LINES = ("work_tracking.collection", "work_tracking.token_variable")
 # Sections of the split layout's app file the parser reads apart from the rest.
 SPLIT_SECTIONS = ("settings", "repositories", "projects")
@@ -349,18 +357,26 @@ LINES: tuple[Line, ...] = (
     Line("atc.specifications", LISTS, "Each specification with the paragraphs it has"),
     Line("atc.minimum_gates", INT, "The fewest gates an ATC run has to pass"),
     Line("atc.runs", BOOL, "Whether the repository's builds run ATC", files=(REPOSITORY,)),
-    # warehouse: the CM database's server and the warehouse (the database section in 7.4)
-    Line("warehouse.server", TEXT, "The SQL Server of the CM database and the warehouse"),
-    Line("warehouse.port", INT, "The SQL Server's port", 1433),
-    Line("warehouse.authentication", ("sql", "windows"), "How to sign in to the SQL Server", "sql"),
-    Line("warehouse.user", TEXT, "The SQL login, for a sql sign-in"),
+    # database: the CM database's server and sign-in, and its name
+    Line("database.server", TEXT, "The SQL Server of the CM database, and of the warehouse"),
+    Line("database.port", INT, "The SQL Server's port", 1433),
+    Line("database.authentication", ("sql", "windows"), "How to sign in to the SQL Server", "sql"),
+    Line("database.user", TEXT, "The SQL login, for a sql sign-in"),
     Line(
-        "warehouse.password_variable",
+        "database.password_variable",
         TEXT,
         "The variable that holds the SQL login's password",
-        "CM_WAREHOUSE_PASSWORD",
+        "CM_DATABASE_PASSWORD",
     ),
-    Line("warehouse.cm_database", TEXT, "The CM database: the CMDB, the records and the facts"),
+    Line("database.cm_database", TEXT, "The CM database: the CMDB, the records and the facts"),
+    Line(
+        "database.certificate",
+        PATH,
+        "The certificate of the authority that signed the server's; none accepts an"
+        " unencrypted connection",
+        files=(LOCAL, JOINED),
+    ),
+    # warehouse: its own database, where it isn't the CM database, and its schema
     Line("warehouse.database", TEXT, "The warehouse's database, where it isn't the CM database"),
     Line("warehouse.schema", TEXT, "The warehouse's schema", "wh"),
     Line(
@@ -375,13 +391,6 @@ LINES: tuple[Line, ...] = (
         TEXT,
         "The variable that holds the rebuild login's password",
         "CM_WAREHOUSE_REBUILD_PASSWORD",
-    ),
-    Line(
-        "warehouse.certificate",
-        PATH,
-        'The certificate of the authority that signed the server\'s; "none" accepts an'
-        " unencrypted connection",
-        files=(LOCAL, JOINED),
     ),
     # document
     Line("document.contract", TEXT, "The contract the deliverables are under"),
