@@ -563,6 +563,14 @@ In this order, each with its records' tables in one migration:
   - **4f (gate records, done):** the gate and the release check number their run, keep it,
     write the evidence file that carries the number, then set its path and commit; the policy
     check's gate step readings replace each repository's one before.
+  - **4f, amended (scope, order and batches):** a command's `--project` showed record.db's
+    rows of the project's repositories, of their tags and of their ATC runs; 4e and 4f lost
+    that for the moved types, and `ScopedFactRows` restores it, as `ScopedCode` does for code.
+    **Design call:** rows are read in the order they were kept (`row_id`), since record.db's
+    readers read by `rowid` and ATC's position its rows by it; a reader that wants another
+    order sorts. Keys compare as SQL Server compares them, text without regard to case, in
+    both adapters. `add` reads the held keys once and inserts in one batch, since a collect
+    keeps thousands of evidence rows.
   - **4g on:** ATC's records; the
     release's audits, media, scans, design and bills of materials; installs; documents'
     reviews, submissions and bundles; the excerpt's map and lists.

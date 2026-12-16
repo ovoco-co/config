@@ -7,14 +7,15 @@ def none_is_held_at_first(facts: FactRows) -> None:
     assert facts.rows("account") == [] and facts.rows("install") == []
 
 
-def rows_are_kept_once_by_key_and_read_in_key_order(facts: FactRows) -> None:
+def rows_are_kept_once_by_key_and_read_as_kept(facts: FactRows) -> None:
     rows = [
         {"unique_name": "corp\\b", "display_name": "B"},
         {"unique_name": "corp\\a", "display_name": "A"},
+        {"unique_name": "corp\\b", "display_name": "Twice"},
     ]
     assert facts.add("account", rows) == 2
     assert facts.add("account", [{"unique_name": "corp\\a", "display_name": "Again"}]) == 0
-    assert [r["display_name"] for r in facts.rows("account")] == ["A", "B"]
+    assert [r["display_name"] for r in facts.rows("account")] == ["B", "A"]
 
 
 def a_numbered_type_numbers_its_rows(facts: FactRows) -> None:
@@ -41,7 +42,7 @@ def replacing_and_updating_by_a_filter(facts: FactRows) -> None:
 
 ALL = [
     none_is_held_at_first,
-    rows_are_kept_once_by_key_and_read_in_key_order,
+    rows_are_kept_once_by_key_and_read_as_kept,
     a_numbered_type_numbers_its_rows,
     replacing_and_updating_by_a_filter,
 ]

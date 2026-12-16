@@ -5,6 +5,11 @@ that leave the kit's behavior as it was are in the commit history, not here.
 
 ## Unreleased
 
+### Phase 9, step 4f, amended: `--project` narrows the moved facts again
+- Under `--project`, change requests, gate runs and gate step readings show the project's
+  repositories alone again, as they did before they moved. The facts are read in the order
+  they were kept, and a load adds them in one batch.
+
 ### Phase 9, step 4f: gate records live in the CM database
 - `cm pipeline gate` and `cm pipeline release-check` keep their runs, with the path of each
   run's evidence file, in the CM database's facts schema; `cm pipeline policies` keeps each
