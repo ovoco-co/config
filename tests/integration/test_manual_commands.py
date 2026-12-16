@@ -2,9 +2,9 @@
 
 Each page's `bash` blocks run in order (`tools/manual.py` checks their PowerShell twins say the
 same), in an empty folder, with a database of its own and a fake Azure DevOps server
-(`tests/fakes/ado_server.py`). A page doesn't name the reader's servers or secrets: it asks the
-reader to set variables, which this test sets for the test servers, so the page's commands run
-as written:
+(`tests/fakes/ado_server.py`) holding a small release's history. A page doesn't name the
+reader's servers or secrets: it asks the reader to set variables, which this test sets for the
+test servers, so the page's commands run as written:
 
 - `SQL_SERVER` and `SQL_PORT`, the SQL Server; `SQL_USER`, its login;
 - `SQL_DATABASE`, the CM database's name; `CM_DATABASE_PASSWORD`, the login's password;
@@ -22,7 +22,7 @@ from pathlib import Path
 from types import ModuleType
 
 import pytest
-from fakes.ado_server import FakeAdo, serving
+from fakes.ado_server import FakeAdo, demo, serving
 
 from cmkit import cli
 
@@ -49,8 +49,7 @@ def test_the_page_s_commands_run(
     capsys: pytest.CaptureFixture[str],
 ) -> None:
     host, _, port = os.environ.get("CM_TEST_SQLSERVER", "").partition(":")
-    fake = FakeAdo()
-    fake.repositories = ["app"]
+    fake = demo(FakeAdo())
     monkeypatch.chdir(tmp_path)
     with serving(fake) as collection:
         held = {

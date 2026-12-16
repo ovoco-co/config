@@ -5,6 +5,10 @@ that leave the kit's behavior as it was are in the commit history, not here.
 
 ## Unreleased
 
+### Phase 6, step 6.3c: the release-audit tutorial
+- `docs/manual/tutorials/first-release-audit.md`: load a repository's history and audit a
+  release, run in CI against SQL Server and the fake Azure DevOps server's small history.
+
 ### Phase 6, step 6.2b: the manual's shown output checked
 - The output a tutorial shows after a check is held, line by line, to what its command printed,
   in the integration test. The fake Azure DevOps server gains a small history (commits, pull
