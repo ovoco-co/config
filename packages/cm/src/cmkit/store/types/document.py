@@ -67,35 +67,6 @@ TYPES: tuple[RecordType, ...] = (
         ),
     ),
     RecordType(
-        name="contract_deliverable",
-        kind="copy",
-        description=(
-            "One item of the contract data requirements list, from the CMDB module's exchange."
-        ),
-        loader="document",
-        key=("contract_key", "delivery_order_key", "cdrl_key"),
-        fields=(
-            Field(
-                "contract_key",
-                "text",
-                "The contract number in lower case. With `delivery_order_key` and `cdrl_key`,"
-                " the key.",
-            ),
-            Field("delivery_order_key", "text", "The delivery order's number in lower case."),
-            Field("cdrl_key", "text", "The CDRL's number in lower case."),
-            Field("cdrl", "text", "The CDRL's number as the sheet spells it, such as A001."),
-            Field("title", "text", "The deliverable's title."),
-            Field("did", "text", "The data item description it is prepared to."),
-            Field("contract", "text", "The contract number."),
-            Field("delivery_order", "text", "The delivery order under the contract."),
-            Field("direction", "text", "Whether the deliverable is owed or received."),
-            Field("loaded_at", "text", "When the row was written."),
-            Field("clin", "text", "The contract line item the deliverable is priced under."),
-            Field("charge_code", "text", "The charge code its work is charged to."),
-            Field("did_revision", "text", "The revision of the data item description."),
-        ),
-    ),
-    RecordType(
         name="delivery_bundle",
         description="One Git bundle built from a release tag for delivery, with its checksum.",
         loader="document",

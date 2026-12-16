@@ -20,7 +20,6 @@ def add_verbs(verbs: Any) -> dict[str, str]:
     )
     for verb, text in (
         ("reviews", "load reviews from a sheet"),
-        ("cdrls", "load the CDRL list"),
         ("submissions", "load the submissions sheet"),
     ):
         sheeted = verbs.add_parser(verb, help=text)
@@ -45,7 +44,6 @@ def add_verbs(verbs: Any) -> dict[str, str]:
     return {
         "register": "cmkit.document.handlers:register",
         "reviews": "cmkit.document.handlers:reviews",
-        "cdrls": "cmkit.document.handlers:cdrls",
         "submissions": "cmkit.document.handlers:submissions",
         "verify": "cmkit.document.handlers:verify",
         "list": "cmkit.document.handlers:list_documents",

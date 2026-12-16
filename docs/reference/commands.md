@@ -777,19 +777,6 @@ cm document reviews [-h] [--dry-run] file
 | `<file>` | required | the CSV file |
 | `--dry-run` | option | print the report, write nothing |
 
-### `cm document cdrls`
-
-Load the CDRL list.
-
-```text
-cm document cdrls [-h] [--dry-run] file
-```
-
-| Argument | Kind | Meaning |
-| --- | --- | --- |
-| `<file>` | required | the CSV file |
-| `--dry-run` | option | print the report, write nothing |
-
 ### `cm document submissions`
 
 Load the submissions sheet.

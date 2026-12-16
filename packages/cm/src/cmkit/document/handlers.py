@@ -16,11 +16,6 @@ def reviews(args: argparse.Namespace) -> tuple[int, str]:
     return document_run.reviewed(api.settings_of(args), args.file, args.dry_run, args.json)
 
 
-def cdrls(args: argparse.Namespace) -> tuple[int, str]:
-    """Load the CDRL list."""
-    return document_run.listed(api.settings_of(args), args.file, args.dry_run, args.json)
-
-
 def submissions(args: argparse.Namespace) -> tuple[int, str]:
     """Load the submissions sheet."""
     return document_run.submitted(api.settings_of(args), args.file, args.dry_run, args.json)
