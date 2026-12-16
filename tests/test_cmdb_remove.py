@@ -1,16 +1,15 @@
 """The statements that remove records a working set no longer states, on the shipped UAF model."""
 
-from pathlib import Path
-
 import pytest
 
 pytest.importorskip("cmdbkit")
-from cmdbkit import model  # noqa: E402
+from cmdbkit import model, start  # noqa: E402
 from cmdbkit.records.held import Held  # noqa: E402
 from cmdbkit.sets import remove  # noqa: E402
 from cmdbkit.tables import plan  # noqa: E402
 
-UAF = Path(__file__).resolve().parents[1] / "packages" / "cmdb" / "schema" / "uaf"
+# the model the installed package ships, as a user's install finds it
+UAF = start.kit_places()[0] / "schema" / "uaf"
 
 
 @pytest.fixture(scope="module")

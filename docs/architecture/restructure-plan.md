@@ -143,7 +143,7 @@ VERSION           the one release number
 - `uv.lock` is gone, since it named the old paths. The root `pyproject.toml` declares a uv
   workspace over `packages/*`, so `uv lock` makes a new one wherever uv is installed.
 
-### Phase 4b: the src layout
+### Phase 4b: the src layout (done)
 Per `best-practices.md`, gap 1: move each package to `packages/<name>/src/<package>/`, so the
 tests run against the installed package and a missing data file fails the tests, not a user.
 
@@ -206,7 +206,7 @@ The largest phase, done one module at a time so the kit works after each step:
    the store format in the pin.
 
 ## Order from here
-4b (src layout), then 9 (system of record), then 7 (settings), then 8 (the outside world),
+4b (done), then 9 (system of record), then 7 (settings), then 8 (the outside world),
 then the CMDB naming, then 6 (the manual). Phase 9 comes before 7 because the workspace stops
 holding data, which simplifies the settings.
 

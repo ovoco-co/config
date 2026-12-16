@@ -16,4 +16,5 @@ platform = "cm_platform"
 version = {attr = "cm_platform.__version__"}
 
 [tool.setuptools.packages.find]
+where = ["src"]
 include = ["cm_platform", "cm_platform.*"]

@@ -5,6 +5,16 @@ that leave the kit's behavior as it was are in the commit history, not here.
 
 ## Unreleased
 
+### Restructure, phase 4b: the src layout
+- Each package's code is under `packages/<name>/src/`, so the tests run against the installed
+  packages.
+- The CMDB's UAF model ships inside the `cmdb-kit` package, as package data in
+  `cmdbkit/data/schema/uaf`. It used to be installed into the environment's `share/` folder and
+  found by searching three places. `cm cmdb start` and `cm cmdb model upgrade` now find it in
+  the package.
+- CI builds every package's wheel, installs the wheels in a clean environment, and runs the
+  tests against them.
+
 ### Restructure, phase 4: the repository's layout
 - The four packages live under `packages/` (`core`, `cm`, `cmdb`, `platform`), each with its
   own `pyproject.toml`. Install them all for development with

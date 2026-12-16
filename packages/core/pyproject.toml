@@ -17,6 +17,7 @@ sqlserver = ["python-tds", "pyOpenSSL"]
 version = {attr = "kitcore.__version__"}
 
 [tool.setuptools.packages.find]
+where = ["src"]
 include = ["kitcore", "kitcore.*"]
 
 [tool.setuptools.package-data]

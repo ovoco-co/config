@@ -12,10 +12,10 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 VERSIONED = {
-    "kit-core": "packages/core/kitcore/__init__.py",
-    "cm-kit": "packages/cm/cmkit/__init__.py",
-    "cmdb-kit": "packages/cmdb/cmdbkit/__init__.py",
-    "cm-kit-platform": "packages/platform/cm_platform/__init__.py",
+    "kit-core": "packages/core/src/kitcore/__init__.py",
+    "cm-kit": "packages/cm/src/cmkit/__init__.py",
+    "cmdb-kit": "packages/cmdb/src/cmdbkit/__init__.py",
+    "cm-kit-platform": "packages/platform/src/cm_platform/__init__.py",
 }
 PINS = re.compile(r'"((?:kit-core|cm-kit|cmdb-kit)(?:\[[a-z]+\])?)==[^"]+"')
 

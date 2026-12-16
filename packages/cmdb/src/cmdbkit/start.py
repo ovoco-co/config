@@ -56,13 +56,8 @@ def kept(found: model.Model, found_teams: teams.Teams) -> list[str]:
 
 
 def kit_places() -> list[Path]:
-    """Return the places the kit's model can be: beside the package, beside the environment, or
-    under the environment's share folder where the kit is installed from its wheel."""
-    return [
-        Path(__file__).resolve().parent.parent,
-        Path(sys.prefix).resolve().parent,
-        Path(sys.prefix).resolve() / "share" / "cmdb-kit",
-    ]
+    """Return the place the kit's model is: the package's data folder, shipped as package data."""
+    return [Path(__file__).resolve().parent / "data"]
 
 
 def kit_folder(places: list[Path]) -> Path | None:

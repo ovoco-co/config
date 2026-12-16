@@ -41,4 +41,5 @@ cmdb = ["cmdb-kit==0.25.21"]
 version = {attr = "cmkit.__version__"}
 
 [tool.setuptools.packages.find]
+where = ["src"]
 include = ["cmkit", "cmkit.*"]

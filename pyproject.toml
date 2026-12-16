@@ -24,17 +24,17 @@ known-first-party = ["cmkit", "cm_platform"]
 [tool.mypy]
 strict = true
 python_version = "3.14"
-files = ["packages/cm/cmkit", "packages/platform/cm_platform", "packages/core/kitcore"]
-mypy_path = "packages/cm:packages/platform:packages/core:packages/cmdb"
+files = ["packages/cm/src/cmkit", "packages/platform/src/cm_platform", "packages/core/src/kitcore"]
+mypy_path = "packages/cm/src:packages/platform/src:packages/core/src:packages/cmdb/src"
 
 [[tool.mypy.overrides]]
 module = ["pytds", "pytds.*"]
 ignore_missing_imports = true
 
 [tool.kit-gate]
-package = "packages/cm/cmkit"
+package = "packages/cm/src/cmkit"
 build-output = ["**/*.egg-info", "**/build"]
-database-writers = ["packages/cm/cmkit/warehouse/load.py"]
+database-writers = ["packages/cm/src/cmkit/warehouse/load.py"]
 
 [[tool.kit-gate.steps]]
 name = "format"
@@ -46,7 +46,7 @@ commands = [["{python}", "-m", "ruff", "check", "packages", "tests", "tools", "c
 
 [[tool.kit-gate.steps]]
 name = "types"
-commands = [["{python}", "-m", "mypy"], ["{python}", "-m", "mypy", "--config-file", "packages/cmdb/pyproject.toml", "packages/cmdb/cmdbkit"]]
+commands = [["{python}", "-m", "mypy"], ["{python}", "-m", "mypy", "--config-file", "packages/cmdb/pyproject.toml", "packages/cmdb/src/cmdbkit"]]
 
 [[tool.kit-gate.steps]]
 name = "tests"
@@ -56,7 +56,7 @@ commands = [["{python}", "-m", "pytest", "-q", "-p", "no:cacheprovider", "tests"
 [[tool.kit-gate.steps]]
 name = "layers"
 # No unit of cmkit imports a unit of a higher layer, as cmkit/layers.py states the layers.
-commands = [["{python}", "-c", "import sys; from pathlib import Path; from cmkit import layers; found = layers.check(Path('packages/cm/cmkit')); print(chr(10).join(found) or 'each unit imports its own layer or lower, and states its layer and the systems it reaches'); sys.exit(1 if found else 0)"]]
+commands = [["{python}", "-c", "import sys; from pathlib import Path; from cmkit import layers; found = layers.check(Path('packages/cm/src/cmkit')); print(chr(10).join(found) or 'each unit imports its own layer or lower, and states its layer and the systems it reaches'); sys.exit(1 if found else 0)"]]
 
 [[tool.kit-gate.steps]]
 name = "reference"
@@ -73,5 +73,5 @@ commands = []
 name = "cmdb-writers"
 kind = "writers"
 commands = []
-package = "packages/cmdb/cmdbkit"
-database-writers = ["packages/cmdb/cmdbkit/records/load.py", "packages/cmdb/cmdbkit/sets/remove.py", "packages/cmdb/cmdbkit/sets/rebuild.py", "packages/cmdb/cmdbkit/sets/guard.py"]
+package = "packages/cmdb/src/cmdbkit"
+database-writers = ["packages/cmdb/src/cmdbkit/records/load.py", "packages/cmdb/src/cmdbkit/sets/remove.py", "packages/cmdb/src/cmdbkit/sets/rebuild.py", "packages/cmdb/src/cmdbkit/sets/guard.py"]

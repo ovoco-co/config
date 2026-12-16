@@ -1,7 +1,6 @@
 """A CMDB amend against a real database: the load, then the removals, in one transaction."""
 
 import os
-from pathlib import Path
 from typing import Any
 
 import pytest
@@ -9,13 +8,14 @@ from kitcore import sqlserver
 from kitcore.sqlserver import Place
 
 pytest.importorskip("cmdbkit")
-from cmdbkit import model  # noqa: E402
+from cmdbkit import model, start  # noqa: E402
 from cmdbkit.records import changes, held, load  # noqa: E402
 from cmdbkit.records.rows import Rows  # noqa: E402
 from cmdbkit.sets import remove  # noqa: E402
 from cmdbkit.tables import compare, listing, plan  # noqa: E402
 
-UAF = Path(__file__).resolve().parents[2] / "packages" / "cmdb" / "schema" / "uaf"
+# the model the installed package ships, as a user's install finds it
+UAF = start.kit_places()[0] / "schema" / "uaf"
 TABLE = "data_item_description"
 
 
