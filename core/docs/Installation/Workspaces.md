@@ -153,6 +153,66 @@ The first line names that project's process, and the rows are that project's alo
 
 The other lines of the `work_tracking` section hold for both projects, such as the line that names the approved state. Where the other project's process names one of them otherwise, that project needs a table of its own. The split layout has such tables. See Several Projects.
 
+### Several Collections (only when your repositories are in more than one collection)
+
+A workspace folder reads one collection. Its settings file has one `collection` line, in the `work_tracking` section. Make a workspace folder for each collection.
+
+A token works on the collection it was made on. So a folder of another collection needs a token of that collection, stored under a name of its own.
+
+1. List your repositories by collection. See Repository List on [Values](Values.md).
+
+2. Make the first collection's workspace folder, by the steps of cm-kit Workspace above. Give it the clones of that collection alone.
+
+3. Make a workspace folder for the next collection the same way, in a folder of its own, with that collection's clones.
+
+4. Open that folder's `settings.toml`. Check that its `collection` line has the address of its own collection. Add a `token_variable` line under it, with a name for this collection's token, such as `SECOND_TOKEN`.
+
+   ```toml
+   [work_tracking]
+   collection = "<collection>"
+   token_variable = "<token-variable>"
+   ```
+
+5. Make a token on that collection's own tokens page, `<collection>/_usersSettings/tokens`. The form's Organization reads that collection's name. See New Token on [Tokens](Tokens.md).
+
+6. Store the token under the name of step 4. `cmdkey` asks for the token.
+
+   PowerShell:
+
+   ```powershell
+   cmdkey /generic:cm-kit/<token-variable> /user:<token-variable> /pass
+   ```
+
+   Git Bash:
+
+   ```bash
+   cmdkey /generic:cm-kit/<token-variable> /user:<token-variable> /pass
+   ```
+
+   `cmdkey` shows `CMDKEY: Credential added successfully.`
+
+7. Load the work items in the folder.
+
+   PowerShell:
+
+   ```powershell
+   cm --workspace <other-workspace-folder> record load work-items
+   ```
+
+   Git Bash:
+
+   ```bash
+   cm --workspace <other-workspace-folder> record load work-items
+   ```
+
+   The kit shows the load's report. With a token of another collection, it shows `refused the credential (401)`, with the collection's address.
+
+8. Name the folder in the first folder's `cm-local.toml`, under `workspaces`, so an upgrade reaches it. See Workspace Pin.
+
+A folder's loads, lists, and reports cover its own collection. A report for both collections is a report from each folder.
+
+A build is in one collection too. Give a collection's pipelines a `cm-token` made on that collection. See Two Tokens on [Pipelines](../Configuration/Pipelines.md).
+
 ### Workspace Pin
 
 The kit also writes `workspace.toml` in the workspace folder. This file is the workspace's pin. It names the cm-kit version the workspace runs, and the version of each module package installed beside the kit, such as `cm-kit-platform`. The kit writes it again when an upgrade moves the workspace to another version. The `modules` section appears once a module package is installed beside the kit.

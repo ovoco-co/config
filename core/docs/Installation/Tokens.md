@@ -52,7 +52,7 @@ Where the token lacks a scope a command needs, the server refuses it with `refus
 
    ![The form Create a new personal access token, with Name, Organization, Expiration (UTC), and the scopes Work Items, Code, Build, and Release, and Show all scopes at its foot](../../src/setup/examples/screenshots/create-a-new-personal-access-token-form.png)
 
-3. Under Name, type what the token is for, such as `kit loads` or `kit setup`, so you know later which one to renew. Leave Organization on the collection's name.
+3. Under Name, type what the token is for, such as `kit loads` or `kit setup`, so you know later which one to renew. Leave Organization on the collection's name. A token works on the collection it was made on. For repositories in more than one collection, see Several Collections on [Workspaces](Workspaces.md).
 
 4. Under Expiration (UTC), choose how long the token lasts. For a day the list does not offer, select Custom defined, then pick the day from the calendar. Note the day where you will see it. On that day the server refuses the token, and the kit's first sign of it is `refused the credential (401)`.
 
