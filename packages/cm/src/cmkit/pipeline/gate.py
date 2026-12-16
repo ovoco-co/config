@@ -106,13 +106,12 @@ def run(
     repository = settings.require_repository()
     scheme = branching.of(settings, repository)
     on = branch
-    with store.connect(folder) as db:
-        whole = settle.matching(db, repository, branch, commit)
-        for other in [] if whole else scheme.gated_branches(listing.branches_kept(repository)):
-            whole = settle.matching(db, repository, other, commit)
-            if whole:
-                on = other
-                break
+    whole = settle.matching(repository, branch, commit)
+    for other in [] if whole else scheme.gated_branches(listing.branches_kept(repository)):
+        whole = settle.matching(repository, other, commit)
+        if whole:
+            on = other
+            break
     if on != branch:
         rows |= {r["Commit"]: r for r in listing.rows_on(settings, folder, on)}
     problem = settle.unfound(commit, whole, on)
@@ -136,15 +135,13 @@ def run(
             for short, r in rows.items()
             if short in reach and short != commit[:8] and r["Status"] not in listing.PASSING
         ]
-    with store.connect(folder) as db:
-        closed_fault = close.fault(
-            db,
-            branch,
-            settings.require_repository(),
-            reader if load else None,
-            project,
-            repository_id,
-        )
+    closed_fault = close.fault(
+        branch,
+        settings.require_repository(),
+        reader if load else None,
+        project,
+        repository_id,
+    )
     code = 0 if row["Status"] in listing.PASSING and not flagged and not closed_fault else 1
     today = today or _now()[:10]
     period = acceptance.period(listing.line_of(settings))

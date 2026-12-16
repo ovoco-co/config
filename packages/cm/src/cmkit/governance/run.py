@@ -284,11 +284,7 @@ def _run_of(settings: settings_module.Settings, start: str, through: str) -> lis
     if not token:
         raise Failure(credentials.missing(settings.token_variable))
     client = Client(collection, token)
-    with store.connect(settings.folder) as db:
-        named = [
-            settle.matching(db, repository, settings.integration_branch, c)
-            for c in (start, through)
-        ]
+    named = [settle.matching(repository, settings.integration_branch, c) for c in (start, through)]
     for given, found in zip((start, through), named, strict=True):
         problem = settle.unfound(given, found, settings.integration_branch)
         if problem:

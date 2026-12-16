@@ -14,7 +14,6 @@ from cmkit import settings as settings_module
 from cmkit.change import flags, listing
 from cmkit.database import acceptances, records
 from cmkit.governance import settle
-from cmkit.store import store
 
 PROPOSED, APPROVED, DEFERRED, DISAPPROVED, CLOSED = (
     "proposed",
@@ -116,17 +115,15 @@ def run(reader: Reach, project: str, repository_id: str, start: str, through: st
     return [c for c in reached if c not in before]
 
 
-def _wholes(db: Any, settings: settings_module.Settings, commits: list[str]) -> list[str]:
-    return [whole for whole, _ in _wholes_on(db, settings, commits)]
+def _wholes(settings: settings_module.Settings, commits: list[str]) -> list[str]:
+    return [whole for whole, _ in _wholes_on(settings, commits)]
 
 
-def _wholes_on(
-    db: Any, settings: settings_module.Settings, commits: list[str]
-) -> list[tuple[str, str]]:
+def _wholes_on(settings: settings_module.Settings, commits: list[str]) -> list[tuple[str, str]]:
     """Return each commit given, whole, with the branch the gate judges it on."""
     found = []
     for commit in commits:
-        named, branch = settle.gated(db, settings, commit)
+        named, branch = settle.gated(settings, commit)
         problem = settle.unfound(commit, named, branch)
         if problem:
             raise settle.Refused(problem)
@@ -137,7 +134,6 @@ def _wholes_on(
 def _judged(
     settings: settings_module.Settings,
     folder: Path,
-    db: Any,
     commits: list[str],
     integration: dict[str, dict[str, Any]] | None = None,
 ) -> dict[str, dict[str, Any]]:
@@ -151,7 +147,7 @@ def _judged(
         if integration is not None
         else {r["Commit"]: r for r in listing.rows(settings, folder)}
     )
-    others = {settle.gated(db, settings, c)[1] for c in commits if c[:8] not in judged} - {
+    others = {settle.gated(settings, c)[1] for c in commits if c[:8] not in judged} - {
         settings.integration_branch
     }
     for other in sorted(others):
@@ -226,21 +222,16 @@ def propose(
     line = listing.line_of(settings)
     branch = line.branch
     integration = {r["Commit"]: r for r in listing.rows(settings, folder)}
-    with store.connect(folder) as db:
-        wholes = _wholes(db, settings, commits)
-        judged = _judged(settings, folder, db, wholes, integration)
-        for commit in wholes:
-            held = _covering(line, commit)
-            if held:
-                raise settle.Refused(
-                    f"Commit {commit[:8]} is covered by {held}, which is in effect"
-                )
-        flagged = [
-            (c, judged[c[:8]]) for c in wholes if judged[c[:8]]["Status"] not in listing.PASSING
-        ]
-        if commits and not flagged:
-            raise settle.Refused("No commit of these needs an acceptance; each passes")
-        identifier = records.current().acceptances.next_id()
+    wholes = _wholes(settings, commits)
+    judged = _judged(settings, folder, wholes, integration)
+    for commit in wholes:
+        held = _covering(line, commit)
+        if held:
+            raise settle.Refused(f"Commit {commit[:8]} is covered by {held}, which is in effect")
+    flagged = [(c, judged[c[:8]]) for c in wholes if judged[c[:8]]["Status"] not in listing.PASSING]
+    if commits and not flagged:
+        raise settle.Refused("No commit of these needs an acceptance; each passes")
+    identifier = records.current().acceptances.next_id()
     rows = [row for _, row in flagged]
     evidence = output.evidence_path(settings.output_folder, f"acceptance-{identifier}", at)
     if dry_run:
@@ -299,10 +290,10 @@ def _record(line: listing.Line, identifier: str) -> acceptances.Acceptance:
 
 
 def _changed(
-    settings: settings_module.Settings, folder: Path, db: Any, held: acceptances.Acceptance
+    settings: settings_module.Settings, folder: Path, held: acceptances.Acceptance
 ) -> list[str]:
     commits = [c.commit_id for c in held.commits]
-    judged = {c: r["Status"] for c, r in _judged(settings, folder, db, commits).items()}
+    judged = {c: r["Status"] for c, r in _judged(settings, folder, commits).items()}
     return [
         f"{c.commit_id[:8]} reads {judged.get(c.commit_id[:8], 'off the branch')},"
         f" proposed {c.status}"
@@ -336,8 +327,7 @@ def decide(
     if held.disposition not in FROM[disposition]:
         raise settle.Refused(f"{identifier} is {held.disposition}; it cannot be {disposition}")
     if disposition == APPROVED:
-        with store.connect(folder) as db:
-            changed = _changed(settings, folder, db, held)
+        changed = _changed(settings, folder, held)
         if changed:
             raise settle.Refused(
                 f"{identifier}'s commits changed since it was proposed: {'; '.join(changed)}."

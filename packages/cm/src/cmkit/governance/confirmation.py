@@ -34,8 +34,7 @@ def confirm(
             f"{tag} may not ship: {len(stopping)} findings open or overdue ({named});"
             " settle them as cm governance findings shows, then confirm"
         )
-    with store.connect(folder) as db:
-        commit = baseline.tag_commit(db, tag)
+    commit = baseline.tag_commit(tag)
     if not dry_run:
         session = records.current()
         session.release_decisions.put(

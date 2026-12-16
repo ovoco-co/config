@@ -14,7 +14,6 @@ from cmkit.change import paths as item_paths
 from cmkit.database import records
 from cmkit.errors import Failure
 from cmkit.release import contents, history
-from cmkit.store import store
 
 COLUMNS = [
     "Commit",
@@ -112,56 +111,53 @@ def rows(
     for a branch with no commit stored.
     """
     settings.require_repository()
-    with store.connect(folder) as db:
-        as_of = history.as_of(contents.LOADS)
-        earlier, added = contents.span(db, tag, since)
-        (stored,) = history.require_tag_row(tag, "repository")
-        repository = stored or settings.require_repository()
-        branch = settings.branch_of(repository)
-        if branch is None:
-            raise UnknownRepository(
-                f"The tag {tag} is in {repository}, which the settings file does not name;"
-                " name it under code.repositories, or under repositories in the split layout"
-            )
-        settings = settings.as_code(repository)
-        code = records.current().code
-        on_branch = [
-            (c.id, c.author, c.author_date)
-            for c in sorted(
-                code.commits(repository, branch), key=lambda c: (c.author_date or "", c.id)
-            )[::-1]
-        ]
-        if not on_branch:
-            raise listing.NoCommits(
-                f"No commits of {repository} on {branch} in the store; run cm record load code"
-            )
-        known = [row for row in on_branch if row[0] in added]
-        hotfixes: set[int] = set()
-        merged: set[int] = set()
-        released = listing.release_branches(settings, repository)
-        if released:
-            known += [
-                (commit, author, at)
-                for commit, author, at, on in (
-                    (c.id, c.author, c.author_date, c.branch) for c in code.commits(repository)
-                )
-                if on in released and commit in added
-            ]
-            known.sort(key=lambda row: (str(row[2] or ""), str(row[0])), reverse=True)
-            hotfixes, merged = _hotfixes(db, released, branch)
-        items, titles, _ = listing.facts()
-        approvals = listing.approved(db, settings)
-        prs, brought = listing.pull_requests(repository, settings)
-        promoted = listing.promotion_merges(settings)
-        line = listing.Line(repository, branch)
-        control = listing.controlled_from(line)
-        accepted = listing.accepted_commits(line)
-        area = settings.area_of(repository) or None
-        plan = (
-            against(db, tag, items, iteration, settings.change_types, settings, area)
-            if iteration
-            else []
+    as_of = history.as_of(contents.LOADS)
+    earlier, added = contents.span(tag, since)
+    (stored,) = history.require_tag_row(tag, "repository")
+    repository = stored or settings.require_repository()
+    branch = settings.branch_of(repository)
+    if branch is None:
+        raise UnknownRepository(
+            f"The tag {tag} is in {repository}, which the settings file does not name;"
+            " name it under code.repositories, or under repositories in the split layout"
         )
+    settings = settings.as_code(repository)
+    code = records.current().code
+    on_branch = [
+        (c.id, c.author, c.author_date)
+        for c in sorted(
+            code.commits(repository, branch), key=lambda c: (c.author_date or "", c.id)
+        )[::-1]
+    ]
+    if not on_branch:
+        raise listing.NoCommits(
+            f"No commits of {repository} on {branch} in the store; run cm record load code"
+        )
+    known = [row for row in on_branch if row[0] in added]
+    hotfixes: set[int] = set()
+    merged: set[int] = set()
+    released = listing.release_branches(settings, repository)
+    if released:
+        known += [
+            (commit, author, at)
+            for commit, author, at, on in (
+                (c.id, c.author, c.author_date, c.branch) for c in code.commits(repository)
+            )
+            if on in released and commit in added
+        ]
+        known.sort(key=lambda row: (str(row[2] or ""), str(row[0])), reverse=True)
+        hotfixes, merged = _hotfixes(released, branch)
+    items, titles, _ = listing.facts()
+    approvals = listing.approved(settings)
+    prs, brought = listing.pull_requests(repository, settings)
+    promoted = listing.promotion_merges(settings)
+    line = listing.Line(repository, branch)
+    control = listing.controlled_from(line)
+    accepted = listing.accepted_commits(line)
+    area = settings.area_of(repository) or None
+    plan = (
+        against(tag, items, iteration, settings.change_types, settings, area) if iteration else []
+    )
     judged = listing.judge(
         known,
         items,
@@ -200,7 +196,7 @@ def rows(
     return report
 
 
-def _hotfixes(db: Any, released: list[str], integration: str) -> tuple[set[int], set[int]]:
+def _hotfixes(released: list[str], integration: str) -> tuple[set[int], set[int]]:
     """Return the hotfixes and the pull requests that could merge one back.
 
     Outcomes: the completed pull requests into a release branch from a branch that is neither
@@ -222,7 +218,6 @@ def _hotfixes(db: Any, released: list[str], integration: str) -> tuple[set[int],
 
 
 def against(
-    db: Any,
     tag: str,
     items: rule.Items,
     iteration: str,

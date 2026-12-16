@@ -60,7 +60,7 @@ def language_of(name: str, tracked: TrackedFiles) -> str | None:
     return found
 
 
-def _merges(db: Any, settings: settings_module.Settings) -> dict[str, str]:
+def _merges(settings: settings_module.Settings) -> dict[str, str]:
     """Return each merge commit of a pull request completed into the integration branch."""
     return {
         str(p.merge_commit): str(p.closed_at)
@@ -73,23 +73,19 @@ def _merges(db: Any, settings: settings_module.Settings) -> dict[str, str]:
 
 
 def delivering_release(
-    db: Any, settings: settings_module.Settings, tag: str, since: str | None
+    settings: settings_module.Settings, tag: str, since: str | None
 ) -> list[str]:
     """Return the merge commits of completed pull requests among the commits the release adds."""
-    _, added = contents.span(db, tag, since)
-    return sorted(c for c in _merges(db, settings) if c in added)
+    _, added = contents.span(tag, since)
+    return sorted(c for c in _merges(settings) if c in added)
 
 
-def delivering_period(
-    db: Any, settings: settings_module.Settings, first: str, last: str
-) -> list[str]:
+def delivering_period(settings: settings_module.Settings, first: str, last: str) -> list[str]:
     """Return the merge commits of pull requests completed into the branch on the days given."""
-    return sorted(c for c, closed in _merges(db, settings).items() if first <= closed[:10] <= last)
+    return sorted(c for c, closed in _merges(settings).items() if first <= closed[:10] <= last)
 
 
-def counts(
-    db: Any, tracked: TrackedFiles, commits: list[str]
-) -> tuple[list[dict[str, Any]], list[str]]:
+def counts(tracked: TrackedFiles, commits: list[str]) -> tuple[list[dict[str, Any]], list[str]]:
     """Return the rows of counts over the commits, and the commits not counted.
 
     Outcomes: one source row for each language, most lines added first, then the source total,
@@ -143,16 +139,16 @@ STATEMENT = "Counts are Git's changed lines, with no weighting by language."
 
 
 def _commits(
-    db: Any, settings: settings_module.Settings, release: str | None, period: str | None
+    settings: settings_module.Settings, release: str | None, period: str | None
 ) -> list[str]:
     if release:
-        return delivering_release(db, settings, release, None)
+        return delivering_release(settings, release, None)
     found = PERIOD.match(period or "")
     if not found:
         raise Failure("--period has to be two days, YYYY-MM-DD:YYYY-MM-DD")
     if found.group(1) > found.group(2):
         raise Failure("--period has to start on or before the day it ends")
-    return delivering_period(db, settings, found.group(1), found.group(2))
+    return delivering_period(settings, found.group(1), found.group(2))
 
 
 def command(
@@ -169,9 +165,8 @@ def command(
     except settings_module.SettingMissing as error:
         raise Failure(str(error)) from error
     try:
-        with store.connect(settings.folder) as db:
-            as_of = moment.of("files")
-            rows, uncounted = counts(db, tracked, _commits(db, settings, release, period))
+        as_of = moment.of("files")
+        rows, uncounted = counts(tracked, _commits(settings, release, period))
     except (moment.NoLoad, history.NoTag, store.NoStore, store.NotAStore, store.StoreBusy) as error:
         raise Failure(str(error)) from error
     path = csvfile.write(

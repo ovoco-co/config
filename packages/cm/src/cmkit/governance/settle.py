@@ -45,14 +45,14 @@ class Applied:
         return f"{self.file}, {day}, {self.accepted} accepted{released}"
 
 
-def matching(db: Any, repository: str, branch: str, commit: str) -> list[str]:
+def matching(repository: str, branch: str, commit: str) -> list[str]:
     """Return the ids of the commits on the branch that start with the commit given."""
     return [
         c.id for c in records.current().code.commits(repository, branch) if c.id.startswith(commit)
     ]
 
 
-def gated(db: Any, settings: settings_module.Settings, commit: str) -> tuple[list[str], str]:
+def gated(settings: settings_module.Settings, commit: str) -> tuple[list[str], str]:
     """Return the commits that start with the commit given, and the branch the gate judges them on.
 
     The integration branch comes first, then each release branch and protected branch of the
@@ -62,12 +62,12 @@ def gated(db: Any, settings: settings_module.Settings, commit: str) -> tuple[lis
 
     repository = settings.require_repository()
     branch = settings.integration_branch
-    found = matching(db, repository, branch, commit)
+    found = matching(repository, branch, commit)
     if found:
         return found, branch
     scheme = branching.of(settings, repository)
     for other in scheme.gated_branches(listing.branches_kept(repository)):
-        found = matching(db, repository, other, commit)
+        found = matching(repository, other, commit)
         if found:
             return found, other
     return [], branch
@@ -84,8 +84,8 @@ def unfound(commit: str, found: list[str], branch: str) -> str:
     return ""
 
 
-def _whole(db: Any, repository: str, branch: str, commit: str) -> str:
-    found = matching(db, repository, branch, commit)
+def _whole(repository: str, branch: str, commit: str) -> str:
+    found = matching(repository, branch, commit)
     problem = unfound(commit, found, branch)
     if problem:
         raise Refused(problem)

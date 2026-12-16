@@ -8,12 +8,11 @@ from cmkit.change import approval, listing, rule
 from cmkit.database import acceptances, records
 from cmkit.database.release_decisions import BASELINE_CONFIRMED
 from cmkit.document import register
-from cmkit.store import store
 
 COLUMNS = ["Kind", "Item", "Approved by", "Approved at"]
 
 
-def _work_items(db: Any, settings: settings_module.Settings) -> list[tuple[str, str, str, str]]:
+def _work_items(settings: settings_module.Settings) -> list[tuple[str, str, str, str]]:
     items, titles, _ = listing.facts()
     standing = approval.standing(settings.approved_state, settings.withdrawn_states)
     found = []
@@ -95,14 +94,13 @@ def rows(
     settings: settings_module.Settings, folder: Path, kind: str | None
 ) -> list[dict[str, Any]]:
     """Return each approval the records have, newest first, of one kind when a kind is named."""
-    with store.connect(folder) as db:
-        found = [
-            *_work_items(db, settings),
-            *_documents(settings),
-            *_acceptances(settings),
-            *_findings(settings),
-            *_confirmations(settings),
-            *_transfers(),
-        ]
+    found = [
+        *_work_items(settings),
+        *_documents(settings),
+        *_acceptances(settings),
+        *_findings(settings),
+        *_confirmations(settings),
+        *_transfers(),
+    ]
     found.sort(key=lambda row: (row[3], row[1]), reverse=True)
     return [dict(zip(COLUMNS, row, strict=True)) for row in found if kind is None or row[0] == kind]
