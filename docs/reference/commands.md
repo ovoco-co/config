@@ -1611,8 +1611,12 @@ The kit's records schema in the cm database.
 Print the records schema's migration and the kit's latest.
 
 ```text
-cm database status [-h]
+cm database status [-h] [--counts]
 ```
+
+| Argument | Kind | Meaning |
+| --- | --- | --- |
+| `--counts` | option | count each table's rows for the workspace |
 
 ### `cm database upgrade`
 

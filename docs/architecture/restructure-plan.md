@@ -194,7 +194,7 @@ Per `best-practices.md`, gaps 2 to 4:
 - a collection can ask for a Microsoft Entra ID token (Azure CLI, service principal or managed
   identity) in place of a personal access token.
 
-### Phase 9: SQL Server as the system of record (ADR 0001)
+### Phase 9: SQL Server as the system of record (ADR 0001), done
 The design, step by step, is in `phase-9-system-of-record.md`.
 
 The largest phase, done one module at a time so the kit works after each step:
@@ -220,8 +220,8 @@ The largest phase, done one module at a time so the kit works after each step:
    internal hop goes (done: the facts load reads the CM database; its rules move into
    set-based SQL only when a measured load needs it).
 6. **The store goes (done)**: `record.db`, `cm record create`, `status`, `join` and
-   `export`, the store's migrations, the store format in the pin, and the workspace lock. A
-   last small step (6e) gives `cm database status` the row counts `cm record status` had.
+   `export`, the store's migrations, the store format in the pin, and the workspace lock;
+   `cm database status --counts` has the row counts `cm record status` had.
 
 ### Phase 11: running the kit on Kubernetes (proposed)
 The design and the step-by-step build, with every command in bash and PowerShell, are in

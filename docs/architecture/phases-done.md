@@ -14,8 +14,8 @@ flowchart LR
     p3 --> p4["4 packages/"]
     p4 --> p5["5 Review fixed<br/>5b SQL Server tests"]
     p5 --> p4b["4b src layout"]
-    p4b --> p9["9.1 System of record:<br/>the frame"]
-    p9 --> next["Next: 9.2 to 9.6,<br/>then 7, 8, 10, 6"]
+    p4b --> p9["9 System of record:<br/>SQL Server"]
+    p9 --> next["Next: 7, then 8,<br/>10, 6 and 11"]
 ```
 
 | Phase | What changed | Why | Commits |
@@ -30,6 +30,7 @@ flowchart LR
 | **5b SQL Server tests** | Integration tests against SQL Server 2022 in a CI container. They skip where no server is configured. | Several findings lived in SQL that only a server can judge | `27ec917` |
 | **4b src layout** | Code under `packages/<name>/src/`. The CMDB's model shipped as package data. A CI job tests the installed wheels. | Research: the src layout tests what's installed, so a file a package fails to ship fails in CI | `7a5a53b` |
 | **9.1 The frame** | `kitcore.schema_migrations`, the `records` schema, the unit of work, and `cm database status` and `upgrade` | ADR 0001: SQL Server as the system of record | `3738670` |
+| **9.2 to 9.6 The system of record** | Every decision in temporal tables of `records`; the CMDB read, not copied; every fact in `facts` (work items, code and tags through ports of their own, thirty more through one `FactRows` port); the warehouse loaded from the CM database with no file between; `record.db`, its commands, migrations and lock removed; `cm record accounts` for cmdb-kit; `cm database status --counts`. Design calls in `phase-9-system-of-record.md`, among them set-based SQL deferred until measured | ADR 0001: one home for each record, with backup, access control and an audit trail | the `Merge Phase 9` commits, `fc8dd38` to this one |
 
 ## The architecture documents written along the way
 

@@ -660,8 +660,13 @@ In small parts, the kit working after each:
     alone and cm-kit is the package that depends on the other. A narrow `cm record accounts`
     writes them from the people facts. It's the plain export for people that this document
     allowed, not a step the warehouse depends on.
-- **6e:** `cm database status` counts each table's rows for the workspace, which
-  `cm record status` did for record.db.
+- **6e (done):** `cm database status --counts` counts each table of `records` and `facts`, the
+  workspace's rows where the table has a workspace column and the whole table where it
+  doesn't (a decision, keyed by its repository), which `cm record status` did for record.db.
+  **Design call:** the counts come only with `--counts`, so the plain status stays the quick
+  check of the migrations that a deployment runs.
+
+With 6e, Phase 9 is done.
 
 A workspace is a folder of settings, output and its pin, with no data:
 
