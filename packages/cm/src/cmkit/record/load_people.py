@@ -11,6 +11,7 @@ from kitcore import credentials
 from cmkit import layout, output
 from cmkit import settings as settings_module
 from cmkit.ado import Client, CredentialRefused, ServerError, Unreachable
+from cmkit.database import records
 from cmkit.errors import Failure
 from cmkit.store import store
 
@@ -177,36 +178,30 @@ def load(
     memberships = sorted((group, unique) for unique, found in held.items() for group in found)
     counted = {"group": groups, "account": len(names), "membership": len(memberships)}
     result = Report(LOADER, started, started, dry_run, read=counted)
-    with store.connect(folder) as db:
-        db.execute("BEGIN IMMEDIATE")
-        had_names = dict(db.execute("SELECT unique_name, display_name FROM account").fetchall())
-        had_groups: dict[str, set[str]] = {}
-        for group, unique in db.execute("SELECT group_name, unique_name FROM group_member"):
-            had_groups.setdefault(unique, set()).add(group)
-        result.added, result.changed, result.absent = differences(
-            had_names, had_groups, names, held
+    session = records.current()
+    facts = session.facts
+    had_names = {r["unique_name"]: r["display_name"] for r in facts.rows("account")}
+    had_groups: dict[str, set[str]] = {}
+    for row in facts.rows("group_member"):
+        had_groups.setdefault(row["unique_name"], set()).add(row["group_name"])
+    result.added, result.changed, result.absent = differences(had_names, had_groups, names, held)
+    result.finished = _now()
+    if dry_run:
+        return result
+    if result.added or result.changed or result.absent:
+        facts.replace(
+            "account",
+            [{"unique_name": u, "display_name": d} for u, d in sorted(names.items())],
         )
-        result.finished = _now()
-        if dry_run or not (result.added or result.changed or result.absent):
-            db.rollback()
-        if dry_run:
-            return result
-        if result.added or result.changed or result.absent:
-            db.execute("DELETE FROM account")
-            db.execute("DELETE FROM group_member")
-            db.executemany("INSERT INTO account VALUES (?,?)", sorted(names.items()))
-            db.executemany("INSERT INTO group_member VALUES (?,?)", memberships)
-        counts = {
-            "read": result.read,
-            "added": len(result.added),
-            "changed": len(result.changed),
-            "absent": len(result.absent),
-        }
-        db.execute(
-            "INSERT INTO load_run (loader, started, finished, counts, dry_run) VALUES (?,?,?,?,0)",
-            (LOADER, started, result.finished, json.dumps(counts)),
-        )
-        db.commit()
+        facts.replace("group_member", [{"group_name": g, "unique_name": u} for g, u in memberships])
+    counts = {
+        "read": result.read,
+        "added": len(result.added),
+        "changed": len(result.changed),
+        "absent": len(result.absent),
+    }
+    session.load_runs.record(LOADER, started, result.finished, counts)
+    session.commit()
     return result
 
 

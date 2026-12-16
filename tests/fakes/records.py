@@ -1,6 +1,7 @@
 """In-memory records for unit tests, with a count of the commits asked for."""
 
 from cmkit.database.code import MemoryCode
+from cmkit.database.fact_rows import MemoryFactRows
 from cmkit.database.load_runs import MemoryLoadRuns
 from cmkit.database.tags import MemoryTags
 from cmkit.database.work_items import MemoryWorkItems
@@ -37,6 +38,7 @@ class FakeRecords:
         self.load_runs = MemoryLoadRuns()
         self.code = MemoryCode()
         self.tags = MemoryTags()
+        self.facts = MemoryFactRows()
         self.commits = 0
         self.rollbacks = 0
 

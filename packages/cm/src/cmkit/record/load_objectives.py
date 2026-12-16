@@ -7,6 +7,7 @@ from pathlib import Path
 
 from cmkit import settings as settings_module
 from cmkit import sheet
+from cmkit.database import records
 from cmkit.errors import Failure
 from cmkit.store import store
 
@@ -110,22 +111,24 @@ def load(
         made.skipped.append((1, "the sheet has no rows"))
     if dry_run or made.skipped:
         return made
-    store.create(folder)
-    with store.connect(folder) as db:
-        db.execute("BEGIN IMMEDIATE")
-        db.executemany(
-            "INSERT INTO pi_objective (increment, area_path, objective, committed, planned,"
-            " achieved, loaded_at) VALUES (?,?,?,?,?,?,?)",
-            [
-                (o.increment, o.area_path, o.objective, int(o.committed), o.planned, o.achieved, at)
-                for o in found
-            ],
-        )
-        db.execute(
-            "INSERT INTO load_run (loader, started, finished, counts, dry_run) VALUES (?,?,?,?,0)",
-            (LOADER, at, at, json.dumps({"read": made.read})),
-        )
-        db.commit()
+    session = records.current()
+    session.facts.add(
+        "pi_objective",
+        [
+            {
+                "increment": o.increment,
+                "area_path": o.area_path,
+                "objective": o.objective,
+                "committed": int(o.committed),
+                "planned": o.planned,
+                "achieved": o.achieved,
+                "loaded_at": at,
+            }
+            for o in found
+        ],
+    )
+    session.load_runs.record(LOADER, at, at, {"read": made.read})
+    session.commit()
     made.written = True
     return made
 
