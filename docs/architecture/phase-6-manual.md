@@ -136,6 +136,11 @@ flowchart LR
      now names the CM database, and the reference with it. **Design call:** the example
      values a page's shown output is read with are the first tutorial's, where the variables
      are set once, so a how-to guide shows `cm_tutorial` without repeating them.
+   - **6.4d Load the records on a schedule (done):** `how-to/load-on-a-schedule.md`: the loads
+     by hand, the counts, the pipeline's sign-in, and a nightly Azure Pipelines schedule.
+     **Design call:** the kit prints no scheduled pipeline of its own (`cm pipeline template`
+     is the gate's), so the guide gives one to copy; Phase 11's CronJobs schedule the same
+     commands on Kubernetes.
 5. **6.5 The explanation pages**, drawing on `docs/architecture/` without copying it.
 6. **6.6 `README.md`**, short, pointing to the manual's index. The packages'
    `pyproject.toml` files name it again.
