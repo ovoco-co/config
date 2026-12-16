@@ -1,7 +1,0 @@
-extends: existence
-message: "A heading does not open with an article. Drop '%s' and name the subject."
-level: error
-scope: heading
-link: WRITING.md
-raw:
-  - '^(The|A|An) '

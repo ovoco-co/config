@@ -1,9 +1,0 @@
-extends: existence
-message: "Write two sentences in place of the semicolon."
-level: error
-link: WRITING.md
-nonword: true
-# A semicolon joins two sentences a reader has to pull apart. Code spans and
-# code blocks are not prose, and Vale does not read them.
-tokens:
-  - ';'

@@ -1,9 +1,0 @@
-extends: existence
-message: "Each item of a list ends with a period. Add one after '%s'."
-level: error
-scope: list
-nonword: true
-link: WRITING.md
-# A bulleted item that ends with a word or a code span and no period.
-tokens:
-  - '[A-Za-z0-9)\]][ \t]*$'

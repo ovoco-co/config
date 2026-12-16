@@ -1,9 +1,0 @@
-extends: existence
-message: "'%s' writes the action as a noun. Use the verb."
-level: error
-ignorecase: true
-link: WRITING.md
-# "Perform an analysis of" is "analyze". The verbs here add nothing, and the
-# noun after them names the real action.
-raw:
-  - '\b(perform|performs|performed|performing|conduct|conducts|conducted|conducting|carry out|carries out|carried out|carrying out)\s+(a|an|the)\s+\w+(tion|sion|ment|ance|ence|ysis)\b'

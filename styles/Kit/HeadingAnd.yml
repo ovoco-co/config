@@ -1,9 +1,0 @@
-extends: existence
-message: "A category name carries one idea. '%s' carries two."
-level: error
-scope: heading
-link: WRITING.md
-# Only a heading that is nothing but two short topics joined by "and". A heading
-# written as a sentence, such as a decision statement, keeps its "and".
-raw:
-  - '^[A-Z][\w''-]*( [\w'',-]+){0,3} and [\w''-]+( [\w''-]+){0,3}$'

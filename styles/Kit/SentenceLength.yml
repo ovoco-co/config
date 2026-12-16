@@ -1,7 +1,0 @@
-extends: occurrence
-message: "This sentence has more than 25 words. Make it two."
-level: suggestion
-link: WRITING.md
-scope: sentence
-max: 25
-token: '\b\w+\b'

@@ -1,9 +1,0 @@
-extends: existence
-message: "A list that finishes its lead-in takes no colon after '%s'. End the lead-in as a sentence, or drop the colon."
-level: error
-scope: raw
-link: WRITING.md
-# "The kit will:" followed by a list reads as a sentence cut in half. A lead-in
-# that is a whole sentence takes its period or its colon.
-raw:
-  - '(?m)\b(include|includes|including|are|is|will|to|the|and|by|for|with|of|a|an)\s*:[ \t]*\n\s*\n?\s*[-*+] '

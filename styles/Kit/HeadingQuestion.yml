@@ -1,7 +1,0 @@
-extends: existence
-message: "A heading names its subject. Do not open it with '%s'."
-level: error
-scope: heading
-link: WRITING.md
-raw:
-  - '^(What|Where|When|How|Why|Who|Which)\b'

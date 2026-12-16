@@ -1,5 +1,0 @@
-# A test branch for engineering releases and a main branch for formal releases.
-# Copy the section into the repository's cm-repository.toml, or into settings.toml with one
-# settings file, and change the names to the team's own.
-[branching]
-release_branches = ["test", "main"]
