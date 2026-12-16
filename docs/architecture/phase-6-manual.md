@@ -147,7 +147,10 @@ flowchart LR
    - **6.4f Move records between networks (done):** `how-to/move-records-between-networks.md`:
      request, approve, receive and list a transfer. **Design call:** a runnable page makes no
      files, as the runner runs only `cm` commands, so the guide moves a folder the kit wrote,
-     the release audit's evidence, and receives it where it is.
+     the release audit's evidence. CI showed the kit keeps the duties apart by the account
+     signed in: the requester's account can't approve. The test runs as one account, as a
+     reader trying it alone would, so the approval and the receipt, each another person's
+     job, are shown and not run.
 5. **6.5 The explanation pages**, drawing on `docs/architecture/` without copying it.
 6. **6.6 `README.md`**, short, pointing to the manual's index. The packages'
    `pyproject.toml` files name it again.

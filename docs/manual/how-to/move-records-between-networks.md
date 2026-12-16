@@ -63,48 +63,7 @@ Transfer local-1 requested
 
 The manifest is `output/transfers/transfer-local-1.json`: each file, its size and its hash.
 
-## Step 2: approve it
-
-The data transfer agent approves the batch by its reference:
-
-```bash
-cm transfer approve local-1 --agent "Sam Ortiz"
-```
-
-```powershell
-cm transfer approve local-1 --agent "Sam Ortiz"
-```
-
-**Check:**
-
-```text
-Transfer local-1 approved by Sam Ortiz
-```
-
-Copy the files and the manifest to the media, and carry it to the other network.
-
-## Step 3: receive it
-
-On the receiving network, check the files that arrived against the manifest that came with
-them. Here they're checked where they are:
-
-```bash
-cm transfer receive output/transfers/transfer-local-1.json output/evidence --received-by "Jordan Park"
-```
-
-```powershell
-cm transfer receive output/transfers/transfer-local-1.json output/evidence --received-by "Jordan Park"
-```
-
-**Check:** each file's hash matches the manifest's, and the result is intact. A file that
-changed, went missing or came extra is named, and the command exits 1.
-
-```text
-...
-Result: intact
-```
-
-## Step 4: list the transfers
+## Step 2: see the request
 
 ```bash
 cm transfer list
@@ -116,7 +75,37 @@ cm transfer list
 cm transfer show local-1
 ```
 
-**Check:** the transfer is listed with who asked, reviewed, approved and received it.
+**Check:** the transfer is listed as requested, with who asked and who reviewed it, and `show`
+lists each file with its hash.
+
+## Step 3: approve it, as the data transfer agent
+
+The kit keeps the duties apart by the account each person signs in to their computer with:
+the account that requested a transfer can't approve it. The data transfer agent approves the
+batch by its reference, signed in as themselves:
+
+```text
+Bash and PowerShell:
+cm transfer approve local-1 --agent "Sam Ortiz"
+```
+
+The command says `Transfer local-1 approved by Sam Ortiz`. Where the requester tries it, the
+kit refuses, naming the account that requested it. Then copy the files and the manifest to the
+media, and carry it to the other network.
+
+## Step 4: receive it on the other network
+
+On the receiving network, whoever checks the files that arrived runs, in that network's
+workspace:
+
+```text
+Bash and PowerShell:
+cm transfer receive transfer-local-1.json <folder-the-files-arrived-in> --received-by "Jordan Park"
+```
+
+Each file's hash is checked against the manifest's. The result is `intact` where every file
+arrived as it left; a file that changed, went missing or came extra is named, and the command
+exits 1, so a script that carries files on can stop.
 
 Software received from another organization is recorded the same way, with
 `cm transfer receipt`.
