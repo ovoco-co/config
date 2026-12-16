@@ -5,6 +5,10 @@ that leave the kit's behavior as it was are in the commit history, not here.
 
 ## Unreleased
 
+### Phase 6, step 6.4d: load the records on a schedule
+- `docs/manual/how-to/load-on-a-schedule.md`: the loads by hand, then each night in a pipeline
+  that signs in with its own token; its commands run in CI.
+
 ### Phase 6, step 6.4c: upgrade the kit
 - `docs/manual/how-to/upgrade-the-kit.md`: install the wheels, pin the workspace, migrate the
   CM database; run in CI.
