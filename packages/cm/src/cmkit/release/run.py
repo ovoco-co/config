@@ -345,7 +345,7 @@ def declares(
         _ready(settings)
         folder = settings.folder
         named = area or baseline.area_of(settings, folder, tag)
-        if named and (again is not None or baseline.declaration(folder, tag) is None):
+        if named and (again is not None or baseline.declaration(settings, folder, tag) is None):
             _require_area(settings, named)
         return baseline.declare(settings, folder, tag, _now(), dry_run, named, again)
 

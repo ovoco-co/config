@@ -271,7 +271,7 @@ def bill_of(folder: Path, tag: str) -> tuple[str, str, str] | None:
 def gather(settings: settings_module.Settings, folder: Path, tag: str) -> Inputs:
     """Return what the SVD of a release reads, from the store and the sections folder."""
     report = contents.rows(settings, folder, tag, None)
-    declared = baseline.declaration(folder, tag)
+    declared = baseline.declaration(settings, folder, tag)
     with store.connect(folder) as db:
         rows = db.execute(
             "SELECT part, name, value, detail, record FROM release_value WHERE tag = ?"

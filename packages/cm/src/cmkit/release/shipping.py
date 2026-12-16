@@ -345,7 +345,7 @@ def status(settings: settings_module.Settings, folder: Path, tag: str) -> list[d
     elif state == "exception" and excepted:
         detail = f"{count} findings; exception by {excepted[0]}: {excepted[1]}"
     standing = baseline.confirmation(settings, folder, tag)
-    declared = baseline.declaration(folder, tag)
+    declared = baseline.declaration(settings, folder, tag)
     promoted = decisions.get("promotion")
     ran_row = (
         [

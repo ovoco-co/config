@@ -27,6 +27,10 @@ from cmkit.database.closed_releases import ClosedReleases, SqlServerClosedReleas
 from cmkit.database.commit_flags import CommitFlags, SqlServerCommitFlags
 from cmkit.database.controls import Controls, SqlServerControls
 from cmkit.database.findings import Findings, SqlServerFindings
+from cmkit.database.problem_declarations import (
+    ProblemDeclarations,
+    SqlServerProblemDeclarations,
+)
 from cmkit.database.release_decisions import ReleaseDecisions, SqlServerReleaseDecisions
 from cmkit.database.unit import SqlServerUnitOfWork
 from cmkit.errors import Failure
@@ -63,6 +67,11 @@ class Records(Protocol):
     @property
     def release_decisions(self) -> ReleaseDecisions:
         """Return the release decisions."""
+        ...
+
+    @property
+    def problem_declarations(self) -> ProblemDeclarations:
+        """Return the releases' problem declarations."""
         ...
 
     def commit(self) -> None:
@@ -134,6 +143,7 @@ class SqlServerRecords:
         self._findings: SqlServerFindings | None = None
         self._flags: SqlServerCommitFlags | None = None
         self._decisions: SqlServerReleaseDecisions | None = None
+        self._declarations: SqlServerProblemDeclarations | None = None
 
     def _connection(self) -> Any:
         if self._unit is None:
@@ -190,6 +200,13 @@ class SqlServerRecords:
             self._decisions = SqlServerReleaseDecisions(self._connection())
         return self._decisions
 
+    @property
+    def problem_declarations(self) -> SqlServerProblemDeclarations:
+        """Return the problem declarations, opening the CM database if this is the first use."""
+        if self._declarations is None:
+            self._declarations = SqlServerProblemDeclarations(self._connection())
+        return self._declarations
+
     def commit(self) -> None:
         """Commit what the command changed, if it opened the database at all."""
         if self._unit is not None:
@@ -206,3 +223,4 @@ class SqlServerRecords:
             self._findings = None
             self._flags = None
             self._decisions = None
+            self._declarations = None
