@@ -191,6 +191,8 @@ Per `best-practices.md`, gaps 2 to 4:
   identity) in place of a personal access token.
 
 ### Phase 9: SQL Server as the system of record (ADR 0001)
+The design, step by step, is in `phase-9-system-of-record.md`.
+
 The largest phase, done one module at a time so the kit works after each step:
 1. **The frame (done).**
    - `kitcore.schema_migrations`: numbered migrations for a schema the code fixes, recorded in
