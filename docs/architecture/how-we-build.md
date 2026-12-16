@@ -89,7 +89,16 @@ Per clig.dev:
 - Exit codes: 0 done, 1 findings, 2 refused.
 - Errors say what to do next.
 
-## 7. Quality gates against drift
+## 7. Documentation the team can follow
+
+- **Diagrams teach.** Use few boxes, with arrows labeled in plain words, and one idea to a
+  diagram. Explain each in a sentence.
+- **Every command is given twice**, for Linux (bash) and for Windows (PowerShell). The two
+  differ in line continuation (`\` against a backtick), in environment variables (`$VAR`
+  against `$env:VAR`), and in paths.
+- **Steps are numbered, and each ends with a check** that says how to know it worked.
+
+## 8. Quality gates against drift
 
 The gate (`check.py`) and CI run all of these, on Windows and Linux:
 

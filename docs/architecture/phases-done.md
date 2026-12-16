@@ -43,4 +43,4 @@ flowchart LR
 | `adr-0001-sql-server-system-of-record.md` | The decision to drop `record.db` |
 | `settings-layouts.md` | The settings layouts, explained and decided |
 | `cmdb-schema.md` | The CMDB's schema, its lifecycle and its changes |
-| `phase-9-system-of-record.md`, `phase-7-settings.md`, `phase-8-outside-world.md`, `phase-10-cmdb-shape.md`, `phase-6-manual.md` | The design of each phase still to come |
+| `phase-9-system-of-record.md`, `phase-7-settings.md`, `phase-8-outside-world.md`, `phase-10-cmdb-shape.md`, `phase-6-manual.md`, `phase-11-kubernetes.md` | The design of each phase still to come |

@@ -220,7 +220,8 @@ The largest phase, done one module at a time so the kit works after each step:
    the store format in the pin.
 
 ### Phase 11: running the kit on Kubernetes (proposed)
-The design, tier by tier, is in `kubernetes.md`. It comes after the manual, once the kit's
+The design and the step-by-step build, with every command in bash and PowerShell, are in
+`phase-11-kubernetes.md`. It comes after the manual, once the kit's
 shape is final:
 - an image built from the wheels;
 - a Helm chart with the schema Job and one CronJob for each scheduled command;
