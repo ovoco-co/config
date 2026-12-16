@@ -5,6 +5,10 @@ that leave the kit's behavior as it was are in the commit history, not here.
 
 ## Unreleased
 
+### Phase 6, step 6.3b: the second tutorial
+- `docs/manual/tutorials/first-decision.md`: record the control day, try it first with
+  `--dry-run`, and read back the policy in effect; run in CI against SQL Server.
+
 ### Phase 6, step 6.3a: the first tutorial
 - `docs/manual/tutorials/first-workspace.md`: a workspace, its CM database, and the kit's
   tables, each command run in CI against SQL Server and a fake Azure DevOps server.
