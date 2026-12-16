@@ -126,6 +126,40 @@ sequenceDiagram
     U->>DB: COMMIT
 ```
 
+### Ports shared by modules live in `cmkit/database`
+
+A port that more than one module reads sits in `cmkit/database`, layer 0. The acceptances are
+the first: governance (layer 4) decides them, and the change listing (layer 2) reads which
+commits they cover. A port kept in governance would make `change` import upward. The rules a
+port carries, such as which acceptances are in effect, are plain functions beside it, not SQL.
+
+### Contract tests keep the fakes honest
+
+Each port has one set of contract tests in `tests/contracts/`. The unit tests run them against
+the fake, and the integration tests run the same ones against the SQL Server adapter. A fake
+that drifts from the real adapter fails the same test the adapter passes.
+
+```mermaid
+flowchart LR
+    contract["tests/contracts/acceptances.py<br/>what any adapter must do"]
+    contract --> fake["FakeAcceptances<br/>unit tests"]
+    contract --> sql["SqlServerAcceptances<br/>integration tests, SQL Server 2022"]
+    contract --> file["DecisionsFileAcceptances<br/>builds, read-only (2a-iii)"]
+```
+
+### Builds: an open point, settled before step 6
+
+A pipeline's gate runs on a build agent that may not reach the CM database. Today the build
+fills a temporary `record.db`:
+- the decisions come from the decisions file (`cm pipeline decisions`);
+- the commits come from Azure DevOps (`cm record load code`).
+
+Once `record.db` goes, a build needs both without it:
+- **Decisions:** an adapter over the decisions file, read-only, from step 2a-iii.
+- **Facts:** step 4 must settle this. The likely answer is an in-memory adapter of the facts
+  ports, filled from Azure DevOps for the length of the run, which is the same shape as the
+  fakes. The ports make that possible, but it isn't decided until step 4.
+
 ### The records schema's tables
 
 - **One table for each record type**, named as the type, in the `records` schema, made by a
@@ -224,8 +258,12 @@ flowchart LR
 - **2a governance**, in parts:
   - **2a-i (done):** the six tables, as migration 2, tested against SQL Server: temporal
     history kept, a non-date refused, the key unique.
-  - **2a-ii onward:** one repository at a time, each switching its callers over, starting with
-    the acceptances.
+  - **2a-ii (done):** the acceptances port, `cmkit/database/acceptances.py`, with its SQL
+    Server adapter, its fake, and one contract test both pass.
+  - **2a-iii:** every caller of acceptances switches to the port in one step: governance's
+    acceptance, approvals, settle, policy and measures, and the change listing. The decisions
+    file gets an adapter of its own for builds, and the earlier-kit path goes.
+  - **2a-iv onward:** findings, controls, closed releases and flags, the same way.
 
   It covers finding, control_change, commit_acceptance, closed_release, acceptance,
   and the bookkeeping commit_flag. Repositories `Findings`, `Acceptances`, `Controls`,
