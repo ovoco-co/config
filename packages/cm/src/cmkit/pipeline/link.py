@@ -6,9 +6,7 @@ from collections.abc import Mapping, Sequence
 from dataclasses import asdict, dataclass
 from typing import Any, Protocol
 
-from kitcore import credentials
-
-from cmkit import branching
+from cmkit import branching, signin
 from cmkit import settings as settings_module
 from cmkit.ado import Client, CredentialRefused, ServerError, Unreachable
 from cmkit.change import rule
@@ -149,10 +147,12 @@ def findings(result: Result) -> list[comments.Finding]:
     return [comments.Finding("link", "", result.outcome, 0, text(result), fix)]
 
 
-def comment_client(collection: str, token: str, environment: Mapping[str, str]) -> Client:
+def comment_client(
+    collection: str, token: str, environment: Mapping[str, str], bearer: bool = False
+) -> Client:
     """Return the client that posts comments: the build's identity in a build, else the token's."""
     job = environment.get("SYSTEM_ACCESSTOKEN")
-    return Client(collection, job, bearer=True) if job else Client(collection, token)
+    return Client(collection, job, bearer=True) if job else Client(collection, token, bearer=bearer)
 
 
 def post_findings(
@@ -208,17 +208,17 @@ def command(
         settings.require_repository()
     except settings_module.SettingMissing as error:
         raise Failure(str(error)) from error
-    token = credentials.secret(settings.token_variable)
+    token = signin.token(settings.auth, settings.token_variable)
     if not token:
-        raise Failure(credentials.missing(settings.token_variable))
+        raise Failure(signin.missing(settings.auth, settings.token_variable))
     try:
-        client = Client(collection, token)
+        client = Client(collection, token, bearer=signin.bearer(settings.auth))
         result = run(settings, client, pr, dry_run)
         note = ""
         if findings(result) and not dry_run:
             _, project = settings.require_work_tracking()
             repository_id, _ = client.repository(project, settings.require_repository())
-            poster = comment_client(collection, token, os.environ)
+            poster = comment_client(collection, token, os.environ, signin.bearer(settings.auth))
             note = post_findings(poster, project, repository_id, result, settings.comment_limit)
     except (CredentialRefused, Unreachable, ServerError) as error:
         raise Failure(str(error)) from error

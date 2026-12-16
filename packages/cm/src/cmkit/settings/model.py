@@ -189,6 +189,8 @@ class Settings:
     approved_state: str
     output_folder: Path
     export_type: str = ""
+    # how the kit signs in: "pat", "entra" or "pipeline" (Phase 8.4)
+    auth: str = "pat"
     number_field: str = ""
     reference_field: str = ""
     category_field: str = ""

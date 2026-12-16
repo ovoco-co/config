@@ -5,9 +5,7 @@ from dataclasses import asdict, dataclass, field
 from datetime import UTC, datetime
 from typing import Any, Protocol
 
-from kitcore import credentials
-
-from cmkit import output
+from cmkit import output, signin
 from cmkit import settings as settings_module
 from cmkit.ado import Client, CredentialRefused, ServerError, Unreachable
 from cmkit.database import records
@@ -207,11 +205,13 @@ def command(settings: settings_module.Settings, dry_run: bool, as_json: bool) ->
         collection, _ = settings.require_work_tracking()
     except settings_module.SettingMissing as error:
         raise Failure(str(error)) from error
-    token = credentials.secret(settings.token_variable)
+    token = signin.token(settings.auth, settings.token_variable)
     if not token:
-        raise Failure(credentials.missing(settings.token_variable))
+        raise Failure(signin.missing(settings.auth, settings.token_variable))
     try:
-        result = load(settings, Client(collection, token), dry_run)
+        result = load(
+            settings, Client(collection, token, bearer=signin.bearer(settings.auth)), dry_run
+        )
     except (
         CredentialRefused,
         Unreachable,

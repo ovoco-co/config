@@ -3,9 +3,7 @@
 import argparse
 from pathlib import Path
 
-from kitcore import credentials
-
-from cmkit import api, table
+from cmkit import api, signin, table
 from cmkit.ado import CredentialRefused, NoWorkItemType, ServerError, Unreachable
 from cmkit.errors import Failure
 from cmkit.intake import convert as intake_convert
@@ -25,10 +23,10 @@ def create(args: argparse.Namespace) -> tuple[int, str]:
     """Create Features and branches."""
     s = api.settings_on(args)
     collection, _ = s.require_work_tracking()
-    token = credentials.secret(s.token_variable)
+    token = signin.token(s.auth, s.token_variable)
     if not token:
-        raise Failure(credentials.missing(s.token_variable))
-    client = intake_create.Client(collection, token)
+        raise Failure(signin.missing(s.auth, s.token_variable))
+    client = intake_create.Client(collection, token, bearer=signin.bearer(s.auth))
     try:
         report = intake_create.run(s, client, s.folder, args.dry_run)
     except (NoWorkItemType, CredentialRefused, Unreachable, ServerError) as error:

@@ -98,6 +98,13 @@ LINES: tuple[Line, ...] = (
         "CM_TOKEN",
     ),
     Line(
+        "work_tracking.auth",
+        ("pat", "entra", "pipeline"),
+        "How the kit signs in to Azure DevOps: a personal access token, Entra ID through the"
+        " Azure CLI, or the pipeline's own token",
+        "pat",
+    ),
+    Line(
         "work_tracking.approved_state",
         TEXT,
         "The state a change is in once it's approved",

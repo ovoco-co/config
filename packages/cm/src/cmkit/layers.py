@@ -23,6 +23,7 @@ LAYERS: dict[str, int] = {
     "database": 0,
     "settings": 0,
     "sheet": 0,
+    "signin": 0,
     "table": 0,
     "waits": 0,
     "layout": 0,

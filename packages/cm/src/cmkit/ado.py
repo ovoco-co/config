@@ -1124,7 +1124,9 @@ class Client:
 
 
 def clients_of(
-    servers: Callable[[str], tuple[str, str]], secret: Callable[[str], str | None]
+    servers: Callable[[str], tuple[str, str]],
+    secret: Callable[[str], str | None],
+    bearer: bool = False,
 ) -> Callable[[str], "Client"]:
     """Return each repository's client, one for each collection and token, made when first asked.
 
@@ -1140,7 +1142,7 @@ def clients_of(
             token = secret(variable)
             if not token:
                 raise MissingToken(variable)
-            made[(collection, variable)] = Client(collection, token)
+            made[(collection, variable)] = Client(collection, token, bearer=bearer)
         return made[(collection, variable)]
 
     return client

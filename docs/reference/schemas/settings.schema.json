@@ -32,6 +32,16 @@
           "description": "The variable, or Credential Manager entry, that holds the personal access token",
           "default": "CM_TOKEN"
         },
+        "auth": {
+          "type": "string",
+          "enum": [
+            "pat",
+            "entra",
+            "pipeline"
+          ],
+          "description": "How the kit signs in to Azure DevOps: a personal access token, Entra ID through the Azure CLI, or the pipeline's own token",
+          "default": "pat"
+        },
         "approved_state": {
           "type": "string",
           "description": "The state a change is in once it's approved",

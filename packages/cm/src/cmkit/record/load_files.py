@@ -1,6 +1,5 @@
 """The files loader: the files each integration branch commit changed."""
 
-import base64
 import json
 from collections.abc import Callable
 from dataclasses import asdict, dataclass, field
@@ -8,9 +7,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any, Protocol
 
-from kitcore import credentials
-
-from cmkit import output
+from cmkit import output, signin
 from cmkit import settings as settings_module
 from cmkit.ado import Client, CredentialRefused, ServerError, Unreachable
 from cmkit.api import moment
@@ -161,7 +158,7 @@ def _counter(settings: settings_module.Settings, token: str) -> Counter | None:
         numstat.check(clone)
     except numstat.NotAClone as error:
         raise Failure(str(error)) from error
-    header = "Authorization: Basic " + base64.b64encode(f":{token}".encode()).decode()
+    header = signin.git_header(settings.auth, token)
     return lambda commit: numstat.counts(clone, commit, header)
 
 
@@ -173,12 +170,14 @@ def command(settings: settings_module.Settings, dry_run: bool, as_json: bool) ->
         collection, variable = settings.server_of(repository)
     except settings_module.SettingMissing as error:
         raise Failure(str(error)) from error
-    token = credentials.secret(variable)
+    token = signin.token(settings.auth, variable)
     if not token:
-        raise Failure(credentials.missing(variable))
+        raise Failure(signin.missing(settings.auth, variable))
     count = _counter(settings, token)
     try:
-        result = load(settings, Client(collection, token), dry_run, count)
+        result = load(
+            settings, Client(collection, token, bearer=signin.bearer(settings.auth)), dry_run, count
+        )
     except (
         CredentialRefused,
         Unreachable,

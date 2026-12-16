@@ -9,9 +9,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
-from kitcore import credentials
-
-from cmkit import csvfile, moment, output, settings, sheet, table
+from cmkit import csvfile, moment, output, settings, sheet, signin, table
 from cmkit import scope as scope_module
 from cmkit.ado import Client, MissingToken, Unreachable, clients_of
 from cmkit.errors import Failure
@@ -46,8 +44,12 @@ def joined_settings(folder: Path, repository: str | None) -> settings.Settings:
             found = settings.load_app(folder)
         else:
             # each repository's file is read from its own collection's server
+            app = settings.read_app(folder)
+            auth = str(app.get("work_tracking", {}).get("auth") or signin.PAT)
             clients = clients_of(
-                settings.entry_server(settings.read_app(folder), server), credentials.secret
+                settings.entry_server(app, server),
+                lambda variable: signin.token(auth, variable),
+                signin.bearer(auth),
             )
 
             def read(project: str, name: str, branch: str) -> str | None:
@@ -55,7 +57,7 @@ def joined_settings(folder: Path, repository: str | None) -> settings.Settings:
                     client = clients(name)
                 except MissingToken as error:
                     raise Failure(
-                        f"{credentials.missing(str(error))}. The kit reads each"
+                        f"{signin.missing(auth, str(error))}. The kit reads each"
                         f" repository's {settings.REPOSITORY_FILE} from the server, so each"
                         " command needs a token with Code (Read)"
                     ) from error

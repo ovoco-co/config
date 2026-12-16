@@ -4,10 +4,8 @@ import json
 from dataclasses import dataclass
 from typing import Any, Protocol
 
-from kitcore import credentials
-
 from cmkit import settings as settings_module
-from cmkit import table
+from cmkit import signin, table
 from cmkit.ado import Client, CredentialRefused, ServerError, Unreachable
 from cmkit.errors import Failure
 from cmkit.project import access
@@ -471,10 +469,10 @@ def command(found: settings_module.Settings, write: bool, as_json: bool) -> tupl
         collection, _ = found.require_work_tracking()
     except settings_module.SettingMissing as error:
         raise Failure(str(error)) from error
-    token = credentials.secret(found.token_variable)
+    token = signin.token(found.auth, found.token_variable)
     if not token:
-        raise Failure(credentials.missing(found.token_variable))
-    client = Client(collection, token)
+        raise Failure(signin.missing(found.auth, found.token_variable))
+    client = Client(collection, token, bearer=signin.bearer(found.auth))
     try:
         group_rows, permission_rows = check_access(found, client, write)
         process = read(found, client)

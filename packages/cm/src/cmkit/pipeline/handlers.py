@@ -5,9 +5,7 @@ import json
 from dataclasses import asdict
 from datetime import UTC, datetime
 
-from kitcore import credentials
-
-from cmkit import api, branching, layout, output, settings, table
+from cmkit import api, branching, layout, output, settings, signin, table
 from cmkit.api import SettingsClient
 from cmkit.atc import atc as pipeline_atc
 from cmkit.errors import Failure
@@ -79,7 +77,11 @@ def decisions(args: argparse.Namespace) -> tuple[int, str]:
             " workspace needs the app's settings file"
         )
     collection, variable = server
-    client = SettingsClient(collection, credentials.secret(variable) or "")
+    client = SettingsClient(
+        collection,
+        signin.token(found.auth, variable) or "",
+        bearer=signin.bearer(found.auth),
+    )
     return 0, settle.take(found, found.folder, client.file_text)
 
 

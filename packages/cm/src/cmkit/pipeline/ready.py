@@ -5,9 +5,8 @@ import re
 from dataclasses import asdict, dataclass, field
 from typing import Any
 
-from kitcore import credentials
-
 from cmkit import settings as settings_module
+from cmkit import signin
 from cmkit.ado import Client, CredentialRefused, ServerError, Unreachable
 from cmkit.errors import Failure
 
@@ -123,11 +122,11 @@ def command(
     except settings_module.SettingMissing as error:
         raise Failure(str(error)) from error
     project = settings.project_of(repository) or ""
-    token = credentials.secret(settings.token_variable)
+    token = signin.token(settings.auth, settings.token_variable)
     if not token:
-        raise Failure(credentials.missing(settings.token_variable))
+        raise Failure(signin.missing(settings.auth, settings.token_variable))
     try:
-        client = Client(collection, token)
+        client = Client(collection, token, bearer=signin.bearer(settings.auth))
         repository_id, _ = client.repository(project, repository)
         build = client.last_branch_build(project, repository_id, branch)
         records = client.timeline(project, int(build["id"])) if build else []

@@ -16,7 +16,8 @@ flowchart LR
     p5 --> p4b["4b src layout"]
     p4b --> p9["9 System of record:<br/>SQL Server"]
     p9 --> p7["7 One settings layout,<br/>declared once"]
-    p7 --> next["Next: 8, then<br/>10, 6 and 11"]
+    p7 --> p8["8 Azure DevOps<br/>as Microsoft advises"]
+    p8 --> next["Next: 10, then<br/>6 and 11"]
 ```
 
 | Phase | What changed | Why | Commits |
@@ -33,6 +34,7 @@ flowchart LR
 | **9.1 The frame** | `kitcore.schema_migrations`, the `records` schema, the unit of work, and `cm database status` and `upgrade` | ADR 0001: SQL Server as the system of record | `3738670` |
 | **9.2 to 9.6 The system of record** | Every decision in temporal tables of `records`; the CMDB read, not copied; every fact in `facts` (work items, code and tags through ports of their own, thirty more through one `FactRows` port); the warehouse loaded from the CM database with no file between; `record.db`, its commands, migrations and lock removed; `cm record accounts` for cmdb-kit; `cm database status --counts`. Design calls in `phase-9-system-of-record.md`, among them set-based SQL deferred until measured | ADR 0001: one home for each record, with backup, access control and an audit trail | the `Merge Phase 9` commits, `fc8dd38` to this one |
 | **7 Settings** | Every settings line declared once (`cmkit/settings/lines.py`), with the reference page and three editor schemas generated from it and checked by the gate; every fault of a file at once; placement from the table; one layout, the split one, written by `cm record start`; the CM database's own `[database]` section and `cm database settings`; a collection and token for each repository, with the facts of each collection under its own key and read together. Design calls in `phase-7-settings.md` | `settings-layouts.md`, "Decided": one layout, one table, a collection per repository | the `Merge Phase 7` commits |
+| **8 The outside world** | One request path that waits out `Retry-After`, backs off on 429 and 503, and gives up after 6 tries or 5 minutes naming its waits, told once per command; every page of the lists Azure DevOps pages by token; signing in by personal access token, Entra ID through the Azure CLI, or the pipeline's token. The reporting revisions API deferred until it can be checked against the team's server | Microsoft's guidance on rate limits, paging and authentication | the `Merge Phase 8` commits |
 
 ## The architecture documents written along the way
 

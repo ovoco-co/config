@@ -2,10 +2,8 @@
 
 from typing import Any
 
-from kitcore import credentials
-
 from cmkit import settings as settings_module
-from cmkit import table
+from cmkit import signin, table
 from cmkit.ado import Client, CredentialRefused, NoWorkItemType, ServerError, Unreachable
 from cmkit.errors import Failure
 
@@ -31,11 +29,13 @@ def command(settings: settings_module.Settings, kind: str, as_json: bool) -> tup
         collection, project = settings.require_work_tracking()
     except settings_module.SettingMissing as error:
         raise Failure(str(error)) from error
-    token = credentials.secret(settings.token_variable)
+    token = signin.token(settings.auth, settings.token_variable)
     if not token:
-        raise Failure(credentials.missing(settings.token_variable))
+        raise Failure(signin.missing(settings.auth, settings.token_variable))
     try:
-        found = Client(collection, token).type_fields(project, kind)
+        found = Client(collection, token, bearer=signin.bearer(settings.auth)).type_fields(
+            project, kind
+        )
     except (CredentialRefused, Unreachable, NoWorkItemType, ServerError) as error:
         raise Failure(str(error)) from error
     return 0, table.render(rows(found), as_json=as_json)
