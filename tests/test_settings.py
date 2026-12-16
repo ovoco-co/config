@@ -1,5 +1,7 @@
 """The settings files: the folders they may name, the settings branch, and known differences."""
 
+from pathlib import Path
+
 import pytest
 
 from cmkit import settings
@@ -96,3 +98,20 @@ def _projects(lines: object) -> dict[str, object]:
 def test_a_project_entry_that_is_no_table_is_a_settings_fault(lines: object) -> None:
     with pytest.raises(settings.BadSettingsFile, match="projects.Alpha"):
         settings.split._project_tables(_projects(lines))
+
+
+def test_the_split_layout_s_repositories_are_listed_for_the_workspace_guard(
+    isolated: Path,
+) -> None:
+    (isolated / "settings.toml").write_text(
+        "format = 2\n"
+        '[workspace]\nname = "w"\nnetwork = "local"\n'
+        '[work_tracking]\ncollection = "https://ado.example/DC"\n'
+        'token_variable = "CM_TOKEN"\n'
+        '[settings]\nrepository = "cfg"\n'
+        '[repositories.cfg]\nproject = "Alpha"\nintegration_branch = "main"\n'
+        '[repositories.App]\nproject = "Alpha"\nintegration_branch = "develop"\n',
+        encoding="utf-8",
+    )
+    listed = settings.listed_repositories(isolated)
+    assert listed[("alpha", "app")] == "App"

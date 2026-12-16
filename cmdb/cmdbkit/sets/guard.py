@@ -122,6 +122,20 @@ def read_cutover(connection: Any) -> Cutover | None:
     return cutover_of(found[0][0]) if found and found[0][0] else None
 
 
+# The newest full backup that can be restored, in UTC: by the offset msdb kept for the time the
+# backup ran (in 15-minute steps; 127 where unknown, then the server's offset now), and leaving
+# out a backup to the NUL device, which keeps nothing. A copy-only backup on disk is whole.
+LAST_BACKUP = (
+    "SELECT MAX(CASE WHEN b.time_zone = 127 "
+    "THEN DATEADD(minute, DATEDIFF(minute, GETDATE(), GETUTCDATE()), b.backup_finish_date) "
+    "ELSE DATEADD(minute, -15 * b.time_zone, b.backup_finish_date) END) "
+    "FROM msdb.dbo.backupset AS b "
+    "WHERE b.database_name = %s AND b.type = 'D' AND NOT EXISTS ("
+    "SELECT 1 FROM msdb.dbo.backupmediafamily AS f WHERE f.media_set_id = b.media_set_id "
+    "AND UPPER(f.physical_device_name) IN (N'NUL', N'NUL:'));"
+)
+
+
 def times(connection: Any, found: Plan, database_name: str) -> Times:
     """Return the server's UTC now, the last write to the `cm` tables or stamp, and last backup."""
     changed = " UNION ALL ".join(
@@ -138,13 +152,7 @@ def times(connection: Any, found: Plan, database_name: str) -> Times:
         (LAST_WRITE,),
     )
     last_write = latest(rows, stamped[0][0] if stamped else None)
-    last_backup = database.query(
-        connection,
-        "SELECT MAX(DATEADD(minute, DATEDIFF(minute, GETDATE(), GETUTCDATE()), "
-        "backup_finish_date)) FROM msdb.dbo.backupset "
-        "WHERE database_name = %s AND type = 'D';",
-        (database_name,),
-    )[0][0]
+    last_backup = database.query(connection, LAST_BACKUP, (database_name,))[0][0]
     return Times(now, last_write, last_backup)
 
 

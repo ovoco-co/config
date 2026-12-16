@@ -398,7 +398,8 @@ def joined(
     data.pop("repositories", None)
     projects = data.pop("projects", {})
     code = data.setdefault("code", {})
-    clones = local.get("clones", {})
+    # a clone is matched to its repository in any capitals, as from_clone matches it
+    clones = {folded(str(k)): v for k, v in local.get("clones", {}).items()}
     tables: dict[str, dict[str, Any]] = {}
     for name, entry in entries.items():
         table: dict[str, Any] = {"integration_branch": entry["integration_branch"]}
@@ -414,8 +415,8 @@ def joined(
                     table[key] = own["branching"][key]
             if "runs" in own.get("atc", {}):
                 table["atc"] = own["atc"]["runs"]
-        if name in clones:
-            table["clone"] = clones[name]
+        if folded(name) in clones:
+            table["clone"] = clones[folded(name)]
         tables[name] = table
     code["repositories"] = tables
     names = list(entries)
@@ -588,7 +589,11 @@ def app_server(folder: Path) -> tuple[str, str] | None:
     if not isinstance(collection, str) or not collection.strip():
         raise SettingMissing("Settings file names no work_tracking.collection")
     token = tracking.get("token_variable") or "CM_TOKEN"
-    return collection.strip(), str(token)
+    if not isinstance(token, str) or not token.strip():
+        raise BadSettingsFile(
+            "Settings file work_tracking.token_variable has to be a variable name"
+        )
+    return collection.strip(), token.strip()
 
 
 def output_line(data: dict[str, Any]) -> str:

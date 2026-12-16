@@ -5,6 +5,20 @@ that leave the kit's behavior as it was are in the commit history, not here.
 
 ## Unreleased
 
+### Restructure, phase 5: the review's defects (part 10, the last)
+- The CMDB's backup guard reads each backup's time with the UTC offset in force when the backup
+  ran, not today's. Across a daylight-saving change it used to be up to an hour off, which
+  could let a write pass as backed up. A backup written to the `NUL` device keeps nothing, so
+  it no longer counts. A copy-only backup on disk still counts.
+- `cm workspace upgrade` runs every migration in one transaction. If one fails, the store keeps
+  the format it had, and the pin goes back to the kit that reads it. Before, the migrations
+  that had run stayed, and the old kit could no longer read the store.
+- A workspace that is a clone of a product repository is refused in the split layout too. The
+  check used to read no repositories from an app's settings file, and let any clone pass.
+- In the split layout, a clone in `cm-local.toml` is matched to its repository in any capitals,
+  as `cm settings check` already matched it. `work_tracking.token_variable` must be a variable
+  name, and is read without spaces at either end.
+
 ### Restructure, phase 5: the review's defects (part 9)
 - `cm settings check` refuses `atc.minimum_gates` written as text, not as a list. Such a line
   used to be read one character per gate and give false "Fewer gates" faults. A project

@@ -336,9 +336,10 @@ def upgrade(folder: Path, dry_run: bool, wait: float = 30.0) -> Upgrade:
     """Move the store to the latest format: wait for the lock, back up, run the migrations.
 
     The lock is taken alone, so the upgrade starts when no other command runs in the
-    workspace. A dry run brings a copy in memory forward to report each change, and leaves the
-    workspace as it was. Outcomes: the Upgrade; NoStore or NotAStore; LockTimeout where another
-    run kept the lock past the wait.
+    workspace. The migrations and additions run in one transaction: where one fails, the store
+    keeps the format it had, and the pin goes back to the kit that reads it. A dry run brings a
+    copy in memory forward to report each change, and leaves the workspace as it was. Outcomes:
+    the Upgrade; NoStore or NotAStore; LockTimeout where another run kept the lock past the wait.
     """
     pin, pin_from = _pin_change(folder)
     if dry_run:
@@ -359,7 +360,19 @@ def upgrade(folder: Path, dry_run: bool, wait: float = 30.0) -> Upgrade:
         if pin:
             _write_pin(folder)
         try:
-            moved = _bring_forward(db, _stamp(at)) if work else Upgrade(version, after=version)
+            if work:
+                # one transaction for every migration and addition: a failure leaves the store
+                # at the format it had, which the pin put back still reads
+                db.commit()
+                db.execute("BEGIN IMMEDIATE")
+                try:
+                    moved = _bring_forward(db, _stamp(at), own_transactions=False)
+                except BaseException:
+                    db.rollback()
+                    raise
+                db.commit()
+            else:
+                moved = Upgrade(version, after=version)
         except BaseException:
             if pin:
                 _put_pin_back(folder, made)

@@ -128,7 +128,19 @@ The CMDB module (`cmdb/cmdbkit`) has its own dispatcher design, where `cli.py` d
 - Merge `model/` and `cmdb/model/` into one `docs/model/`. Move `cmdb/drafts/` out of the
   source tree.
 
-### Phase 5: fix the review's defects
+### Phase 5: fix the review's defects (done)
+Every finding of `docs/architecture/review-2026-12.md` is fixed, each with a test, and those
+whose truth lives in SQL Server are tested against SQL Server 2022 (Phase 5b). Two calls
+were made along the way:
+- A SQL login with no certificate is refused. `certificate = "none"` accepts an unencrypted
+  connection on purpose.
+- The warehouse's facts follow the export, removals included, within the export's own network
+  and workspace.
+
+One nit stays: `_branch_policies` reads before `_branches` checks `release_branches`, so a
+`release_branches` written as text gives a message about one character. It's cosmetic, since
+the file is refused either way.
+
 Work through `docs/architecture/review-2026-12.md` (the review findings), each fix with a test.
 
 ### Phase 5b: SQL Server integration tests (started)
