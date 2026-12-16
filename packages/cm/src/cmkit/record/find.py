@@ -47,12 +47,9 @@ def matches(settings: settings_module.Settings, folder: Path, checksum: str) -> 
     """
     found: list[Match] = []
     with store.connect(folder) as db:
-        for key, document, revision in db.execute(
-            "SELECT document_key, document, revision FROM document_revision WHERE sha256 = ?"
-            " ORDER BY document_key, revision",
-            (checksum,),
-        ):
-            found.append(Match("document revision", f"{document} rev {revision}"))
+        for registered in records.current().document_checksums.with_hash(checksum):
+            key, revision = registered.document_key, registered.revision
+            found.append(Match("document revision", f"{registered.document} rev {revision}"))
             for deliverable, due in db.execute(
                 "SELECT deliverable, due FROM submission WHERE document_key = ? AND revision = ?"
                 " ORDER BY due, deliverable",

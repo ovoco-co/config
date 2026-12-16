@@ -203,7 +203,7 @@ def evidence(args: argparse.Namespace) -> tuple[int, str]:
     if layout.store(s.folder).is_file():
         store.create(s.folder)
     contract = submissions.chosen(s.document_contract, args.contract)
-    found = status_evidence.rows(s.folder, args.deliverable, contract, args.order)
+    found = status_evidence.rows(s, s.folder, args.deliverable, contract, args.order)
     path = status_evidence.write(s, found, at)
     code = 1 if status_evidence.flagged(found.rows) else 0
     if args.json:

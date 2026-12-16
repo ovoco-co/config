@@ -55,11 +55,16 @@ def _load(
     return (1 if report.flagged() else 0), shown
 
 
-def registers(
-    settings: settings_module.Settings, file: str, dry_run: bool, as_json: bool
-) -> tuple[int, str]:
-    """Register the revisions in a sheet; exit 1 for a skipped row or a changed revision."""
-    return _load(settings, file, dry_run, as_json, register.load, register.text)
+def registers(settings: settings_module.Settings, dry_run: bool, as_json: bool) -> tuple[int, str]:
+    """Register the CMDB's approved revisions; exit 1 for a missing file or a changed revision."""
+    report = _guard(lambda: register.load(settings, dry_run))
+    body = json.dumps(asdict(report), indent=2)
+    note = ""
+    if not dry_run:
+        output.ready(settings.output_folder, dry_run)
+        note = output.keep(settings.output_folder, report.loader, report.started, body)
+    shown = body if as_json else output.with_note(register.text(report), note)
+    return (1 if report.flagged() else 0), shown
 
 
 def reviewed(
@@ -92,13 +97,13 @@ def submitted(
 
 def verifies(settings: settings_module.Settings, as_json: bool) -> tuple[int, str]:
     """Check each registered file against its checksum; exit 1 unless each is intact."""
-    rows = _guard(lambda: register.verify(settings.folder))
+    rows = _guard(lambda: register.verify())
     return (1 if register.flagged(rows) else 0), table.render(rows, as_json=as_json)
 
 
 def lists(settings: settings_module.Settings, latest: bool, as_json: bool) -> tuple[int, str]:
     """List the revisions with their review state; exit 1 when one is flagged."""
-    rows = _guard(lambda: listing.rows(settings.folder, latest))
+    rows = _guard(lambda: listing.rows(settings, settings.folder, latest))
     return (1 if listing.flagged(rows) else 0), table.render(rows, as_json=as_json)
 
 
@@ -107,7 +112,7 @@ def delivers(
 ) -> tuple[int, str]:
     """Report and write the deliveries of a contract or all; exit 1 if overdue or disapproved."""
     contract = submissions.chosen(settings.document_contract, option)
-    report = _guard(lambda: submissions.deliveries(settings.folder, contract))
+    report = _guard(lambda: submissions.deliveries(settings, settings.folder, contract))
     path = csvfile.write(
         settings.output_folder,
         "deliveries",

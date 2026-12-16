@@ -428,8 +428,15 @@ and the copy can't fall behind the CMDB.
 - **3b (services, done):** `cm service list`, `support`, `impact` and `requests` read the
   services from the CMDB; `cm service register` and record.db's `service` table are removed.
   `cm service support` reports as of now, since the services are read when asked.
-- **3c to 3f:** document revisions, contract deliverables, expected installs and release
-  values, the same way.
+- **3c (document revisions, done):** not a plain copy. A revision's title, approval and
+  library place are the CMDB's, read when asked. What cm-kit adds is the **checksum taken when
+  the revision is registered**, which `cm document verify` compares the file with later: that
+  is cm-kit's own record, so it moves to SQL Server (migration 6, `records.document_checksum`,
+  the `DocumentChecksums` port). `cm document register` keeps its name but takes no sheet: it
+  registers the CMDB's approved revisions. The list, deliveries, the deliverable's evidence,
+  approvals and `cm record find` read the two together. record.db's `document_revision` goes.
+  A file the CMDB names relative to nothing is taken from the workspace folder.
+- **3d to 3f:** contract deliverables, expected installs and release values.
 
 ### Step 4: facts, loader by loader
 In this order, each with its records' tables in one migration:

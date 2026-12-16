@@ -754,15 +754,14 @@ Controlled documents and their deliveries.
 
 ### `cm document register`
 
-Register approved revisions from a sheet.
+Register the CMDB's approved revisions, each with its file's checksum.
 
 ```text
-cm document register [-h] [--dry-run] file
+cm document register [-h] [--dry-run]
 ```
 
 | Argument | Kind | Meaning |
 | --- | --- | --- |
-| `<file>` | required | the CSV file |
 | `--dry-run` | option | print the report, write nothing |
 
 ### `cm document reviews`

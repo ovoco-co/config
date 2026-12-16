@@ -8,7 +8,7 @@ from typing import Any
 from cmkit import checksum, sheet
 from cmkit import settings as settings_module
 from cmkit.api import csvfile, moment
-from cmkit.document import listing, submissions
+from cmkit.document import listing, register, submissions
 from cmkit.errors import Failure
 from cmkit.store import store
 
@@ -44,7 +44,11 @@ class Assembled:
 
 
 def rows(
-    folder: Path, deliverable: str, contract: str | None = None, order: str | None = None
+    settings: settings_module.Settings,
+    folder: Path,
+    deliverable: str,
+    contract: str | None = None,
+    order: str | None = None,
 ) -> Assembled:
     """Return the state of a deliverable's submission, decision, revision, copy, reviews, CDRL.
 
@@ -78,11 +82,6 @@ def rows(
         )
         on_contract, on_order = places[0]
         listed = cdrl_row(db, on_contract, on_order, str(name))
-        registered = db.execute(
-            "SELECT approved_on, approved_by, file, sha256 FROM document_revision"
-            " WHERE document_key = ? AND revision = ?",
-            (key, revision),
-        ).fetchone()
         reviewed = [
             (str(reviewer), str(day), int(still))
             for reviewer, day, still in db.execute(
@@ -106,6 +105,7 @@ def rows(
     )
     result.rows.append(dict(zip(COLUMNS, decided_row, strict=True)))
     copy_state, copy_detail = "", ""
+    registered = register.registration(settings, str(key), str(revision))
     if registered:
         approved_on, approved_by, file, sha256 = registered
         result.sha256 = str(sha256)

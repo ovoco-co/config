@@ -1,4 +1,4 @@
-"""Register approved document revisions with a checksum, and check the copies."""
+"""Register the CMDB's approved document revisions with a checksum, and check the files."""
 
 import json
 from dataclasses import dataclass, field
@@ -9,7 +9,8 @@ from typing import Any
 from cmkit import settings as settings_module
 from cmkit import sheet
 from cmkit.checksum import of as checksum_of
-from cmkit.store import store
+from cmkit.database import cmdb, records
+from cmkit.database.document_checksums import DocumentChecksum
 
 LOADER = "revisions"
 COLUMNS = ["Document", "Title", "Revision", "Approved On", "Approved By", "File"]
@@ -76,83 +77,132 @@ def finish(db: Any, report: Report, counts: dict[str, int]) -> Report:
     return report
 
 
-def load(settings: settings_module.Settings, path: Path, folder: Path, dry_run: bool) -> Report:
-    """Write each revision in the sheet once with the checksum of its file.
+@dataclass(frozen=True)
+class Revision:
+    """An approved revision the CMDB keeps, with its checksum where it is registered."""
 
-    Outcomes per row: new; already registered; changed, when the file or the approval differs
-    from the registered row, which stays; moved, when the same file is at another path, which
-    the row takes; skipped with a reason.
+    key: str
+    document: str
+    title: str
+    revision: str
+    approved_on: str
+    approved_by: str
+    file: str
+    sha256: str | None = None
+
+
+def revisions(settings: settings_module.Settings) -> list[Revision]:
+    """Return the CMDB's approved revisions by document and day, each with its checksum.
+
+    Outcomes: a row with a blank column, or an approval day that is no day, is left out; a file
+    named relative to nothing is taken from the workspace folder; a revision keeps the checksum
+    registered for it, or none.
+    """
+    registered = {
+        (c.document_key, c.revision): c.sha256
+        for c in records.current().document_checksums.listed()
+    }
+    found = []
+    for cells in records.current().cmdb.sheet(cmdb.REVISIONS):
+        if any(not cells[c] for c in COLUMNS) or sheet.bad_day(cells["Approved On"]):
+            continue
+        file = Path(cells["File"])
+        file = file if file.is_absolute() else settings.folder / file
+        key = sheet.key(cells["Document"])
+        found.append(
+            Revision(
+                key,
+                cells["Document"],
+                cells["Title"],
+                cells["Revision"],
+                cells["Approved On"],
+                cells["Approved By"],
+                str(file),
+                registered.get((key, cells["Revision"])),
+            )
+        )
+    return sorted(found, key=lambda r: (r.key, r.approved_on, r.revision))
+
+
+def registered(settings: settings_module.Settings) -> list[Revision]:
+    """Return the CMDB's approved revisions that are registered, by document and day."""
+    return [r for r in revisions(settings) if r.sha256 is not None]
+
+
+def registration(
+    settings: settings_module.Settings, key: str, revision: str
+) -> tuple[str, str, str, str] | None:
+    """Return a registered revision's approval, its file as registered, and its checksum.
+
+    Outcomes: the approval day and approver, the file, and the checksum; None where the CMDB
+    approves no such revision, or it isn't registered.
+    """
+    places = {
+        (c.document_key, c.revision): (str(c.file), c.sha256)
+        for c in records.current().document_checksums.listed()
+    }
+    for found in registered(settings):
+        if (found.key, found.revision) == (key, revision):
+            file, sha = places[(key, revision)]
+            return found.approved_on, found.approved_by, file, sha
+    return None
+
+
+def load(settings: settings_module.Settings, dry_run: bool) -> Report:
+    """Register each of the CMDB's approved revisions once, with the checksum of its file.
+
+    Outcomes per revision: new; already registered; changed, when the file differs from the
+    one registered, whose checksum stays; moved, when the same file is at another place, which
+    the registration takes; skipped, naming the revision, when its file is not there.
     """
     started = now()
-    rows = sheet.read(path, COLUMNS)
-    report = Report(LOADER, started, started, dry_run, read=len(rows))
-    with store.connect(folder) as db:
-        db.execute("BEGIN IMMEDIATE")
-        for line, cells in rows:
-            blank = next((c for c in COLUMNS if not cells[c]), None)
-            fault = f"no {blank}" if blank else sheet.bad_day(cells["Approved On"])
-            file = Path(cells["File"])
-            file = (file if file.is_absolute() else path.parent / file).resolve()
-            if not fault and not file.is_file():
-                fault = f"no file {file}"
-            if fault:
-                report.skipped.append((line, fault))
-                continue
-            at = (sheet.key(cells["Document"]), cells["Revision"])
-            found = checksum(file)
-            had = db.execute(
-                "SELECT document, approved_on, approved_by, sha256, file FROM document_revision"
-                " WHERE document_key = ? AND revision = ?",
-                at,
-            ).fetchone()
-            if had is None:
-                report.new += 1
-                db.execute(
-                    "INSERT INTO document_revision VALUES (?,?,?,?,?,?,?,?,?)",
-                    (
-                        at[0],
-                        cells["Document"],
-                        cells["Title"],
-                        at[1],
-                        cells["Approved On"],
-                        cells["Approved By"],
-                        str(file),
-                        found,
-                        started,
-                    ),
+    held = {(c.document_key, c.revision): c for c in records.current().document_checksums.listed()}
+    found = revisions(settings)
+    report = Report(LOADER, started, started, dry_run, read=len(found))
+    session = records.current()
+    for at, revision in enumerate(found, start=1):
+        file = Path(revision.file)
+        if not file.is_file():
+            report.skipped.append((at, f"{revision.document} {revision.revision}: no file {file}"))
+            continue
+        sha = checksum(file)
+        had = held.get((revision.key, revision.revision))
+        if had is None:
+            report.new += 1
+            if not dry_run:
+                session.document_checksums.put(
+                    DocumentChecksum(
+                        revision.key, revision.revision, sha, revision.document, str(file), started
+                    )
                 )
-                continue
-            report.already += 1
-            if had[3] != found:
-                report.changed.append(f"{had[0]} {at[1]} (file)")
-            elif (had[1], had[2]) != (cells["Approved On"], cells["Approved By"]):
-                report.changed.append(f"{had[0]} {at[1]} (approval)")
-            elif had[4] != str(file):
-                report.moved.append(f"{had[0]} {at[1]}")
-                db.execute(
-                    "UPDATE document_revision SET file = ? WHERE document_key = ? AND revision = ?",
-                    (str(file), *at),
-                )
-        report.changed.sort()
-        report.moved.sort()
-        return finish(db, report, {"read": report.read, "new": report.new})
+            continue
+        report.already += 1
+        if had.sha256 != sha:
+            report.changed.append(f"{revision.document} {revision.revision} (file)")
+        elif had.file != str(file):
+            report.moved.append(f"{revision.document} {revision.revision}")
+            had.file = str(file)
+            if not dry_run:
+                session.document_checksums.put(had)
+    report.changed.sort()
+    report.moved.sort()
+    report.finished = now()
+    if not dry_run:
+        session.commit()
+    return report
 
 
-def verify(folder: Path) -> list[dict[str, Any]]:
+def verify() -> list[dict[str, Any]]:
     """Return each registered revision with its file's state: intact, altered, or missing."""
-    with store.connect(folder) as db:
-        found = db.execute(
-            "SELECT document, revision, file, sha256 FROM document_revision"
-            " ORDER BY document_key, approved_on, revision"
-        ).fetchall()
     rows = []
-    for document, revision, file, sha256 in found:
-        path = Path(file)
+    for c in records.current().document_checksums.listed():
+        path = Path(str(c.file))
         if not path.is_file():
             result = "missing"
         else:
-            result = "intact" if checksum(path) == sha256 else "altered"
-        rows.append(dict(zip(VERIFY_COLUMNS, (document, revision, file, result), strict=True)))
+            result = "intact" if checksum(path) == c.sha256 else "altered"
+        values = (c.document, c.revision, c.file, result)
+        rows.append(dict(zip(VERIFY_COLUMNS, values, strict=True)))
     return rows
 
 

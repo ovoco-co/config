@@ -7,8 +7,8 @@ from cmkit.document import run as document_run
 
 
 def register(args: argparse.Namespace) -> tuple[int, str]:
-    """Register approved revisions from a sheet."""
-    return document_run.registers(api.settings_of(args), args.file, args.dry_run, args.json)
+    """Register the CMDB's approved revisions."""
+    return document_run.registers(api.settings_of(args), args.dry_run, args.json)
 
 
 def reviews(args: argparse.Namespace) -> tuple[int, str]:

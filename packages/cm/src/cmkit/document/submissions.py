@@ -8,6 +8,7 @@ from typing import Any
 from cmkit import settings as settings_module
 from cmkit import sheet
 from cmkit.api import Report, moment
+from cmkit.document import register
 from cmkit.document.register import Report as Written
 from cmkit.document.register import finish, now
 from cmkit.store import store
@@ -258,11 +259,12 @@ def load(settings: settings_module.Settings, path: Path, folder: Path, dry_run: 
     return report
 
 
-def deliveries(folder: Path, contract: str | None = None) -> Report:
+def deliveries(
+    settings: settings_module.Settings, folder: Path, contract: str | None = None
+) -> Report:
     """Return each submission of a contract, or of every contract, with its status, by due day."""
     with store.connect(folder) as db:
         as_of = moment.of(db, LOADER)
-        registered = set(db.execute("SELECT document_key, revision FROM document_revision"))
         found = db.execute(
             "SELECT deliverable, document, revision, due, submitted, letter, tracking,"
             " decision, decided, decision_letter, contract, delivery_order, document_key"
@@ -271,6 +273,7 @@ def deliveries(folder: Path, contract: str | None = None) -> Report:
             " ORDER BY due, deliverable_key, contract_key, delivery_order_key",
             (contract and sheet.key(contract),) * 2,
         ).fetchall()
+    registered = {(r.key, r.revision) for r in register.registered(settings)}
     report = Report(as_of, LOADER)
     for *shown, key in found:
         given: dict[str, Any] = dict(zip([*SHEET, *OPTIONAL], shown, strict=True))
