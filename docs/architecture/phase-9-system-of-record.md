@@ -436,7 +436,11 @@ and the copy can't fall behind the CMDB.
   registers the CMDB's approved revisions. The list, deliveries, the deliverable's evidence,
   approvals and `cm record find` read the two together. record.db's `document_revision` goes.
   A file the CMDB names relative to nothing is taken from the workspace folder.
-- **3d to 3f:** contract deliverables, expected installs and release values.
+- **3d (contract deliverables, done):** `cm document submissions` and the deliverable's
+  evidence read the CDRLs from the CMDB; `cm document cdrls` and record.db's
+  `contract_deliverable` are removed. Where the CMDB keeps no CDRL, submissions are left
+  unchecked against them, as when no list had been loaded.
+- **3e and 3f:** expected installs and release values.
 
 ### Step 4: facts, loader by loader
 In this order, each with its records' tables in one migration:

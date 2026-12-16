@@ -1,6 +1,5 @@
 """Load the deliverable submissions and report the delivery status."""
 
-import sqlite3
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
@@ -8,13 +7,12 @@ from typing import Any
 from cmkit import settings as settings_module
 from cmkit import sheet
 from cmkit.api import Report, moment
-from cmkit.document import register
+from cmkit.document import cdrls, register
 from cmkit.document.register import Report as Written
 from cmkit.document.register import finish, now
 from cmkit.store import store
 
 LOADER = "submissions"
-CDRL_LOADER = "cdrls"
 SHEET = ["Deliverable", "Document", "Revision", "Due", "Submitted", "Letter", "Tracking"]
 DECIDED = ("Decision", "Decided", "Decision Letter")
 PLACED = ("Contract", "Delivery Order")
@@ -77,7 +75,7 @@ def text(report: Loaded) -> str:
         lines.append(
             f"CDRL list: {report.cdrls} CDRLs, each deliverable checked"
             if report.cdrls
-            else "CDRL list: not loaded; deliverables not checked"
+            else "CDRL list: the CMDB keeps none; deliverables not checked"
         )
     return "\n".join(
         [
@@ -98,22 +96,6 @@ def status(due: str, submitted: str, today: str) -> str:
     if submitted:
         return "submitted" if submitted <= due else "late"
     return "due" if due >= today else "overdue"
-
-
-def cdrls_by_number(db: sqlite3.Connection) -> dict[str, list[tuple[str, str]]] | None:
-    """Return each CDRL number's contracts and orders, or None when no list has been loaded."""
-    loaded = db.execute(
-        "SELECT 1 FROM load_run WHERE loader = ? AND dry_run = 0", (CDRL_LOADER,)
-    ).fetchone()
-    if loaded is None:
-        return None
-    found: dict[str, list[tuple[str, str]]] = {}
-    for number, contract, order in db.execute(
-        "SELECT cdrl_key, contract, delivery_order FROM contract_deliverable"
-        " ORDER BY contract_key, delivery_order_key"
-    ):
-        found.setdefault(str(number), []).append((str(contract or ""), str(order or "")))
-    return found
 
 
 def chosen(current: str, option: str | None) -> str | None:
@@ -198,7 +180,7 @@ def load(settings: settings_module.Settings, path: Path, folder: Path, dry_run: 
     report = Loaded(LOADER, started, started, dry_run, read=len(rows), checks_cdrls=True)
     seen: dict[tuple[str, str, str, str], tuple[int, str]] = {}
     with store.connect(folder) as db:
-        listed = cdrls_by_number(db)
+        listed = cdrls.by_number()
         report.cdrls = sum(len(found) for found in (listed or {}).values())
         db.execute("BEGIN IMMEDIATE")
         db.execute(f"DELETE FROM {TABLE}")

@@ -8,7 +8,7 @@ from typing import Any
 from cmkit import checksum, sheet
 from cmkit import settings as settings_module
 from cmkit.api import csvfile, moment
-from cmkit.document import listing, register, submissions
+from cmkit.document import cdrls, listing, register, submissions
 from cmkit.errors import Failure
 from cmkit.store import store
 
@@ -81,7 +81,7 @@ def rows(
             found[0][:10]
         )
         on_contract, on_order = places[0]
-        listed = cdrl_row(db, on_contract, on_order, str(name))
+        listed = cdrl_row(on_contract, on_order, str(name))
         reviewed = [
             (str(reviewer), str(day), int(still))
             for reviewer, day, still in db.execute(
@@ -131,20 +131,17 @@ def rows(
     return result
 
 
-def cdrl_row(db: Any, contract: str, order: str, number: str) -> tuple[str, str, str]:
+def cdrl_row(contract: str, order: str, number: str) -> tuple[str, str, str]:
     """Return the CDRL row: listed with the CDRL's values, not listed, or not checked."""
-    if submissions.cdrls_by_number(db) is None:
+    listed = cdrls.held()
+    if not listed:
         return ("CDRL", "not checked", "")
-    found = db.execute(
-        "SELECT cdrl, title, did, did_revision, clin, charge_code, direction"
-        " FROM contract_deliverable WHERE contract_key = ? AND delivery_order_key = ?"
-        " AND cdrl_key = ?",
-        (sheet.key(contract), sheet.key(order), sheet.key(number)),
-    ).fetchone()
+    found = listed.get((sheet.key(contract), sheet.key(order), sheet.key(number)))
     placed = " ".join(part for part in (contract, order) if part)
     if found is None:
         return ("CDRL", "not listed", f"{placed} {number.strip()}".strip())
-    cdrl, title, did, did_revision, clin, charge_code, direction = (str(v or "") for v in found)
+    cdrl, title, did, did_revision = found.cdrl, found.title, found.did, found.did_revision
+    clin, charge_code, direction = found.clin, found.charge_code, found.direction
     did_text = f"{did} revision {did_revision}" if did_revision else did
     parts = [
         f"{placed} {cdrl} {title}".strip(),

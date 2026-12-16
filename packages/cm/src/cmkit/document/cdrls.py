@@ -1,93 +1,67 @@
-"""Load the CDRL list the CMDB module's exchange writes, for the submissions check."""
+"""The contract's CDRL list, read from the CMDB: for the submissions check and the evidence."""
 
-from pathlib import Path
+from dataclasses import dataclass
 
-from cmkit import settings as settings_module
 from cmkit import sheet
-from cmkit.document.register import Report as Written
-from cmkit.document.register import finish, now
-from cmkit.document.submissions import CDRL_LOADER as LOADER
-from cmkit.document.submissions import Loaded
-from cmkit.document.submissions import text as text
-from cmkit.store import store
-
-SHEET = ["CDRL", "Title"]
-OPTIONAL = (
-    "DID",
-    "Contract",
-    "Delivery Order",
-    "Direction",
-    "CLIN",
-    "Charge Code",
-    "DID Revision",
-)
-TABLE = "contract_deliverable"
-COLUMNS = (
-    "contract_key",
-    "delivery_order_key",
-    "cdrl_key",
-    "cdrl",
-    "title",
-    "did",
-    "contract",
-    "delivery_order",
-    "direction",
-    "loaded_at",
-    "clin",
-    "charge_code",
-    "did_revision",
-)
-INSERT = f"INSERT INTO {TABLE} ({', '.join(COLUMNS)}) VALUES ({','.join('?' * len(COLUMNS))})"
+from cmkit.database import cmdb, records
 
 
-def named(cells: dict[str, str]) -> str:
-    """Return a CDRL as a message names it: its contract, order, and number, blanks left out."""
-    parts = (cells.get("Contract", ""), cells.get("Delivery Order", ""), cells["CDRL"])
-    return " ".join(part.strip() for part in parts if part.strip())
+@dataclass(frozen=True)
+class Cdrl:
+    """One CDRL of a contract and delivery order, as the CMDB keeps it."""
+
+    cdrl: str
+    title: str
+    did: str
+    contract: str
+    delivery_order: str
+    direction: str
+    clin: str
+    charge_code: str
+    did_revision: str
 
 
-def load(settings: settings_module.Settings, path: Path, folder: Path, dry_run: bool) -> Loaded:
-    """Make the CDRL rows equal to the sheet's valid rows, each keyed by contract, order, number."""
-    started = now()
-    rows = sheet.read(path, SHEET, OPTIONAL)
-    report = Loaded(LOADER, started, started, dry_run, read=len(rows))
-    seen: dict[tuple[str, str, str], int] = {}
-    with store.connect(folder) as db:
-        db.execute("BEGIN IMMEDIATE")
-        db.execute(f"DELETE FROM {TABLE}")
-        for line, cells in rows:
-            at = (
-                sheet.key(cells.get("Contract", "")),
-                sheet.key(cells.get("Delivery Order", "")),
-                sheet.key(cells["CDRL"]),
-            )
-            fault = "no CDRL" if not at[2] else None
-            if not fault and at in seen:
-                fault = f"{named(cells)} is on line {seen[at]} already"
-            if fault:
-                report.skipped.append((line, fault))
-                continue
-            seen[at] = line
-            report.kept += 1
-            db.execute(
-                INSERT,
-                (
-                    *at,
-                    cells["CDRL"].strip(),
-                    cells["Title"],
-                    cells.get("DID", ""),
-                    cells.get("Contract", "").strip(),
-                    cells.get("Delivery Order", "").strip(),
-                    cells.get("Direction", ""),
-                    started,
-                    cells.get("CLIN", ""),
-                    cells.get("Charge Code", ""),
-                    cells.get("DID Revision", ""),
-                ),
-            )
-        if not rows:
-            report.skipped.append((1, "the sheet has no rows"))
-        report.written = not dry_run and not report.skipped
-        written = Written(LOADER, started, started, not report.written)
-        report.finished = finish(db, written, {"read": report.read, "kept": report.kept}).finished
-    return report
+Key = tuple[str, str, str]
+
+
+def held() -> dict[Key, Cdrl]:
+    """Return the CMDB's CDRLs by contract, order and number, each spelled in any capitals.
+
+    Outcomes: a row with no CDRL number is left out, and a number met again on the same contract
+    and order keeps its first row.
+    """
+    found: dict[Key, Cdrl] = {}
+    for cells in records.current().cmdb.sheet(cmdb.CDRLS):
+        at = (
+            sheet.key(cells["Contract"]),
+            sheet.key(cells["Delivery Order"]),
+            sheet.key(cells["CDRL"]),
+        )
+        if not at[2] or at in found:
+            continue
+        found[at] = Cdrl(
+            cells["CDRL"].strip(),
+            cells["Title"],
+            cells["DID"],
+            cells["Contract"].strip(),
+            cells["Delivery Order"].strip(),
+            cells["Direction"],
+            cells["CLIN"],
+            cells["Charge Code"],
+            cells["DID Revision"],
+        )
+    return found
+
+
+def by_number() -> dict[str, list[tuple[str, str]]] | None:
+    """Return each CDRL number's contracts and orders; None where the CMDB keeps no CDRL.
+
+    A program that tracks no CDRLs in the CMDB has its submissions left unchecked against them.
+    """
+    listed = held()
+    if not listed:
+        return None
+    found: dict[str, list[tuple[str, str]]] = {}
+    for (_, _, number), cdrl in sorted(listed.items()):
+        found.setdefault(number, []).append((cdrl.contract, cdrl.delivery_order))
+    return found

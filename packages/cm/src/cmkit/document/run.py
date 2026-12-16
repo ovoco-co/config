@@ -9,7 +9,7 @@ from typing import Any
 from cmkit import layout, output, sheet, table
 from cmkit import settings as settings_module
 from cmkit.api import csvfile, moment
-from cmkit.document import bundle, cdrls, listing, register, reviews, submissions
+from cmkit.document import bundle, listing, register, reviews, submissions
 from cmkit.errors import Failure
 from cmkit.store import store
 
@@ -79,13 +79,6 @@ def reviewed(
         reviews.load,
         lambda report: register.text(report, have="Already loaded", changed=False),
     )
-
-
-def listed(
-    settings: settings_module.Settings, file: str, dry_run: bool, as_json: bool
-) -> tuple[int, str]:
-    """Load the CDRL list; exit 1 for a skipped row."""
-    return _load(settings, file, dry_run, as_json, cdrls.load, cdrls.text, equal=True)
 
 
 def submitted(
