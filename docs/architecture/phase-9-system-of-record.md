@@ -496,6 +496,12 @@ In this order, each with its records' tables in one migration:
 8. install's install, and document's review, submission and bundle records;
 9. excerpt's component_map and excerpt.
 
+- **4a-i (done):** migration 7: the `facts` schema with the work item facts and `load_run`.
+  **Design calls:** every work item fact carries its **collection**, since work item numbers
+  are unique only within one; `load_run` carries the **workspace**, so two teams' loads of the
+  same kind don't read as one; Azure DevOps times keep their milliseconds (`datetime2(3)`).
+- **4a-ii:** the work item ports, the loader through them, and every reader.
+
 The work-item loader also moves to the reporting revisions API, with backoff and
 `Retry-After` (Phase 8 and research section 7), since this is the load Microsoft names as the
 one that triggers rate limits.
