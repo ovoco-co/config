@@ -220,7 +220,15 @@ flowchart LR
      are its own, so two collections' tags can't meet, and the moved-tag check keeps seeing
      every repository's tags together. Code facts needed their collection because pull
      request numbers repeat across collections; tags don't.
-   - **7.5c:** the work item loader and `cm settings check` go collection by collection.
+   - **7.5c (done):** the work item load reads its project from that project's server
+     (`Settings.server_of_project`, its repositories' collection) and keeps the items under
+     that collection (`records.work_items_in`); `records.work_items` reads every collection's
+     where there are several (`CollectionsWorkItems`), as the code facts do. `cm settings
+     check` and the settings reader itself read each repository from its own server
+     (`settings.entry_server` over the app's file), a project's repository list from its
+     first repository's, and the groups from the settings repository's.
+
+With 7.5, Phase 7 is done.
 
 ## How each step is checked
 

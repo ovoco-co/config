@@ -174,7 +174,7 @@ server is given. It covers:
   row that still names a removed row until the amend moves it. The load now finds renames and
   updates the held row in place, tested in `tests/integration/test_cmdb_amend.py`.
 
-### Phase 7: one settings layout, declared once (decided)
+### Phase 7: one settings layout, declared once (done)
 The design, step by step, is in `phase-7-settings.md`.
 
 See `settings-layouts.md`, "Decided". It runs after the CMDB naming and before the manual, so

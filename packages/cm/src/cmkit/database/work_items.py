@@ -311,3 +311,74 @@ class ScopedWorkItems:
     def replace_iterations(self, project: str, iterations: list[Iteration]) -> None:
         """Replace iterations as the facts do."""
         self._inner.replace_iterations(project, iterations)
+
+
+class CollectionsWorkItems:
+    """The work item facts of a workspace whose projects are in more than one collection.
+
+    A work item's number is its collection's, so each collection's facts are kept under its
+    own key; the reports read them all, so this reads each collection's in turn. A load writes
+    one project's, through its own collection's (`work_items_in`), so writing here is refused.
+    """
+
+    def __init__(self, parts: list[WorkItems]) -> None:
+        """Keep each collection's work item facts, the app's first."""
+        self._parts = parts
+
+    def revisions(self) -> list[Revision]:
+        """Return every collection's revisions."""
+        return [r for part in self._parts for r in part.revisions()]
+
+    def latest(self) -> list[Revision]:
+        """Return every collection's latest revisions."""
+        return [r for part in self._parts for r in part.latest()]
+
+    def states(self) -> list[StateChange]:
+        """Return every collection's state changes."""
+        return [s for part in self._parts for s in part.states()]
+
+    def fields(self, name: str | None = None) -> list[FieldValue]:
+        """Return every collection's field values."""
+        return [f for part in self._parts for f in part.fields(name)]
+
+    def categories(self) -> dict[tuple[str, str], str]:
+        """Return each type's states' categories, the app's collection's where two differ."""
+        found: dict[tuple[str, str], str] = {}
+        for part in reversed(self._parts):
+            found.update(part.categories())
+        return found
+
+    def iterations(self) -> list[Iteration]:
+        """Return every collection's iterations."""
+        return [i for part in self._parts for i in part.iterations()]
+
+    def _refused(self) -> None:
+        raise TypeError(
+            "the work item facts of several collections are read here; write a project's"
+            " through records.work_items_in(its collection)"
+        )
+
+    def add(self, revisions: list[Revision], states: list[StateChange]) -> None:
+        """Refuse a write: a load writes through its project's own collection."""
+        self._refused()
+
+    def fill(self, revisions: list[Revision], states: list[StateChange]) -> tuple[int, int]:
+        """Refuse a write."""
+        self._refused()
+        return 0, 0
+
+    def fill_iteration_paths(self, latest: dict[tuple[int, int], str]) -> None:
+        """Refuse a write."""
+        self._refused()
+
+    def replace_fields(self, names: list[str], items: set[int], values: list[FieldValue]) -> None:
+        """Refuse a write."""
+        self._refused()
+
+    def put_categories(self, categories: dict[tuple[str, str], str]) -> None:
+        """Refuse a write."""
+        self._refused()
+
+    def replace_iterations(self, project: str, iterations: list[Iteration]) -> None:
+        """Refuse a write."""
+        self._refused()

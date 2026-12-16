@@ -60,6 +60,7 @@ class Reader:
 
 
 SETTINGS: Any = SimpleNamespace(
+    server_of_project=lambda project=None: ("https://ado.example/dc", "CM_TOKEN"),
     require_work_tracking=lambda: ("https://ado.example/dc", "App"),
     story_points_field="",
     severity_field="",

@@ -48,3 +48,16 @@ def test_no_collection_anywhere_is_named(tmp_path: Path) -> None:
     found = settings.parse_app(body, tmp_path / "settings.toml")
     with pytest.raises(settings.SettingMissing, match="work_tracking.collection"):
         found.server_of("app")
+
+
+def test_the_app_s_file_alone_names_each_repository_s_server() -> None:
+    app = {
+        "repositories": {
+            "billing": {"collection": "https://ado.example/Partner", "token_variable": "P"},
+            "app": {},
+        }
+    }
+    server = settings.entry_server(app, ("https://ado.example/Main", "CM_TOKEN"))
+    assert server("Billing") == ("https://ado.example/Partner", "P")
+    assert server("app") == ("https://ado.example/Main", "CM_TOKEN")
+    assert server("unlisted") == ("https://ado.example/Main", "CM_TOKEN")

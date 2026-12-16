@@ -3,6 +3,7 @@
 import json
 import re
 import tomllib
+from collections.abc import Callable
 from dataclasses import asdict, dataclass, field, replace
 from datetime import date
 from typing import Any, Protocol
@@ -340,8 +341,15 @@ def _stage(found: dict[str, str]) -> str:
     return found.get("compliance_commit") or found.get("compliance_tag") or "none"
 
 
-def read_facts(app: dict[str, Any], reader: Reader, settings_ref: str | None) -> Facts:
-    """Read from the server what the audit judges: files, gates, groups, builds, and refs."""
+def read_facts(
+    app: dict[str, Any], readers: Callable[[str], Reader], settings_ref: str | None
+) -> Facts:
+    """Read from the servers what the audit judges: files, gates, groups, builds, and refs.
+
+    `readers` gives a repository's reader, of its own collection where its entry names one; a
+    project's list of repositories is read from its first repository's, and the groups from
+    the settings repository's.
+    """
     path = "/" + settings_module.REPOSITORY_FILE
     files: dict[str, str | None] = {}
     unread: dict[str, str] = {}
@@ -351,6 +359,7 @@ def read_facts(app: dict[str, Any], reader: Reader, settings_ref: str | None) ->
     entries = {str(n): dict(e) for n, e in app["repositories"].items()}
     for name, entry in products(app).items():
         project, branch = str(entry["project"]), str(entry["integration_branch"])
+        reader = readers(name)
         try:
             own = reader.file_text(project, name, path, branch)
         except Exception as error:
@@ -385,6 +394,7 @@ def read_facts(app: dict[str, Any], reader: Reader, settings_ref: str | None) ->
     settings_name = str(app.get("settings", {}).get("repository", ""))
     unlisted: list[str] = []
     for project in dict.fromkeys(str(e["project"]) for e in entries.values()):
+        reader = readers(next(n for n, e in entries.items() if str(e["project"]) == project))
         for name, branch in reader.repository_list(project):
             if settings_module.folded(name) in listed | {settings_module.folded(settings_name)}:
                 continue
@@ -392,6 +402,7 @@ def read_facts(app: dict[str, Any], reader: Reader, settings_ref: str | None) ->
                 unlisted.append(name)
     matches: dict[str, list[str]] = {}
     people: dict[str, int] = {}
+    reader = readers(settings_name or next(iter(entries)))
     for group in _reviewer_groups(app):
         named = reader.groups_named(group)
         matches[group] = [full for full, _ in named]

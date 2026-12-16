@@ -5,6 +5,12 @@ that leave the kit's behavior as it was are in the commit history, not here.
 
 ## Unreleased
 
+### Phase 7, step 7.5c: work items and the settings check by collection; Phase 7 done
+- `cm record load work-items` reads a project from its repositories' collection and keeps
+  its items under that collection; the reports read every collection's.
+- `cm settings check`, and the reading of each repository's `cm-repository.toml`, go to
+  each repository's own collection with its own token.
+
 ### Phase 7, step 7.5b: the tag and file loads read each repository's own server
 - `cm record load tags` and `cm record load files` read a repository in another collection
   with that collection's token.

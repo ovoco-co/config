@@ -6,8 +6,7 @@ from datetime import UTC, datetime
 from kitcore import credentials
 
 from cmkit import api, layout, output, settings
-from cmkit.ado import CredentialRefused, ServerError, Unreachable
-from cmkit.api import SettingsClient
+from cmkit.ado import CredentialRefused, MissingToken, ServerError, Unreachable, clients_of
 from cmkit.configuration import check as settings_check
 from cmkit.configuration import kit_check
 from cmkit.configuration import show as settings_show
@@ -21,18 +20,15 @@ def check(args: argparse.Namespace) -> tuple[int, str]:
     server = settings.app_server(folder)
     if server is None:
         raise Failure(f"{layout.settings_file(folder)} is not the app's settings file")
-    collection, variable = server
-    token = credentials.secret(variable)
-    if not token:
-        raise Failure(credentials.missing(variable))
+    readers = clients_of(settings.entry_server(app, server), credentials.secret)
     try:
         branch = settings.settings_branch(app)
-        facts = settings_check.read_facts(
-            app, SettingsClient(collection, token), f"refs/heads/{branch}"
-        )
+        facts = settings_check.read_facts(app, readers, f"refs/heads/{branch}")
         found = settings_check.faults(app, facts, datetime.now(UTC).date().isoformat())
         kit_faults, workspaces = kit_check.check(folder)
         found += kit_faults
+    except MissingToken as error:
+        raise Failure(credentials.missing(str(error))) from error
     except (CredentialRefused, Unreachable, ServerError) as error:
         raise Failure(str(error)) from error
     as_of = datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
