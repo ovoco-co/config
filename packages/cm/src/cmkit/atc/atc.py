@@ -9,8 +9,9 @@ from typing import Any
 from cmkit import checksum
 from cmkit import settings as settings_module
 from cmkit.atc import evidence
+from cmkit.database import records
+from cmkit.database.fact_rows import FactRows
 from cmkit.errors import Failure
-from cmkit.store import store
 
 LOADER = "collect"
 RECORD = "run.json"
@@ -116,7 +117,6 @@ def _run(path: Path) -> dict[str, Any] | None:
 
 
 def _load(
-    db: Any,
     settings: settings_module.Settings,
     run: Path,
     where: str,
@@ -141,9 +141,9 @@ def _load(
         report.without.append(where)
         return
     if stored:
-        evidence.clear(db, where)
+        evidence.clear(where)
         report.again += 1
-    evidence.write(db, where, found, report.started)
+    evidence.write(where, found, report.started)
     report.evidence.append(
         RunEvidence(
             where,
@@ -161,23 +161,24 @@ def _load(
     )
 
 
-def _move(db: Any, run: dict[str, Any], where: str) -> None:
+def _move(facts: FactRows, run: dict[str, Any], where: str) -> None:
     """Give a run the store has under another folder its new folder, in each of its tables."""
-    found = db.execute(
-        "SELECT folder FROM atc_run WHERE project = ? AND repository = ? AND build_id = ?"
-        " AND job_attempt = ? AND folder <> ?",
+    attempt = int(run.get("job_attempt") or 1)
+    found = next(
         (
-            run["team_project"],
-            run["source_repository"],
-            run["build_id"],
-            int(run.get("job_attempt") or 1),
-            where,
+            r["folder"]
+            for r in facts.rows("atc_run")
+            if (r["project"], r["repository"], str(r["build_id"]))
+            == (run["team_project"], run["source_repository"], str(run["build_id"]))
+            and int(r["job_attempt"] or 1) == attempt
+            and r["folder"] != where
         ),
-    ).fetchone()
+        None,
+    )
     if found is None:
         return
     for table in ("atc_run", *evidence.TABLES.values(), "atc_evidence"):
-        db.execute(f"UPDATE {table} SET folder = ? WHERE folder = ?", (where, found[0]))
+        facts.update(table, {"folder": found}, {"folder": where})
 
 
 def _own_projects(settings: settings_module.Settings) -> set[str]:
@@ -186,19 +187,19 @@ def _own_projects(settings: settings_module.Settings) -> set[str]:
     return {p.lower() for p in named}
 
 
-def _remove_others(db: Any, own: set[str], dry_run: bool) -> int:
+def _remove_others(own: set[str], dry_run: bool) -> int:
     """Remove the runs of another project an earlier collect stored, with their evidence."""
+    session = records.current()
     folders = [
-        str(row[0])
-        for row in db.execute("SELECT folder, project FROM atc_run")
-        if row[1] is not None and str(row[1]).lower() not in own
+        str(r["folder"])
+        for r in session.facts.rows("atc_run")
+        if r["project"] is not None and str(r["project"]).lower() not in own
     ]
     if folders and not dry_run:
-        db.execute("BEGIN IMMEDIATE")
         for where in folders:
             for table in ("atc_run", *evidence.TABLES.values(), "atc_evidence"):
-                db.execute(f"DELETE FROM {table} WHERE folder = ?", (where,))
-        db.commit()
+                session.facts.replace(table, [], {"folder": where})
+        session.commit()
     return len(folders)
 
 
@@ -217,68 +218,65 @@ def collect(
     """
     root = _root(settings)
     report = Collected(at, dry_run, reload=reload)
-    with store.connect(folder) as db:
-        known = evidence.commit_ids(db)
-        own = _own_projects(settings)
-        if own:
-            report.removed = _remove_others(db, own, dry_run)
-        for path in sorted(root.rglob(RECORD)):
-            where = path.parent.relative_to(root).as_posix()
-            body = _run(path)
-            if body is None:
-                report.skipped.append(f"{where}/{RECORD}")
-                continue
-            run = body["run"]
-            if own and run["team_project"].lower() not in own:
-                report.another += 1
-                continue
-            report.read += 1
-            db.execute("BEGIN IMMEDIATE")
-            _move(db, run, where)
-            if db.execute("SELECT 1 FROM atc_run WHERE folder = ?", (where,)).fetchone():
-                report.already += 1
-            else:
-                report.new += 1
-                db.execute(
-                    "INSERT INTO atc_run VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)",
-                    (
-                        where,
-                        run["source_repository"],
-                        run["team_project"],
-                        str(run.get("definition_id", "")),
-                        run["build_id"],
-                        int(run.get("job_attempt") or 1),
-                        run["branch"],
-                        run["commit_hash"],
-                        run["job_status"],
-                        version(str(run.get("atc_version") or "")),
-                        str(body.get("stored_at") or ""),
-                        len(body["evidence"]["files"]),
-                        at,
-                    ),
-                )
-            stored = bool(
-                db.execute("SELECT 1 FROM atc_evidence WHERE folder = ?", (where,)).fetchone()
+    session = records.current()
+    facts = session.facts
+    known = evidence.commit_ids()
+    own = _own_projects(settings)
+    if own:
+        report.removed = _remove_others(own, dry_run)
+    for path in sorted(root.rglob(RECORD)):
+        where = path.parent.relative_to(root).as_posix()
+        body = _run(path)
+        if body is None:
+            report.skipped.append(f"{where}/{RECORD}")
+            continue
+        run = body["run"]
+        if own and run["team_project"].lower() not in own:
+            report.another += 1
+            continue
+        report.read += 1
+        _move(facts, run, where)
+        if facts.rows("atc_run", {"folder": where}):
+            report.already += 1
+        else:
+            report.new += 1
+            facts.add(
+                "atc_run",
+                [
+                    {
+                        "folder": where,
+                        "repository": run["source_repository"],
+                        "project": run["team_project"],
+                        "definition_id": str(run.get("definition_id", "")),
+                        "build_id": run["build_id"],
+                        "job_attempt": int(run.get("job_attempt") or 1),
+                        "branch": run["branch"],
+                        "commit_hash": run["commit_hash"],
+                        "job_status": run["job_status"],
+                        "atc_version": version(str(run.get("atc_version") or "")),
+                        "stored_at": str(body.get("stored_at") or ""),
+                        "files": len(body["evidence"]["files"]),
+                        "collected_at": at,
+                    }
+                ],
             )
-            if reload or not stored:
-                _load(db, settings, path.parent, where, run["commit_hash"], report, stored, known)
-            if dry_run:
-                db.rollback()
-            else:
-                db.commit()
+        stored = bool(facts.rows("atc_evidence", {"folder": where}))
+        if reload or not stored:
+            _load(settings, path.parent, where, run["commit_hash"], report, stored, known)
         if dry_run:
-            return report
-        counts = {
-            "read": report.read,
-            "new": report.new,
-            "evidence": len(report.evidence),
-            "again": report.again,
-        }
-        db.execute(
-            "INSERT INTO load_run (loader, started, finished, counts, dry_run) VALUES (?,?,?,?,0)",
-            (LOADER, at, at, json.dumps(counts)),
-        )
-        db.commit()
+            session.rollback()
+        else:
+            session.commit()
+    if dry_run:
+        return report
+    counts = {
+        "read": report.read,
+        "new": report.new,
+        "evidence": len(report.evidence),
+        "again": report.again,
+    }
+    session.load_runs.record(LOADER, at, at, counts)
+    session.commit()
     return report
 
 
@@ -343,11 +341,24 @@ def _evidence(root: Path, where: str) -> str:
 
 def rows(settings: settings_module.Settings, folder: Path, verify: bool) -> list[dict[str, Any]]:
     """Return the ATC runs, newest first, with each run's evidence checked when asked."""
-    with store.connect(folder) as db:
-        found = db.execute(
-            "SELECT stored_at, repository, build_id, branch, commit_hash, job_status,"
-            " atc_version, files, folder FROM atc_run ORDER BY stored_at DESC, folder DESC"
-        ).fetchall()
+    found = [
+        (
+            r["stored_at"],
+            r["repository"],
+            r["build_id"],
+            r["branch"],
+            r["commit_hash"],
+            r["job_status"],
+            r["atc_version"],
+            r["files"],
+            r["folder"],
+        )
+        for r in sorted(
+            records.current().facts.rows("atc_run"),
+            key=lambda r: (str(r["stored_at"] or ""), str(r["folder"])),
+            reverse=True,
+        )
+    ]
     root = _root(settings) if verify else None
     result_rows = []
     for stored, repository, build, ref, commit, status, version, files, where in found:
@@ -378,12 +389,18 @@ def flagged(rows_: list[dict[str, Any]]) -> bool:
     return any(row.get("Evidence", "intact") != "intact" for row in rows_)
 
 
-def of_pull_requests(db: Any) -> dict[int, str]:
+def _by_storing(runs: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Return the runs in the order they were stored, the folder breaking a tie."""
+    return sorted(runs, key=lambda r: (str(r["stored_at"] or ""), str(r["folder"])))
+
+
+def of_pull_requests() -> dict[int, str]:
     """Return each pull request's latest ATC result, by pull request id."""
     latest: dict[int, str] = {}
-    for ref, status in db.execute(
-        "SELECT branch, job_status FROM atc_run WHERE branch LIKE ? ORDER BY stored_at, folder",
-        (f"{PULL}%",),
+    for ref, status in (
+        (r["branch"], r["job_status"])
+        for r in _by_storing(records.current().facts.rows("atc_run"))
+        if str(r["branch"]).casefold().startswith(PULL.casefold())
     ):
         number = str(ref).removeprefix(PULL).split("/")[0]
         if number.isdigit():
@@ -391,16 +408,18 @@ def of_pull_requests(db: Any) -> dict[int, str]:
     return latest
 
 
-def of_commit(db: Any, commit: str, branch_name: str, tag: str = "") -> tuple[str, str, str] | None:
+def of_commit(commit: str, branch_name: str, tag: str = "") -> tuple[str, str, str] | None:
     """Return the latest ATC run of a commit on a branch, or built from the tag where one is given.
 
     The run's result, build, and ATC version, or None where the store has no such run.
     """
     refs = [branch_name, f"refs/heads/{branch_name}", *([f"{TAGS}{tag}"] if tag else [])]
-    marks = ",".join("?" * len(refs))
-    found = db.execute(
-        "SELECT job_status, build_id, atc_version FROM atc_run WHERE commit_hash = ?"
-        f" AND branch IN ({marks}) ORDER BY stored_at DESC, folder DESC LIMIT 1",
-        (commit, *refs),
-    ).fetchone()
-    return (result(str(found[0])), str(found[1]), str(found[2])) if found else None
+    found = [
+        r
+        for r in _by_storing(records.current().facts.rows("atc_run"))
+        if r["commit_hash"] == commit and r["branch"] in refs
+    ]
+    if not found:
+        return None
+    newest = found[-1]
+    return result(str(newest["job_status"])), str(newest["build_id"]), str(newest["atc_version"])

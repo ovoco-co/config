@@ -1,5 +1,6 @@
 """The runs of a release, and the two reports read from them."""
 
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
@@ -7,6 +8,7 @@ from typing import Any
 from cmkit import settings as settings_module
 from cmkit import sheet
 from cmkit.atc import atc
+from cmkit.database import records
 from cmkit.release import history
 from cmkit.store import store
 
@@ -79,23 +81,25 @@ def order(build: str, attempt: int = 1) -> tuple[int, str, int]:
     return (int(build) if build.isdigit() else 0, build, attempt)
 
 
-def branch_runs(db: Any, condition: str, value: str) -> list[Run]:
+def branch_runs(chosen: Callable[[dict[str, Any]], bool]) -> list[Run]:
     """Return the loaded runs of branches that meet a condition, earliest build first.
 
     A run of a pull request's merge ref is left out, and so is a run whose evidence is not
     loaded.
     """
-    found = db.execute(
-        "SELECT r.folder, r.build_id, r.job_attempt FROM atc_run r"
-        " JOIN atc_evidence e ON e.folder = r.folder"
-        f" WHERE {condition} AND r.branch NOT LIKE ?",
-        (value, f"{atc.PULL}%"),
-    ).fetchall()
-    runs = [Run(str(where), str(build), int(attempt or 1)) for where, build, attempt in found]
+    facts = records.current().facts
+    loaded = {r["folder"] for r in facts.rows("atc_evidence")}
+    runs = [
+        Run(str(r["folder"]), str(r["build_id"]), int(r["job_attempt"] or 1))
+        for r in facts.rows("atc_run")
+        if r["folder"] in loaded
+        and chosen(r)
+        and not str(r["branch"] or "").casefold().startswith(atc.PULL.casefold())
+    ]
     return sorted(runs, key=lambda run: order(run.build, run.attempt))
 
 
-def release_runs(db: Any, tag: str) -> list[Run]:
+def release_runs(tag: str) -> list[Run]:
     """Return the loaded runs of the commit a tag marks, earliest build first; raises NoTag.
 
     A run of a pull request's merge ref is left out, and so is a run whose evidence is not
@@ -104,18 +108,19 @@ def release_runs(db: Any, tag: str) -> list[Run]:
     marked = history.tag_row(tag, "commit_id")
     if marked is None:
         raise history.NoTag(f"Tag {tag} is not in the store; run cm record load tags")
-    return branch_runs(db, "r.commit_hash = ?", marked[0])
+    return branch_runs(lambda r: r["commit_hash"] == marked[0])
 
 
-def repository_runs(db: Any, repository: str) -> list[Run]:
+def repository_runs(repository: str) -> list[Run]:
     """Return the loaded runs of a repository's branches, earliest build first.
 
     Outcomes: the runs of each branch of the repository, its name matched whatever the capitals
     of its letters A to Z; a run of a pull request's merge ref, or one whose evidence is not
     loaded, is left out.
     """
+    named = settings_module.folded(repository.strip())
     return branch_runs(
-        db, "LOWER(TRIM(r.repository)) = ?", settings_module.folded(repository.strip())
+        lambda r: settings_module.folded(str(r["repository"] or "").strip()) == named
     )
 
 
@@ -127,14 +132,14 @@ def _unread(as_of: str, tag: str, word: str) -> Trace:
     return Trace(as_of, LOADED, statement, flagged=True)
 
 
-def _of_runs(db: Any, runs: list[Run], table: str, columns: str) -> list[tuple[Run, Any]]:
+def _of_runs(runs: list[Run], table: str, columns: tuple[str, ...]) -> list[tuple[Run, Any]]:
     """Return the rows of the runs from one evidence table, earliest build first."""
+    facts = records.current().facts
     found = []
     for run in runs:
-        rows = db.execute(
-            f"SELECT {columns} FROM {table} WHERE folder = ? ORDER BY rowid", (run.folder,)
-        )
-        found += [(run, row) for row in rows]
+        found += [
+            (run, tuple(r[c] for c in columns)) for r in facts.rows(table, {"folder": run.folder})
+        ]
     return found
 
 
@@ -151,8 +156,8 @@ def unimplemented(settings: settings_module.Settings, folder: Path, tag: str) ->
     """
     with store.connect(folder) as db:
         as_of = history.as_of(db, LOADS)
-        runs = release_runs(db, tag)
-        stated = _of_runs(db, runs, "atc_implementation", "requirement, state, reason")
+        runs = release_runs(tag)
+        stated = _of_runs(runs, "atc_implementation", ("requirement", "state", "reason"))
     if not runs:
         return _unread(as_of, tag, "an implemented")
     implemented = {sheet.key(name) for _, (name, state, _) in stated if state == "implemented"}
@@ -274,17 +279,29 @@ def test_trace(settings: settings_module.Settings, folder: Path, tag: str) -> Tr
     """
     with store.connect(folder) as db:
         as_of = history.as_of(db, LOADS)
-        runs = release_runs(db, tag)
+        runs = release_runs(tag)
         links = _of_runs(
-            db,
             runs,
             "atc_verification",
-            "requirement, test_case, procedure, sub_case, by_hand, result, status, test_type,"
-            " environment, result_time, requirement_type",
+            (
+                "requirement",
+                "test_case",
+                "procedure",
+                "sub_case",
+                "by_hand",
+                "result",
+                "status",
+                "test_type",
+                "environment",
+                "result_time",
+                "requirement_type",
+            ),
         )
-        named = [row[0] for _, row in _of_runs(db, runs, "atc_implementation", "requirement")]
+        named = [row[0] for _, row in _of_runs(runs, "atc_implementation", ("requirement",))]
         totals = _of_runs(
-            db, runs, "atc_test_total", "test_type, name, tests, passes, failures, disabled"
+            runs,
+            "atc_test_total",
+            ("test_type", "name", "tests", "passes", "failures", "disabled"),
         )
     if not runs:
         return _unread(as_of, tag, "a verified")

@@ -571,7 +571,12 @@ In this order, each with its records' tables in one migration:
     order sorts. Keys compare as SQL Server compares them, text without regard to case, in
     both adapters. `add` reads the held keys once and inserts in one batch, since a collect
     keeps thousands of evidence rows.
-  - **4g on:** ATC's records; the
+  - **4g (ATC's records, done):** collect keeps each run and its evidence through `FactRows`,
+    committing run by run as it did, and a run found under a new folder takes its rows along.
+    The joins the status reports made in SQL (a requirement's rows with their run, a release's
+    loaded runs) are made in Python over the rows as kept, which keeps record.db's `rowid`
+    order and its newest-run rule. ATC had no unit test before; it has three now.
+  - **4h on:** the
     release's audits, media, scans, design and bills of materials; installs; documents'
     reviews, submissions and bundles; the excerpt's map and lists.
 
