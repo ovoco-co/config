@@ -98,12 +98,27 @@ layer check rejects. That's why they're separate packages.
 The CMDB module (`cmdb/cmdbkit`) has its own dispatcher design, where `cli.py` dispatches and
 `commands.py` parses. That's the opposite naming, and it's a later phase.
 
-### Phase 3: split the large files
-- `cmkit/settings.py` splits into `model.py` (data classes), `layouts.py` (one-file and split
-  reading), `validate.py`, `joined.py`, `show.py` and `choice.py` (choosing the workspace).
-- `cmkit/store/types.py` keeps `Field` and `RecordType`. Each module declares its own record
-  types in a `records.py`, and the store collects them through the registry, as the commands
-  already are.
+### Phase 3: split the large files (done)
+- `cmkit/settings.py` (2,296 lines) became the package `cmkit/settings/`, whose modules import
+  in one direction only:
+
+  | Module | Holds |
+  | --- | --- |
+  | `model.py` | the errors, `Settings` and its parts, the file names, and the name helpers |
+  | `files.py` | reading a file's TOML, naming the file in every fault |
+  | `placement.py` | which file each line belongs in, and the format line against the layout |
+  | `parse.py` | `load`, `parse` and `parse_data`: one settings file into `Settings` |
+  | `start.py` | the file `cm record start` writes |
+  | `show.py` | the lines `cm settings show` lists |
+  | `split.py` | the split layout: the app's file, each repository's file, the local file, joined |
+  | `choice.py` | which workspace a command reads |
+
+  `cmkit/settings/__init__.py` names the package's public interface in `__all__`. The rest of
+  the kit keeps writing `settings.load(...)`.
+- `cmkit/store/types.py` (1,656 lines) became `cmkit/store/types/`, with one file of record
+  types for each module that owns some, plus `model.py` for `Field` and `RecordType`. The
+  catalog stays in the store, at layer 0. Having each module register its own types would make
+  layer 0 depend on the modules above it.
 
 ### Phase 4: repository layout
 - Move every package to `packages/<name>/` with its own `pyproject.toml`: `core`, `cm`,

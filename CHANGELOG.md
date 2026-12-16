@@ -5,6 +5,11 @@ that leave the kit's behavior as it was are in the commit history, not here.
 
 ## Unreleased
 
+### Restructure, phase 3: the two largest files split
+- `cm record status`, `cm record types` and `cm record model` list the record types grouped by
+  the module that owns them, in the order `cm --help` lists the modules. They used to be
+  interleaved. The types themselves are unchanged.
+
 ### Restructure, phase 1b: no compatibility with earlier releases
 No one runs the kit yet, so the code that read workspaces, stores and files made by earlier
 releases is gone.
