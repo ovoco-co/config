@@ -5,6 +5,14 @@ that leave the kit's behavior as it was are in the commit history, not here.
 
 ## Unreleased
 
+### Restructure, phase 5: the review's defects (part 3)
+- `cm warehouse facts` matches a fact to the row the warehouse holds as SQL Server's unique
+  index does: without regard to capitals or to spaces at the end. If a sheet changes a site
+  from `Site A` to `SITE A`, the load now updates the held row to the new spelling. It used to
+  insert a second row, break the unique index, and fail on every run.
+- A backup that fails partway, for example on a full disk, no longer leaves a half-made folder
+  in `backups/`. The newest backup folder is always a whole backup.
+
 ### Restructure, phase 5: the review's defects (part 2)
 - `cm settings check` reads the settings repository's files from the same branch as every other
   command: the `settings.branch` line, else the settings repository's integration branch,

@@ -1,6 +1,6 @@
 """The fact rows, made from the records of the kit's export."""
 
-from collections.abc import Mapping
+from collections.abc import Iterable, Mapping
 from dataclasses import dataclass, field
 from datetime import UTC, date, datetime
 from typing import Any
@@ -558,10 +558,17 @@ class Changes:
 def changes(
     rows: list[Row], held: dict[tuple[Any, ...], Row], identity: tuple[str, ...]
 ) -> Changes:
-    """Return the rows a table lacks and those that differ, the export aside, and the rest."""
+    """Return the rows a table lacks and those that differ, the export aside, and the rest.
+
+    Outcomes: identities match as the warehouse's unique index matches them, text in any capitals
+    and with spaces at its end being one value; a row whose identity differs from a held row's
+    only so is a change, which takes the row's spelling; rows of one identity are one, the last.
+    """
     found = Changes()
-    for row in rows:
-        before = held.get(tuple(row[c] for c in identity))
+    by_key = {_folded(row[c] for c in identity): row for row in rows}
+    held_by_key = {_folded(key): row for key, row in held.items()}
+    for key, row in by_key.items():
+        before = held_by_key.get(key)
         if before is None:
             found.added.append(row)
         elif all(same(row[c], before.get(c)) for c in row if c not in PROVENANCE):
@@ -569,3 +576,12 @@ def changes(
         else:
             found.changed.append(row)
     return found
+
+
+def _folded(values: Iterable[Any]) -> tuple[Any, ...]:
+    """Return an identity as the warehouse's unique index compares it.
+
+    Outcomes: text without regard to capitals or to spaces at its end, as SQL Server's default
+    collation compares nvarchar; spaces at its start still count.
+    """
+    return tuple(v.casefold().rstrip() if isinstance(v, str) else v for v in values)

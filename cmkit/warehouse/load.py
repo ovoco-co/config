@@ -168,7 +168,9 @@ def change_facts(
             tuple(row[c] for c in columns),
         )
     for row in found.changed:
-        others = [c for c in row if c not in identity]
+        # the identity columns are set too, so a spelling the export changed is the one kept;
+        # the WHERE still finds the row, since the columns compare without regard to case
+        others = [c for c in row if c not in identity] + list(identity)
         database.execute(
             connection,
             f"UPDATE {name} SET {', '.join(f'{quote(c)} = %s' for c in others)} "

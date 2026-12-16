@@ -86,3 +86,27 @@ def test_a_number_equals_the_decimal_sql_server_stored_for_it(stated: float, hel
 
 def test_a_changed_number_is_still_a_change() -> None:
     assert not history.same(1.4, Decimal("1.30"))
+
+
+IDENTITY = ("site_key", "system_key")
+
+
+def _site(site: str, release: str) -> dict[str, object]:
+    return {"site_key": site, "system_key": "sys", "release": release, "observed_in_run": "r"}
+
+
+def test_a_fact_whose_identity_changes_only_in_capitals_is_a_change() -> None:
+    held = {("Site A", "sys"): _site("Site A", "1.0")}
+    found = facts.changes([_site("SITE A", "1.0")], held, IDENTITY)
+    assert found.added == []
+    assert [row["site_key"] for row in found.changed] == ["SITE A"]
+
+
+def test_facts_of_one_identity_in_any_capitals_are_one_row() -> None:
+    found = facts.changes([_site("Site A", "1.0"), _site("site a ", "2.0")], {}, IDENTITY)
+    assert [row["release"] for row in found.added] == ["2.0"]
+
+
+def test_a_fact_held_as_it_is_found_is_unchanged() -> None:
+    held = {("Site A", "sys"): _site("Site A", "1.0")}
+    assert facts.changes([_site("Site A", "1.0")], held, IDENTITY).unchanged == 1
