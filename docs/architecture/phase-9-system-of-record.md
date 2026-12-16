@@ -339,7 +339,14 @@ flowchart LR
   - **2b-i (done):** the three tables, as migration 3. Each carries the repository in its key,
     as findings do: `record.db` keyed them by tag alone, which can't hold in a CM database
     several teams share. A release decision's kind is checked by the table.
-  - **2b-ii:** the ports and every caller, on the records session.
+  - **2b-ii (release decisions, done):** the `ReleaseDecisions` port (`of_release`,
+    `in_repository`, `put`) in `cmkit/database/release_decisions.py`. **Design call:** a
+    release's records (its decisions, and its findings, changed here to match) are kept for
+    the **tag's repository**, as the release audit already reads it: the repository the store's
+    tag names, else the one the settings name (`baseline.repository_of`). A workspace with
+    several repositories then keeps each release under its own. The decisions file carries
+    baseline confirmations alone, as before: a build promotes nothing.
+  - **2b-iii:** problem declarations and declared problems.
 - **2c transfer:** transfer, transfer_item, receipt, receipt_item. `cm transfer request`,
   `approve`, `receive`, `receipt`, `list` and `show`.
 - **2d excerpt:** excerpt_mark. `cm excerpt mark`.

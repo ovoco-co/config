@@ -5,6 +5,8 @@ from pathlib import Path
 from kitcore import account
 
 from cmkit import settings as settings_module
+from cmkit.database import records
+from cmkit.database.release_decisions import ReleaseDecision
 from cmkit.governance import findings
 from cmkit.release import baseline
 from cmkit.store import store
@@ -34,12 +36,19 @@ def confirm(
         )
     with store.connect(folder) as db:
         commit = baseline.tag_commit(db, tag)
-        if not dry_run:
-            db.execute(
-                "INSERT OR REPLACE INTO release_decision"
-                " (tag, kind, decided_by, text, decided_at, commit_id, decided_account)"
-                " VALUES (?,?,?,?,?,?,?)",
-                (tag, baseline.CONFIRMED, by, reason, at, commit, account.signed_in()),
+    if not dry_run:
+        session = records.current()
+        session.release_decisions.put(
+            ReleaseDecision(
+                baseline.repository_of(settings, folder, tag),
+                tag,
+                baseline.CONFIRMED,
+                decided_by=by,
+                text=reason,
+                decided_at=at,
+                commit_id=commit,
+                decided_account=account.signed_in(),
             )
-            db.commit()
+        )
+        session.commit()
     return commit

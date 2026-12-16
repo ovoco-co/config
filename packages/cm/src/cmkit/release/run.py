@@ -295,7 +295,7 @@ def decides(
     def build() -> None:
         _ready(settings)
         if kind == "promotion":
-            baseline.require_confirmed(settings.folder, tag)
+            baseline.require_confirmed(settings, settings.folder, tag)
         else:
             shipping.require_blocked(settings, settings.folder, tag)
         shipping.decide(settings, settings.folder, tag, kind, by, text, _now(), dry_run)

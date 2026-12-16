@@ -5,6 +5,7 @@ from fakes.closed_releases import FakeClosedReleases
 from fakes.commit_flags import FakeCommitFlags
 from fakes.controls import FakeControls
 from fakes.findings import FakeFindings
+from fakes.release_decisions import FakeReleaseDecisions
 
 
 class FakeRecords:
@@ -16,6 +17,7 @@ class FakeRecords:
         self.closed_releases = FakeClosedReleases()
         self.findings = FakeFindings()
         self.commit_flags = FakeCommitFlags()
+        self.release_decisions = FakeReleaseDecisions()
         self.commits = 0
 
     def commit(self) -> None:

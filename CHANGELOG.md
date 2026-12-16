@@ -5,6 +5,15 @@ that leave the kit's behavior as it was are in the commit history, not here.
 
 ## Unreleased
 
+### Phase 9, step 2b-ii: release decisions live in the CM database
+- `cm release promote`, a scan exception and `cm governance confirm` record the decision in
+  the CM database. The release's status, the baseline check, `cm governance approvals` and
+  `cm governance decisions` read it there. A build reads the baseline confirmations from
+  `cm-decisions.json`, read-only.
+- A release's decisions and findings are kept for the tag's repository: the one the store's
+  tag names, else the one the settings name. Before, findings were kept for the settings'
+  repository even when the tag was another repository's.
+
 ### Phase 9, step 2b-i: the release records' tables
 - `cm database upgrade` adds migration 3: the release decisions, problem declarations and
   declared problems tables in the records schema, each keyed by repository and tag. Nothing

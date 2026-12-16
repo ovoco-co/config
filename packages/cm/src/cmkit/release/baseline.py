@@ -9,11 +9,13 @@ from kitcore import account
 
 from cmkit import settings as settings_module
 from cmkit.change.paths import under
+from cmkit.database import records
+from cmkit.database.release_decisions import BASELINE_CONFIRMED, of_kind
 from cmkit.errors import Failure
 from cmkit.release import history
 from cmkit.store import store
 
-CONFIRMED = "baseline confirmed"
+CONFIRMED = BASELINE_CONFIRMED
 CLOSED = frozenset({"Completed", "Removed"})
 DR = "DR"
 
@@ -49,30 +51,40 @@ def tag_commit(db: Any, tag: str) -> str:
     return str(found[0] or "")
 
 
-def confirmation(folder: Path, tag: str) -> Confirmation:
+def repository_of(settings: settings_module.Settings, folder: Path, tag: str) -> str:
+    """Return the repository a release's records are kept for: the tag's, else the settings'.
+
+    Outcomes: the repository the store's tag names; the repository the settings name for a tag
+    stored with none, or one the store lacks.
+    """
+    store.create(folder)
+    with store.connect(folder) as db:
+        found = db.execute("SELECT repository FROM tag WHERE name = ?", (tag,)).fetchone()
+    return str(found[0]) if found and found[0] else settings.require_repository()
+
+
+def confirmation(settings: settings_module.Settings, folder: Path, tag: str) -> Confirmation:
     """Return the release's confirmation: confirmed, not confirmed, or withdrawn by the tag's move.
 
-    Outcomes: withdrawn where the tag now names another commit than the one confirmed; a store
-    made before the confirmation gains its column first.
+    Outcomes: withdrawn where the tag now names another commit than the one confirmed.
     """
     store.create(folder)
     with store.connect(folder) as db:
         now = tag_commit(db, tag)
-        found = db.execute(
-            "SELECT decided_by, text, decided_at, commit_id FROM release_decision"
-            " WHERE tag = ? AND kind = ?",
-            (tag, CONFIRMED),
-        ).fetchone()
-    if not found:
+    held = records.current().release_decisions.of_release(repository_of(settings, folder, tag), tag)
+    found = of_kind(held, CONFIRMED)
+    if found is None:
         return Confirmation("not confirmed")
-    by, reason, at, commit = (str(v or "") for v in found)
+    by, reason, at, commit = (
+        str(v or "") for v in (found.decided_by, found.text, found.decided_at, found.commit_id)
+    )
     state = "confirmed" if commit == now else "withdrawn"
     return Confirmation(state, by, reason, at, commit)
 
 
-def require_confirmed(folder: Path, tag: str) -> None:
+def require_confirmed(settings: settings_module.Settings, folder: Path, tag: str) -> None:
     """Refuse a release whose baseline is not confirmed, or was withdrawn by the tag's move."""
-    found = confirmation(folder, tag)
+    found = confirmation(settings, folder, tag)
     if found.state != "confirmed":
         raise Refused(
             f"The baseline of {tag} is {found.state}; confirm it with cm release confirm first"
@@ -304,7 +316,7 @@ def declare(
         return earlier
     if earlier is None and again is not None:
         raise NoDeclaration(f"{tag} has no declaration to make again; leave --again out")
-    standing = confirmation(folder, tag)
+    standing = confirmation(settings, folder, tag)
     with store.connect(folder) as db:
         tagged = db.execute("SELECT tagged_at FROM tag WHERE name = ?", (tag,)).fetchone()[0]
         if standing.state == "confirmed":

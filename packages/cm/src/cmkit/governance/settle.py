@@ -11,9 +11,9 @@ from cmkit import settings as settings_module
 from cmkit.change import listing
 from cmkit.database import acceptances, records
 from cmkit.database.closed_releases import ClosedRelease
+from cmkit.database.release_decisions import BASELINE_CONFIRMED
 from cmkit.errors import Failure
 from cmkit.governance import acceptance, decisions_file
-from cmkit.store import store
 
 FILE = "decisions.json"
 TEXTS = ("commit", "by", "reason", "at")
@@ -101,7 +101,7 @@ FINDING = ("commit_id", "owner", "due", "accepted_by", "accepted_at", "reason", 
 CONFIRMATION = ("by", "reason", "at", "commit")
 
 
-def _releases(db: Any, repository: str) -> list[dict[str, Any]]:
+def _releases(repository: str) -> list[dict[str, Any]]:
     """Return each release's finding records and baseline confirmation, by tag."""
     found: dict[str, dict[str, Any]] = {}
     for f in records.current().findings.in_repository(repository):
@@ -109,12 +109,12 @@ def _releases(db: Any, repository: str) -> list[dict[str, Any]]:
         held["findings"].append(
             {"commit_id": f.finding} | {k: getattr(f, k) for k in FINDING if k != "commit_id"}
         )
-    for tag, by, reason, at, commit in db.execute(
-        "SELECT tag, decided_by, text, decided_at, commit_id FROM release_decision"
-        " WHERE kind = 'baseline confirmed' ORDER BY tag"
-    ):
-        held = found.setdefault(str(tag), {"tag": str(tag), "findings": [], "confirmation": None})
-        held["confirmation"] = dict(zip(CONFIRMATION, (by, reason, at, commit), strict=True))
+    for d in records.current().release_decisions.in_repository(repository):
+        if d.kind != BASELINE_CONFIRMED:
+            continue
+        held = found.setdefault(d.tag, {"tag": d.tag, "findings": [], "confirmation": None})
+        values = (d.decided_by, d.text, d.decided_at, d.commit_id)
+        held["confirmation"] = dict(zip(CONFIRMATION, values, strict=True))
     return [found[tag] for tag in sorted(found)]
 
 
@@ -275,9 +275,7 @@ def export(
     """
     line = listing.line_of(settings)
     branch = line.branch
-    store.create(folder)
-    with store.connect(folder) as db:
-        releases = _releases(db, line.repository)
+    releases = _releases(line.repository)
     held = records.current().acceptances.on_branch(*line)
     day = records.current().controls.get(*line)
     closes = [_close_written(c) for c in records.current().closed_releases.on_branch(*line)]
@@ -430,21 +428,6 @@ def apply(settings: settings_module.Settings, folder: Path) -> Applied | None:
             f" {settings.network}"
         )
     line = listing.line_of(settings)
-    with store.connect(folder) as db:
-        for release in releases or []:
-            tag = release["tag"]
-            db.execute(
-                "DELETE FROM release_decision WHERE tag = ? AND kind = 'baseline confirmed'",
-                (tag,),
-            )
-            held = release.get("confirmation")
-            if held:
-                db.execute(
-                    "INSERT INTO release_decision"
-                    " (tag, kind, decided_by, text, decided_at, commit_id)"
-                    " VALUES (?, 'baseline confirmed', ?, ?, ?, ?)",
-                    (tag, held["by"], held["reason"], held["at"], held["commit"]),
-                )
     # the build's gate reads the file's acceptances, not the CM database's
     records.instead(
         decisions_file.FileRecords(
@@ -454,6 +437,7 @@ def apply(settings: settings_module.Settings, folder: Path) -> Applied | None:
             ),
             decisions_file.FileClosedReleases(line.repository, line.branch, closes),
             decisions_file.FileFindings(line.repository, releases or []),
+            decisions_file.FileReleaseDecisions(line.repository, releases or []),
         )
     )
     return Applied(

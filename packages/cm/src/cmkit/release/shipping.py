@@ -10,6 +10,8 @@ from cmkit import gates, sheet
 from cmkit import settings as settings_module
 from cmkit.atc import atc
 from cmkit.change import listing
+from cmkit.database import records
+from cmkit.database.release_decisions import ReleaseDecision
 from cmkit.errors import Failure
 from cmkit.release import baseline, history, sarif
 from cmkit.store import store
@@ -251,13 +253,20 @@ def decide(
     """Record a named person's decision about a release, in place of an earlier one of its kind."""
     with store.connect(folder) as db:
         _known(db, tag)
-        if not dry_run:
-            db.execute(
-                "INSERT OR REPLACE INTO release_decision"
-                " (tag, kind, decided_by, text, decided_at, decided_account)"
-                " VALUES (?,?,?,?,?,?)",
-                (tag, kind, by, text, at, account.signed_in()),
+    if not dry_run:
+        session = records.current()
+        session.release_decisions.put(
+            ReleaseDecision(
+                baseline.repository_of(settings, folder, tag),
+                tag,
+                kind,
+                decided_by=by,
+                text=text,
+                decided_at=at,
+                decided_account=account.signed_in(),
             )
+        )
+        session.commit()
 
 
 def status(settings: settings_module.Settings, folder: Path, tag: str) -> list[dict[str, Any]]:
@@ -267,6 +276,12 @@ def status(settings: settings_module.Settings, folder: Path, tag: str) -> list[d
     the promotion decision, the newest reading of the gate step, and the branch the tag's
     commit is on, then the ATC run where the settings name an evidence store.
     """
+    decisions = {
+        d.kind: (str(d.decided_by or ""), str(d.text or ""), str(d.decided_at or ""))
+        for d in records.current().release_decisions.of_release(
+            baseline.repository_of(settings, folder, tag), tag
+        )
+    }
     with store.connect(folder) as db:
         _known(db, tag)
         scanned = [
@@ -275,13 +290,6 @@ def status(settings: settings_module.Settings, folder: Path, tag: str) -> list[d
                 "SELECT category, findings, source FROM release_scan WHERE tag = ?", (tag,)
             )
         ]
-        decisions = {
-            str(kind): (str(by), str(text), str(at))
-            for kind, by, text, at in db.execute(
-                "SELECT kind, decided_by, text, decided_at FROM release_decision WHERE tag = ?",
-                (tag,),
-            )
-        }
         files, recorded = db.execute(
             "SELECT COUNT(*), MAX(recorded_at) FROM release_media WHERE tag = ?", (tag,)
         ).fetchone()
@@ -336,7 +344,7 @@ def status(settings: settings_module.Settings, folder: Path, tag: str) -> list[d
         detail = f"{count} findings in a blocking category"
     elif state == "exception" and excepted:
         detail = f"{count} findings; exception by {excepted[0]}: {excepted[1]}"
-    standing = baseline.confirmation(folder, tag)
+    standing = baseline.confirmation(settings, folder, tag)
     declared = baseline.declaration(folder, tag)
     promoted = decisions.get("promotion")
     ran_row = (

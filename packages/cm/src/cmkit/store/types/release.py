@@ -67,26 +67,6 @@ TYPES: tuple[RecordType, ...] = (
         ),
     ),
     RecordType(
-        name="release_decision",
-        kind="decision",
-        description="One decision a named person made about a release.",
-        loader="release",
-        key=("tag", "kind"),
-        fields=(
-            Field("tag", "text", "The release's tag. With `kind`, the key."),
-            Field("kind", "text", "promotion, scan exception, or baseline confirmed."),
-            Field("decided_by", "text", "Who decided."),
-            Field("text", "text", "The decision, or where the exception is written down."),
-            Field("decided_at", "text", "When it was recorded."),
-            Field(
-                "commit_id",
-                "text",
-                "For a baseline confirmed, the commit the tag named when it was confirmed.",
-            ),
-            Field("decided_account", "text", "The signed-in account that recorded the decision."),
-        ),
-    ),
-    RecordType(
         name="design_object",
         description="One object of a database's design, as a reading of the catalog found it.",
         loader="release",
