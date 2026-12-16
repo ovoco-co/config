@@ -1,4 +1,4 @@
-"""Tag an exported release in the form the manual gives development teams.
+"""Tag an exported release in the engineering form development teams use.
 
 An export to main is an engineering release, so its tag is `Release-`, the product, the version,
 `-ER-B`, and the build number, which starts at 1 for each version. The tag is annotated, and a

@@ -131,19 +131,6 @@ Write the kit's modules and record types for a modeling tool.
 cm record model [-h]
 ```
 
-### `cm record manual`
-
-Write the manual with your values beside each command.
-
-```text
-cm record manual [-h] [--with <docs-folder>] <docs-folder>
-```
-
-| Argument | Kind | Meaning |
-| --- | --- | --- |
-| `<<docs-folder>>` | required | the kit's docs folder |
-| `--with` `<<docs-folder>>` | option | another kit's docs folder to add to the manual, such as atcv1's |
-
 ### `cm record export`
 
 Write the records as CSV files for the warehouse, in the output folder.

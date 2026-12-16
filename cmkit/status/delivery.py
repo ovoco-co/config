@@ -174,7 +174,9 @@ def report(
     did not accept.
     """
     if not forms:
-        raise Failure("Settings file names no release.types; add them as the manual gives")
+        raise Failure(
+            "Settings file names no release.types; add a release.types table to settings.toml"
+        )
     scope, named_scope = scope_of(iterations, iteration, period, None, loaded)
     heading = [
         f"Release and delivery metrics for {named_scope},"

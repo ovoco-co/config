@@ -62,7 +62,6 @@ class Planned:
     values: dict[str, str]
     dry_run: bool
     sources: dict[str, str] = field(default_factory=dict)
-    manual: dict[str, str] = field(default_factory=dict)
     repositories: list[tuple[str, str, str]] = field(default_factory=list)
     projects: dict[str, str] = field(default_factory=dict)
     made: list[str] = field(default_factory=list)
@@ -284,7 +283,6 @@ def plan(
     chosen: dict[str, str],
     dry_run: bool,
     sources: dict[str, str] | None = None,
-    manual: dict[str, str] | None = None,
     repositories: list[tuple[str, str, str]] | None = None,
     projects: dict[str, str] | None = None,
 ) -> Planned:
@@ -313,9 +311,7 @@ def plan(
         checked.setdefault("name", found.name)
         checked.setdefault("network", found.network)
     try:
-        settings_module.parse(
-            settings_module.start_text(checked, None, repositories, projects), path
-        )
+        settings_module.parse(settings_module.start_text(checked, repositories, projects), path)
     except errors as error:
         raise Refused(str(error)) from error
     planned = Planned(
@@ -323,7 +319,6 @@ def plan(
         chosen,
         dry_run,
         dict(sources or {}),
-        dict(manual or {}),
         list(repositories or []),
         dict(projects or {}),
     )
@@ -353,9 +348,7 @@ def make(folder: Path, planned: Planned) -> store.Created | store.Existed | None
     folder.mkdir(exist_ok=True)
     wrote = None
     if settings_module.SETTINGS_FILE in planned.made:
-        text_of = settings_module.start_text(
-            planned.values, planned.manual, planned.repositories, planned.projects
-        )
+        text_of = settings_module.start_text(planned.values, planned.repositories, planned.projects)
         wrote = settings_module.write_start(folder, text_of)
     if store.STORE_FILE not in planned.made:
         return None
@@ -396,7 +389,6 @@ def text(planned: Planned, created: store.Created | store.Existed | None, as_jso
                 f" {'from its clone' if clone else GIVEN}"
                 for name, branch, clone in planned.repositories[1:]
             ]
-            lines += [f"  manual.{name}: {value}" for name, value in planned.manual.items()]
         elif would:
             lines.append(f"Would create {part} with {count} record types")
         elif isinstance(created, store.Existed):
@@ -406,8 +398,19 @@ def text(planned: Planned, created: store.Created | store.Existed | None, as_jso
     if would:
         return "\n".join([*lines, "Dry run: nothing written"])
     lines += [f"{part} kept" for part in planned.kept]
-    docs = planned.manual.get("docs-folder", "<docs-folder>")
-    return "\n".join([*lines, f"Fill the manual: cm record manual {docs}"])
+    return "\n".join([*lines, *_next_steps(planned)])
+
+
+def _next_steps(planned: Planned) -> list[str]:
+    """Return what to do after start: put the token where the kit reads it, then load."""
+    variable = planned.values.get("token_variable")
+    if not variable:
+        return ["Next: add the server to settings.toml, then run cm record load work-items"]
+    return [
+        f"Next: set {variable} to a personal access token, or store it in Credential Manager"
+        f" as cm-kit/{variable}",
+        "Then: cm record load work-items, cm record load code, cm record load tags",
+    ]
 
 
 def refusal(planned: Planned) -> str:

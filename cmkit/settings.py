@@ -244,9 +244,6 @@ class Settings:
     atc_requirement_field: str = ""
     atc_sources_folders: list[str] = field(default_factory=list)
     atc_specifications: dict[str, list[str]] = field(default_factory=dict)
-    manual: dict[str, str] = field(default_factory=dict)
-    manual_bash: dict[str, str] = field(default_factory=dict)
-    manual_powershell: dict[str, str] = field(default_factory=dict)
     warehouse_server: str = ""
     warehouse_port: int = 1433
     warehouse_authentication: str = "sql"
@@ -604,7 +601,6 @@ KNOWN: dict[str, tuple[str, ...] | None] = {
         "required_reviewers",
         "builds",
     ),
-    "manual": None,
     "designs": None,
 }
 DESIGN_LINES = (
@@ -679,8 +675,8 @@ def unique(repository: str, branch: str, more: dict[str, str]) -> dict[str, str]
     return more
 
 
-def unstarted(folder: Path, manual: dict[str, str]) -> Settings:
-    """Return the settings of a folder with no settings file: the folder and the manual lines."""
+def unstarted(folder: Path) -> Settings:
+    """Return the settings of a folder with no settings file: the folder alone."""
     return Settings(
         folder=folder,
         name="",
@@ -690,7 +686,6 @@ def unstarted(folder: Path, manual: dict[str, str]) -> Settings:
         token_variable="",
         approved_state="",
         output_folder=workspace_module.output(folder),
-        manual=manual,
     )
 
 
@@ -726,11 +721,10 @@ START_LINES = (
 
 def start_text(
     values: dict[str, str],
-    manual: dict[str, str] | None = None,
     repositories: list[tuple[str, str, str]] | None = None,
     projects: dict[str, str] | None = None,
 ) -> str:
-    """Return the settings file's text for the start lines and manual lines, one section each.
+    """Return the settings file's text for the start lines, one section each.
 
     Outcomes: a table under code.repositories for each repository, with its integration branch
     and its clone where one is given, the repository and branch values the first; a default
@@ -762,11 +756,6 @@ def start_text(
             lines.append(f"clone = {json.dumps(clone, ensure_ascii=False)}\n")
         name = json.dumps(repository, ensure_ascii=False)
         sections.append(f"[code.repositories.{name}]\n" + "".join(lines))
-    if manual:
-        lines = [
-            f"{name} = {json.dumps(value, ensure_ascii=False)}\n" for name, value in manual.items()
-        ]
-        sections.append("[manual]\n" + "".join(lines))
     return "\n".join(["format = 1\n", *sections])
 
 
@@ -900,13 +889,10 @@ def parse_data(data: dict[str, Any], path: Path) -> Settings:
     release = table("release")
     service = table("service")
     svd = table("svd")
-    manual = table("manual")
     atc = table("atc")
     branching = table("branching")
     warehouse = table("warehouse")
     document = table("document")
-    bash = table("bash", manual, "manual.")
-    powershell = table("powershell", manual, "manual.")
     named = table("specifications", atc, "atc.")
     specifications = {str(name): texts("atc.specifications", named, name) for name in named}
     withdrawn = texts("work_tracking", tracking, "withdrawn_states")
@@ -1057,11 +1043,6 @@ def parse_data(data: dict[str, Any], path: Path) -> Settings:
         atc_requirement_field=text("atc", atc, "requirement_field"),
         atc_sources_folders=texts("atc", atc, "sources_folders"),
         atc_specifications=specifications,
-        manual=pairs(
-            "manual", {k: v for k, v in manual.items() if k not in ("bash", "powershell")}
-        ),
-        manual_bash=pairs("manual.bash", bash),
-        manual_powershell=pairs("manual.powershell", powershell),
         warehouse_server=text("warehouse", warehouse, "server"),
         warehouse_port=port,
         warehouse_authentication=sign_in,
@@ -1583,14 +1564,6 @@ def _app_faults(data: dict[str, Any]) -> list[str]:
     for section, lines in data.items():
         if section in ("settings", "repositories", "projects"):
             continue
-        if section == "manual":
-            name = next(iter(lines), "") if isinstance(lines, dict) else ""
-            found.append(
-                f"manual.{name} belongs in {LOCAL_FILE}, not {SETTINGS_FILE}".replace(
-                    "manual. ", "manual "
-                )
-            )
-            continue
         if section == "branching":
             name = next(iter(lines), "") if isinstance(lines, dict) else ""
             found.append(f"branching.{name} belongs in {REPOSITORY_FILE}, not {SETTINGS_FILE}")
@@ -1720,7 +1693,7 @@ def _local_placement(data: dict[str, Any]) -> None:
     found: list[str] = []
     for section, lines in data.items():
         # the cmdb section is the CMDB module's, kept here on the computer with the CM database
-        if section in ("clones", "manual", "workspaces", "cmdb"):
+        if section in ("clones", "workspaces", "cmdb"):
             continue
         keys = list(lines) if isinstance(lines, dict) else [""]
         for line in keys:
@@ -1910,7 +1883,7 @@ def joined(
     Outcomes: each listed repository's table under code.repositories, with its integration
     branch from the list, its lines from its file or else the list's inline lines, and its
     clone from the local file; the focus repository's project, svd, requirements, and branch
-    pattern; the local file's manual and certificate; a default where the app names none.
+    pattern; the local file's certificate; a default where the app names none.
     """
     entries = app["repositories"]
     data = {k: dict(v) if isinstance(v, dict) else v for k, v in app.items()}
@@ -1962,8 +1935,6 @@ def joined(
         pattern = own.get("branching", {}).get("work_item_in_branch")
         if pattern is not None:
             data["branching"] = {"work_item_in_branch": pattern}
-    if "manual" in local:
-        data["manual"] = local["manual"]
     certificate = local.get("warehouse", {}).get("certificate")
     if certificate is not None:
         data.setdefault("warehouse", {})["certificate"] = certificate
@@ -1996,7 +1967,7 @@ def shown_lines(
 
     Outcomes: the app's lines, less a default SVD line the repository's file replaces; the
     repository's entry, its project and branch alone where it has a file; the file's lines
-    but its policies; the local file's clone of the repository, manual, and certificate.
+    but its policies; the local file's clone of the repository and certificate.
     """
     own_lines = _flat("", {k: v for k, v in (own or {}).items() if k != "branch_policies"})
     replaced = {line for line, _ in own_lines if line.startswith("svd.")}
@@ -2023,7 +1994,6 @@ def shown_lines(
         k: v
         for k, v in {
             "clones": {name: local["clones"][name]} if name in local.get("clones", {}) else {},
-            "manual": local.get("manual", {}),
             "warehouse": local.get("warehouse", {}),
         }.items()
         if v

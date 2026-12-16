@@ -21,6 +21,9 @@ version = {attr = "cmdbkit.__version__"}
 [tool.setuptools.packages.find]
 include = ["cmdbkit*"]
 
+[tool.setuptools.package-data]
+cmdbkit = ["agents.md"]
+
 [tool.setuptools.data-files]
 "share/cmdb-kit/schema/uaf" = ["schema/uaf/*.json", "schema/uaf/README.md"]
 "share/cmdb-kit/schema/uaf/data" = ["schema/uaf/data/*.json"]

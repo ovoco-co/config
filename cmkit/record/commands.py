@@ -49,18 +49,6 @@ def add_verbs(verbs: Any) -> dict[str, str]:
     named = verbs.add_parser("fields", help="list a work item type's fields on the server")
     named.add_argument("type", metavar="<work-item-type>", help="the type, such as Feature")
     verbs.add_parser("model", help="write the kit's modules and record types for a modeling tool")
-    filled = verbs.add_parser(
-        "manual", help="write the manual with your values beside each command"
-    )
-    filled.add_argument("docs", metavar="<docs-folder>", help="the kit's docs folder")
-    filled.add_argument(
-        "--with",
-        dest="others",
-        action="append",
-        default=[],
-        metavar="<docs-folder>",
-        help="another kit's docs folder to add to the manual, such as atcv1's",
-    )
     exported = verbs.add_parser(
         "export", help="write the records as CSV files for the warehouse, in the output folder"
     )
@@ -94,7 +82,6 @@ def add_verbs(verbs: Any) -> dict[str, str]:
         "find": "cmkit.record.handlers:find",
         "fields": "cmkit.record.handlers:fields",
         "model": "cmkit.record.handlers:model",
-        "manual": "cmkit.record.handlers:manual",
         "export": "cmkit.record.handlers:export",
         "load": "cmkit.record.handlers:load",
     }

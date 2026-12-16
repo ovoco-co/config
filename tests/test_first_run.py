@@ -64,3 +64,20 @@ def test_workspace_option_reads_another_folder(
     elsewhere = tmp_path_factory.mktemp("elsewhere")
     assert cli.main(["--workspace", str(isolated), "record", "status"]) == 0
     assert not (elsewhere / "record.db").exists()
+
+
+def test_start_ends_with_the_next_steps(capsys: pytest.CaptureFixture[str]) -> None:
+    assert cli.main(START) == 0
+    out = capsys.readouterr().out
+    assert "Next: set CM_TOKEN" in out
+    assert "cm record load work-items" in out
+    assert "manual" not in out
+
+
+def test_a_manual_section_is_refused(isolated: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    (isolated / "settings.toml").write_text(
+        'format = 1\n[workspace]\nname = "x"\nnetwork = "local"\n[manual]\nkit-env = "C:/x"\n',
+        encoding="utf-8",
+    )
+    assert cli.main(["record", "create"]) == 2
+    assert "manual" in capsys.readouterr().err

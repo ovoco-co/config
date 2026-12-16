@@ -2,14 +2,14 @@
 
 The section is in `cm-local.toml` where the workspace has one, since the CM database is kept on the
 lead's computer alone, and in `settings.toml` otherwise. The workspace's name and network are
-cm-kit's own, from its `workspace` section, and the manual's values are cm-kit's `manual` lines.
+cm-kit's own, from its `workspace` section.
 The module keeps its model, its trial, and its output in a folder of its own in the workspace,
 `cmdb`.
 """
 
 import tomllib
 from collections.abc import Mapping
-from dataclasses import dataclass, field, replace
+from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Any
 
@@ -48,9 +48,6 @@ class Settings:
     model_folder: Path
     data_folder: Path
     library_folder: str | None = None
-    manual: dict[str, str] = field(default_factory=dict)
-    manual_bash: dict[str, str] = field(default_factory=dict)
-    manual_powershell: dict[str, str] = field(default_factory=dict)
     certificate: str = ""
 
 
@@ -112,19 +109,6 @@ def started(workspace: Path) -> bool:
     return section_of(workspace) is not None
 
 
-def manual_lines(raw: dict[str, Any]) -> tuple[dict[str, str], dict[str, str], dict[str, str]]:
-    """Return cm-kit's manual lines and their bash and powershell parts, each value text."""
-    section = raw.get("manual", {})
-    if not isinstance(section, dict):
-        return {}, {}, {}
-
-    def text(lines: Any) -> dict[str, str]:
-        items = lines.items() if isinstance(lines, dict) else []
-        return {str(k): v for k, v in items if isinstance(v, str)}
-
-    return text(section), text(section.get("bash")), text(section.get("powershell"))
-
-
 def checked(lines: dict[str, Any]) -> dict[str, Any]:
     """Return the cmdb section's lines, refusing a line the module does not know or a bad value."""
     for line in lines:
@@ -148,8 +132,6 @@ def load(workspace: Path) -> Settings:
     shared = read(workspace / FILE)
     own = shared.get("workspace")
     own = own if isinstance(own, dict) else {}
-    local = read(workspace / LOCAL_FILE)
-    manual, manual_bash, manual_powershell = manual_lines(local if "manual" in local else shared)
     folder = module_folder(workspace)
     model = Path(lines.get("model", MODEL))
     model = model if model.is_absolute() else folder / model
@@ -176,9 +158,6 @@ def load(workspace: Path) -> Settings:
         data_folder=data,
         library_folder=lines.get("library"),
         certificate=_certificate(folder, lines.get("certificate", "")),
-        manual=manual,
-        manual_powershell=manual_powershell,
-        manual_bash=manual_bash,
     )
 
 

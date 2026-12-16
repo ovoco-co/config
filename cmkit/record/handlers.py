@@ -2,7 +2,6 @@
 
 import argparse
 import json
-import sys
 from pathlib import Path
 
 from cmkit import api, extensions, settings, table
@@ -13,25 +12,10 @@ from cmkit.record import fields as record_fields
 from cmkit.record import find as record_find
 from cmkit.record import join as record_join
 from cmkit.record import load_code, load_files, load_objectives, load_people, load_work_items
-from cmkit.record import manual as record_manual
 from cmkit.record import model as record_model
 from cmkit.record import start as record_start
 from cmkit.store import store
 from cmkit.store import types as record_types
-
-
-def _kit_manual_lines(clone: Path | None) -> dict[str, str]:
-    """Return the manual lines start knows: the kit's environment, its folder, and the clone."""
-    found: dict[str, str] = {}
-    if sys.prefix != sys.base_prefix:
-        found["kit-env"] = sys.prefix
-    kit = Path(__file__).resolve().parents[2]
-    if any((kit / folder / "Manual.md").is_file() for folder in ("docs", "core/docs")):
-        found["kit-repository"] = str(kit)
-        found["docs-folder"] = str(kit / "docs")
-    if clone is not None:
-        found["clone-folder"] = str(clone.resolve())
-    return found
 
 
 def _forward(folder: Path, s: settings.Settings) -> None:
@@ -75,7 +59,6 @@ def start(args: argparse.Namespace) -> tuple[int, str]:
     if clone is not None and "integration_branch" not in chosen:
         raise record_start.Refused(record_start.no_default(clone, found[0]["repository"][0]))
     record_start.values({line: chosen.get(line) for line in record_start.OPTIONS})
-    manual = _kit_manual_lines(clone) if new else {}
     if repositories:
         first = (chosen["repository"], chosen["integration_branch"], repositories[0][2])
         repositories = [first, *repositories[1:]]
@@ -86,9 +69,7 @@ def start(args: argparse.Namespace) -> tuple[int, str]:
         repositories = [named[0], *repositories]
     record_start.once(repositories)
     projects = record_start.clone_projects(found)
-    planned = record_start.plan(
-        folder, chosen, args.dry_run, sources, manual, repositories, projects
-    )
+    planned = record_start.plan(folder, chosen, args.dry_run, sources, repositories, projects)
     if planned.differences:
         raise Failure(record_start.refusal(planned))
     created = None if args.dry_run or planned.already else record_start.make(folder, planned)
@@ -185,31 +166,6 @@ def fields(args: argparse.Namespace) -> tuple[int, str]:
 def model(args: argparse.Namespace) -> tuple[int, str]:
     """Write the model files for a modeling tool."""
     return 0, "\n".join(str(path) for path in record_model.export(api.settings_of(args)))
-
-
-def manual(args: argparse.Namespace) -> tuple[int, str]:
-    """Write the manual with the workspace's values."""
-    folder = settings.workspace_folder(args.workspace)
-    started = workspace_module.settings_file(folder).is_file()
-    found = (
-        api.settings_of(args) if started else settings.unstarted(folder, _kit_manual_lines(None))
-    )
-    report = record_manual.build(found, Path(args.docs), [Path(p) for p in args.others])
-    if not started:
-        report.unstarted, report.unused = folder, []
-    if args.json:
-        body = {
-            "folder": str(report.folder),
-            "settings_file": started,
-            "pages": report.pages,
-            "filled": report.filled,
-            "unused": report.unused,
-            "fillable": report.fillable,
-            "powershell_left": report.powershell_left,
-            "left": report.left,
-        }
-        return (1 if report.flagged() else 0), json.dumps(body, indent=2)
-    return (1 if report.flagged() else 0), record_manual.text(report)
 
 
 def export(args: argparse.Namespace) -> tuple[int, str]:

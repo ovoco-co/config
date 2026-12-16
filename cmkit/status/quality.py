@@ -119,7 +119,9 @@ def report(
     within the days has a blocking finding.
     """
     if not forms:
-        raise Failure("Settings file names no release.types; add them as the manual gives")
+        raise Failure(
+            "Settings file names no release.types; add a release.types table to settings.toml"
+        )
     scope, named_scope = scope_of(iterations, iteration, period, None, loaded)
     heading = [
         f"Release quality metrics for {named_scope}, from the facts load of {shown_time(loaded)}"
