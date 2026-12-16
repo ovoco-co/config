@@ -87,13 +87,13 @@ def receives(
 
 def lists(settings: settings_module.Settings, as_json: bool) -> tuple[int, str]:
     """List the transfers, newest first."""
-    rows = _guard(settings, lambda: book.rows(settings.folder))
+    rows = _guard(settings, lambda: book.rows())
     return 0, table.render(rows, as_json=as_json)
 
 
 def shows(settings: settings_module.Settings, reference: str, as_json: bool) -> tuple[int, str]:
     """Show one transfer's facts and its items with both hashes."""
-    shown = _guard(settings, lambda: book.show(settings.folder, reference))
+    shown = _guard(settings, lambda: book.show(reference))
     if as_json:
         return 0, json.dumps({"facts": shown.facts, "items": shown.items}, indent=2)
     facts = [f"{name}: {value}" for name, value in shown.facts.items()]
@@ -121,7 +121,7 @@ def received(
 ) -> tuple[int, str]:
     """List the receipts, or one receipt's files with their hashes."""
     if reference:
-        rows = _guard(settings, lambda: receipts.items(settings.folder, reference))
+        rows = _guard(settings, lambda: receipts.items(reference))
     else:
-        rows = _guard(settings, lambda: receipts.rows(settings.folder))
+        rows = _guard(settings, lambda: receipts.rows())
     return 0, table.render(rows, as_json=as_json)

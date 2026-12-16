@@ -358,7 +358,17 @@ flowchart LR
     network, so these need no repository. A transfer's state and results are checked by the
     table, and hashes are `varchar(64)`, not `char(64)`, so an item not listed keeps its empty
     hash empty rather than 64 spaces.
-  - **2c-ii:** the ports and every caller, on the records session.
+  - **2c-ii (done):** the `Transfers` and `Receipts` ports in `cmkit/database/transfers.py`.
+    A transfer is kept whole, with exactly its items: receiving replaces the items requested
+    with the items checked. A request is kept, and its manifest file written, in one unit of
+    work: if the file can't be written, nothing is committed. A build's records refuse
+    transfers.
+    Migration 4 was corrected in place: it lacked `transfer.requested_account`,
+    `received_account` and `receipt.accepted_against`. A new test,
+    `test_migrations_cover_the_types.py`, now holds each table against its record type while
+    the type is still in `record.db`'s catalog.
+
+  **2c is done:** `record.db` holds no transfer or receipt.
 - **2d excerpt:** excerpt_mark. `cm excerpt mark`.
 
 ### Step 3: the copies become reads of the CMDB

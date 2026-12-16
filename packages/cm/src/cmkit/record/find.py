@@ -8,6 +8,7 @@ from pathlib import Path
 from typing import Any
 
 from cmkit import settings as settings_module
+from cmkit.database import records
 from cmkit.store import store
 
 HEX = re.compile(r"^[0-9a-fA-F]{64}$")
@@ -58,17 +59,15 @@ def matches(settings: settings_module.Settings, folder: Path, checksum: str) -> 
                 (key, revision),
             ):
                 found.append(Match("submission", f"{deliverable} due {due}"))
-        for reference, path, before, after in db.execute(
-            "SELECT reference, path, sha256, arrived_sha256 FROM transfer_item"
-            " WHERE sha256 = ? OR arrived_sha256 = ? ORDER BY reference, path",
-            (checksum, checksum),
-        ):
-            if before == checksum:
-                found.append(Match("transfer item", f"{reference} {path} (before crossing)"))
-            if after == checksum:
-                found.append(Match("transfer item", f"{reference} {path} (on arrival)"))
+        held = records.current()
+        for reference, item in held.transfers.with_hash(checksum):
+            if item.sha256 == checksum:
+                found.append(Match("transfer item", f"{reference} {item.path} (before crossing)"))
+            if item.arrived_sha256 == checksum:
+                found.append(Match("transfer item", f"{reference} {item.path} (on arrival)"))
+        for reference, receipt_item in held.receipts.with_hash(checksum):
+            found.append(Match("receipt item", f"{reference} {receipt_item.path}"))
         for table, first, second in (
-            ("receipt_item", "reference", "path"),
             ("release_media", "tag", "path"),
             ("delivery_bundle", "tag", "file"),
         ):

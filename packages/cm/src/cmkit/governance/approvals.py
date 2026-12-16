@@ -33,10 +33,6 @@ def _work_items(db: Any, settings: settings_module.Settings) -> list[tuple[str, 
 def _others(db: Any) -> list[tuple[str, str, str, str]]:
     sources = (
         (
-            "transfer",
-            "SELECT reference, agent, approved_at FROM transfer WHERE approved_at IS NOT NULL",
-        ),
-        (
             "document revision",
             "SELECT document || ' ' || revision, approved_by, approved_on FROM document_revision",
         ),
@@ -82,6 +78,15 @@ def _confirmations(settings: settings_module.Settings) -> list[tuple[str, str, s
     ]
 
 
+def _transfers() -> list[tuple[str, str, str, str]]:
+    """Return each transfer a data transfer agent approved."""
+    return [
+        ("transfer", t.reference, str(t.agent or ""), str(t.approved_at or ""))
+        for t in records.current().transfers.listed()
+        if t.approved_at
+    ]
+
+
 def _findings(settings: settings_module.Settings) -> list[tuple[str, str, str, str]]:
     """Return each accepted finding of each repository's releases."""
     return [
@@ -108,6 +113,7 @@ def rows(
             *_acceptances(settings),
             *_findings(settings),
             *_confirmations(settings),
+            *_transfers(),
         ]
     found.sort(key=lambda row: (row[3], row[1]), reverse=True)
     return [dict(zip(COLUMNS, row, strict=True)) for row in found if kind is None or row[0] == kind]

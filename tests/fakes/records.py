@@ -7,6 +7,7 @@ from fakes.controls import FakeControls
 from fakes.findings import FakeFindings
 from fakes.problem_declarations import FakeProblemDeclarations
 from fakes.release_decisions import FakeReleaseDecisions
+from fakes.transfers import FakeReceipts, FakeTransfers
 
 
 class FakeRecords:
@@ -20,6 +21,8 @@ class FakeRecords:
         self.commit_flags = FakeCommitFlags()
         self.release_decisions = FakeReleaseDecisions()
         self.problem_declarations = FakeProblemDeclarations()
+        self.transfers = FakeTransfers()
+        self.receipts = FakeReceipts()
         self.commits = 0
 
     def commit(self) -> None:

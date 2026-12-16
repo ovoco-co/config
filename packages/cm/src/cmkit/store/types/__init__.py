@@ -12,7 +12,6 @@ from cmkit.store.types import (
     record,
     release,
     service,
-    transfer,
 )
 from cmkit.store.types.model import ACRONYMS, OWNERS, Field, RecordType
 
@@ -34,7 +33,6 @@ RECORD_TYPES: tuple[RecordType, ...] = (
     *release.TYPES,
     *install.TYPES,
     *document.TYPES,
-    *transfer.TYPES,
     *excerpt.TYPES,
     *service.TYPES,
 )
