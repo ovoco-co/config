@@ -7,11 +7,9 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from importlib import import_module
 from importlib.metadata import entry_points
-from types import ModuleType
 from typing import Any
 
 from cmkit import __version__
-from cmkit.errors import Failure
 
 GROUP = "cm.modules"
 # The modules of the CM tool that ship in a package of their own, with what to do where one is
@@ -105,17 +103,6 @@ def handler(given: Handler | str) -> Handler:
         return result
 
     return run
-
-
-def cmdb_access() -> ModuleType:
-    """Return the CMDB module's functions, which alone read the cm tables.
-
-    Outcomes: the module; Failure with the not-installed message where the CMDB module is absent.
-    """
-    try:
-        return import_module("cmdbkit.access")
-    except ImportError as error:
-        raise Failure(ABSENT["cmdb"]) from error
 
 
 def load(only: str | None = None) -> list[Module]:

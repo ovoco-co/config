@@ -5,6 +5,10 @@ that leave the kit's behavior as it was are in the commit history, not here.
 
 ## Unreleased
 
+### Phase 10, step 10.5: the CMDB's reads for the other modules behind a protocol
+- `cmdbkit.access` is the `Access` protocol and `SqlServerAccess`; cm-kit and the platform read
+  the CMDB's tables through it. The commands are unchanged.
+
 ### Phase 10, step 10.4b: the CMDB's reads behind a protocol
 - A write's plan reads the database through `records/store.py`'s `Reads`, with an in-memory
   fake for unit tests. The commands are unchanged.
