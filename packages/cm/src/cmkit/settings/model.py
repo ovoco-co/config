@@ -12,6 +12,7 @@ from kitcore.sqlserver import Place
 
 from cmkit import layout
 from cmkit.errors import Failure
+from cmkit.settings import lines
 
 SETTINGS_FILE = layout.SETTINGS_FILE
 
@@ -518,100 +519,8 @@ class Settings:
                 raise SettingMissing(f"Settings file names no intake.{line}")
 
 
-KNOWN: dict[str, tuple[str, ...] | None] = {
-    "workspace": ("name", "network"),
-    "work_tracking": (
-        "collection",
-        "project",
-        "token_variable",
-        "approved_state",
-        "withdrawn_states",
-        "approvers",
-        "approver_group",
-        "design_document_field",
-        "story_points_field",
-        "severity_field",
-        "defect_types",
-        "change_types",
-        "planned_increment_field",
-        "increments",
-        "cause_field",
-        "board_priority_field",
-        "found_in_release_field",
-        "proposed_fix_field",
-        "workaround_field",
-    ),
-    "code": (
-        "repository",
-        "integration_branch",
-        "release_branch",
-        "repositories",
-        "team_lead_group",
-        "project_lead_group",
-        "tag_groups",
-        "report_period_days",
-        "unit_test_evidence",
-        "clone",
-        "default",
-    ),
-    "intake": (
-        "export_type",
-        "number_field",
-        "reference_field",
-        "category_field",
-        "feature_type",
-        "fields",
-        "categories",
-    ),
-    "release": ("blocking_categories", "blocking_levels", "types"),
-    "service": ("request_type", "change_type", "service_field", "change_field", "board"),
-    "svd": (
-        "sections_folder",
-        "title",
-        "system",
-        "markings",
-        "prepared_for",
-        "prepared_by",
-        "distribution",
-        "fields",
-        "tailored_out",
-    ),
-    "output": ("folder",),
-    "branching": ("release_branches", "protected_branches", "work_item_in_branch"),
-    "atc": (
-        "evidence_store",
-        "requirements",
-        "requirement_field",
-        "sources_folders",
-        "specifications",
-        "minimum_gates",
-    ),
-    "warehouse": (
-        "server",
-        "port",
-        "authentication",
-        "user",
-        "password_variable",
-        "cm_database",
-        "database",
-        "schema",
-        "rebuildable",
-        "rebuild_user",
-        "rebuild_password_variable",
-        "certificate",
-    ),
-    "document": ("contract",),
-    "tracked_files": ("folders", "generated", "languages"),
-    "policies": (
-        "build",
-        "minimum_approver_count",
-        *POLICY_FLAGS,
-        *MERGE_LINES,
-        "required_reviewers",
-        "builds",
-    ),
-    "designs": None,
-}
+# The sections and lines of the app's file, from the one table of every line (Phase 7.1).
+KNOWN: dict[str, tuple[str, ...] | None] = lines.known()
 
 
 DESIGN_LINES = (

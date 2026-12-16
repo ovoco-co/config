@@ -5,6 +5,12 @@ that leave the kit's behavior as it was are in the commit history, not here.
 
 ## Unreleased
 
+### Phase 7, step 7.1: every settings line declared once
+- `docs/reference/settings.md` lists every line of `settings.toml`, `cm-repository.toml` and
+  `cm-local.toml`, with its type, default, whether a project may set it, and its meaning.
+- JSON Schemas for the three files, in `docs/reference/schemas/`, let an editor such as VS
+  Code with Even Better TOML complete and check them.
+
 ### Phase 9, step 6e: row counts in cm database status; Phase 9 done
 - `cm database status --counts` lists each table of the records and facts with its rows for
   the workspace, as `cm record status` did for record.db.
