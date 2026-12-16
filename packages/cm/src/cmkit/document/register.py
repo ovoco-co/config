@@ -1,6 +1,5 @@
 """Register the CMDB's approved document revisions with a checksum, and check the files."""
 
-import json
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from pathlib import Path
@@ -63,17 +62,14 @@ def checksum(path: Path) -> str:
     return checksum_of(path)
 
 
-def finish(db: Any, report: Report, counts: dict[str, int]) -> Report:
-    """Record the load run and commit, or roll back a dry run."""
+def finish(report: Report, counts: dict[str, int]) -> Report:
+    """Record the load run and commit; a dry run, which wrote nothing, records nothing."""
     report.finished = now()
     if report.dry_run:
-        db.rollback()
         return report
-    db.execute(
-        "INSERT INTO load_run (loader, started, finished, counts, dry_run) VALUES (?,?,?,?,0)",
-        (report.loader, report.started, report.finished, json.dumps(counts)),
-    )
-    db.commit()
+    session = records.current()
+    session.load_runs.record(report.loader, report.started, report.finished, counts)
+    session.commit()
     return report
 
 

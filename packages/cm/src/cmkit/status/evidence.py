@@ -8,6 +8,7 @@ from typing import Any
 from cmkit import checksum, sheet
 from cmkit import settings as settings_module
 from cmkit.api import csvfile, moment
+from cmkit.database import records
 from cmkit.document import cdrls, listing, register, submissions
 from cmkit.errors import Failure
 from cmkit.store import store
@@ -59,17 +60,31 @@ def rows(
     """
     with store.connect(folder) as db:
         as_of = moment.of(db, submissions.LOADER)
-        found = db.execute(
-            "SELECT deliverable, document_key, document, revision, due, submitted, letter,"
-            " tracking, decision, decided, contract, delivery_order FROM submission"
-            " WHERE deliverable_key = ? AND (? IS NULL OR contract_key = ?)"
-            " AND (? IS NULL OR delivery_order_key = ?) ORDER BY due DESC",
-            (
-                sheet.key(deliverable),
-                *(contract and sheet.key(contract),) * 2,
-                *(order and sheet.key(order),) * 2,
-            ),
-        ).fetchall()
+        facts = records.current().facts
+        read = (
+            "deliverable",
+            "document_key",
+            "document",
+            "revision",
+            "due",
+            "submitted",
+            "letter",
+            "tracking",
+            "decision",
+            "decided",
+            "contract",
+            "delivery_order",
+        )
+        found = [
+            tuple(r[n] for n in read)
+            for r in sorted(
+                facts.rows("submission", {"deliverable_key": sheet.key(deliverable)}),
+                key=lambda r: str(r["due"]),
+                reverse=True,
+            )
+            if (not contract or r["contract_key"] == sheet.key(contract))
+            and (not order or r["delivery_order_key"] == sheet.key(order))
+        ]
         if not found:
             raise NoDeliverable(f"Deliverable {deliverable.strip()} is not in the submissions")
         places = sorted({(str(r[10] or ""), str(r[11] or "")) for r in found})
@@ -84,10 +99,12 @@ def rows(
         listed = cdrl_row(on_contract, on_order, str(name))
         reviewed = [
             (str(reviewer), str(day), int(still))
-            for reviewer, day, still in db.execute(
-                "SELECT reviewer, reviewed_on, open FROM document_review"
-                " WHERE document_key = ? AND revision = ? ORDER BY reviewed_on, id",
-                (key, revision),
+            for reviewer, day, still in (
+                (r["reviewer"], r["reviewed_on"], r["open"])
+                for r in sorted(
+                    facts.rows("document_review", {"document_key": key, "revision": revision}),
+                    key=lambda r: (str(r["reviewed_on"]), int(r["id"])),
+                )
             )
         ]
     result = Assembled(str(name), as_of, contract=on_contract, delivery_order=on_order)

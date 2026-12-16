@@ -1,6 +1,5 @@
 """What each site system should run, read from the CMDB, and the compare against installs."""
 
-import sqlite3
 from collections.abc import Iterator
 from pathlib import Path
 from typing import Any
@@ -39,16 +38,22 @@ def test_the_expected_installs_are_the_cmdb_s_valid_rows(held: FakeRecords) -> N
 
 def test_compare_names_what_differs_from_the_cmdb(held: FakeRecords, tmp_path: Path) -> None:
     store.create(tmp_path)
-    with sqlite3.connect(tmp_path / "record.db") as db:
-        db.execute(
-            "INSERT INTO install (site_key, system_key, site, system, release, updates, date,"
-            " loaded_at) VALUES (?,?,?,?,?,?,?,?)",
-            ("north", "server 1", "North", "Server 1", "1.0", "", "2026-12-01", "t"),
-        )
-        db.execute(
-            "INSERT INTO load_run (loader, started, finished, counts, dry_run)"
-            " VALUES ('installs', 't', '2026-12-02T00:00:00Z', '{}', 0)"
-        )
+    held.facts.add(
+        "install",
+        [
+            {
+                "site_key": "north",
+                "system_key": "server 1",
+                "site": "North",
+                "system": "Server 1",
+                "release": "1.0",
+                "updates": "",
+                "date": "2026-12-01",
+                "loaded_at": "t",
+            }
+        ],
+    )
+    held.load_runs.record("installs", "t", "2026-12-02T00:00:00Z", {})
     settings: Any = None
     found = compare.rows(settings, tmp_path, every=False)
     assert [(r["Site"], r["System"]) for r in found.rows] == [

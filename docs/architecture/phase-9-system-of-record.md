@@ -581,9 +581,10 @@ In this order, each with its records' tables in one migration:
     earlier one is a `replace` filtered by its tag (and its database and side, or source), then
     a commit; a scan sheet with a skipped row writes nothing, as before. A file or advisory a
     bill names twice keeps the one named last, as `INSERT OR REPLACE` did.
-  - **4i on:** the
-    release's audits, media, scans, design and bills of materials; installs; documents'
-    reviews, submissions and bundles; the excerpt's map and lists.
+  - **4i (installs and documents, done):** the install, review and submission loads, the
+    delivery bundle, and their readers. A dry run of a load writes nothing at all now, where
+    it used to write and roll back, so it reads the same in memory as on SQL Server.
+  - **4j:** the excerpt's component map and excerpt list, the last facts in record.db.
 
 The work-item loader also moves to the reporting revisions API, with backoff and
 `Retry-After` (Phase 8 and research section 7), since this is the load Microsoft names as the

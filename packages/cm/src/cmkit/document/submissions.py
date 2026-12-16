@@ -7,6 +7,7 @@ from typing import Any
 from cmkit import settings as settings_module
 from cmkit import sheet
 from cmkit.api import Report, moment
+from cmkit.database import records
 from cmkit.document import cdrls, register
 from cmkit.document.register import Report as Written
 from cmkit.document.register import finish, now
@@ -38,7 +39,6 @@ STORED = (
     "delivery_order_key",
     "delivery_order",
 )
-INSERT = f"INSERT INTO {TABLE} ({', '.join(STORED)}) VALUES ({','.join('?' * len(STORED))})"
 DECISIONS = ("approved", "approved with comments", "disapproved")
 ALL = "all"
 
@@ -179,65 +179,70 @@ def load(settings: settings_module.Settings, path: Path, folder: Path, dry_run: 
     rows = sheet.read(path, SHEET, OPTIONAL)
     report = Loaded(LOADER, started, started, dry_run, read=len(rows), checks_cdrls=True)
     seen: dict[tuple[str, str, str, str], tuple[int, str]] = {}
-    with store.connect(folder) as db:
-        listed = cdrls.by_number()
-        report.cdrls = sum(len(found) for found in (listed or {}).values())
-        db.execute("BEGIN IMMEDIATE")
-        db.execute(f"DELETE FROM {TABLE}")
-        for line, cells in rows:
-            blank = next(
-                (c for c in ("Deliverable", "Document", "Revision", "Due") if not cells[c]), None
+    kept: list[dict[str, Any]] = []
+    listed = cdrls.by_number()
+    report.cdrls = sum(len(found) for found in (listed or {}).values())
+    for line, cells in rows:
+        blank = next(
+            (c for c in ("Deliverable", "Document", "Revision", "Due") if not cells[c]), None
+        )
+        fault = f"no {blank}" if blank else sheet.bad_day(cells["Due"])
+        if not fault and cells["Submitted"]:
+            fault = sheet.bad_day(cells["Submitted"])
+        contract, order = "", ""
+        if not fault:
+            contract, order, fault = matched(cells, listed)
+        if not fault:
+            fault = decision_fault(cells)
+        at = (
+            sheet.key(contract),
+            sheet.key(order),
+            sheet.key(cells["Deliverable"]),
+            cells["Due"],
+        )
+        if not fault and at in seen:
+            first_line, spelled = seen[at]
+            of = f" of {where(contract, order)}" if contract or order else ""
+            fault = f"{spelled}{of} due {cells['Due']} is on line {first_line} already"
+        if fault:
+            report.skipped.append((line, fault))
+            continue
+        seen[at] = (line, cells["Deliverable"])
+        report.kept += 1
+        kept.append(
+            dict(
+                zip(
+                    STORED,
+                    (
+                        at[2],
+                        cells["Deliverable"],
+                        sheet.key(cells["Document"]),
+                        cells["Document"],
+                        cells["Revision"],
+                        cells["Due"],
+                        cells["Submitted"],
+                        cells["Letter"],
+                        cells["Tracking"],
+                        started,
+                        sheet.key(cells.get("Decision", "")),
+                        cells.get("Decided", ""),
+                        cells.get("Decision Letter", ""),
+                        at[0],
+                        contract,
+                        at[1],
+                        order,
+                    ),
+                    strict=True,
+                )
             )
-            fault = f"no {blank}" if blank else sheet.bad_day(cells["Due"])
-            if not fault and cells["Submitted"]:
-                fault = sheet.bad_day(cells["Submitted"])
-            contract, order = "", ""
-            if not fault:
-                contract, order, fault = matched(cells, listed)
-            if not fault:
-                fault = decision_fault(cells)
-            at = (
-                sheet.key(contract),
-                sheet.key(order),
-                sheet.key(cells["Deliverable"]),
-                cells["Due"],
-            )
-            if not fault and at in seen:
-                first_line, spelled = seen[at]
-                of = f" of {where(contract, order)}" if contract or order else ""
-                fault = f"{spelled}{of} due {cells['Due']} is on line {first_line} already"
-            if fault:
-                report.skipped.append((line, fault))
-                continue
-            seen[at] = (line, cells["Deliverable"])
-            report.kept += 1
-            db.execute(
-                INSERT,
-                (
-                    at[2],
-                    cells["Deliverable"],
-                    sheet.key(cells["Document"]),
-                    cells["Document"],
-                    cells["Revision"],
-                    cells["Due"],
-                    cells["Submitted"],
-                    cells["Letter"],
-                    cells["Tracking"],
-                    started,
-                    sheet.key(cells.get("Decision", "")),
-                    cells.get("Decided", ""),
-                    cells.get("Decision Letter", ""),
-                    at[0],
-                    contract,
-                    at[1],
-                    order,
-                ),
-            )
-        if not rows:
-            report.skipped.append((1, "the sheet has no rows"))
-        report.written = not dry_run and not report.skipped
-        written = Written(LOADER, started, started, not report.written)
-        report.finished = finish(db, written, {"read": report.read, "kept": report.kept}).finished
+        )
+    if not rows:
+        report.skipped.append((1, "the sheet has no rows"))
+    report.written = not dry_run and not report.skipped
+    written = Written(LOADER, started, started, not report.written)
+    if report.written:
+        records.current().facts.replace(TABLE, kept)
+    report.finished = finish(written, {"read": report.read, "kept": report.kept}).finished
     return report
 
 
@@ -247,14 +252,33 @@ def deliveries(
     """Return each submission of a contract, or of every contract, with its status, by due day."""
     with store.connect(folder) as db:
         as_of = moment.of(db, LOADER)
-        found = db.execute(
-            "SELECT deliverable, document, revision, due, submitted, letter, tracking,"
-            " decision, decided, decision_letter, contract, delivery_order, document_key"
-            " FROM submission"
-            " WHERE ? IS NULL OR contract_key = ?"
-            " ORDER BY due, deliverable_key, contract_key, delivery_order_key",
-            (contract and sheet.key(contract),) * 2,
-        ).fetchall()
+        chosen = sheet.key(contract) if contract else None
+        read = (
+            "deliverable",
+            "document",
+            "revision",
+            "due",
+            "submitted",
+            "letter",
+            "tracking",
+            "decision",
+            "decided",
+            "decision_letter",
+            "contract",
+            "delivery_order",
+            "document_key",
+        )
+        found = [
+            tuple(r[n] for n in read)
+            for r in sorted(
+                records.current().facts.rows(TABLE),
+                key=lambda r: tuple(
+                    str(r[n] or "")
+                    for n in ("due", "deliverable_key", "contract_key", "delivery_order_key")
+                ),
+            )
+            if chosen is None or r["contract_key"] == chosen
+        ]
     registered = {(r.key, r.revision) for r in register.registered(settings)}
     report = Report(as_of, LOADER)
     for *shown, key in found:
