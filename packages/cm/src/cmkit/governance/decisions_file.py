@@ -15,6 +15,7 @@ from cmkit.database.controls import Control
 from cmkit.database.findings import Finding
 from cmkit.database.problem_declarations import ProblemDeclaration
 from cmkit.database.release_decisions import BASELINE_CONFIRMED, ReleaseDecision
+from cmkit.database.transfers import Receipts, Transfers
 from cmkit.errors import Failure
 
 ACCEPTANCE_FIELDS = (
@@ -338,6 +339,16 @@ class FileRecords:
         self.release_decisions = release_decisions
         self.commit_flags = BuildCommitFlags()
         self.problem_declarations = NoProblemDeclarations()
+
+    @property
+    def transfers(self) -> Transfers:
+        """Refuse: a build moves nothing between networks."""
+        raise ReadOnly("A build records no transfer; record it in a workspace")
+
+    @property
+    def receipts(self) -> Receipts:
+        """Refuse: a build receives no software."""
+        raise ReadOnly("A build records no receipt; record it in a workspace")
 
     def commit(self) -> None:
         """Do nothing: the file's records are read-only, so there's nothing to keep."""

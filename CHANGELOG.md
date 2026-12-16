@@ -5,6 +5,11 @@ that leave the kit's behavior as it was are in the commit history, not here.
 
 ## Unreleased
 
+### Phase 9, step 2c-ii: transfers and receipts live in the CM database
+- `cm transfer request`, `approve`, `receive`, `receipt`, `list` and `show` keep their records
+  in the CM database, and `cm record find` and `cm governance approvals` read them there.
+  Transfers are numbered per network across the CM database, not per workspace.
+
 ### Phase 9, step 2c-i: the transfer records' tables
 - `cm database upgrade` adds migration 4: transfers, their items, receipts and their files,
   in the records schema. Nothing uses them yet.

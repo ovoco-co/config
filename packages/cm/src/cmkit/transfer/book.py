@@ -9,8 +9,9 @@ from kitcore import account
 
 from cmkit import output
 from cmkit import settings as settings_module
+from cmkit.database import records
+from cmkit.database.transfers import Transfer, TransferItem
 from cmkit.errors import Failure
-from cmkit.store import store
 from cmkit.transfer import manifest
 
 COLUMNS = [
@@ -82,60 +83,43 @@ def request(
         raise Refused("The reviewer cannot be the requester")
     requested_account = account.signed_in()
     found = manifest.items(folder)
-    with store.connect(settings.folder) as db:
-        db.execute("BEGIN IMMEDIATE")
-        count = db.execute(
-            "SELECT COUNT(*) FROM transfer WHERE network = ?", (settings.network,)
-        ).fetchone()[0]
-        reference = f"{settings.network}-{count + 1}"
-        path = settings.output_folder / "transfers" / f"transfer-{reference}.json"
-        if path.exists():
-            db.rollback()
-            raise Refused(
-                f"{path} is there already; the store is older than its files, so restore"
-                " the store or move the file away"
-            )
-        if dry_run:
-            db.rollback()
-            return Requested(reference, found, path)
-        db.execute(
-            "INSERT INTO transfer VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
-            (
-                reference,
-                settings.network,
-                *(facts[name] for name in FACTS),
-                at,
-                None,
-                None,
-                None,
-                "requested",
-                None,
-                output.shown(path, settings.folder),
-                None,
-                requested_account,
-                None,
-                None,
-            ),
+    session = records.current()
+    reference = f"{settings.network}-{session.transfers.count_on(settings.network) + 1}"
+    path = settings.output_folder / "transfers" / f"transfer-{reference}.json"
+    if path.exists():
+        raise Refused(
+            f"{path} is there already; the CM database is older than its files, so restore"
+            " it or move the file away"
         )
-        db.executemany(
-            "INSERT INTO transfer_item VALUES (?,?,?,?,?,?)",
-            [(reference, i["path"], i["size"], i["sha256"], None, None) for i in found],
-        )
-        body = {
-            "reference": reference,
-            "workspace": settings.name,
-            "network": settings.network,
+    if dry_run:
+        return Requested(reference, found, path)
+    session.transfers.put(
+        Transfer(
+            reference,
+            "requested",
+            network=settings.network,
             **{name: facts[name] for name in FACTS},
-            "requested_at": at,
-            "requested_account": requested_account,
-            "approved_by": None,
-            "approved_at": None,
-            "approved_account": None,
-            "items": found,
-        }
-        output.folder(path.parent)
-        path.write_text(json.dumps(body, indent=2), encoding="utf-8", newline="\n")
-        db.commit()
+            requested_at=at,
+            manifest=output.shown(path, settings.folder),
+            requested_account=requested_account,
+            items=[TransferItem(i["path"], i["size"], i["sha256"]) for i in found],
+        )
+    )
+    body = {
+        "reference": reference,
+        "workspace": settings.name,
+        "network": settings.network,
+        **{name: facts[name] for name in FACTS},
+        "requested_at": at,
+        "requested_account": requested_account,
+        "approved_by": None,
+        "approved_at": None,
+        "approved_account": None,
+        "items": found,
+    }
+    output.folder(path.parent)
+    path.write_text(json.dumps(body, indent=2), encoding="utf-8", newline="\n")
+    session.commit()
     return Requested(reference, found, path)
 
 
@@ -184,35 +168,31 @@ def approve(
     the one that requested the transfer, whatever names were typed.
     """
     approved_account = account.signed_in()
-    with store.connect(settings.folder) as db:
-        row = db.execute(
-            "SELECT state, manifest, requested_account FROM transfer WHERE reference = ?",
-            (reference,),
-        ).fetchone()
-        if row is None:
-            raise Refused(f"Transfer {reference} is not in the store")
-        if row[0] != "requested":
-            raise Refused(f"Transfer {reference} is {row[0]}, not requested")
-        if row[2] and _same(str(row[2]), approved_account):
-            raise Refused(
-                f"Account {approved_account} requested transfer {reference}; another account"
-                " approves it"
-            )
-        path = settings.folder / str(row[1])
-        body = _read(path)
-        if dry_run:
-            return path
-        db.execute(
-            "UPDATE transfer SET agent = ?, approved_at = ?, approved_account = ?,"
-            " state = 'approved' WHERE reference = ?",
-            (agent, at, approved_account, reference),
+    session = records.current()
+    held = session.transfers.get(reference)
+    if held is None:
+        raise Refused(f"Transfer {reference} is not in the CM database")
+    if held.state != "requested":
+        raise Refused(f"Transfer {reference} is {held.state}, not requested")
+    if held.requested_account and _same(held.requested_account, approved_account):
+        raise Refused(
+            f"Account {approved_account} requested transfer {reference}; another account"
+            " approves it"
         )
-        approval = {"approved_by": agent, "approved_at": at, "approved_account": approved_account}
-        path.write_text(
-            json.dumps(dict(body, **approval), indent=2),
-            encoding="utf-8",
-            newline="\n",
-        )
+    path = settings.folder / str(held.manifest)
+    body = _read(path)
+    if dry_run:
+        return path
+    held.agent, held.approved_at, held.approved_account = agent, at, approved_account
+    held.state = "approved"
+    session.transfers.put(held)
+    approval = {"approved_by": agent, "approved_at": at, "approved_account": approved_account}
+    path.write_text(
+        json.dumps(dict(body, **approval), indent=2),
+        encoding="utf-8",
+        newline="\n",
+    )
+    session.commit()
     return path
 
 
@@ -239,71 +219,89 @@ def receive(
     result = "intact" if all(r["Result"] == "intact" for r in rows) else "differs"
     if dry_run:
         return Received(reference, rows, result)
-    with store.connect(settings.folder) as db:
-        db.execute("BEGIN IMMEDIATE")
-        db.execute("DELETE FROM transfer WHERE reference = ?", (reference,))
-        db.execute("DELETE FROM transfer_item WHERE reference = ?", (reference,))
-        db.execute(
-            "INSERT INTO transfer VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
-            (
-                reference,
-                body.get("network"),
-                *(body.get(name) for name in FACTS),
-                body.get("requested_at"),
-                body.get("approved_by"),
-                body.get("approved_at"),
-                at,
-                "received",
-                result,
-                str(manifest_file.resolve()),
-                received_by or None,
-                body.get("requested_account"),
-                body.get("approved_account"),
-                account.signed_in(),
-            ),
-        )
-        db.executemany(
-            "INSERT INTO transfer_item VALUES (?,?,?,?,?,?)",
-            [
-                (reference, r["Item"], r["Size"], r["Hash before"], r["Hash after"], r["Result"])
+    session = records.current()
+    session.transfers.put(
+        Transfer(
+            reference,
+            "received",
+            network=body.get("network"),
+            **{name: body.get(name) for name in FACTS},
+            requested_at=body.get("requested_at"),
+            agent=body.get("approved_by"),
+            approved_at=body.get("approved_at"),
+            received_at=at,
+            result=result,
+            manifest=str(manifest_file.resolve()),
+            received_by=received_by or None,
+            requested_account=body.get("requested_account"),
+            approved_account=body.get("approved_account"),
+            received_account=account.signed_in(),
+            items=[
+                TransferItem(r["Item"], r["Size"], r["Hash before"], r["Hash after"], r["Result"])
                 for r in rows
             ],
         )
-        db.commit()
+    )
+    session.commit()
     return Received(reference, rows, result)
 
 
-def rows(folder: Path) -> list[dict[str, Any]]:
+def rows() -> list[dict[str, Any]]:
     """Return the transfers, newest request first."""
-    with store.connect(folder) as db:
-        found = db.execute(
-            "SELECT t.reference, t.direction, t.requester, t.reviewer, t.agent, t.media,"
-            " t.classification, (SELECT COUNT(*) FROM transfer_item i"
-            " WHERE i.reference = t.reference AND i.sha256 != ''), t.state, t.result,"
-            " t.requested_at FROM transfer t ORDER BY t.requested_at DESC, t.rowid DESC"
-        ).fetchall()
+    found = [
+        (
+            t.reference,
+            t.direction,
+            t.requester,
+            t.reviewer,
+            t.agent,
+            t.media,
+            t.classification,
+            sum(1 for i in t.items if i.sha256),
+            t.state,
+            t.result,
+            t.requested_at,
+        )
+        for t in records.current().transfers.listed()
+    ]
     return [
         dict(zip(COLUMNS, (v if v is not None else "" for v in row), strict=True)) for row in found
     ]
 
 
-def show(folder: Path, reference: str) -> Shown:
+def show(reference: str) -> Shown:
     """Return one transfer's facts and its items with their hashes; Refused when unknown."""
-    with store.connect(folder) as db:
-        row = db.execute(
-            "SELECT reference, network, direction, requester, reviewer, media, classification,"
-            " requested_at, agent, approved_at, received_at, received_by, state, result, manifest,"
-            " requested_account, approved_account, received_account"
-            " FROM transfer WHERE reference = ?",
-            (reference,),
-        ).fetchone()
-        if row is None:
-            raise Refused(f"Transfer {reference} is not in the store")
-        items = db.execute(
-            "SELECT path, size, sha256, arrived_sha256, result FROM transfer_item"
-            " WHERE reference = ? ORDER BY sha256 = '', path",
-            (reference,),
-        ).fetchall()
+    held = records.current().transfers.get(reference)
+    if held is None:
+        raise Refused(f"Transfer {reference} is not in the CM database")
+    row = tuple(
+        getattr(held, name)
+        for name in (
+            "reference",
+            "network",
+            "direction",
+            "requester",
+            "reviewer",
+            "media",
+            "classification",
+            "requested_at",
+            "agent",
+            "approved_at",
+            "received_at",
+            "received_by",
+            "state",
+            "result",
+            "manifest",
+            "requested_account",
+            "approved_account",
+            "received_account",
+        )
+    )
+    # the items listed in the manifest first, then any that arrived unlisted, each by path
+    items = [
+        (i.path, i.size, i.sha256, i.arrived_sha256, i.result)
+        for i in sorted(held.items, key=lambda i: (not i.sha256, i.path))
+    ]
     names = (
         "Transfer",
         "Network",

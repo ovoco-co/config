@@ -32,6 +32,7 @@ from cmkit.database.problem_declarations import (
     SqlServerProblemDeclarations,
 )
 from cmkit.database.release_decisions import ReleaseDecisions, SqlServerReleaseDecisions
+from cmkit.database.transfers import Receipts, SqlServerReceipts, SqlServerTransfers, Transfers
 from cmkit.database.unit import SqlServerUnitOfWork
 from cmkit.errors import Failure
 
@@ -72,6 +73,16 @@ class Records(Protocol):
     @property
     def problem_declarations(self) -> ProblemDeclarations:
         """Return the releases' problem declarations."""
+        ...
+
+    @property
+    def transfers(self) -> Transfers:
+        """Return the transfers between networks."""
+        ...
+
+    @property
+    def receipts(self) -> Receipts:
+        """Return the receipts of software."""
         ...
 
     def commit(self) -> None:
@@ -144,6 +155,8 @@ class SqlServerRecords:
         self._flags: SqlServerCommitFlags | None = None
         self._decisions: SqlServerReleaseDecisions | None = None
         self._declarations: SqlServerProblemDeclarations | None = None
+        self._transfers: SqlServerTransfers | None = None
+        self._receipts: SqlServerReceipts | None = None
 
     def _connection(self) -> Any:
         if self._unit is None:
@@ -207,6 +220,20 @@ class SqlServerRecords:
             self._declarations = SqlServerProblemDeclarations(self._connection())
         return self._declarations
 
+    @property
+    def transfers(self) -> SqlServerTransfers:
+        """Return the transfers, opening the CM database if this is the first use."""
+        if self._transfers is None:
+            self._transfers = SqlServerTransfers(self._connection())
+        return self._transfers
+
+    @property
+    def receipts(self) -> SqlServerReceipts:
+        """Return the receipts, opening the CM database if this is the first use."""
+        if self._receipts is None:
+            self._receipts = SqlServerReceipts(self._connection())
+        return self._receipts
+
     def commit(self) -> None:
         """Commit what the command changed, if it opened the database at all."""
         if self._unit is not None:
@@ -224,3 +251,5 @@ class SqlServerRecords:
             self._flags = None
             self._decisions = None
             self._declarations = None
+            self._transfers = None
+            self._receipts = None

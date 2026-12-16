@@ -22,7 +22,9 @@ CREATE TABLE [records].[transfer] (
         CHECK ([result] IN (N'intact', N'differs')),
     [manifest] nvarchar(max) NULL,
     [received_by] nvarchar(max) NULL,
+    [requested_account] nvarchar(max) NULL,
     [approved_account] nvarchar(max) NULL,
+    [received_account] nvarchar(max) NULL,
     [valid_from] datetime2(0) GENERATED ALWAYS AS ROW START HIDDEN NOT NULL CONSTRAINT [df_transfer__valid_from] DEFAULT SYSUTCDATETIME(),
     [valid_to] datetime2(0) GENERATED ALWAYS AS ROW END HIDDEN NOT NULL CONSTRAINT [df_transfer__valid_to] DEFAULT CONVERT(datetime2(0), '9999-12-31 23:59:59'),
     PERIOD FOR SYSTEM_TIME ([valid_from], [valid_to])
@@ -57,6 +59,7 @@ CREATE TABLE [records].[receipt] (
     [reference] nvarchar(100) NOT NULL,
     [sender] nvarchar(max) NULL,
     [received_by] nvarchar(max) NULL,
+    [accepted_against] nvarchar(max) NULL,
     [checks] nvarchar(max) NULL,
     [exception] nvarchar(max) NULL,
     [authorized_by] nvarchar(max) NULL,

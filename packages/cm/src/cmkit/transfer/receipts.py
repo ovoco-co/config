@@ -7,7 +7,8 @@ from typing import Any
 from kitcore import account
 
 from cmkit import settings as settings_module
-from cmkit.store import store
+from cmkit.database import records
+from cmkit.database.transfers import Receipt, ReceiptItem
 from cmkit.transfer import manifest
 from cmkit.transfer.book import Refused
 
@@ -48,56 +49,50 @@ def record(
     if facts["authorized_by"] and not facts["exception"]:
         raise Refused("--authorized-by goes with --exception")
     found = manifest.items(folder)
-    with store.connect(settings.folder) as db:
-        db.execute("BEGIN IMMEDIATE")
-        count = db.execute(
-            "SELECT COUNT(*) FROM receipt WHERE reference LIKE ?", (f"{settings.network}-R%",)
-        ).fetchone()[0]
-        reference = f"{settings.network}-R{count + 1}"
-        if dry_run:
-            db.rollback()
-            return Recorded(reference, found)
-        db.execute(
-            "INSERT INTO receipt VALUES (?,?,?,?,?,?,?,?,?)",
-            (
-                reference,
-                facts["sender"],
-                facts["received_by"],
-                facts["accepted_against"],
-                "; ".join(facts["checks"]),
-                facts["exception"],
-                facts["authorized_by"],
-                at,
-                account.signed_in(),
-            ),
+    session = records.current()
+    reference = f"{settings.network}-R{session.receipts.count_on(settings.network) + 1}"
+    if dry_run:
+        return Recorded(reference, found)
+    session.receipts.add(
+        Receipt(
+            reference,
+            sender=facts["sender"],
+            received_by=facts["received_by"],
+            accepted_against=facts["accepted_against"],
+            checks="; ".join(facts["checks"]),
+            exception=facts["exception"],
+            authorized_by=facts["authorized_by"],
+            received_at=at,
+            received_account=account.signed_in(),
+            items=[ReceiptItem(i["path"], i["size"], i["sha256"]) for i in found],
         )
-        db.executemany(
-            "INSERT INTO receipt_item VALUES (?,?,?,?)",
-            [(reference, i["path"], i["size"], i["sha256"]) for i in found],
-        )
-        db.commit()
+    )
+    session.commit()
     return Recorded(reference, found)
 
 
-def rows(folder: Path) -> list[dict[str, Any]]:
+def rows() -> list[dict[str, Any]]:
     """Return the receipts, newest first."""
-    with store.connect(folder) as db:
-        found = db.execute(
-            "SELECT r.reference, r.sender, r.received_by, r.accepted_against, r.checks,"
-            " r.exception, r.authorized_by, (SELECT COUNT(*) FROM receipt_item i"
-            " WHERE i.reference = r.reference), r.received_at FROM receipt r"
-            " ORDER BY r.received_at DESC, r.rowid DESC"
-        ).fetchall()
+    found = [
+        (
+            r.reference,
+            r.sender,
+            r.received_by,
+            r.accepted_against,
+            r.checks,
+            r.exception,
+            r.authorized_by,
+            len(r.items),
+            r.received_at,
+        )
+        for r in records.current().receipts.listed()
+    ]
     return [dict(zip(COLUMNS, row, strict=True)) for row in found]
 
 
-def items(folder: Path, reference: str) -> list[dict[str, Any]]:
+def items(reference: str) -> list[dict[str, Any]]:
     """Return a receipt's files with their hashes; Refused when the receipt is unknown."""
-    with store.connect(folder) as db:
-        if not db.execute("SELECT 1 FROM receipt WHERE reference = ?", (reference,)).fetchone():
-            raise Refused(f"Receipt {reference} is not in the store")
-        found = db.execute(
-            "SELECT path, size, sha256 FROM receipt_item WHERE reference = ? ORDER BY path",
-            (reference,),
-        ).fetchall()
-    return [dict(zip(ITEM_COLUMNS, row, strict=True)) for row in found]
+    held = records.current().receipts.get(reference)
+    if held is None:
+        raise Refused(f"Receipt {reference} is not in the CM database")
+    return [dict(zip(ITEM_COLUMNS, (i.path, i.size, i.sha256), strict=True)) for i in held.items]
