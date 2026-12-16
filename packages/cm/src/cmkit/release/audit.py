@@ -113,7 +113,7 @@ def rows(
     """
     settings.require_repository()
     with store.connect(folder) as db:
-        as_of = history.as_of(db, contents.LOADS)
+        as_of = history.as_of(contents.LOADS)
         earlier, added = contents.span(db, tag, since)
         (stored,) = history.require_tag_row(tag, "repository")
         repository = stored or settings.require_repository()

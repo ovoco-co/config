@@ -7,7 +7,6 @@ from cmkit import sheet
 from cmkit.api import Report, moment
 from cmkit.database import records
 from cmkit.errors import Failure
-from cmkit.store import store
 
 COLUMNS = ["Feature", "Title", "State"]
 LOADER = "work-items"
@@ -31,19 +30,18 @@ def features(settings: settings_module.Settings, folder: Path) -> Report:
             "Settings file names no work_tracking.design_document_field"
         )
     withdrawn = {sheet.key(state) for state in settings.withdrawn_states}
-    with store.connect(folder) as db:
-        as_of = moment.of(db, LOADER)
-        counts = records.current().load_runs.counts(LOADER) or {}
-        if field not in counts.get("fields", []):
-            raise NotRead(
-                f"The latest work-items load did not read {field}; run cm record load work-items"
-            )
-        named = {
-            held.work_item_id
-            for held in records.current().work_items.fields(field)
-            if held.value.strip()
-        }
-        current = [(r.id, r.type, r.title, r.state) for r in records.current().work_items.latest()]
+    as_of = moment.of(LOADER)
+    counts = records.current().load_runs.counts(LOADER) or {}
+    if field not in counts.get("fields", []):
+        raise NotRead(
+            f"The latest work-items load did not read {field}; run cm record load work-items"
+        )
+    named = {
+        held.work_item_id
+        for held in records.current().work_items.fields(field)
+        if held.value.strip()
+    }
+    current = [(r.id, r.type, r.title, r.state) for r in records.current().work_items.latest()]
     rows: list[dict[str, object]] = [
         {"Feature": int(number), "Title": title, "State": state}
         for number, kind, title, state in current

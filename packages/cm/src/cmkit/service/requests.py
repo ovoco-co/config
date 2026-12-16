@@ -9,7 +9,6 @@ from cmkit.api import moment
 from cmkit.change import approval, listing
 from cmkit.database import records
 from cmkit.service import register
-from cmkit.store import store
 
 COLUMNS = ["Id", "Kind", "Title", "Service", "State", "Decided by", "Decided at", "Finding"]
 
@@ -46,13 +45,12 @@ def rows(settings: settings_module.Settings, folder: Path) -> list[dict[str, Any
         sheet.key(settings.service_request_type): "request",
         sheet.key(settings.service_change_type): "change",
     }
-    with store.connect(folder) as db:
-        moment.of(db, "work-items")
-        items, titles, _ = listing.facts()
-        standing = approval.standing(settings.approved_state, settings.withdrawn_states)
-        named: dict[str, dict[int, str]] = {}
-        for held in records.current().work_items.fields():
-            named.setdefault(held.field, {})[held.work_item_id] = held.value
+    moment.of("work-items")
+    items, titles, _ = listing.facts()
+    standing = approval.standing(settings.approved_state, settings.withdrawn_states)
+    named: dict[str, dict[int, str]] = {}
+    for held in records.current().work_items.fields():
+        named.setdefault(held.field, {})[held.work_item_id] = held.value
     services = {s.key: s.name for s in register.held()}
     fields = {
         "request": settings.service_field,
@@ -99,5 +97,4 @@ def flagged(rows: list[dict[str, Any]]) -> bool:
 
 def as_of(folder: Path) -> str:
     """Return the moment the list describes: the work item load's, the services read now."""
-    with store.connect(folder) as db:
-        return moment.of(db, "work-items")
+    return moment.of("work-items")

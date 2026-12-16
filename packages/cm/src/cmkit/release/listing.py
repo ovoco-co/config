@@ -8,7 +8,6 @@ from cmkit.api import Report
 from cmkit.database import records
 from cmkit.record import kinds
 from cmkit.release import history, load_tags
-from cmkit.store import store
 
 LOAD = "tags"
 COLUMNS = ["Tag", "Type", "Commit", "Tagged by", "Tagged at", "Commits", "Previous", "Inside"]
@@ -20,13 +19,10 @@ def rows(settings: settings_module.Settings, folder: Path) -> Report:
     Outcomes: Previous is the release before the tag, made before it; Inside names a tag made
     before it that already holds its commit, which a tag on an older commit has.
     """
-    with store.connect(folder) as db:
-        as_of = history.as_of(db, (LOAD,))
-        reach, marks = history.read()
-        times = history.made()
-        tags = [
-            (t.name, t.commit_id, t.tagged_by, t.tagged_at) for t in records.current().tags.tags()
-        ]
+    as_of = history.as_of((LOAD,))
+    reach, marks = history.read()
+    times = history.made()
+    tags = [(t.name, t.commit_id, t.tagged_by, t.tagged_at) for t in records.current().tags.tags()]
     report = Report(as_of, LOAD)
     for name, commit, by, at in sorted(tags, key=lambda t: (-len(reach[t[0]]), t[0])):
         report.rows.append(

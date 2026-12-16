@@ -103,7 +103,7 @@ def load(
     started = _now()
     session = records.current()
     code = session.code
-    moment.of(None, "code")
+    moment.of("code")
     on_branch = sorted(
         code.commits(repository, settings.integration_branch),
         key=lambda c: (c.author_date or "", c.id),

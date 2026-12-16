@@ -7,7 +7,6 @@ from cmkit import settings as settings_module
 from cmkit.api import Report, moment
 from cmkit.database import records
 from cmkit.install import expected as should_run
-from cmkit.store import store
 
 LOADS = ("installs",)
 COLUMNS = [
@@ -41,25 +40,24 @@ def difference(expected: tuple[str, str] | None, installed: tuple[str, str] | No
 
 def rows(settings: settings_module.Settings, folder: Path, every: bool) -> Report:
     """Return one row per site system that differs, or per site system when every is set."""
-    with store.connect(folder) as db:
-        as_of = min(moment.of(db, loader) for loader in LOADS)
-        latest: dict[tuple[str, str], tuple[str, str, str, str, str]] = {}
-        installs = sorted(
-            records.current().facts.rows("install"), key=lambda r: (str(r["date"]), int(r["id"]))
+    as_of = min(moment.of(loader) for loader in LOADS)
+    latest: dict[tuple[str, str], tuple[str, str, str, str, str]] = {}
+    installs = sorted(
+        records.current().facts.rows("install"), key=lambda r: (str(r["date"]), int(r["id"]))
+    )
+    for site_key, system_key, site, system, release, updates, day in (
+        (
+            r["site_key"],
+            r["system_key"],
+            r["site"],
+            r["system"],
+            r["release"],
+            r["updates"],
+            r["date"],
         )
-        for site_key, system_key, site, system, release, updates, day in (
-            (
-                r["site_key"],
-                r["system_key"],
-                r["site"],
-                r["system"],
-                r["release"],
-                r["updates"],
-                r["date"],
-            )
-            for r in installs
-        ):
-            latest[(site_key, system_key)] = (site, system, release, updates, day)
+        for r in installs
+    ):
+        latest[(site_key, system_key)] = (site, system, release, updates, day)
     expected = should_run.held()
     report = Report(as_of, "expected and installs")
     for at in sorted(set(expected) | set(latest)):

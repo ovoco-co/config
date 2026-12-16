@@ -125,111 +125,109 @@ def run(
     documents = export.read(export_folder)
     report = Report(dry_run=dry_run)
     seen: set[str] = set()
-    with store.connect(folder):
-        facts = records.current().facts
-        existing = {
-            r["number"]: (
-                r["title"],
-                r["type"],
-                r["reference"],
-                r["source_key"],
-                r["fields"],
-                r["category"] or "",
-                r["description"] or "",
-                r["requirement_id"] or "",
-                r["repository"] or "",
+    facts = records.current().facts
+    existing = {
+        r["number"]: (
+            r["title"],
+            r["type"],
+            r["reference"],
+            r["source_key"],
+            r["fields"],
+            r["category"] or "",
+            r["description"] or "",
+            r["requirement_id"] or "",
+            r["repository"] or "",
+        )
+        for r in facts.rows("change_request")
+    }
+    rows: list[tuple[object, ...]] = []
+    for doc in documents:
+        if doc.unreadable:
+            report.skipped.append((doc.file, "not UTF-8 text"))
+            continue
+        if not doc.fields:
+            report.skipped.append((doc.file, "no field table"))
+            continue
+        kind = doc.fields.get("Type", "")
+        if kind and kind != settings.export_type:
+            report.other.append((doc.file, kind))
+            continue
+        if not kind:
+            report.skipped.append((doc.file, "type absent"))
+            continue
+        number = doc.fields.get(settings.number_field, "").strip()
+        if not number:
+            report.skipped.append((doc.file, f"no {settings.number_field}"))
+            continue
+        if number in (".", "..") or len(number) > 100 or any(c in number for c in '/\\:*?"<>|'):
+            report.skipped.append(
+                (doc.file, f"{settings.number_field} {number} cannot name a file")
             )
-            for r in facts.rows("change_request")
-        }
-        rows: list[tuple[object, ...]] = []
-        for doc in documents:
-            if doc.unreadable:
-                report.skipped.append((doc.file, "not UTF-8 text"))
-                continue
-            if not doc.fields:
-                report.skipped.append((doc.file, "no field table"))
-                continue
-            kind = doc.fields.get("Type", "")
-            if kind and kind != settings.export_type:
-                report.other.append((doc.file, kind))
-                continue
-            if not kind:
-                report.skipped.append((doc.file, "type absent"))
-                continue
-            number = doc.fields.get(settings.number_field, "").strip()
-            if not number:
-                report.skipped.append((doc.file, f"no {settings.number_field}"))
-                continue
-            if number in (".", "..") or len(number) > 100 or any(c in number for c in '/\\:*?"<>|'):
+            continue
+        if number in seen:
+            report.skipped.append((doc.file, f"duplicate of {number}"))
+            continue
+        seen.add(number)
+        category = ""
+        if keyed:
+            cr_type = doc.fields.get(settings.category_field, "").strip()
+            category = keyed.get(sheet.key(cr_type), "")
+            if not category:
                 report.skipped.append(
-                    (doc.file, f"{settings.number_field} {number} cannot name a file")
-                )
-                continue
-            if number in seen:
-                report.skipped.append((doc.file, f"duplicate of {number}"))
-                continue
-            seen.add(number)
-            category = ""
-            if keyed:
-                cr_type = doc.fields.get(settings.category_field, "").strip()
-                category = keyed.get(sheet.key(cr_type), "")
-                if not category:
-                    report.skipped.append(
-                        (
-                            doc.file,
-                            f'{settings.category_field} "{cr_type}" is in no line'
-                            " of intake.categories",
-                        )
-                    )
-                    continue
-            reference = doc.fields.get(settings.reference_field, "").strip()
-            mapped = {
-                name: doc.fields[name]
-                for name in settings.field_map
-                if name in doc.fields and name != settings.number_field
-            }
-            if not reference:
-                report.unresolved.append(number)
-            current = (
-                doc.title,
-                kind,
-                reference,
-                doc.key,
-                json.dumps(mapped, sort_keys=True),
-                category,
-                doc.description,
-                doc.fields.get(FORMAL_NUMBER, "").strip() or doc.key,
-                own or (existing[number][8] if number in existing else ""),
-            )
-            if existing.get(number) == current:
-                report.unchanged.append(number)
-                continue
-            report.converted.append(number)
-            if not dry_run:
-                rows.append(
                     (
-                        number,
-                        doc.title,
-                        kind,
-                        reference,
-                        doc.key,
-                        _now(),
-                        current[4],
-                        category,
-                        current[6],
-                        current[7],
-                        current[8],
+                        doc.file,
+                        f'{settings.category_field} "{cr_type}" is in no line of intake.categories',
                     )
                 )
+                continue
+        reference = doc.fields.get(settings.reference_field, "").strip()
+        mapped = {
+            name: doc.fields[name]
+            for name in settings.field_map
+            if name in doc.fields and name != settings.number_field
+        }
+        if not reference:
+            report.unresolved.append(number)
+        current = (
+            doc.title,
+            kind,
+            reference,
+            doc.key,
+            json.dumps(mapped, sort_keys=True),
+            category,
+            doc.description,
+            doc.fields.get(FORMAL_NUMBER, "").strip() or doc.key,
+            own or (existing[number][8] if number in existing else ""),
+        )
+        if existing.get(number) == current:
+            report.unchanged.append(number)
+            continue
+        report.converted.append(number)
         if not dry_run:
-            for row in rows:
-                values: dict[str, object] = dict(zip(CONVERTED, row, strict=True))
-                if values["number"] in existing:
-                    held = values.pop("number")
-                    facts.update("change_request", {"number": held}, values)
-                else:
-                    facts.add("change_request", [values])
-            session = records.current()
-            session.load_runs.record(LOADER, _now(), _now(), {"converted": len(report.converted)})
-            session.commit()
+            rows.append(
+                (
+                    number,
+                    doc.title,
+                    kind,
+                    reference,
+                    doc.key,
+                    _now(),
+                    current[4],
+                    category,
+                    current[6],
+                    current[7],
+                    current[8],
+                )
+            )
+    if not dry_run:
+        for row in rows:
+            values: dict[str, object] = dict(zip(CONVERTED, row, strict=True))
+            if values["number"] in existing:
+                held = values.pop("number")
+                facts.update("change_request", {"number": held}, values)
+            else:
+                facts.add("change_request", [values])
+        session = records.current()
+        session.load_runs.record(LOADER, _now(), _now(), {"converted": len(report.converted)})
+        session.commit()
     return report

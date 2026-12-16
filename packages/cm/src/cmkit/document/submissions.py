@@ -11,7 +11,6 @@ from cmkit.database import records
 from cmkit.document import cdrls, register
 from cmkit.document.register import Report as Written
 from cmkit.document.register import finish, now
-from cmkit.store import store
 
 LOADER = "submissions"
 SHEET = ["Deliverable", "Document", "Revision", "Due", "Submitted", "Letter", "Tracking"]
@@ -250,35 +249,34 @@ def deliveries(
     settings: settings_module.Settings, folder: Path, contract: str | None = None
 ) -> Report:
     """Return each submission of a contract, or of every contract, with its status, by due day."""
-    with store.connect(folder) as db:
-        as_of = moment.of(db, LOADER)
-        chosen = sheet.key(contract) if contract else None
-        read = (
-            "deliverable",
-            "document",
-            "revision",
-            "due",
-            "submitted",
-            "letter",
-            "tracking",
-            "decision",
-            "decided",
-            "decision_letter",
-            "contract",
-            "delivery_order",
-            "document_key",
+    as_of = moment.of(LOADER)
+    chosen = sheet.key(contract) if contract else None
+    read = (
+        "deliverable",
+        "document",
+        "revision",
+        "due",
+        "submitted",
+        "letter",
+        "tracking",
+        "decision",
+        "decided",
+        "decision_letter",
+        "contract",
+        "delivery_order",
+        "document_key",
+    )
+    found = [
+        tuple(r[n] for n in read)
+        for r in sorted(
+            records.current().facts.rows(TABLE),
+            key=lambda r: tuple(
+                str(r[n] or "")
+                for n in ("due", "deliverable_key", "contract_key", "delivery_order_key")
+            ),
         )
-        found = [
-            tuple(r[n] for n in read)
-            for r in sorted(
-                records.current().facts.rows(TABLE),
-                key=lambda r: tuple(
-                    str(r[n] or "")
-                    for n in ("due", "deliverable_key", "contract_key", "delivery_order_key")
-                ),
-            )
-            if chosen is None or r["contract_key"] == chosen
-        ]
+        if chosen is None or r["contract_key"] == chosen
+    ]
     registered = {(r.key, r.revision) for r in register.registered(settings)}
     report = Report(as_of, LOADER)
     for *shown, key in found:

@@ -208,107 +208,102 @@ def run(
         raise NoNumberField(f"Settings file maps no server field for {settings.number_field}")
     report = Report(dry_run=dry_run)
     store.create(folder)
-    with store.connect(folder):
-        session = records.current()
-        all_rows = [
-            (
-                r["number"],
-                r["title"],
-                r["fields"],
-                r["feature_id"],
-                r["category"] or "",
-                r["description"] or "",
-                r["requirement_id"] or "",
-                r["repository"] or "",
-            )
-            for r in sorted(session.facts.rows("change_request"), key=lambda r: r["number"])
-        ]
-        elsewhere = {
-            row[0]: row[7]
-            for row in all_rows
-            if row[7]
-            and settings.repository
-            and settings_module.folded(row[7]) != settings_module.folded(settings.repository)
-        }
-
-        def branched(number: str, feature_id: int) -> tuple[str, str]:
-            """Make the branch in the change request's own repository, or say where that is."""
-            if number in elsewhere:
-                other = elsewhere[number]
-                return "none", f"its work is on {other}; run with --repository {other}"
-            return _branch(settings, creator, feature_id, repo, commit, dry_run)
-
-        if settings.categories:
-            report.rows += [
-                Row(row[0], "skipped", None, "none", "no category")
-                for row in all_rows
-                if not row[4]
-            ]
-            all_rows = [row for row in all_rows if row[4]]
-        if not all_rows:
-            return report
-        wrong = _wrong_fields(settings, creator.type_fields(project, settings.feature_type))
-        if wrong:
-            raise WrongField("\n".join(wrong))
-        pending = [(*row[:3], row[5], row[6]) for row in all_rows if row[3] is None]
-        repo = None
-        commit = None
-        if settings.repository:
-            repo = creator.repository(project, settings.repository)
-            commit = creator.ref(project, repo[0], settings.integration_branch)
-            if commit is None:
-                raise NoBranch(
-                    f"Branch {settings.integration_branch} is not in {settings.repository}"
-                )
-        found = creator.find_by_field(
-            project, settings.feature_type, number_field, [row[0] for row in pending]
+    session = records.current()
+    all_rows = [
+        (
+            r["number"],
+            r["title"],
+            r["fields"],
+            r["feature_id"],
+            r["category"] or "",
+            r["description"] or "",
+            r["requirement_id"] or "",
+            r["repository"] or "",
         )
-        for number, _, _, feature_id, *_ in all_rows:
-            if feature_id is not None:
-                branch, reason = branched(number, feature_id)
-                report.rows.append(Row(number, "found", feature_id, branch, reason))
-        for number, title, stored_fields, description, requirement in pending:
-            values: dict[str, str] = json.loads(stored_fields or "{}")
-            if number in found:
-                feature_id = found[number]
-                if not dry_run:
-                    session.facts.update(
-                        "change_request", {"number": number}, {"feature_id": feature_id}
-                    )
-                    session.commit()
-                branch, reason = branched(number, feature_id)
-                report.rows.append(Row(number, "found", feature_id, branch, reason))
-                continue
-            absent = [
-                name
-                for name in settings.field_map
-                if name != settings.number_field and name not in values
-            ]
-            if dry_run:
-                planned = "to create" if repo and number not in elsewhere else "none"
-                report.rows.append(Row(number, "to create", None, planned, "", absent))
-                continue
-            fields: dict[str, Any] = {"System.Title": f"{number} {title}", number_field: number}
-            fields.update(
-                {
-                    settings.field_map[name]: value
-                    for name, value in values.items()
-                    if name in settings.field_map
-                }
-            )
-            if description:
-                fields["System.Description"] = _html(description)
-            if settings.atc_requirement_field and requirement:
-                fields[settings.atc_requirement_field] = requirement
-            try:
-                feature_id = creator.create_work_item(project, settings.feature_type, fields)
-            except ServerError as error:
-                report.rows.append(Row(number, "refused", None, "none", str(error), absent))
-                continue
-            # kept at once: the Feature now exists on the server, whatever happens next
-            session.facts.update("change_request", {"number": number}, {"feature_id": feature_id})
-            session.commit()
+        for r in sorted(session.facts.rows("change_request"), key=lambda r: r["number"])
+    ]
+    elsewhere = {
+        row[0]: row[7]
+        for row in all_rows
+        if row[7]
+        and settings.repository
+        and settings_module.folded(row[7]) != settings_module.folded(settings.repository)
+    }
+
+    def branched(number: str, feature_id: int) -> tuple[str, str]:
+        """Make the branch in the change request's own repository, or say where that is."""
+        if number in elsewhere:
+            other = elsewhere[number]
+            return "none", f"its work is on {other}; run with --repository {other}"
+        return _branch(settings, creator, feature_id, repo, commit, dry_run)
+
+    if settings.categories:
+        report.rows += [
+            Row(row[0], "skipped", None, "none", "no category") for row in all_rows if not row[4]
+        ]
+        all_rows = [row for row in all_rows if row[4]]
+    if not all_rows:
+        return report
+    wrong = _wrong_fields(settings, creator.type_fields(project, settings.feature_type))
+    if wrong:
+        raise WrongField("\n".join(wrong))
+    pending = [(*row[:3], row[5], row[6]) for row in all_rows if row[3] is None]
+    repo = None
+    commit = None
+    if settings.repository:
+        repo = creator.repository(project, settings.repository)
+        commit = creator.ref(project, repo[0], settings.integration_branch)
+        if commit is None:
+            raise NoBranch(f"Branch {settings.integration_branch} is not in {settings.repository}")
+    found = creator.find_by_field(
+        project, settings.feature_type, number_field, [row[0] for row in pending]
+    )
+    for number, _, _, feature_id, *_ in all_rows:
+        if feature_id is not None:
             branch, reason = branched(number, feature_id)
-            report.rows.append(Row(number, "created", feature_id, branch, reason, absent))
+            report.rows.append(Row(number, "found", feature_id, branch, reason))
+    for number, title, stored_fields, description, requirement in pending:
+        values: dict[str, str] = json.loads(stored_fields or "{}")
+        if number in found:
+            feature_id = found[number]
+            if not dry_run:
+                session.facts.update(
+                    "change_request", {"number": number}, {"feature_id": feature_id}
+                )
+                session.commit()
+            branch, reason = branched(number, feature_id)
+            report.rows.append(Row(number, "found", feature_id, branch, reason))
+            continue
+        absent = [
+            name
+            for name in settings.field_map
+            if name != settings.number_field and name not in values
+        ]
+        if dry_run:
+            planned = "to create" if repo and number not in elsewhere else "none"
+            report.rows.append(Row(number, "to create", None, planned, "", absent))
+            continue
+        fields: dict[str, Any] = {"System.Title": f"{number} {title}", number_field: number}
+        fields.update(
+            {
+                settings.field_map[name]: value
+                for name, value in values.items()
+                if name in settings.field_map
+            }
+        )
+        if description:
+            fields["System.Description"] = _html(description)
+        if settings.atc_requirement_field and requirement:
+            fields[settings.atc_requirement_field] = requirement
+        try:
+            feature_id = creator.create_work_item(project, settings.feature_type, fields)
+        except ServerError as error:
+            report.rows.append(Row(number, "refused", None, "none", str(error), absent))
+            continue
+        # kept at once: the Feature now exists on the server, whatever happens next
+        session.facts.update("change_request", {"number": number}, {"feature_id": feature_id})
+        session.commit()
+        branch, reason = branched(number, feature_id)
+        report.rows.append(Row(number, "created", feature_id, branch, reason, absent))
     report.rows.sort(key=lambda r: r.number)
     return report

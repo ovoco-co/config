@@ -197,7 +197,7 @@ def requirements_trace(settings: settings_module.Settings, folder: Path, tag: st
     rows; flagged when the release installs no change; NoLoad; NoTag.
     """
     with store.connect(folder) as db:
-        as_of = history.as_of(db, LOADS)
+        as_of = history.as_of(LOADS)
         earlier, found = changes(db, settings, tag)
         designs = latest("atc_design", ("design_element",), traced=True)
     rows = []
@@ -287,7 +287,7 @@ def matrix(settings: settings_module.Settings, folder: Path, tag: str) -> Trace:
     has a row; NoLoad; NoTag.
     """
     with store.connect(folder) as db:
-        as_of = history.as_of(db, LOADS)
+        as_of = history.as_of(LOADS)
         earlier, found = changes(db, settings, tag)
         parents = latest(
             "atc_requirement_parent", ("parent", "verification_method", "specification")

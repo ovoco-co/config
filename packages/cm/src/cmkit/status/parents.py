@@ -11,7 +11,6 @@ from cmkit.database import records
 from cmkit.release import history
 from cmkit.status import traces
 from cmkit.status.traces import Table, Trace
-from cmkit.store import store
 
 LOADED = "collect load"
 COLUMNS = ["Requirement", "Paragraph", "Parent", "Verification method"]
@@ -66,24 +65,23 @@ def parents(settings: settings_module.Settings, folder: Path, tag: str = "") -> 
     requirements; NoLoad; NoTag; SettingMissing.
     """
     repository = "" if tag else settings.require_repository()
-    with store.connect(folder) as db:
-        as_of = history.as_of(db, traces.LOADS) if tag else moment.of(db, atc.LOADER)
-        runs = traces.release_runs(tag) if tag else traces.repository_runs(repository)
-        run = _run(runs)
-        stated = (
-            [
-                (
-                    r["requirement"],
-                    r["parent"],
-                    r["level"],
-                    r["verification_method"],
-                    r["specification"],
-                )
-                for r in records.current().facts.rows("atc_requirement_parent", {"folder": run[0]})
-            ]
-            if run
-            else []
-        )
+    as_of = history.as_of(traces.LOADS) if tag else moment.of(atc.LOADER)
+    runs = traces.release_runs(tag) if tag else traces.repository_runs(repository)
+    run = _run(runs)
+    stated = (
+        [
+            (
+                r["requirement"],
+                r["parent"],
+                r["level"],
+                r["verification_method"],
+                r["specification"],
+            )
+            for r in records.current().facts.rows("atc_requirement_parent", {"folder": run[0]})
+        ]
+        if run
+        else []
+    )
     loaded = traces.LOADED if tag else LOADED
     if run is None:
         of = tag or f"a branch of {repository}"
