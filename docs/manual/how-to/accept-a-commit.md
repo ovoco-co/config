@@ -65,15 +65,17 @@ Note the commit's id as the audit prints it, its first eight characters. Here it
 
 ## Step 2: propose the acceptance
 
-Say who proposes it and why. Add `--description`, `--cause`, `--action`, `--owner` and `--due`
-where your CM plan asks for a corrective action.
+Say who proposes it and why, and give what every acceptance records: its classification
+(`minor` or `major`), the cause of the departure, the corrective action that keeps it from
+happening again, who owns that action, and the day it's due. `--description` and
+`--limitations` add to it where your CM plan asks.
 
 ```bash
-cm governance settle dddddddd --by "Morgan Lee" --reason "An emergency fix to the invoice total, reviewed after"
+cm governance settle dddddddd --by "Morgan Lee" --reason "An emergency fix to the invoice total" --classification minor --cause "The invoice total was wrong in production" --action "Review emergency fixes by pull request after" --owner "Morgan Lee" --due 2026-02-01
 ```
 
 ```powershell
-cm governance settle dddddddd --by "Morgan Lee" --reason "An emergency fix to the invoice total, reviewed after"
+cm governance settle dddddddd --by "Morgan Lee" --reason "An emergency fix to the invoice total" --classification minor --cause "The invoice total was wrong in production" --action "Review emergency fixes by pull request after" --owner "Morgan Lee" --due 2026-02-01
 ```
 
 **Check:** the command names the acceptance it proposed, and who decides it:
