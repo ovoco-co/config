@@ -47,13 +47,6 @@
             "Removed"
           ]
         },
-        "approvers": {
-          "type": "array",
-          "items": {
-            "type": "string"
-          },
-          "description": "The people who may approve a change, by display name or account"
-        },
         "approver_group": {
           "type": "string",
           "description": "The group whose members may approve a change",
@@ -324,40 +317,12 @@
       },
       "additionalProperties": false
     },
-    "branching": {
-      "type": "object",
-      "properties": {
-        "release_branches": {
-          "type": "array",
-          "items": {
-            "type": "string"
-          },
-          "description": "The release branches, as names or patterns"
-        },
-        "protected_branches": {
-          "type": "array",
-          "items": {
-            "type": "string"
-          },
-          "description": "The branches no one pushes to but through a pull request"
-        },
-        "work_item_in_branch": {
-          "type": "string",
-          "description": "The pattern of a branch name, with the work item's number in its one pair of brackets"
-        }
-      },
-      "additionalProperties": false
-    },
     "atc": {
       "type": "object",
       "properties": {
         "evidence_store": {
           "type": "string",
           "description": "The folder ATC stores each run's evidence in"
-        },
-        "requirements": {
-          "type": "string",
-          "description": "The folder of ATC's requirement files"
         },
         "requirement_field": {
           "type": "string",
@@ -443,10 +408,6 @@
           "type": "string",
           "description": "The variable that holds the rebuild login's password",
           "default": "CM_WAREHOUSE_REBUILD_PASSWORD"
-        },
-        "certificate": {
-          "type": "string",
-          "description": "The certificate of the authority that signed the server's; \"none\" accepts an unencrypted connection"
         }
       },
       "additionalProperties": false

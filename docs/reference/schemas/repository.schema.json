@@ -6,19 +6,6 @@
     "format": {
       "type": "integer"
     },
-    "work_tracking": {
-      "type": "object",
-      "properties": {
-        "approvers": {
-          "type": "array",
-          "items": {
-            "type": "string"
-          },
-          "description": "The people who may approve a change, by display name or account"
-        }
-      },
-      "additionalProperties": false
-    },
     "svd": {
       "type": "object",
       "properties": {
