@@ -5,6 +5,12 @@ that leave the kit's behavior as it was are in the commit history, not here.
 
 ## Unreleased
 
+### Phase 6, step 6.4g: start the CMDB and cut over
+- The CMDB signs in to the workspace's CM database, from its `[database]` section, where it
+  had its own server and database lines, which `cm cmdb start` wrote as `localhost` and `CM`.
+  A `cmdb` section line still takes the place of its namesake; none is required.
+- `docs/manual/how-to/start-the-cmdb.md`, run in CI.
+
 ### Phase 6, step 6.4f: move records between networks
 - `docs/manual/how-to/move-records-between-networks.md`: request, approve, receive and list a
   transfer of a release audit's evidence; run in CI.

@@ -121,6 +121,30 @@ def checked(lines: dict[str, Any]) -> dict[str, Any]:
     return lines
 
 
+def connection_of(workspace: Path) -> dict[str, Any]:
+    """Return the workspace's database section as the cmdb section's connection lines.
+
+    The CMDB's tables are in the CM database, beside the kit's, so it signs in as the workspace
+    does: the app's file's server, port, sign-in and database name, and the local file's
+    certificate. A cmdb section line of the same name is the CMDB's own, and takes their place.
+    Outcomes: the lines the files state; none where neither has a database section.
+    """
+    app = read(workspace / FILE).get("database")
+    local = read(workspace / LOCAL_FILE).get("database")
+    app = app if isinstance(app, dict) else {}
+    local = local if isinstance(local, dict) else {}
+    named = {
+        "server": app.get("server"),
+        "port": app.get("port"),
+        "database": app.get("cm_database"),
+        "authentication": app.get("authentication"),
+        "user": app.get("user"),
+        "password_variable": app.get("password_variable"),
+        "certificate": local.get("certificate"),
+    }
+    return {line: value for line, value in named.items() if value is not None}
+
+
 def load(workspace: Path) -> Settings:
     """Return the settings the cmdb section of cm-kit's workspace states."""
     found = section_of(workspace)
@@ -129,7 +153,12 @@ def load(workspace: Path) -> Settings:
             f"{workspace} has no {SECTION} section in {LOCAL_FILE} or {FILE};"
             " start it with cm cmdb start"
         )
-    lines = checked(found)
+    lines = {**connection_of(workspace), **checked(found)}
+    if "server" not in lines or "database" not in lines:
+        raise Refused(
+            f"{workspace} names no CM database: run cm database settings, or give the {SECTION}"
+            " section a server and a database line"
+        )
     shared = read(workspace / FILE)
     own = shared.get("workspace")
     own = own if isinstance(own, dict) else {}
