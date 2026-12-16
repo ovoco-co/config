@@ -310,6 +310,15 @@ class Settings:
             raise SettingMissing("Settings file names no work_tracking.collection")
         return collection, (held.token_variable if held else "") or self.token_variable
 
+    def server_of_project(self, project: str | None = None) -> tuple[str, str]:
+        """Return the collection and token variable of a project: its repositories' server.
+
+        Outcomes: the server of the project's first repository, the app's for a project with
+        none listed or no project; SettingMissing where nothing names a collection.
+        """
+        named = self.repositories_in(project) if project else []
+        return self.server_of(named[0] if named else None)
+
     def repositories(self) -> list[tuple[str, str]]:
         """Return each repository with its integration branch, the code section's first."""
         main = [(self.repository, self.integration_branch)] if self.repository else []

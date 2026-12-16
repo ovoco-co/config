@@ -39,6 +39,7 @@ class FakeRecords:
         self.code = MemoryCode()
         # one collection's code facts in memory: a test's or a build's, whichever it names
         self.code_in = lambda collection: self.code
+        self.work_items_in = lambda collection: self.work_items
         self.tags = MemoryTags()
         self.facts = MemoryFactRows()
         self.commits = 0

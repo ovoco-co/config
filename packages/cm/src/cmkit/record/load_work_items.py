@@ -9,6 +9,7 @@ from cmkit import output
 from cmkit import settings as settings_module
 from cmkit.ado import Client, CredentialRefused, ServerError, Unreachable
 from cmkit.database import records
+from cmkit.database.excerpt_marks import collection_of
 from cmkit.database.work_items import FieldValue, Iteration, Revision, StateChange, under
 from cmkit.errors import Failure
 from cmkit.record import report
@@ -240,7 +241,8 @@ def load(
     listed = {kind: reader.work_item_type_states(project, kind) for kind in sorted(read)}
     iterations = [Iteration(*row) for row in iteration_rows(reader.iterations(project))]
     session = records.current()
-    facts = session.work_items
+    # the project's work items are kept under its own collection, since their numbers are its
+    facts = session.work_items_in(collection_of(settings.server_of_project(project)[0]))
     category, unlisted = categories(listed, facts.categories())
     had_paths = {i.path for i in facts.iterations()}
     kept = facts.revisions()
@@ -385,12 +387,13 @@ def command(
 ) -> tuple[int, str]:
     """Run the load from the command: the credential, the client, the store, the report file."""
     try:
-        collection, _ = settings.require_work_tracking()
+        _, project = settings.require_work_tracking()
+        collection, variable = settings.server_of_project(project)
     except settings_module.SettingMissing as error:
         raise Failure(str(error)) from error
-    token = credentials.secret(settings.token_variable)
+    token = credentials.secret(variable)
     if not token:
-        raise Failure(credentials.missing(settings.token_variable))
+        raise Failure(credentials.missing(variable))
     client = Client(collection, token)
     try:
         result = load(settings, client, dry_run, reload)

@@ -45,7 +45,7 @@ from cmkit.database.tags import Tags
 from cmkit.database.tags_sqlserver import SqlServerTags
 from cmkit.database.transfers import Receipts, SqlServerReceipts, SqlServerTransfers, Transfers
 from cmkit.database.unit import SqlServerUnitOfWork
-from cmkit.database.work_items import ScopedWorkItems, WorkItems
+from cmkit.database.work_items import CollectionsWorkItems, ScopedWorkItems, WorkItems
 from cmkit.database.work_items_sqlserver import SqlServerWorkItems
 from cmkit.errors import Failure
 
@@ -135,6 +135,10 @@ class Records(Protocol):
 
     def code_in(self, collection: str) -> Code:
         """Return the code facts of one collection, which a load of its repositories writes."""
+        ...
+
+    def work_items_in(self, collection: str) -> WorkItems:
+        """Return the work item facts of one collection, which a load of its project writes."""
         ...
 
     @property
@@ -247,7 +251,7 @@ class SqlServerRecords:
         self._marks: SqlServerExcerptMarks | None = None
         self._cmdb: SqlServerCmdb | None = None
         self._checksums: SqlServerDocumentChecksums | None = None
-        self._work_items: SqlServerWorkItems | None = None
+        self._work_items: WorkItems | None = None
         self._load_runs: SqlServerLoadRuns | None = None
         self._code: Code | None = None
 
@@ -355,8 +359,14 @@ class SqlServerRecords:
         Outcomes: shown for the project a command's --project chose.
         """
         if self._work_items is None:
-            collection = collection_of(self._settings().require_work_tracking()[0])
-            self._work_items = SqlServerWorkItems(self._connection(), collection)
+            found = self._settings()
+            collections = dict.fromkeys(
+                collection_of(found.server_of(name)[0]) for name, _ in found.repositories()
+            ) or {collection_of(found.require_work_tracking()[0]): None}
+            parts: list[WorkItems] = [
+                SqlServerWorkItems(self._connection(), c) for c in collections
+            ]
+            self._work_items = parts[0] if len(parts) == 1 else CollectionsWorkItems(parts)
         scope = scope_module.chosen_scope()
         return ScopedWorkItems(self._work_items, scope.project) if scope else self._work_items
 
@@ -379,6 +389,10 @@ class SqlServerRecords:
     def code_in(self, collection: str) -> Code:
         """Return the code facts of one collection, which a load of its repositories writes."""
         return SqlServerCode(self._connection(), collection)
+
+    def work_items_in(self, collection: str) -> WorkItems:
+        """Return the work item facts of one collection, which a load of its project writes."""
+        return SqlServerWorkItems(self._connection(), collection)
 
     @property
     def tags(self) -> Tags:

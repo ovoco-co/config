@@ -13,7 +13,7 @@ from kitcore import credentials
 
 from cmkit import csvfile, moment, output, settings, sheet, table
 from cmkit import scope as scope_module
-from cmkit.ado import Client, Unreachable
+from cmkit.ado import Client, MissingToken, Unreachable, clients_of
 from cmkit.errors import Failure
 from cmkit.report import Report
 
@@ -45,17 +45,20 @@ def joined_settings(folder: Path, repository: str | None) -> settings.Settings:
             # no app's file: the joined reader names what's missing, the file or its repositories
             found = settings.load_app(folder)
         else:
-            collection, variable = server
-            token = credentials.secret(variable)
-            if not token:
-                raise Failure(
-                    f"{credentials.missing(variable)}. The kit reads each"
-                    f" repository's {settings.REPOSITORY_FILE} from the server, so each command"
-                    " needs a token with Code (Read)"
-                )
-            client = SettingsClient(collection, token)
+            # each repository's file is read from its own collection's server
+            clients = clients_of(
+                settings.entry_server(settings.read_app(folder), server), credentials.secret
+            )
 
             def read(project: str, name: str, branch: str) -> str | None:
+                try:
+                    client = clients(name)
+                except MissingToken as error:
+                    raise Failure(
+                        f"{credentials.missing(str(error))}. The kit reads each"
+                        f" repository's {settings.REPOSITORY_FILE} from the server, so each"
+                        " command needs a token with Code (Read)"
+                    ) from error
                 try:
                     return client.file_text(project, name, "/" + settings.REPOSITORY_FILE, branch)
                 except Unreachable as error:

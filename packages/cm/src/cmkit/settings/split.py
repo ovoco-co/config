@@ -645,3 +645,21 @@ def parse_app(text: str, path: Path) -> Settings:
 def lines_of(name: str) -> "settings_lines.Line | None":
     """Return the table's line of a dotted name, or None for a line no file has."""
     return settings_lines.line_of(name)
+
+
+def entry_server(app: dict[str, Any], default: tuple[str, str]) -> Callable[[str], tuple[str, str]]:
+    """Return how to find a listed repository's collection and token variable in the app's file.
+
+    Outcomes: the repository's entry's `collection` and `token_variable`, each the default's
+    where the entry names none; the default for a repository the list doesn't have.
+    """
+    entries = {folded(str(n)): e for n, e in app.get("repositories", {}).items()}
+
+    def server(name: str) -> tuple[str, str]:
+        entry = entries.get(folded(name), {})
+        return (
+            str(entry.get("collection") or default[0]),
+            str(entry.get("token_variable") or default[1]),
+        )
+
+    return server
