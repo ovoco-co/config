@@ -6,9 +6,9 @@ from pathlib import Path
 from typing import Any
 
 from cmdbkit import model
-from cmdbkit.records import attestation as attest
 from cmdbkit.schema import uaf_rules
 from cmdbkit.tables.plan import KINDS
+from cmdbkit.workbooks import attestation as attest
 
 Pairs = list[tuple[str, Any]]
 

@@ -6,8 +6,9 @@ import pytest
 
 pytest.importorskip("cmdbkit")
 from cmdbkit import model, settings, start  # noqa: E402
-from cmdbkit.records import files, store  # noqa: E402
+from cmdbkit.records import files  # noqa: E402
 from cmdbkit.records import run as records  # noqa: E402
+from cmdbkit.sets import store  # noqa: E402
 from cmdbkit.tables import listing, plan  # noqa: E402
 
 UAF = start.kit_places()[0] / "schema" / "uaf"

@@ -11,11 +11,11 @@ from xml.etree.ElementTree import ParseError
 from kitcore.messages import message_of
 
 from cmdbkit import model, settings
-from cmdbkit.records import attestation as attest
 from cmdbkit.records import check, files
 from cmdbkit.report import FOUND, OK, show
 from cmdbkit.sources import cited, text
 from cmdbkit.tables.plan import kind_of, targets_of
+from cmdbkit.workbooks import attestation as attest
 from cmdbkit.workbooks import intake, layout, places, provenance, questions, teams, xlsx
 
 ALIAS = "Alias"

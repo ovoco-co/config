@@ -5,6 +5,11 @@ that leave the kit's behavior as it was are in the commit history, not here.
 
 ## Unreleased
 
+### Phase 10, step 10.6: the CMDB's import cycles untangled
+- kit-core's layer check takes a package's orchestration modules as units of their own; the
+  CMDB's allowed import pairs are gone. Attestation is `cmdbkit.workbooks.attestation` and the
+  write plan's reads `cmdbkit.sets.store`. The commands are unchanged.
+
 ### Phase 10, step 10.5: the CMDB's reads for the other modules behind a protocol
 - `cmdbkit.access` is the `Access` protocol and `SqlServerAccess`; cm-kit and the platform read
   the CMDB's tables through it. The commands are unchanged.

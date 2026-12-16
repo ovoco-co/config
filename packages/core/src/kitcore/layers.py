@@ -1,7 +1,10 @@
 """The layer check any package of the kit runs with its own table: imports point down.
 
 A package names each of its units' layers in a table of its own (`cmkit/layers.py`,
-`cmdbkit/layers.py`) and calls `check` with it. A unit is a top-level module or subpackage.
+`cmdbkit/layers.py`) and calls `check` with it. A unit is a top-level module or subpackage; a
+package that names orchestration modules (the CMDB's `run` and `handlers`) has each of those,
+in each subpackage, as a unit of its own, `<subpackage>.<module>`, at the layer it names, so a
+noun's verbs can import other nouns without its library code doing so.
 Outcomes of the check: a unit with no layer; two units of one layer that import each other;
 an import into a higher layer; a layer with no name; a module whose `LAYER` line differs from
 its unit's layer (Phase 10, step 10.1).
@@ -22,8 +25,10 @@ class Import:
     imported: str
 
 
-def unit_of(relative: Path) -> str:
-    """Return the unit a file is in: its top-level module or subpackage."""
+def unit_of(relative: Path, orchestration: frozenset[str] = frozenset()) -> str:
+    """Return the unit a file is in: its top-level module or subpackage, or its orchestration."""
+    if len(relative.parts) == 2 and relative.stem in orchestration:
+        return f"{relative.parts[0]}.{relative.stem}"
     return relative.parts[0] if len(relative.parts) > 1 else relative.stem
 
 
@@ -34,14 +39,35 @@ def _modules_of(package: Path) -> set[str]:
     }
 
 
-def _imported_units(node: ast.Import | ast.ImportFrom, name: str, modules: set[str]) -> list[str]:
+def _unit_named(dotted: str, orchestration: frozenset[str]) -> str:
+    """Return the unit a dotted name below the package names: `x`, or `x.run` for orchestration."""
+    parts = dotted.split(".")
+    if len(parts) >= 2 and parts[1] in orchestration:
+        return f"{parts[0]}.{parts[1]}"
+    return parts[0]
+
+
+def _imported_units(
+    node: ast.Import | ast.ImportFrom,
+    name: str,
+    modules: set[str],
+    orchestration: frozenset[str] = frozenset(),
+) -> list[str]:
     """Return the units of the package one import statement names."""
     if isinstance(node, ast.Import):
-        return [a.name.split(".")[1] for a in node.names if a.name.startswith(f"{name}.")]
+        return [
+            _unit_named(a.name[len(name) + 1 :], orchestration)
+            for a in node.names
+            if a.name.startswith(f"{name}.")
+        ]
     if node.module == name:
         return [alias.name for alias in node.names if alias.name in modules]
     if node.module and node.module.startswith(f"{name}."):
-        return [node.module.split(".")[1]]
+        below = node.module[len(name) + 1 :]
+        if "." not in below:
+            named = (_unit_named(f"{below}.{alias.name}", orchestration) for alias in node.names)
+            return list(dict.fromkeys(named))
+        return [_unit_named(below, orchestration)]
     return []
 
 
@@ -54,18 +80,20 @@ def files_of(package: Path) -> list[Path]:
     ]
 
 
-def imports_of(package: Path, name: str | None = None) -> list[Import]:
+def imports_of(
+    package: Path, name: str | None = None, orchestration: frozenset[str] = frozenset()
+) -> list[Import]:
     """Return each import of one unit of the package by another, in file and line order."""
     named = name or package.name
     found: list[Import] = []
     modules = _modules_of(package)
     for path in files_of(package):
         relative = path.relative_to(package)
-        unit = unit_of(relative)
+        unit = unit_of(relative, orchestration)
         tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
         statements = (n for n in ast.walk(tree) if isinstance(n, (ast.Import, ast.ImportFrom)))
         for node in statements:
-            for imported in _imported_units(node, named, modules):
+            for imported in _imported_units(node, named, modules, orchestration):
                 if imported != unit:
                     found.append(Import(relative.as_posix(), node.lineno, unit, imported))
     return sorted(found, key=lambda i: (i.file, i.line, i.imported))
@@ -126,14 +154,22 @@ def check(
     names: dict[int, str],
     table: str,
     allowed: frozenset[tuple[str, str]] = frozenset(),
+    orchestration: tuple[frozenset[str], int] = (frozenset(), 0),
 ) -> list[str]:
     """Return each fault of the layers a package's code states, for the gate's layers step.
 
     `table` is the file the table is in, named in each message. `allowed` holds the pairs of
     units whose import a package hasn't untangled yet: an upward or mutual import between them
     isn't a fault, and a pair that no longer imports is, so the list can only shrink.
+    `orchestration` names the modules that are units of their own in each subpackage, and
+    their layer.
     """
-    imports = imports_of(package)
+    modules, top = orchestration
+    imports = imports_of(package, orchestration=modules)
+    layers = {
+        **layers,
+        **{u: top for i in imports for u in (i.unit, i.imported) if "." in u},
+    }
     pairs = {(i.unit, i.imported) for i in imports}
     let = {(a, b) for a, b in allowed} | {(b, a) for a, b in allowed}
     kept = [i for i in imports if (i.unit, i.imported) not in let]
@@ -151,7 +187,7 @@ def check(
     for path in files_of(package):
         relative = path.relative_to(package)
         declared = _declared_layer(path)
-        unit = unit_of(relative)
+        unit = unit_of(relative, modules)
         if declared is not None and unit in layers and declared != layers[unit]:
             faults.append(
                 f"{relative.as_posix()} states LAYER {declared}; {table} gives {unit}"
