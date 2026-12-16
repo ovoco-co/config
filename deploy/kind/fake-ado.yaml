@@ -1,0 +1,39 @@
+# The fake Azure DevOps server of the manual's tests (tests/fakes/ado_server.py), standing in
+# for the real one in the chart's test cluster, with its small release history. CI puts the
+# script in the fake-ado ConfigMap.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: fake-ado
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: fake-ado}
+  template:
+    metadata:
+      labels: {app: fake-ado}
+    spec:
+      containers:
+        - name: fake-ado
+          image: public.ecr.aws/docker/library/python:3.13-slim
+          command: ["python", "/fake/ado_server.py", "8080"]
+          ports:
+            - containerPort: 8080
+          readinessProbe:
+            tcpSocket: {port: 8080}
+            periodSeconds: 3
+          volumeMounts:
+            - {name: fake, mountPath: /fake}
+      volumes:
+        - name: fake
+          configMap: {name: fake-ado}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: fake-ado
+spec:
+  selector: {app: fake-ado}
+  ports:
+    - port: 8080
+      targetPort: 8080

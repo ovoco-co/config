@@ -1,0 +1,38 @@
+# SQL Server 2022 for the chart's test in a throwaway kind cluster (Phase 11, step 11.3). Its
+# sa password is the test's own, in the cm-test Secret CI makes; nothing here outlives the job.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mssql
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: mssql}
+  template:
+    metadata:
+      labels: {app: mssql}
+    spec:
+      containers:
+        - name: mssql
+          image: mcr.microsoft.com/mssql/server:2022-latest
+          env:
+            - {name: ACCEPT_EULA, value: "Y"}
+            - name: MSSQL_SA_PASSWORD
+              valueFrom:
+                secretKeyRef: {name: cm-test, key: sa-password}
+          ports:
+            - containerPort: 1433
+          readinessProbe:
+            tcpSocket: {port: 1433}
+            initialDelaySeconds: 10
+            periodSeconds: 5
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: mssql
+spec:
+  selector: {app: mssql}
+  ports:
+    - port: 1433
+      targetPort: 1433

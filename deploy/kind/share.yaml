@@ -1,0 +1,11 @@
+# The share's claim, in the test cluster on kind's own local volumes: one node, so one writer
+# at a time is enough. A real cluster binds the claim to the SMB share (phase 11, step 3).
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: cm-share
+spec:
+  accessModes: [ReadWriteOnce]
+  resources:
+    requests:
+      storage: 1Gi

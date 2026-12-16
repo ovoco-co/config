@@ -1,0 +1,24 @@
+# The app's settings file of the chart's test: the fake Azure DevOps server and SQL Server,
+# each a Service of the test cluster.
+format = 2
+
+[workspace]
+name = "ci"
+network = "local"
+
+[work_tracking]
+collection = "http://fake-ado:8080/collection"
+
+[settings]
+repository = "app"
+
+[repositories."app"]
+project = "Demo"
+integration_branch = "main"
+
+[database]
+server = "mssql"
+port = 1433
+user = "sa"
+password_variable = "CM_DATABASE_PASSWORD"
+cm_database = "cm_ci"

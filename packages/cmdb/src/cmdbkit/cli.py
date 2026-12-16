@@ -86,22 +86,26 @@ def start_values(
     """Return start's values and each one's source: given, or the section's.
 
     A workspace without the section writes only what's given: the connection is the
-    workspace's database section; one with the section takes the values it states.
+    workspace's database section; one with the section takes the values it states. The model
+    copied is the one given, else the workspace's own where it has one, else the kit's, as a
+    workspace whose section is kept elsewhere (a job's, from a ConfigMap) starts with none.
     """
     names = ("server", "database", "port", "user", "authentication")
     chosen: dict[str, Any] = {n: getattr(arguments, n) for n in names if getattr(arguments, n)}
     sources: dict[str, tuple[object, str]] = {n: (v, "given") for n, v in chosen.items()}
+    own = kit / "schema" / "uaf"
+    kits = str(own) if (own / start.MODEL_FILES[0]).is_file() else None
     held = settings.section_of(workspace)
     if held is not None:
         for n in names:
             if n not in chosen and held.get(n):
                 chosen[n] = held[n]
-        chosen["model"] = arguments.model or str(settings.module_folder(workspace) / start.MODEL)
+        kept = settings.module_folder(workspace) / start.MODEL
+        chosen["model"] = arguments.model or (
+            str(kept) if (kept / start.MODEL_FILES[0]).is_file() else kits
+        )
         return chosen, sources
-    own = kit / "schema" / "uaf"
-    chosen["model"] = arguments.model or (
-        str(own) if (own / start.MODEL_FILES[0]).is_file() else None
-    )
+    chosen["model"] = arguments.model or kits
     return chosen, {n: sources[n] for n in names if n in sources}
 
 

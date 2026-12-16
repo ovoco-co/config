@@ -355,9 +355,8 @@ def demo(fake: FakeAdo, repository: str = "app") -> FakeAdo:
     return fake
 
 
-@contextmanager
-def serving(fake: FakeAdo) -> Iterator[str]:
-    """Serve the fake on a free port of 127.0.0.1; yield its collection's address."""
+def handler_of(fake: FakeAdo) -> type[BaseHTTPRequestHandler]:
+    """Return the request handler that answers from the fake."""
 
     class Handler(BaseHTTPRequestHandler):
         def _answer(self, body: Body) -> None:
@@ -382,7 +381,13 @@ def serving(fake: FakeAdo) -> Iterator[str]:
         def log_message(self, *_: object) -> None:
             return
 
-    server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+    return Handler
+
+
+@contextmanager
+def serving(fake: FakeAdo) -> Iterator[str]:
+    """Serve the fake on a free port of 127.0.0.1; yield its collection's address."""
+    server = ThreadingHTTPServer(("127.0.0.1", 0), handler_of(fake))
     thread = threading.Thread(target=server.serve_forever, daemon=True)
     thread.start()
     try:
@@ -390,3 +395,23 @@ def serving(fake: FakeAdo) -> Iterator[str]:
     finally:
         server.shutdown()
         server.server_close()
+
+
+def main(argv: list[str]) -> int:
+    """Serve the demo history on every address of this host, at the port given, until stopped.
+
+    Run alone, it stands in for Azure DevOps in a cluster CI makes (Phase 11, step 11.3):
+
+        python ado_server.py 8080
+    """
+    port = int(argv[0]) if argv else 8080
+    server = ThreadingHTTPServer(("0.0.0.0", port), handler_of(demo(FakeAdo())))
+    print(f"The fake Azure DevOps serves http://0.0.0.0:{port}/collection", flush=True)
+    server.serve_forever()
+    return 0
+
+
+if __name__ == "__main__":
+    import sys
+
+    sys.exit(main(sys.argv[1:]))

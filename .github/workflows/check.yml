@@ -145,3 +145,71 @@ jobs:
         run: |
           python -m pip install pyyaml
           python tools/check_chart.py rendered.yaml
+
+  kind:
+    # Install the chart into a throwaway kind cluster with SQL Server and the fake Azure DevOps,
+    # let its database update run, then run a scheduled job by hand (Phase 11, step 11.3).
+    runs-on: ubuntu-latest
+    env:
+      SA_PASSWORD: Cm-Test-Only-2026!
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - uses: azure/setup-helm@v4
+      - name: Build the wheels and the image
+        run: |
+          python -m pip install build
+          for p in core cm cmdb; do python -m build --wheel "packages/$p" -o dist; done
+          docker build --build-arg BASE=public.ecr.aws/docker/library/python:3.13-slim -f deploy/container/Dockerfile -t "cm-kit:$(cat VERSION)" .
+      - name: Make the kind cluster
+        # Signed out first: Docker Hub refused this runner's stored sign-in for the base image,
+        # and kind's node image is on Docker Hub too. A failure's output becomes an annotation.
+        run: |
+          docker logout || true
+          curl -sSLo kind https://kind.sigs.k8s.io/dl/v0.27.0/kind-linux-amd64
+          chmod +x kind && sudo mv kind /usr/local/bin/kind
+          if ! kind create cluster --name cm-kit --wait 5m > cluster.log 2>&1; then
+            cat cluster.log
+            echo "::error title=The kind cluster wasn't made::$(tail -n 30 cluster.log | paste -sd '|' - | cut -c1-3000)"
+            exit 1
+          fi
+      - name: Load the image, SQL Server and the fake Azure DevOps
+        run: |
+          kind load docker-image "cm-kit:$(cat VERSION)" --name cm-kit
+          kubectl create secret generic cm-test --from-literal=sa-password="$SA_PASSWORD"
+          kubectl apply -f deploy/kind/sqlserver.yaml
+          kubectl create configmap fake-ado --from-file=ado_server.py=tests/fakes/ado_server.py
+          kubectl apply -f deploy/kind/fake-ado.yaml
+          kubectl rollout status deployment/fake-ado --timeout=5m
+          kubectl rollout status deployment/mssql --timeout=10m
+      - name: Make the CM database
+        run: |
+          for i in $(seq 1 30); do
+            if kubectl exec deployment/mssql -- /opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -P "$SA_PASSWORD" -Q "CREATE DATABASE cm_ci" -b; then exit 0; fi
+            sleep 5
+          done
+          exit 1
+      - name: The settings, the secrets and the share
+        run: |
+          kubectl create secret generic cm-secrets --from-literal=CM_DATABASE_PASSWORD="$SA_PASSWORD" --from-literal=CM_TOKEN=a-token-the-fake-server-takes
+          kubectl create configmap cm-settings --from-file=deploy/kind/settings.toml --from-file=deploy/kind/cm-local.toml
+          kubectl apply -f deploy/kind/share.yaml
+      - name: Install the chart, with its database update
+        run: helm install cm-kit deploy/helm/cm-kit -f deploy/kind/ci-values.yaml --set image.tag="$(cat VERSION)" --wait --timeout 10m
+      - name: Run a scheduled job by hand
+        run: |
+          kubectl create job load-now --from=cronjob/load-work-items
+          kubectl wait --for=condition=complete job/load-now --timeout=5m
+          kubectl logs job/load-now
+      - name: Name what failed
+        if: failure()
+        run: |
+          {
+            kubectl get pods -o wide
+            for job in $(kubectl get jobs -o name); do echo "== $job"; kubectl logs "$job" --tail=30 || true; done
+            kubectl describe pods -l app.kubernetes.io/name=cm-kit | tail -n 30
+          } > kind.log 2>&1
+          cat kind.log
+          echo "::error title=The chart's test failed::$(tail -n 60 kind.log | paste -sd '|' - | cut -c1-3500)"
