@@ -1,5 +1,6 @@
 """In-memory records for unit tests, with a count of the commits asked for."""
 
+from cmkit.database.code import MemoryCode
 from cmkit.database.load_runs import MemoryLoadRuns
 from cmkit.database.work_items import MemoryWorkItems
 from fakes.acceptances import FakeAcceptances
@@ -33,7 +34,12 @@ class FakeRecords:
         self.document_checksums = FakeDocumentChecksums()
         self.work_items = MemoryWorkItems()
         self.load_runs = MemoryLoadRuns()
+        self.code = MemoryCode()
         self.commits = 0
+        self.rollbacks = 0
 
     def commit(self) -> None:
         self.commits += 1
+
+    def rollback(self) -> None:
+        self.rollbacks += 1

@@ -348,3 +348,111 @@ class MemoryCode:
             "pull_request_vote": len(self.held_votes),
             "pull_request_commit": len(self.held_pr_commits),
         }
+
+
+class ScopedCode:
+    """The code facts as a report shown for one project reads them.
+
+    A command's `--project` shows record.db for the project's repositories; this does the same
+    for the code facts: their commits and pull requests, and what hangs from those. Writing goes
+    through as it is, since a load is never scoped.
+    """
+
+    def __init__(self, inner: Code, repositories: tuple[str, ...]) -> None:
+        """Keep the facts and the repositories they are shown for."""
+        self._inner = inner
+        self._names = {r.casefold() for r in repositories}
+
+    def _ours(self, repository: str | None) -> bool:
+        return (repository or "").casefold() in self._names
+
+    def _pulls(self) -> set[int]:
+        return {p.id for p in self._inner.pull_requests() if self._ours(p.repository)}
+
+    def _commit_ids(self) -> set[str]:
+        return {c.id for c in self._inner.commits() if self._ours(c.repository)}
+
+    def commits(self, repository: str | None = None, branch: str | None = None) -> list[Commit]:
+        """Return the project's commits."""
+        return [c for c in self._inner.commits(repository, branch) if self._ours(c.repository)]
+
+    def pull_requests(self) -> list[PullRequest]:
+        """Return the project's pull requests."""
+        return [p for p in self._inner.pull_requests() if self._ours(p.repository)]
+
+    def pull_request_work_items(self) -> list[tuple[int, int]]:
+        """Return the project's pull requests' work items."""
+        kept = self._pulls()
+        return [k for k in self._inner.pull_request_work_items() if k[0] in kept]
+
+    def pull_request_commits(self) -> list[tuple[int, str]]:
+        """Return the project's pull requests' commits."""
+        kept = self._pulls()
+        return [k for k in self._inner.pull_request_commits() if k[0] in kept]
+
+    def votes(self) -> list[Vote]:
+        """Return the project's pull requests' votes."""
+        kept = self._pulls()
+        return [v for v in self._inner.votes() if v.pull_request_id in kept]
+
+    def files(self, commit: str | None = None) -> list[CommitFile]:
+        """Return the project's commits' files."""
+        kept = self._commit_ids()
+        return [f for f in self._inner.files(commit) if f.commit_id in kept]
+
+    def scans(self) -> list[CommitScan]:
+        """Return the project's commits' scans."""
+        kept = self._commit_ids()
+        return [s for s in self._inner.scans() if s.commit_id in kept]
+
+    def closed(self, repository: str, branch: str) -> list[str]:
+        """Return a project repository's closed commits."""
+        return self._inner.closed(repository, branch) if self._ours(repository) else []
+
+    def repositories(self) -> list[ManagedRepository]:
+        """Return the project's managed repositories."""
+        return [r for r in self._inner.repositories() if self._ours(r.name)]
+
+    def respell(self, repository: str) -> None:
+        """Respell as the facts do."""
+        self._inner.respell(repository)
+
+    def claim(self, repository: str, branch: str, ids: set[str]) -> None:
+        """Claim as the facts do."""
+        self._inner.claim(repository, branch, ids)
+
+    def put_commits(self, commits: list[Commit], keep_known: bool) -> None:
+        """Keep commits as the facts do."""
+        self._inner.put_commits(commits, keep_known)
+
+    def put_pull_request(self, pull_request: PullRequest, listed: bool) -> None:
+        """Keep a pull request as the facts do."""
+        self._inner.put_pull_request(pull_request, listed)
+
+    def replace_links(self, pull_request: int, work_items: list[int], votes: list[Vote]) -> None:
+        """Replace links as the facts do."""
+        self._inner.replace_links(pull_request, work_items, votes)
+
+    def add_pull_request_commits(self, pull_request: int, commits: list[str]) -> None:
+        """Keep pull request commits as the facts do."""
+        self._inner.add_pull_request_commits(pull_request, commits)
+
+    def replace_closed(self, repository: str, branch: str, commits: list[str]) -> None:
+        """Replace closed commits as the facts do."""
+        self._inner.replace_closed(repository, branch, commits)
+
+    def put_repositories(self, repositories: list[ManagedRepository]) -> None:
+        """Keep repositories as the facts do."""
+        self._inner.put_repositories(repositories)
+
+    def add_files(self, scan: CommitScan, files: list[CommitFile]) -> None:
+        """Keep files as the facts do."""
+        self._inner.add_files(scan, files)
+
+    def count_lines(self, commit: str, lines: dict[str, tuple[int, int]]) -> None:
+        """Count lines as the facts do."""
+        self._inner.count_lines(commit, lines)
+
+    def counts(self) -> dict[str, int]:
+        """Return the counts as the facts do."""
+        return self._inner.counts()
