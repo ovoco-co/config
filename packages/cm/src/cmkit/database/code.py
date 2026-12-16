@@ -260,9 +260,9 @@ class MemoryCode:
             if same(commit.repository, repository) and commit.repository != repository:
                 del self.held_commits[key]
                 self.held_commits[(repository, commit.id)] = replace(commit, repository=repository)
-        for key, pull in list(self.held_pulls.items()):
+        for number, pull in list(self.held_pulls.items()):
             if same(pull.repository, repository) and pull.repository != repository:
-                self.held_pulls[key] = replace(pull, repository=repository)
+                self.held_pulls[number] = replace(pull, repository=repository)
 
     def claim(self, repository: str, branch: str, ids: set[str]) -> None:
         """Keep each listed commit on the branch under this repository, not another's."""
