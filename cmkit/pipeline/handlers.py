@@ -134,7 +134,7 @@ def collect(args: argparse.Namespace) -> tuple[int, str]:
     s = api.settings_of(args)
     at = datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
     if workspace_module.store(s.folder).is_file():
-        store.create(s.folder, api.branch_owners(s))
+        store.create(s.folder)
     report = pipeline_atc.collect(s, s.folder, at, args.dry_run, args.reload)
     code = 1 if report.flagged() else 0
     body = json.dumps(asdict(report), indent=2)
@@ -148,7 +148,7 @@ def runs(args: argparse.Namespace) -> tuple[int, str]:
     """List the ATC runs."""
     s = api.settings_of(args)
     if workspace_module.store(s.folder).is_file():
-        store.create(s.folder, api.branch_owners(s))
+        store.create(s.folder)
     rows = pipeline_atc.rows(s, s.folder, args.verify)
     return (1 if pipeline_atc.flagged(rows) else 0), table.render(rows, as_json=args.json)
 

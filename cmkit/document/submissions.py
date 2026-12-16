@@ -200,7 +200,6 @@ def load(settings: settings_module.Settings, path: Path, folder: Path, dry_run: 
         listed = cdrls_by_number(db)
         report.cdrls = sum(len(found) for found in (listed or {}).values())
         db.execute("BEGIN IMMEDIATE")
-        store.rekey(db, TABLE)
         db.execute(f"DELETE FROM {TABLE}")
         for line, cells in rows:
             blank = next(

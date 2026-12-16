@@ -20,7 +20,7 @@ from cmkit.store import types as record_types
 
 def _forward(folder: Path, s: settings.Settings) -> None:
     """Add the tables and columns the store lacks; a store waiting for the upgrade still reads."""
-    store.create(folder, api.branch_owners(s))
+    store.create(folder)
 
 
 RECORDS = "records"
@@ -80,7 +80,7 @@ def create(args: argparse.Namespace) -> tuple[int, str]:
     """Create the record store, or bring an existing one forward."""
     s = api.settings_of(args)
     folder = s.folder
-    result = store.create(folder, api.branch_owners(s))
+    result = store.create(folder)
     if isinstance(result, store.Created):
         return 0, f"Created {store.STORE_FILE} with {result.types} record types"
     added = [
@@ -120,7 +120,7 @@ def status(args: argparse.Namespace) -> tuple[int, str]:
 def join(args: argparse.Namespace) -> tuple[int, str]:
     """Copy a project workspace's records into the store."""
     s = api.settings_of(args)
-    store.create(s.folder, api.branch_owners(s))
+    store.create(s.folder)
     at = api.now()
     result = record_join.join(
         s.folder, Path(args.project_workspace), at, args.dry_run, output_folder=s.output_folder

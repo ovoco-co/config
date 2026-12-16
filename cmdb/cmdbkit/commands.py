@@ -90,9 +90,6 @@ def add_nouns(nouns: Any, verb_dest: str = "verb") -> None:
     verb.add_argument(
         "--authentication", choices=SIGN_INS, help="sql, a SQL login, or windows, the account"
     )
-    verb = nouns.add_parser("adopt", help="move an old CMDB workspace into this workspace")
-    verb.add_argument("old", help="the old CMDB workspace's folder, with its settings.toml")
-    verb.add_argument("--dry-run", action="store_true", help="print what it would move, move none")
 
     verbs = nouns.add_parser("tables", help="the tables the model needs").add_subparsers(
         dest=verb_dest, required=True

@@ -81,3 +81,10 @@ def test_a_manual_section_is_refused(isolated: Path, capsys: pytest.CaptureFixtu
     )
     assert cli.main(["record", "create"]) == 2
     assert "manual" in capsys.readouterr().err
+
+
+def test_a_new_store_needs_no_upgrade(capsys: pytest.CaptureFixture[str]) -> None:
+    cli.main(["record", "start"])
+    capsys.readouterr()
+    assert cli.main(["workspace", "upgrade", "--dry-run"]) == 0
+    assert "format 1, the latest; nothing to upgrade" in capsys.readouterr().out

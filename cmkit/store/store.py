@@ -43,10 +43,6 @@ class LaterStore(NotAStore):
     """The store is of a later format than this kit reads; the message names the kit."""
 
 
-class UpgradeNeeded(Failure):
-    """A pending migration does more than add, so it waits for cm workspace upgrade."""
-
-
 class StoreBusy(Failure):
     """Another run has the store open for writing."""
 
@@ -176,20 +172,6 @@ class Upgrade:
         return not (self.migrations or self.tables or self.columns or self.pin)
 
 
-# The record types whose key an earlier kit's store has otherwise, and the number an earlier
-# kit's row takes in a key field it lacked.
-DECISIONS = (
-    "control_change",
-    "commit_acceptance",
-    "closed_release",
-    "closed_commit",
-    "commit_flag",
-    "acceptance",
-)
-REKEYED = ("problem_declaration", "declared_problem", *DECISIONS)
-FIRST = (("problem_declaration", "number"), ("declared_problem", "declaration"))
-
-
 def _ddl(record_type: types.RecordType) -> str:
     columns = []
     for one in record_type.fields:
@@ -205,14 +187,6 @@ def _ddl(record_type: types.RecordType) -> str:
     return f'CREATE TABLE IF NOT EXISTS "{record_type.name}" ({", ".join(columns)})'
 
 
-def branch_owners(repositories: Iterable[tuple[str, str]]) -> dict[str, str]:
-    """Return each integration branch that one repository alone has, with that repository."""
-    found: dict[str, list[str]] = {}
-    for repository, branch in repositories:
-        found.setdefault(branch, []).append(repository)
-    return {branch: names[0] for branch, names in found.items() if len(names) == 1}
-
-
 def _record_tables(db: sqlite3.Connection, _: dict[int, int]) -> None:
     """Migration 1: make the table of each record type."""
     for record_type in types.RECORD_TYPES:
@@ -223,67 +197,9 @@ def _tables(db: sqlite3.Connection) -> set[str]:
     return {r[0] for r in db.execute("SELECT name FROM main.sqlite_master WHERE type='table'")}
 
 
-def _keys_of(db: sqlite3.Connection, name: str) -> tuple[str, ...]:
-    placed = sorted((r[5], r[1]) for r in db.execute(f'PRAGMA main.table_info("{name}")') if r[5])
-    return tuple(column for _, column in placed)
-
-
-def _keys_differ(db: sqlite3.Connection) -> bool:
-    """Return whether a record type's table has a key other than its record type's."""
-    present = _tables(db)
-    return any(
-        name in present and _keys_of(db, name) != types.by_name(name).key for name in REKEYED
-    )
-
-
-def _later_keys(db: sqlite3.Connection, counts: dict[int, int]) -> None:
-    """Migration 2: give each record type whose key changed its later key, its rows kept."""
-    present = _tables(db)
-    keys = sum(1 for name in REKEYED if name in present and rekey(db, name, keep=True))
-    if keys:
-        for name, column in FIRST:
-            if name in present:
-                db.execute(f'UPDATE main."{name}" SET {column} = 1 WHERE {column} IS NULL')
-    counts[2] = counts.get(2, 0) + keys
-
-
-# The record types a control commit had, which the kit took out with migration 3.
-NO_CONTROL_COMMIT = ("control_commit", "converted_commit")
-
-
-def _control_commit_rows(db: sqlite3.Connection) -> bool:
-    """Return whether the store has a row of a control commit or a converted commit."""
-    present = _tables(db)
-    return any(
-        name in present and db.execute(f'SELECT 1 FROM main."{name}" LIMIT 1').fetchone()
-        for name in NO_CONTROL_COMMIT
-    )
-
-
-def _no_control_commit(db: sqlite3.Connection, counts: dict[int, int]) -> None:
-    """Migration 3: drop the tables of the control commit and the converted commits."""
-    present = _tables(db)
-    rows = 0
-    for name in NO_CONTROL_COMMIT:
-        if name in present:
-            rows += db.execute(f'SELECT COUNT(*) FROM main."{name}"').fetchone()[0]
-            db.execute(f'DROP TABLE main."{name}"')
-    counts[3] = counts.get(3, 0) + rows
-
-
 MIGRATIONS: Migrations[dict[int, int]] = Migrations(
     [
         Migration(1, "record tables", True, _record_tables),
-        Migration(2, "later keys", False, _later_keys, _keys_differ, "keys changed", "key changed"),
-        Migration(
-            3,
-            "no control commit",
-            False,
-            _no_control_commit,
-            _control_commit_rows,
-            "rows dropped",
-            "row dropped",
-        ),
     ],
     "cm-kit",
     __version__,
@@ -367,21 +283,13 @@ def _backup(folder: Path, at: datetime) -> Path:
     )
 
 
-def _upgrade_words(path: Path, version: int) -> str:
-    return (
-        f"{path.name} is format {version}; cm-kit {__version__} writes format"
-        f" {MIGRATIONS.latest}. Run cm workspace upgrade --dry-run, then cm workspace upgrade"
-    )
-
-
-def create(folder: Path, owners: Mapping[str, str] | None = None) -> Created | Existed:
+def create(folder: Path) -> Created | Existed:
     """Create record.db in the folder at the latest format, or bring an existing one forward.
 
     On an existing store, in one write transaction, it checks what the store needs, copies the
     store into the backups folder, runs the pending migrations, and adds each table and column
     the store lacks. Where a pending migration would change a key the store has, it adds the
-    tables and columns alone and leaves the migrations to cm workspace upgrade. Then it gives a
-    branch's decision with no repository the repository owners names for its branch.
+    tables and columns alone and leaves the migrations to cm workspace upgrade.
     Outcomes: Created; Existed, naming the backup where the store changed, and saying whether a
     migration waits. A change that fails leaves the store and the backups folder as they were.
     """
@@ -410,8 +318,6 @@ def create(folder: Path, owners: Mapping[str, str] | None = None) -> Created | E
                     tables, columns = _missing(db)
                 _add(db, tables, columns)
                 added = (len(tables), len(columns))
-            if not waiting:
-                _fill_decisions(db, owners)
         except BaseException:
             db.rollback()
             if made is not None:
@@ -419,37 +325,6 @@ def create(folder: Path, owners: Mapping[str, str] | None = None) -> Created | E
             raise
         db.commit()
     return Existed(added[0], added[1], made, waiting)
-
-
-def later_keys_ready(db: sqlite3.Connection) -> bool:
-    """Return whether no migration that would change a key the store has waits for the upgrade."""
-    return not MIGRATIONS.waiting(db)
-
-
-def require_later_keys(db: sqlite3.Connection) -> None:
-    """Stop a write of a record type whose key a waiting migration changes.
-
-    Outcomes: None where the keys are the later ones; UpgradeNeeded, naming the upgrade, where a
-    migration waits.
-    """
-    if not later_keys_ready(db):
-        raise UpgradeNeeded(_upgrade_words(Path(STORE_FILE), MIGRATIONS.format_of(db)))
-
-
-def _fill_decisions(db: sqlite3.Connection, owners: Mapping[str, str] | None) -> None:
-    """Give a branch's decision with no repository the repository that alone has its branch."""
-    for name in DECISIONS:
-        for branch, repository in (owners or {}).items():
-            db.execute(
-                f'UPDATE main."{name}" SET repository = ? WHERE repository IS NULL AND branch = ?',
-                (repository, branch),
-            )
-        db.execute(
-            f'UPDATE main."{name}" SET repository = (SELECT MIN(c.repository)'
-            f' FROM main."commit" c WHERE c.branch = main."{name}".branch)'
-            " WHERE repository IS NULL AND (SELECT COUNT(DISTINCT c.repository)"
-            f' FROM main."commit" c WHERE c.branch = main."{name}".branch) = 1'
-        )
 
 
 def bring_copy_forward(folder: Path) -> None:
@@ -587,26 +462,6 @@ def _pinned(result: Upgrade) -> str:
 
 def _from(result: Upgrade) -> str:
     return f", from {result.pin_from}" if result.pin_from else ""
-
-
-def rekey(db: sqlite3.Connection, name: str, keep: bool = False) -> bool:
-    """Make a table again where its primary key differs from its record type's.
-
-    Outcomes: True, the table made again, empty, or with its rows where keep is given; False,
-    its key matches and its rows are kept.
-    """
-    record_type = types.by_name(name)
-    if _keys_of(db, name) == record_type.key:
-        return False
-    old = f"{name}_before_rekey"
-    db.execute(f'ALTER TABLE "{name}" RENAME TO "{old}"')
-    db.execute(_ddl(record_type))
-    if keep:
-        had = {r[1] for r in db.execute(f'PRAGMA main.table_info("{old}")')}
-        columns = ", ".join(f.name for f in record_type.fields if f.name in had)
-        db.execute(f'INSERT OR IGNORE INTO "{name}" ({columns}) SELECT {columns} FROM "{old}"')
-    db.execute(f'DROP TABLE "{old}"')
-    return True
 
 
 def respell(db: sqlite3.Connection, table: str, repository: str) -> None:

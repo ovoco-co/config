@@ -306,7 +306,6 @@ def declare(
         raise NoDeclaration(f"{tag} has no declaration to make again; leave --again out")
     standing = confirmation(folder, tag)
     with store.connect(folder) as db:
-        store.require_later_keys(db)
         tagged = db.execute("SELECT tagged_at FROM tag WHERE name = ?", (tag,)).fetchone()[0]
         if standing.state == "confirmed":
             day, source = _day(standing.at), CONFIRMED

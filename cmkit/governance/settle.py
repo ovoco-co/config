@@ -244,7 +244,7 @@ def export(
     """
     line = listing.line_of(settings)
     branch = line.branch
-    store.create(folder, store.branch_owners(settings.repositories()))
+    store.create(folder)
     with store.connect(folder) as db:
         day = db.execute(
             "SELECT controlled_from, decided_by, reason, recorded_at, plan FROM control_change"
@@ -373,7 +373,6 @@ def apply(settings: settings_module.Settings, folder: Path) -> Applied | None:
         body = None
     day = body.get("controlled_from") if isinstance(body, dict) else 0
     accepted = body.get("accepted") if isinstance(body, dict) else None
-    held = body.get("controlled_from_commit") if isinstance(body, dict) else 0
     whole = (
         isinstance(body, dict)
         and body.get("branch") == settings.integration_branch
@@ -402,22 +401,13 @@ def apply(settings: settings_module.Settings, folder: Path) -> Applied | None:
         or not isinstance(given, list)
     ):
         raise Refused(f"{path} is not a decisions file for {settings.integration_branch}")
-    if held:
-        raise Refused(
-            f"{path} has the line controlled_from_commit, a control commit or an audited"
-            " release, which the kit no longer has; record the branch's control day with cm"
-            " governance control, then write the file again with cm governance decisions"
-        )
     in_effect(path, accepted, given)
     closes = body.get("closed_releases", [])
     if not _whole_closes(closes):
         raise Refused(f"{path} has closed_releases the kit did not write")
     _reporting(path, body.get("report_until"), given)
     if "workspace" not in body:
-        raise Refused(
-            f"{path} names no workspace, so cm-kit 0.1.0 wrote it; write it again"
-            " with cm governance decisions"
-        )
+        raise Refused(f"{path} names no workspace; write it again with cm governance decisions")
     if (body.get("workspace"), body.get("network")) != (settings.name, settings.network):
         raise Refused(
             f"{path} is a decisions file for workspace {body.get('workspace')}, network"
@@ -426,10 +416,7 @@ def apply(settings: settings_module.Settings, folder: Path) -> Applied | None:
         )
     line = listing.line_of(settings)
     with store.connect(folder) as db:
-        store.require_later_keys(db)
         for table in ("control_change", "commit_acceptance", "acceptance"):
-            if table == "commit_acceptance":
-                acceptance.ready(db)
             db.execute(f"DELETE FROM {table} WHERE {listing.ON_LINE}", line)
         if isinstance(day, dict):
             db.execute(

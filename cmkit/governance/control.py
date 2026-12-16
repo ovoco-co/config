@@ -33,7 +33,6 @@ def record(
         raise Refused(f"{day} is after today; the control day is a day the rule already governs")
     if not dry_run:
         with store.connect(folder) as db:
-            store.require_later_keys(db)
             db.execute(
                 "INSERT OR REPLACE INTO control_change"
                 " (repository, branch, controlled_from, decided_by, reason, recorded_at, plan,"

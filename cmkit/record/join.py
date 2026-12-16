@@ -25,7 +25,6 @@ class Joined:
     copied: dict[str, int] = field(default_factory=dict)
     same: dict[str, int] = field(default_factory=dict)
     left_out: list[tuple[str, str]] = field(default_factory=list)
-    unowned: int = 0
     evidence: Path | None = None
     left_behind: Path | None = None
 
@@ -149,7 +148,6 @@ def join(
     if not source.is_file():
         raise Refused(f"No record store in {earlier}; give the project workspace's folder")
     found = _earlier_settings(earlier)
-    owners = store.branch_owners(found.repositories())
     out = output_folder or workspace_module.output(folder)
     work = output.folder(out) / f"join-{at.replace(':', '').replace('-', '')}"
     work.mkdir(parents=True, exist_ok=True)
@@ -158,14 +156,8 @@ def join(
         copy = workspace_module.store(work)
         shutil.copyfile(source, copy)
         store.bring_copy_forward(work)
-        store.create(work, owners)
-        with closing(sqlite3.connect(copy)) as held:
-            for name in store.DECISIONS:
-                result.unowned += held.execute(
-                    f'SELECT COUNT(*) FROM "{name}" WHERE repository IS NULL'
-                ).fetchone()[0]
+        store.create(work)
         with closing(store.connect(folder)) as db:
-            store.require_later_keys(db)
             db.execute("ATTACH DATABASE ? AS earlier", (str(copy),))
             db.execute("BEGIN IMMEDIATE")
             for record_type in types.RECORD_TYPES:
@@ -191,7 +183,6 @@ def join(
                 "copied": result.copied,
                 "same": result.same,
                 "left_out": [{"record_type": t, "key": k} for t, k in result.left_out],
-                "decisions_with_no_repository": result.unowned,
             },
             indent=2,
         ),
@@ -209,11 +200,6 @@ def text(result: Joined, dry_run: bool, folder: Path) -> str:
         for n in names
     ]
     lines += [f"Left out: {t} {k}" for t, k in result.left_out]
-    if result.unowned:
-        lines.append(
-            f"Decisions with no repository: {result.unowned}; the project workspace's settings name"
-            " no one repository for their branch"
-        )
     if result.left_behind is not None:
         lines.append(
             f"Remove {result.left_behind}; the join could not, and it has a copy of the project"

@@ -33,7 +33,6 @@ def confirm(
             " settle them as cm governance findings shows, then confirm"
         )
     with store.connect(folder) as db:
-        store.require_later_keys(db)
         commit = baseline.tag_commit(db, tag)
         if not dry_run:
             db.execute(

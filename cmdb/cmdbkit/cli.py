@@ -10,7 +10,6 @@ from typing import Any
 from kitcore.messages import message_of
 
 from cmdbkit import (
-    adopt,
     attest_commands,
     batch_commands,
     database,
@@ -64,10 +63,6 @@ def dispatch(arguments: argparse.Namespace, environ: Mapping[str, str]) -> int:
     folder = settings.workspace_folder(getattr(arguments, "workspace", None), environ, Path.cwd())
     if arguments.noun == "start":
         return run_start(arguments, folder)
-    if arguments.noun == "adopt":
-        done = adopt.adopt(folder, Path(arguments.old), arguments.dry_run)
-        show(arguments.json, done.__dict__, adopt.lines_of(done))
-        return OK
     found = settings.load(folder)
     noun, verb, as_json = arguments.noun, getattr(arguments, "verb", None), arguments.json
     source = Path(arguments.source) if getattr(arguments, "source", None) else None

@@ -20,7 +20,6 @@ from cmkit.store import store
 __all__ = [
     "Report",
     "SettingsClient",
-    "branch_owners",
     "csvfile",
     "each_project",
     "joined_settings",
@@ -126,11 +125,6 @@ def per_project(
         body = [{"project": p, "result": json.loads(t)} for p, (_, t) in runs]
         return code, json.dumps(body, indent=2)
     return code, "\n\n".join(f"Project {p}\n{t}" for p, (_, t) in runs)
-
-
-def branch_owners(s: settings.Settings) -> dict[str, str]:
-    """Return each integration branch one repository alone has, for the store's decisions."""
-    return store.branch_owners(s.repositories())
 
 
 REPORT_LIMITS = {"Title": 40}

@@ -126,7 +126,7 @@ def load(workspace: Path) -> Settings:
     if found is None:
         raise Refused(
             f"{workspace} has no {SECTION} section in {LOCAL_FILE} or {FILE};"
-            " start it with cm cmdb start, or move an old CMDB workspace in with cm cmdb adopt"
+            " start it with cm cmdb start"
         )
     lines = checked(found)
     shared = read(workspace / FILE)

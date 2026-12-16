@@ -93,12 +93,6 @@ def is_identifier(text: str) -> bool:
     return bool(IDENTIFIER.match(text))
 
 
-def ready(db: sqlite3.Connection) -> None:
-    """Key the commits of an acceptance by their acceptance, an earlier kit's row under none."""
-    store.rekey(db, "commit_acceptance", keep=True)
-    db.execute("UPDATE commit_acceptance SET acceptance_id = '' WHERE acceptance_id IS NULL")
-
-
 class Reach(Protocol):
     """The server's history: the commits a commit reaches."""
 
@@ -248,8 +242,6 @@ def propose(
     branch = line.branch
     integration = {r["Commit"]: r for r in listing.rows(settings, folder)}
     with store.connect(folder) as db:
-        store.require_later_keys(db)
-        ready(db)
         wholes = _wholes(db, settings, commits)
         judged = _judged(settings, folder, db, wholes, integration)
         for commit in wholes:
@@ -306,7 +298,6 @@ def propose(
         "disposition": PROPOSED,
     }
     with store.connect(folder) as db:
-        store.require_later_keys(db)
         names = ", ".join(record)
         db.execute(
             f"INSERT INTO acceptance ({names}) VALUES ({', '.join('?' for _ in record)})",
@@ -375,8 +366,6 @@ def decide(
     signed = account.signed_in()
     line = listing.line_of(settings)
     with store.connect(folder) as db:
-        store.require_later_keys(db)
-        ready(db)
         held = _record(db, line, identifier)
         if held["withdrawn_at"]:
             raise settle.Refused(f"{identifier} is withdrawn")
@@ -410,7 +399,6 @@ def decide(
     if disposition == APPROVED:
         judged = listing.rows(settings, folder)
         with store.connect(folder) as db:
-            store.require_later_keys(db)
             flags.note(db, line, judged, at)
 
 
@@ -433,8 +421,6 @@ def reschedule(
         raise settle.Refused(fault)
     line = listing.line_of(settings)
     with store.connect(folder) as db:
-        store.require_later_keys(db)
-        ready(db)
         held = _record(db, line, identifier)
         if held["withdrawn_at"] or held["disposition"] == CLOSED:
             raise settle.Refused(
@@ -467,8 +453,6 @@ def withdraw(
     """
     line = listing.line_of(settings)
     with store.connect(folder) as db:
-        store.require_later_keys(db)
-        ready(db)
         if is_identifier(named):
             held = _record(db, line, named)
             if held["withdrawn_at"]:
@@ -508,7 +492,6 @@ def action(record: dict[str, Any], today: str) -> str:
 def records(folder: Path, line: listing.Line) -> list[dict[str, Any]]:
     """Return the branch's acceptances, each with its commits, by identifier."""
     with store.connect(folder) as db:
-        ready(db)
         found = [
             dict(zip(COLUMNS, row, strict=True))
             for row in db.execute(
@@ -549,7 +532,6 @@ def rows(settings: settings_module.Settings, folder: Path, today: str) -> list[d
 def earlier(settings: settings_module.Settings, folder: Path) -> list[dict[str, Any]]:
     """Return the commits an earlier kit accepted, with no acceptance, newest first."""
     with store.connect(folder) as db:
-        ready(db)
         found = db.execute(
             "SELECT commit_id, accepted_by, reason, accepted_at, withdrawn_by"
             f" FROM commit_acceptance WHERE {listing.ON_LINE} AND acceptance_id = ''"

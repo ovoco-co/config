@@ -66,7 +66,7 @@ def approved(args: argparse.Namespace) -> tuple[int, str]:
     """List the approved changes."""
     s = api.settings_of(args)
     if args.iteration and workspace_module.store(s.folder).is_file():
-        store.create(s.folder, api.branch_owners(s))
+        store.create(s.folder)
     return api.run_report(
         s,
         "approved",
@@ -81,7 +81,7 @@ def planned(args: argparse.Namespace) -> tuple[int, str]:
     """List the changes planned for an iteration."""
     s = api.settings_of(args)
     if workspace_module.store(s.folder).is_file():
-        store.create(s.folder, api.branch_owners(s))
+        store.create(s.folder)
     return api.run_report(
         s,
         "planned",
@@ -202,7 +202,7 @@ def evidence(args: argparse.Namespace) -> tuple[int, str]:
     s = api.settings_of(args)
     at = datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
     if workspace_module.store(s.folder).is_file():
-        store.create(s.folder, api.branch_owners(s))
+        store.create(s.folder)
     contract = submissions.chosen(s.document_contract, args.contract)
     found = status_evidence.rows(s.folder, args.deliverable, contract, args.order)
     path = status_evidence.write(s, found, at)

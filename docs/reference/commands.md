@@ -1718,19 +1718,6 @@ cm cmdb start [-h] [--model MODEL] [--server SERVER] [--database DATABASE] [--po
 | `--user` `<user>` | option | the SQL login Default: ``. |
 | `--authentication` `<authentication>` | option | sql, a SQL login, or windows, the account One of: `sql`, `windows`. |
 
-### `cm cmdb adopt`
-
-Move an old CMDB workspace into this workspace.
-
-```text
-cm cmdb adopt [-h] [--dry-run] old
-```
-
-| Argument | Kind | Meaning |
-| --- | --- | --- |
-| `<old>` | required | the old CMDB workspace's folder, with its settings.toml |
-| `--dry-run` | option | print what it would move, move none |
-
 ### `cm cmdb tables`
 
 The tables the model needs.

@@ -54,7 +54,6 @@ def load(settings: settings_module.Settings, path: Path, folder: Path, dry_run: 
     seen: dict[tuple[str, str, str], int] = {}
     with store.connect(folder) as db:
         db.execute("BEGIN IMMEDIATE")
-        store.rekey(db, TABLE)
         db.execute(f"DELETE FROM {TABLE}")
         for line, cells in rows:
             at = (

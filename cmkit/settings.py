@@ -1751,16 +1751,6 @@ def local_kit(folder: Path) -> tuple[str, dict[str, str]]:
     return wheels.strip(), {str(n): str(v).strip() for n, v in named.items()}
 
 
-# Each section a retired module wrote, with the cm-kit release that retired it. The kit reads past
-# it, and the settings check names it with that release.
-RETIRED_REPOSITORY_SECTIONS = {"platform": "0.13.0"}
-
-
-def retired_sections(data: dict[str, Any]) -> list[str]:
-    """Return each section of a repository's file that a retired module wrote, in its order."""
-    return [section for section in data if section in RETIRED_REPOSITORY_SECTIONS]
-
-
 def repository_placement(name: str, data: dict[str, Any]) -> list[tuple[str, str]]:
     """Return each line of a repository's file that is not one of its own, with its message.
 
@@ -1770,8 +1760,6 @@ def repository_placement(name: str, data: dict[str, Any]) -> list[tuple[str, str
     where = f"{REPOSITORY_FILE} of {name}"
     found: list[tuple[str, str]] = []
     for section, lines in data.items():
-        if section in RETIRED_REPOSITORY_SECTIONS:
-            continue
         if section in packages.SECTIONS and isinstance(lines, dict):
             known, check = packages.SECTIONS[section]
             unknown = [line for line in lines if line not in known]

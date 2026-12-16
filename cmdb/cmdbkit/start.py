@@ -94,7 +94,7 @@ def quoted(value: str) -> str:
 
 
 def section_text(lines: dict[str, object]) -> str:
-    """Return the cmdb section a start or an adopt writes, each line as TOML."""
+    """Return the cmdb section a start writes, each line as TOML."""
 
     def value(v: object) -> str:
         if isinstance(v, bool):
