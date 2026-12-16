@@ -12,6 +12,7 @@ from cmkit.database.acceptances import Acceptance, Covered
 from cmkit.database.closed_releases import ClosedRelease
 from cmkit.database.commit_flags import CommitFlag
 from cmkit.database.controls import Control
+from cmkit.database.excerpt_marks import ExcerptMarks
 from cmkit.database.findings import Finding
 from cmkit.database.problem_declarations import ProblemDeclaration
 from cmkit.database.release_decisions import BASELINE_CONFIRMED, ReleaseDecision
@@ -349,6 +350,11 @@ class FileRecords:
     def receipts(self) -> Receipts:
         """Refuse: a build receives no software."""
         raise ReadOnly("A build records no receipt; record it in a workspace")
+
+    @property
+    def excerpt_marks(self) -> ExcerptMarks:
+        """Refuse: a build marks no component."""
+        raise ReadOnly("A build marks no component; mark it in a workspace")
 
     def commit(self) -> None:
         """Do nothing: the file's records are read-only, so there's nothing to keep."""

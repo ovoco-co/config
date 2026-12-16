@@ -14,6 +14,8 @@ from cmkit import output, sheet
 from cmkit import settings as settings_module
 from cmkit.api import csvfile, moment
 from cmkit.change import show
+from cmkit.database import excerpt_marks, records
+from cmkit.database.excerpt_marks import ExcerptMark
 from cmkit.release import contents
 from cmkit.store import store
 
@@ -85,13 +87,10 @@ def rows(settings: settings_module.Settings, folder: Path, change_id: int) -> Li
             (str(n), str(a), str(b))
             for n, a, b in db.execute("SELECT name, side_a, side_b FROM interface")
         ]
-        marks = {
-            str(component): f"not affected: {reason} ({by})"
-            for component, reason, by in db.execute(
-                "SELECT component, reason, marked_by FROM excerpt_mark WHERE change_id = ?",
-                (change_id,),
-            )
-        }
+    marks = {
+        m.component: f"not affected: {m.reason} ({m.marked_by})"
+        for m in records.current().excerpt_marks.on_change(_collection(settings), change_id)
+    }
     change = show.change(settings, folder, change_id)
     commits = {
         commit for pr in change.pull_requests if pr.status == "completed" for commit in pr.commits
@@ -173,34 +172,46 @@ def spelled(folder: Path, component: str) -> str | None:
     return None
 
 
+def _collection(settings: settings_module.Settings) -> str:
+    """Return the collection the settings' changes are in, as marks are kept."""
+    return excerpt_marks.collection_of(settings.require_work_tracking()[0])
+
+
 def mark(
-    folder: Path, change_id: int, component: str, reason: str, by: str, at: str
+    settings: settings_module.Settings,
+    change_id: int,
+    component: str,
+    reason: str,
+    by: str,
+    at: str,
 ) -> tuple[str, str] | None:
     """Record, or replace, a component's or an interface's mark as not affected by a change.
 
     Returns who made the mark it replaced and its reason, or None where there was none.
     """
-    with store.connect(folder) as db:
-        before = db.execute(
-            "SELECT marked_by, reason FROM excerpt_mark WHERE change_id = ?"
-            " AND lower(component) = lower(?)",
-            (change_id, component),
-        ).fetchone()
-        db.execute(
-            "INSERT OR REPLACE INTO excerpt_mark VALUES (?,?,?,?,?,?)",
-            (change_id, component, reason, by, at, account.signed_in()),
-        )
-    return (str(before[0]), str(before[1])) if before else None
+    session = records.current()
+    collection = _collection(settings)
+    before = next(
+        (
+            m
+            for m in session.excerpt_marks.on_change(collection, change_id)
+            if m.component.casefold() == component.casefold()
+        ),
+        None,
+    )
+    session.excerpt_marks.put(
+        ExcerptMark(collection, change_id, component, reason, by, at, account.signed_in())
+    )
+    session.commit()
+    return (str(before.marked_by), str(before.reason)) if before else None
 
 
-def clear(folder: Path, change_id: int, component: str) -> bool:
+def clear(settings: settings_module.Settings, change_id: int, component: str) -> bool:
     """Remove a component's mark for a change, and return whether it had one."""
-    with store.connect(folder) as db:
-        gone = db.execute(
-            "DELETE FROM excerpt_mark WHERE change_id = ? AND lower(component) = lower(?)",
-            (change_id, component),
-        )
-        return bool(gone.rowcount)
+    session = records.current()
+    gone = session.excerpt_marks.remove(_collection(settings), change_id, component)
+    session.commit()
+    return gone
 
 
 def check(

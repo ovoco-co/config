@@ -34,21 +34,6 @@ TYPES: tuple[RecordType, ...] = (
         ),
     ),
     RecordType(
-        name="excerpt_mark",
-        kind="decision",
-        description="One component marked as not affected by a change, with the reason.",
-        loader="excerpt",
-        key=("change_id", "component"),
-        fields=(
-            Field("change_id", "integer", "The change. With `component`, the key."),
-            Field("component", "text", "The component marked."),
-            Field("reason", "text", "Why the change does not affect it."),
-            Field("marked_by", "text", "Who marked it."),
-            Field("marked_at", "text", "When it was marked."),
-            Field("marked_account", "text", "The signed-in account that marked it."),
-        ),
-    ),
-    RecordType(
         name="excerpt",
         description="One component list produced for a change, with its counts and its file.",
         loader="excerpt",

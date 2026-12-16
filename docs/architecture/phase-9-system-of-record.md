@@ -369,7 +369,30 @@ flowchart LR
     the type is still in `record.db`'s catalog.
 
   **2c is done:** `record.db` holds no transfer or receipt.
-- **2d excerpt:** excerpt_mark. `cm excerpt mark`.
+- **2d excerpt (done):** excerpt_mark, as migration 5 with the `ExcerptMarks` port in
+  `cmkit/database/excerpt_marks.py`. `cm excerpt mark` and `--clear` go through the session.
+  **Design call:** a mark is kept for the Azure DevOps **collection**, the change and the
+  component. Work item numbers are unique only within a collection, and the program's teams
+  work in several, so change 42 in one collection is not change 42 in another. A cleared mark
+  is deleted, and the temporal table keeps it.
+
+**Step 2 is done.** Every record a person decides lives in the CM database, and `record.db`
+holds only facts (47 types), copies of the CMDB (6) and bookkeeping (2):
+
+```mermaid
+flowchart LR
+    subgraph sql["CM database: records schema"]
+        gov["Governance<br/>acceptances, control days,<br/>closed releases, findings, flags"]
+        rel["Releases<br/>decisions, problem declarations"]
+        tr["Transfers and receipts"]
+        ex["Excerpt marks"]
+    end
+    subgraph local["record.db, until step 6"]
+        copies["6 copies of the CMDB<br/>(step 3)"]
+        facts["47 kinds of fact<br/>(steps 4 and 5)"]
+        book["2 bookkeeping<br/>(step 6)"]
+    end
+```
 
 ### Step 3: the copies become reads of the CMDB
 release_value (`cm release values`, the SVD), site_expected (`cm install expect` and

@@ -26,6 +26,7 @@ from cmkit.database.acceptances import Acceptances, SqlServerAcceptances
 from cmkit.database.closed_releases import ClosedReleases, SqlServerClosedReleases
 from cmkit.database.commit_flags import CommitFlags, SqlServerCommitFlags
 from cmkit.database.controls import Controls, SqlServerControls
+from cmkit.database.excerpt_marks import ExcerptMarks, SqlServerExcerptMarks
 from cmkit.database.findings import Findings, SqlServerFindings
 from cmkit.database.problem_declarations import (
     ProblemDeclarations,
@@ -83,6 +84,11 @@ class Records(Protocol):
     @property
     def receipts(self) -> Receipts:
         """Return the receipts of software."""
+        ...
+
+    @property
+    def excerpt_marks(self) -> ExcerptMarks:
+        """Return the components marked as not affected by a change."""
         ...
 
     def commit(self) -> None:
@@ -157,6 +163,7 @@ class SqlServerRecords:
         self._declarations: SqlServerProblemDeclarations | None = None
         self._transfers: SqlServerTransfers | None = None
         self._receipts: SqlServerReceipts | None = None
+        self._marks: SqlServerExcerptMarks | None = None
 
     def _connection(self) -> Any:
         if self._unit is None:
@@ -234,6 +241,13 @@ class SqlServerRecords:
             self._receipts = SqlServerReceipts(self._connection())
         return self._receipts
 
+    @property
+    def excerpt_marks(self) -> SqlServerExcerptMarks:
+        """Return the excerpt marks, opening the CM database if this is the first use."""
+        if self._marks is None:
+            self._marks = SqlServerExcerptMarks(self._connection())
+        return self._marks
+
     def commit(self) -> None:
         """Commit what the command changed, if it opened the database at all."""
         if self._unit is not None:
@@ -253,3 +267,4 @@ class SqlServerRecords:
             self._declarations = None
             self._transfers = None
             self._receipts = None
+            self._marks = None
