@@ -1,0 +1,14 @@
+"""In-memory records for unit tests, with a count of the commits asked for."""
+
+from fakes.acceptances import FakeAcceptances
+
+
+class FakeRecords:
+    """Fake repositories, and the number of times the code under test committed."""
+
+    def __init__(self) -> None:
+        self.acceptances = FakeAcceptances()
+        self.commits = 0
+
+    def commit(self) -> None:
+        self.commits += 1

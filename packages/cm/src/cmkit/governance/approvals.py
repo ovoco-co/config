@@ -6,6 +6,7 @@ from typing import Any
 
 from cmkit import settings as settings_module
 from cmkit.change import approval, listing, rule
+from cmkit.database import acceptances, records
 from cmkit.store import store
 
 COLUMNS = ["Kind", "Item", "Approved by", "Approved at"]
@@ -49,21 +50,6 @@ def _others(db: Any) -> list[tuple[str, str, str, str]]:
             "SELECT tag, decided_by, decided_at FROM release_decision"
             " WHERE kind = 'baseline confirmed'",
         ),
-        (
-            "commit accepted",
-            "SELECT branch || ' ' || substr(commit_id, 1, 8), accepted_by, accepted_at"
-            " FROM commit_acceptance WHERE COALESCE(acceptance_id, '') = ''"
-            " AND withdrawn_at IS NULL",
-        ),
-        (
-            "acceptance",
-            "SELECT a.branch || ' ' || a.acceptance_id || ', ' || CASE a.effectivity"
-            " WHEN 'period' THEN 'until ' || a.until ELSE (SELECT COUNT(*) FROM commit_acceptance c"
-            " WHERE c.repository = a.repository AND c.branch = a.branch"
-            " AND c.acceptance_id = a.acceptance_id) || ' commits' END,"
-            " a.decided_by, a.decided_at FROM acceptance a"
-            " WHERE a.disposition IN ('approved', 'closed') AND a.withdrawn_at IS NULL",
-        ),
     )
     found = []
     for kind, query in sources:
@@ -77,11 +63,30 @@ def _others(db: Any) -> list[tuple[str, str, str, str]]:
     return found
 
 
+def _acceptances(settings: settings_module.Settings) -> list[tuple[str, str, str, str]]:
+    """Return each acceptance in effect on each repository's integration branch."""
+    found = []
+    for repository, branch in settings.repositories():
+        for held in records.current().acceptances.on_branch(repository, branch):
+            if held.disposition not in acceptances.IN_EFFECT or held.withdrawn_at:
+                continue
+            covers = (
+                f"until {held.until}"
+                if held.effectivity == "period"
+                else f"{len(held.commits)} commits"
+            )
+            item = f"{branch} {held.acceptance_id}, {covers}"
+            found.append(
+                ("acceptance", item, str(held.decided_by or ""), str(held.decided_at or ""))
+            )
+    return found
+
+
 def rows(
     settings: settings_module.Settings, folder: Path, kind: str | None
 ) -> list[dict[str, Any]]:
-    """Return each approval the store has, newest first, of one kind when a kind is named."""
+    """Return each approval the records have, newest first, of one kind when a kind is named."""
     with store.connect(folder) as db:
-        found = [*_work_items(db, settings), *_others(db)]
+        found = [*_work_items(db, settings), *_others(db), *_acceptances(settings)]
     found.sort(key=lambda row: (row[3], row[1]), reverse=True)
     return [dict(zip(COLUMNS, row, strict=True)) for row in found if kind is None or row[0] == kind]

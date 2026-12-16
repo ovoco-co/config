@@ -13,11 +13,13 @@ from kitcore.messages import message_of
 
 from cmkit import (
     __version__,
+    api,
     extensions,
     layout,
     settings,
 )
 from cmkit import pin as pin_module
+from cmkit.database import records
 from cmkit.errors import Failure
 from cmkit.store import store
 
@@ -215,7 +217,10 @@ def main(argv: list[str] | None = None) -> int:
         print(f"workspace: {choice.folder}, from CM_WORKSPACE", file=sys.stderr)
     args.cm = main
     try:
-        with _workspace_lock(args):
+        # the composition root: every command gets the CM database's records, opened only if
+        # the command reads any (docs/architecture/phase-9-system-of-record.md)
+        found = records.SqlServerRecords(lambda: api.settings_of(args))
+        with _workspace_lock(args), records.using(found):
             result: tuple[int, str] = args.handler(args)
     except Failure as error:
         print(error, file=sys.stderr)

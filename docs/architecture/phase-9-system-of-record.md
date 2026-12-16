@@ -126,6 +126,33 @@ sequenceDiagram
     U->>DB: COMMIT
 ```
 
+### The records session
+
+**Design call, made in step 2a-iii.** Passing a repository explicitly from each command down
+to the code that uses it would thread it through a dozen functions in eight modules (12 callers
+of `listing.rows` alone), and again for every port after it. Instead, the repositories of a
+command form a **records session**, `cmkit/database/records.py`, held in a context variable.
+That's the unit-of-work pattern as SQLAlchemy's scoped session is commonly used.
+- **Only the composition root sets it.** `cli.main` gives every command a `SqlServerRecords`
+  that opens the CM database on the first repository asked for, so a command that reads no
+  records never connects. A build's gate replaces it with the decisions file's records once
+  `settle.apply` has read the file. Tests set fakes.
+- **Code asks, never builds.** It calls `records.current().acceptances`, and calls
+  `records.current().commit()` when its change is whole. Anything not committed is rolled back
+  when the command ends.
+- **A command with no session is refused** (`NoRecords`), so code can't reach for records
+  outside a command.
+
+```mermaid
+flowchart LR
+    main["cli.main<br/>composition root"] -- "using(SqlServerRecords)" --> cmd["the command"]
+    cmd --> code["governance, change, release ..."]
+    code -- "records.current()" --> session{{"the records session"}}
+    session -.-> sql["SqlServerRecords<br/>a workspace"]
+    session -.-> file["FileRecords<br/>a build, from cm-decisions.json"]
+    session -.-> fake["FakeRecords<br/>unit tests"]
+```
+
 ### Ports shared by modules live in `cmkit/database`
 
 A port that more than one module reads sits in `cmkit/database`, layer 0. The acceptances are
@@ -260,9 +287,11 @@ flowchart LR
     history kept, a non-date refused, the key unique.
   - **2a-ii (done):** the acceptances port, `cmkit/database/acceptances.py`, with its SQL
     Server adapter, its fake, and one contract test both pass.
-  - **2a-iii:** every caller of acceptances switches to the port in one step: governance's
-    acceptance, approvals, settle, policy and measures, and the change listing. The decisions
-    file gets an adapter of its own for builds, and the earlier-kit path goes.
+  - **2a-iii (done):** every caller of acceptances switched to the port in one step:
+    governance's acceptance, approvals, settle, policy and measures, the change listing, the
+    release audit, and the gate. The decisions file has its own read-only adapter for builds
+    (`governance/decisions_file.py`). The earlier-kit path is gone, and `record.db` no longer
+    holds the two types.
   - **2a-iv onward:** findings, controls, closed releases and flags, the same way.
 
   It covers finding, control_change, commit_acceptance, closed_release, acceptance,

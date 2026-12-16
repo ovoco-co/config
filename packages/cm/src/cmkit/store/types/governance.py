@@ -58,53 +58,6 @@ TYPES: tuple[RecordType, ...] = (
         ),
     ),
     RecordType(
-        name="commit_acceptance",
-        kind="decision",
-        description=(
-            "A flagged commit on the integration branch that an acceptance covers, or that"
-            " cm-kit 0.1.0 accepted on its own."
-        ),
-        loader="governance",
-        key=("repository", "branch", "commit_id", "acceptance_id"),
-        fields=(
-            Field(
-                "repository",
-                "text",
-                "The repository whose integration branch it is. The key starts with it.",
-            ),
-            Field(
-                "branch",
-                "text",
-                "The integration branch. With `commit_id` and `acceptance_id`, the key.",
-            ),
-            Field("commit_id", "text", "The commit's id."),
-            Field(
-                "accepted_by", "text", "Who approved the acceptance, or who accepted the commit."
-            ),
-            Field("reason", "text", "Why it was accepted: the acceptance's justification."),
-            Field("accepted_at", "text", "When it was approved or accepted."),
-            Field(
-                "acceptance_id",
-                "text",
-                "The acceptance that covers the commit, `A-` and a number, or blank for a commit"
-                " cm-kit 0.1.0 accepted on its own.",
-            ),
-            Field("status", "text", "The commit's status in the branch list when it was proposed."),
-            Field(
-                "withdrawn_by",
-                "text",
-                "Who withdrew the acceptance cm-kit 0.1.0 made of the commit.",
-            ),
-            Field("withdrawn_at", "text", "When it was withdrawn."),
-            Field(
-                "accepted_account",
-                "text",
-                "The signed-in account that approved or accepted it.",
-            ),
-            Field("withdrawn_account", "text", "The signed-in account that withdrew it."),
-        ),
-    ),
-    RecordType(
         name="closed_release",
         kind="decision",
         description=(
@@ -157,69 +110,6 @@ TYPES: tuple[RecordType, ...] = (
             Field("first_status", "text", "Its status then."),
             Field("settled_at", "text", "When it first read as passing after that."),
             Field("settled_as", "text", "Its status then, such as authorized or accepted."),
-        ),
-    ),
-    RecordType(
-        name="acceptance",
-        kind="decision",
-        description=(
-            "A person's acceptance of a departure from the rule on the integration branch: flagged"
-            " commits, or a period in which the gate reports and does not stop."
-        ),
-        loader="governance",
-        key=("repository", "branch", "acceptance_id"),
-        fields=(
-            Field(
-                "repository",
-                "text",
-                "The repository whose integration branch it is. The key starts with it.",
-            ),
-            Field("branch", "text", "The integration branch. With `acceptance_id`, the key."),
-            Field("acceptance_id", "text", "`A-` and a number, unique in the workspace."),
-            Field("classification", "text", "`minor` or `major`."),
-            Field("description", "text", "The departure and its effect."),
-            Field("justification", "text", "Why it is accepted, and what refusing it would cost."),
-            Field("effectivity", "text", "`commits` or `period`."),
-            Field("until", "text", "The last day of a period, for a period."),
-            Field("limitations", "text", "What the acceptance limits."),
-            Field("cause", "text", "The condition that led to the departure."),
-            Field("action", "text", "The corrective action that keeps it from recurring."),
-            Field("owner", "text", "Who owns the corrective action."),
-            Field("due", "text", "The day the corrective action is due."),
-            Field("closure", "text", "How and when the acceptance closes."),
-            Field("proposed_by", "text", "Who proposed it."),
-            Field("proposed_at", "text", "When it was proposed."),
-            Field("evidence", "text", "The evidence file of the proposed list."),
-            Field(
-                "disposition",
-                "text",
-                "`proposed`, `approved`, `deferred`, `disapproved`, or `closed`.",
-            ),
-            Field(
-                "decided_by",
-                "text",
-                "Who approved, deferred, or disapproved it, the latest of those.",
-            ),
-            Field("decided_at", "text", "When."),
-            Field("decision_reason", "text", "The reason given with that disposition."),
-            Field("withdrawn_by", "text", "Who withdrew it."),
-            Field("withdrawn_at", "text", "When it was withdrawn."),
-            Field("closed_by", "text", "Who closed it, once its corrective action was done."),
-            Field("closed_at", "text", "When it was closed."),
-            Field("closed_reason", "text", "The reason given with the close."),
-            Field(
-                "due_note",
-                "text",
-                "Who set the corrective action's latest due day, with the account and when.",
-            ),
-            Field("proposed_account", "text", "The signed-in account that proposed it."),
-            Field(
-                "decided_account",
-                "text",
-                "The signed-in account that approved, deferred, or disapproved it.",
-            ),
-            Field("withdrawn_account", "text", "The signed-in account that withdrew it."),
-            Field("closed_account", "text", "The signed-in account that closed it."),
         ),
     ),
 )
