@@ -1,11 +1,11 @@
 """The Features that name no design document."""
 
-import json
 from pathlib import Path
 
 from cmkit import settings as settings_module
 from cmkit import sheet
 from cmkit.api import Report, moment
+from cmkit.database import records
 from cmkit.errors import Failure
 from cmkit.store import store
 
@@ -33,12 +33,8 @@ def features(settings: settings_module.Settings, folder: Path) -> Report:
     withdrawn = {sheet.key(state) for state in settings.withdrawn_states}
     with store.connect(folder) as db:
         as_of = moment.of(db, LOADER)
-        counts = db.execute(
-            "SELECT counts FROM load_run WHERE loader = ? AND dry_run = 0"
-            " ORDER BY finished DESC, id DESC LIMIT 1",
-            (LOADER,),
-        ).fetchone()[0]
-        if field not in json.loads(counts or "{}").get("fields", []):
+        counts = records.current().load_runs.counts(LOADER) or {}
+        if field not in counts.get("fields", []):
             raise NotRead(
                 f"The latest work-items load did not read {field}; run cm record load work-items"
             )

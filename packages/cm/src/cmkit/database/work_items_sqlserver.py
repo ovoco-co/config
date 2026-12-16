@@ -23,7 +23,8 @@ from cmkit.database.work_items import (
 
 REVISION = tuple(f.name for f in fields_of(Revision))
 STATE = tuple(f.name for f in fields_of(StateChange))
-TIMES = ("created", "changed", "changed_at", "start", "finish")
+TIMES = ("created", "changed", "changed_at")
+DAYS = ("start", "finish")
 
 
 def _listed(names: tuple[str, ...]) -> str:
@@ -35,6 +36,8 @@ def _to(name: str, value: Any) -> Any:
 
 
 def _from(name: str, value: Any) -> Any:
+    if name in DAYS:
+        return value.date().isoformat() if value is not None else None
     return convert.from_instant(value) if name in TIMES else value
 
 

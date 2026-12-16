@@ -3,6 +3,7 @@
 from datetime import datetime
 from typing import Any
 
+from cmkit.database import records
 from cmkit.errors import Failure
 
 LOADS = {
@@ -21,14 +22,26 @@ class NoLoad(Failure):
     """No run of the loader is in the store."""
 
 
+# The loaders whose facts are in the CM database: their runs are kept there with the facts.
+MOVED = ("work-items",)
+
+
 def of(db: Any, loader: str) -> str:
-    """Return the finish time of the loader's latest run that wrote; raises NoLoad with none."""
-    row = db.execute(
-        "SELECT MAX(finished) FROM load_run WHERE loader = ? AND dry_run = 0", (loader,)
-    ).fetchone()
-    if not row or not row[0]:
+    """Return the finish time of the loader's latest run that wrote; raises NoLoad with none.
+
+    Outcomes: for a loader whose facts are in the CM database, its latest run there; for any
+    other, its latest run in record.db.
+    """
+    if loader in MOVED:
+        found = records.current().load_runs.latest(loader)
+    else:
+        row = db.execute(
+            "SELECT MAX(finished) FROM load_run WHERE loader = ? AND dry_run = 0", (loader,)
+        ).fetchone()
+        found = str(row[0]) if row and row[0] else None
+    if not found:
         raise NoLoad(f"No {loader} load has run; run {LOADS[loader]}")
-    return str(row[0])
+    return found
 
 
 def _time(text: str) -> datetime:
