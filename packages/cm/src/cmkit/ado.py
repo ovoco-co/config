@@ -1,13 +1,19 @@
 """The work tracking server through its own REST calls."""
 
 import base64
+import email.utils
 import gzip
 import json
+import random
+import time
 import urllib.error
 from collections.abc import Callable
+from datetime import UTC, datetime
 from typing import Any
 from urllib.parse import quote, unquote, urlsplit
 from urllib.request import Request, urlopen
+
+from cmkit import waits
 
 __all__ = ["BranchRefused", "Client", "CredentialRefused", "ServerError", "Unreachable", "urlopen"]
 
@@ -18,6 +24,33 @@ COMMITS = 1000
 GROUPS = 50
 ACCOUNTS = 20
 TIMEOUT = 60.0
+# One request is tried at most this many times, and waits at most this many seconds in all.
+ATTEMPTS = 6
+LIMIT = 300.0
+
+
+def retry_after(value: object, now: float) -> float | None:
+    """Return the seconds a Retry-After header asks for, as seconds or an HTTP date, or None.
+
+    An HTTP date is read against the wall clock; `now` is the client's clock, which a date
+    can't be compared with, so a date's wait is the date less the time it is now.
+    """
+    if value is None:
+        return None
+    text = str(value).strip()
+    if not text:
+        return None
+    if text.isdigit():
+        return float(text)
+    try:
+        when = email.utils.parsedate_to_datetime(text)
+    except (TypeError, ValueError):
+        return None
+    if when.tzinfo is None:
+        when = when.replace(tzinfo=UTC)
+    return max(0.0, (when - datetime.now(UTC)).total_seconds())
+
+
 GIT_SECURITY = "2e9eb7ed-3c0a-47d4-87c1-0ffdd275fd87"
 
 
@@ -73,11 +106,28 @@ FILE_TRIGGER: dict[str, Any] = {
 class Client:
     """The calls the kit makes to the server's REST API."""
 
-    def __init__(self, collection: str, token: str, bearer: bool = False) -> None:
-        """Keep the collection address and the header built from the token, Basic or Bearer."""
+    def __init__(
+        self,
+        collection: str,
+        token: str,
+        bearer: bool = False,
+        clock: Callable[[], float] = time.monotonic,
+        sleep: Callable[[float], None] = time.sleep,
+        jitter: Callable[[], float] = random.random,
+    ) -> None:
+        """Keep the collection address, the header built from the token, and how to wait.
+
+        The clock, the sleep and the jitter are passed in so a test runs with no waiting.
+        """
         self.collection = address(collection)
         basic = "Basic " + base64.b64encode(f":{token}".encode()).decode()
         self._auth = f"Bearer {token}" if bearer else basic
+        self._clock = clock
+        self._sleep = sleep
+        self._jitter = jitter
+        self._not_before = 0.0
+        # each wait this client made, with its reason, for the command to report
+        self.waits: list[tuple[str, float]] = []
 
     def _call(
         self,
@@ -93,34 +143,72 @@ class Client:
         answer: dict[str, Any] = json.loads(self._send(request, "application/json"))
         return answer
 
+    def _wait(self, seconds: float, reason: str) -> None:
+        if seconds > 0:
+            self.waits.append((reason, seconds))
+            waits.WAITED.append((reason, seconds))
+            self._sleep(seconds)
+
     def _send(self, request: Request, accept: str) -> bytes:
-        """Return the answer's bytes, unzipped where the server zipped them."""
+        """Return the answer's bytes, unzipped where the server zipped them.
+
+        Outcomes, as Microsoft advises for Azure DevOps: a Retry-After on any answer is waited
+        out (before the next request where the answer was a 200); a 429 or 503 without one is
+        tried again after 2, 4, 8 ... seconds with jitter; at most ATTEMPTS tries and LIMIT
+        seconds of waiting, after which ServerError names the waits; CredentialRefused for a
+        401 or 403 and ServerError for another 4xx, at once; Unreachable where no answer came.
+        """
         request.add_header("Authorization", self._auth)
         request.add_header("Accept", accept)
         url = request.full_url
-        try:
-            with urlopen(request, timeout=TIMEOUT) as response:
-                read: bytes = response.read()
-                headers = getattr(response, "headers", None) or {}
-                if str(headers.get("Content-Encoding", "")).lower() == "gzip":
-                    return gzip.decompress(read)
-                return read
-        except urllib.error.HTTPError as error:
-            if error.code in (401, 403):
-                raise CredentialRefused(
-                    f"{self.collection} refused the credential ({error.code})"
-                ) from error
-            detail = ""
+        started = self._clock()
+        self._wait(self._not_before - started, "the server asked the kit to slow down")
+        waited: list[float] = []
+        for attempt in range(1, ATTEMPTS + 1):
             try:
-                detail = json.loads(error.read()).get("message", "")
-            except (ValueError, AttributeError, OSError):
-                detail = ""
-            raise ServerError(
-                f"{self.collection} answered {error.code} for {url}"
-                + (f": {detail}" if detail else "")
-            ) from error
-        except urllib.error.URLError as error:
-            raise Unreachable(f"Could not reach {self.collection}: {error.reason}") from error
+                with urlopen(request, timeout=TIMEOUT) as response:
+                    read: bytes = response.read()
+                    headers = getattr(response, "headers", None) or {}
+                    after = retry_after(headers.get("Retry-After"), self._clock())
+                    if after:
+                        # a throttled answer can still be a 200; the next request waits
+                        self._not_before = self._clock() + after
+                    if str(headers.get("Content-Encoding", "")).lower() == "gzip":
+                        return gzip.decompress(read)
+                    return read
+            except urllib.error.HTTPError as error:
+                if error.code in (401, 403):
+                    raise CredentialRefused(
+                        f"{self.collection} refused the credential ({error.code})"
+                    ) from error
+                headers = error.headers
+                after = retry_after(
+                    headers.get("Retry-After") if headers is not None else None, self._clock()
+                )
+                if error.code not in (429, 503) and after is None:
+                    raise ServerError(self._said(error, url)) from error
+                pause = after if after is not None else 2.0**attempt + self._jitter()
+                used = self._clock() - started
+                if attempt == ATTEMPTS or used + pause > LIMIT:
+                    raise ServerError(
+                        f"{self._said(error, url)}; gave up after {attempt} tries and"
+                        f" {round(sum(waited))} s of waiting"
+                    ) from error
+                waited.append(pause)
+                self._wait(pause, f"the server answered {error.code}")
+            except urllib.error.URLError as error:
+                raise Unreachable(f"Could not reach {self.collection}: {error.reason}") from error
+        raise ServerError(f"{self.collection} gave no answer for {url}")
+
+    def _said(self, error: urllib.error.HTTPError, url: str) -> str:
+        detail = ""
+        try:
+            detail = json.loads(error.read()).get("message", "")
+        except (ValueError, AttributeError, OSError):
+            detail = ""
+        return f"{self.collection} answered {error.code} for {url}" + (
+            f": {detail}" if detail else ""
+        )
 
     def query_ids(self, project: str) -> list[int]:
         """Return every work item id in the project."""

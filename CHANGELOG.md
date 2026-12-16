@@ -5,6 +5,12 @@ that leave the kit's behavior as it was are in the commit history, not here.
 
 ## Unreleased
 
+### Phase 8, step 8.1: the kit waits when Azure DevOps asks it to
+- Every call to Azure DevOps waits out a `Retry-After`, backs off when the server answers 429
+  or 503 without one, and gives up after 6 tries or 5 minutes, naming the waits.
+- A command the server slowed ends by saying so, such as "The server slowed the kit: 3 waits,
+  2.5 min in all", on the error stream.
+
 ### Phase 7, step 7.5c: work items and the settings check by collection; Phase 7 done
 - `cm record load work-items` reads a project from its repositories' collection and keeps
   its items under that collection; the reports read every collection's.

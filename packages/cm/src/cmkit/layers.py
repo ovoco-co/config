@@ -24,6 +24,7 @@ LAYERS: dict[str, int] = {
     "settings": 0,
     "sheet": 0,
     "table": 0,
+    "waits": 0,
     "layout": 0,
     "workspace": 0,
     "atc": 1,

@@ -81,9 +81,15 @@ personal access tokens on Azure DevOps Server, as Microsoft's 2026 guidance does
 
 ## The steps
 
-1. **8.1 The request path:** `Retry-After`, backoff, the ceiling, and a load's report of its
-   waits. Tested against a fake Azure DevOps server, an `http.server` in the tests that answers
-   429, 503, 200 with `Retry-After`, and an HTTP-date `Retry-After`.
+1. **8.1 The request path (done):** `Client._send` waits out a `Retry-After` (seconds or an
+   HTTP date) on a 429 or 503 and tries again, holds the next request where a 200 carries
+   one, backs off 2, 4, 8 ... s with jitter where a 429 or 503 has none, gives up after 6
+   tries or 300 s naming the waits, and refuses a 401, 403 or other 4xx at once. **Design
+   calls:** the tests stub `urlopen` with answers in turn and pass the clock, the sleep and
+   the jitter in, which proves every rule with no server and no waiting (an `http.server`
+   would test the standard library's sockets, not the rules); the waits are told once per
+   command, by `cm`, from `cmkit/waits.py`, so every command that reaches the server reports
+   them, not the loads alone, and the command line needn't reach the server to read them.
 2. **8.2 Continuation tokens** where the API gives them.
 3. **8.3 The reporting revisions API** for the work-item loader, with its watermark in
    `load_run`. This step lands with Phase 9, step 4, the work-item facts.
