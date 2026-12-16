@@ -66,7 +66,14 @@ flowchart LR
 ## The steps
 
 1. **6.1 The generated reference:** settings, schemas, the records tables and the CMDB tables
-   join the command reference under `docs/manual/reference/`, each checked by the gate.
+   join the command reference under `docs/manual/reference/`, each checked by the gate. **(done)**
+   `docs/reference/` moved to `docs/manual/reference/`, and `tables.md` joined it, made by
+   `tools/table_reference.py`: the kit's tables from its migrations, the CMDB's from its table
+   plan on the shipped model. **Design call:** the kit's tables are read from the migration
+   files rather than from a live server, so the gate needs no SQL Server; the parse is held to
+   the kit's own form of `CREATE TABLE`, and a test fails if it reads fewer tables than the
+   migrations make. The CMDB's columns carry the model's descriptions; the kit's don't, as
+   its migrations have none (a column description is for the explanation pages to give).
 2. **6.2 The test that runs the manual's command blocks**, and the link check.
 3. **6.3 The tutorials**, written and run.
 4. **6.4 The how-to guides**, one job per page, written and run.
