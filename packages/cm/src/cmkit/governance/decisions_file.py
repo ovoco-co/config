@@ -20,6 +20,7 @@ from cmkit.database.findings import Finding
 from cmkit.database.load_runs import MemoryLoadRuns
 from cmkit.database.problem_declarations import ProblemDeclaration
 from cmkit.database.release_decisions import BASELINE_CONFIRMED, ReleaseDecision
+from cmkit.database.tags import MemoryTags
 from cmkit.database.transfers import Receipts, Transfers
 from cmkit.database.work_items import MemoryWorkItems
 from cmkit.errors import Failure
@@ -350,6 +351,7 @@ class FileRecords:
         self.work_items = MemoryWorkItems()
         self.load_runs = MemoryLoadRuns()
         self.code = MemoryCode()
+        self.tags = MemoryTags()
 
     @property
     def transfers(self) -> Transfers:
