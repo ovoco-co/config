@@ -14,6 +14,7 @@ cm = "cmkit.cli:main"
 
 [project.entry-points."cm.modules"]
 change = "cmkit.change.cli"
+database = "cmkit.database.cli"
 document = "cmkit.document.cli"
 excerpt = "cmkit.excerpt.cli"
 governance = "cmkit.governance.cli"

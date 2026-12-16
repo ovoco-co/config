@@ -1,0 +1,171 @@
+# Phase 7: one settings layout, every line declared once
+
+Status: the architect's plan, 2026-12-15. It carries out the decision in
+`settings-layouts.md` ("Decided"), with the research in `research-2026-12-15.md` (sections 2,
+4 and 9). It runs after Phase 9, because once the workspace holds no data the settings get
+simpler.
+
+## Where it starts
+
+- **Two layouts.** The one-file layout and the split layout, each read, checked and explained.
+- **Settings are known in three places that must agree:** `KNOWN` in
+  `cmkit/settings/model.py` (15 sections, 93 lines), the parse functions in `parse.py`, and the
+  placement tables in `split.py` and `placement.py`. The package is about 2,650 lines.
+- **The first fault stops the read.** Release 0.25.19 began listing a file's faults together,
+  but not everywhere.
+- **One collection per app's file.** Repositories in another collection need another workspace.
+- **The `warehouse` section names the CM database's server.** That section now serves the
+  records schema (Phase 9) as well as the warehouse.
+- **No help in the editor:** nothing tells a team what lines their `cm-repository.toml` may
+  hold until they run a command.
+
+## Where it ends
+
+```mermaid
+flowchart TB
+    table["The settings table<br/>every line declared once:<br/>name, type, default, file, meaning"]
+    table --> parser["The parser<br/>every fault in a file at once"]
+    table --> placement["Placement<br/>which file a line belongs in"]
+    table --> show["cm settings show"]
+    table --> page["The manual's settings reference<br/>generated, checked by the gate"]
+    table --> schema["JSON Schemas<br/>completion and checks in the editor"]
+    parser --> settings["Settings"]
+```
+
+## Design
+
+### The table
+
+Each line of every settings file is declared once, in `cmkit/settings/lines.py`:
+
+```python
+Line(
+    "database.certificate", PATH, default="",
+    files=(LOCAL,), project=False,
+    doc='The certificate of the authority that signed the server\'s; "none" accepts an '
+        "unencrypted connection",
+)
+```
+
+| Field | Meaning |
+| --- | --- |
+| name | the section and line, such as `database.certificate`; a table of lines, such as `[repositories.<name>]`, is declared with a placeholder |
+| type | `TEXT`, `INT`, `BOOL`, `PATH`, `URL`, `DATE`, `LIST_OF_TEXT`, or a choice of words |
+| default | the value when the line is absent, or required |
+| files | where it may be written: the app's file, a repository's file, the local file |
+| project | whether a `[projects.<project>]` table may set it for one project |
+| doc | one sentence a person reads, in the editor and in the manual |
+| check | an extra rule where the type isn't enough, such as "under the workspace" for `output.folder` |
+
+Modules other packages add (the `SECTIONS` of `cm.modules`) declare their lines the same way,
+so their lines are checked, shown and documented like the kit's own.
+
+### The order of precedence, written down
+
+```mermaid
+flowchart LR
+    d["Defaults<br/>from the table"] --> a["The app's file"]
+    a --> p["The project's table<br/>[projects.&lt;project&gt;]"]
+    p --> r["The repository's<br/>cm-repository.toml"]
+    r --> l["cm-local.toml<br/>this computer"]
+    l --> e["Secrets alone, from the<br/>environment or Credential Manager"]
+```
+
+A later layer may set only the lines its file is declared for, so a repository's file can't
+change the server, and the local file can't change a team's rules. The environment supplies
+secrets, never settings (research section 2, "not adopted").
+
+### One layout
+
+- **The one-file layout goes:** its reading, its placement rules, `layout_warning`, and the
+  `format = 1` and `format = 2` split. The app's file starts again at `format = 1`, since no one
+  runs the kit yet.
+- **`cm record start` writes the split layout:** an app's file, and a `cm-local.toml` with this
+  computer's lines. A one-repository setup is a short app's file whose settings repository may
+  be the product repository itself.
+
+### The `database` section
+
+The `warehouse` section's server and sign-in lines (`server`, `port`, `authentication`,
+`user`, `password_variable`, `certificate`) move to a `database` section, together with the CM
+database's name. The `warehouse` section keeps only what's the warehouse's own: its database,
+when it's separate, and its schema. The CMDB's `cmdb` section reads the same `database` lines,
+so the CM database is named once.
+
+### A collection for each repository
+
+```toml
+[database]
+server = "sql.example"
+cm_database = "CM"
+
+[work_tracking]
+collection = "https://ado.example/Main"       # the default
+token_variable = "CM_TOKEN"
+
+[repositories.billing]
+project = "Payments"
+integration_branch = "develop"
+collection = "https://ado.example/Partner"    # another collection
+token_variable = "CM_PARTNER_TOKEN"
+```
+
+- Every server call resolves its collection and token from the repository it's for, through
+  one function, `settings.server_of(repository)`.
+- The loaders and `cm settings check` work per collection, with one client for each.
+- Facts already carry their collection in their key (Phase 9), so two collections' work items
+  never meet.
+
+### Every fault at once
+
+The parser checks every line of a file against the table, gathers every fault (an unknown
+line, a wrong type, a line in the wrong file, a failed check), and raises one
+`BadSettingsFile` that lists them all, each naming its file and its dotted key. Python's
+`tomllib` gives no line numbers, so the key path is the address. That matches pydantic's
+behavior (research section 9), with no dependency.
+
+### JSON Schemas for the editor
+
+- `tools/settings_schema.py` writes one JSON Schema (Draft 4, as Taplo reads) for each kind of
+  file: `settings.schema.json`, `repository.schema.json` and `local.schema.json`, all in
+  `docs/reference/schemas/`.
+- The gate checks the schemas against the table, as it checks the command reference.
+- **Design call:** the files the kit writes begin with a schema line naming the published
+  schema at the kit's release tag:
+  ```toml
+  #:schema https://raw.githubusercontent.com/ovoco-co/config/v<version>/docs/reference/schemas/repository.schema.json
+  ```
+  Then Even Better TOML in VS Code completes and checks the file as a team edits it. Where the
+  network can't reach GitHub, a `taplo.toml` in the settings repository points to a copy.
+
+## The steps
+
+```mermaid
+flowchart LR
+    t1["7.1 The table, and<br/>generated schemas and page"] --> t2["7.2 The parser<br/>driven by the table"]
+    t2 --> t3["7.3 One layout"]
+    t3 --> t4["7.4 The database section"]
+    t4 --> t5["7.5 A collection<br/>for each repository"]
+```
+
+1. **7.1 The table.** Declare every line, and generate the schemas and the reference page from
+   it. The gate checks them. A test proves the table and today's parser agree: every line the
+   parser reads is declared, and every declared line is read.
+2. **7.2 The parser.** Make reading, placement and `cm settings show` work from the table,
+   with every fault at once. Remove the old tables `KNOWN`, `REPOSITORY_FILE_LINES`,
+   `LIST_HOME` and the like.
+3. **7.3 One layout.** Remove the one-file layout. `cm record start` writes the split layout.
+4. **7.4 The database section.**
+5. **7.5 A collection for each repository**, through the loaders and the settings check, tested
+   with two fake collections.
+
+## How each step is checked
+
+| Check | What it proves |
+| --- | --- |
+| A test that every line the code reads is declared, and every declared line is read | The table and the code can't drift |
+| Each line's type, file and check, tested from the table | Each rule holds, line by line |
+| A file with several faults gives every one | Faults are gathered, not stopped at the first |
+| The schemas validate the files the kit writes, and refuse a wrong one | The schemas match the parser |
+| The gate compares the generated page and schemas with the table | The reference can't fall behind |
+| The loaders with two fake collections | Each call goes to its repository's collection |

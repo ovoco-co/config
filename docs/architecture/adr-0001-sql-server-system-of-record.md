@@ -87,6 +87,7 @@ flowchart LR
   against SQL Server 2022 in CI.
 - **The work.** This is the largest change in the restructure, so it's done one module at a
   time (the "strangler" approach). Each step leaves the kit working, and `record.db` is removed
-  when the last module has moved. See `restructure-plan.md`, Phase 9.
+  when the last module has moved. See `phase-9-system-of-record.md` for the design, step by
+  step.
 - **The settings decision (Phase 7) gets simpler.** The workspace holds no data, so
   `cm-local.toml` loses the store's lines, and the settings no longer carry a store format.

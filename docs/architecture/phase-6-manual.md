@@ -1,0 +1,82 @@
+# Phase 6: the manual, written from the code
+
+Status: the architect's plan, 2026-12-15. It comes last, so it describes the kit's final
+shape after Phases 9, 7, 8 and 10. The owner removed the old manual on purpose, and nothing in
+it is reused. This one is written from the code, and kept true by tests.
+
+## The principle: Diátaxis
+
+The manual follows **Diátaxis**, the documentation framework Canonical has adopted as its
+standard. It sorts documentation by what the reader needs at that moment:
+
+```mermaid
+quadrantChart
+    title Diátaxis: four kinds of page
+    x-axis "Learning" --> "Working"
+    y-axis "Knowing" --> "Doing"
+    quadrant-1 "How-to guides"
+    quadrant-2 "Tutorials"
+    quadrant-3 "Explanation"
+    quadrant-4 "Reference"
+```
+
+| Kind | For | In this manual |
+| --- | --- | --- |
+| **Tutorials** (learning by doing) | someone new to the kit | a first workspace against a test SQL Server; recording a first decision; a first release audit |
+| **How-to guides** (a task to finish) | someone at work | set up a program's settings repository; add a team's repository; load the records on a schedule; run the gate in a pipeline; accept a finding; audit and ship a release; move records between networks; start the CMDB and cut over; upgrade the kit |
+| **Reference** (facts to look up) | someone checking a detail | every command; every settings line; every table of the records and `cm` schemas; exit codes; the JSON Schemas |
+| **Explanation** (understanding) | someone deciding or designing | what the kit is for; the system of record; how a commit is tied to an approved change; the CMDB's lifecycle; the architecture, which links to `docs/architecture/` |
+
+## Where it lives, and how it's read
+
+- **Folders:** `docs/manual/`, with `tutorials/`, `how-to/`, `reference/` and `explanation/`,
+  and an `index.md` that says which to read first.
+- **Format:** plain Markdown with Mermaid diagrams, read on GitHub, with no site generator to
+  run. A site (such as MkDocs) can be added later without rewriting a page.
+- **Plain English** for the people who run CM, not only developers, with each term the CM
+  field uses explained where it first appears.
+
+## Kept true by tests
+
+The old manual drifted from the code. Three things stop that this time:
+
+```mermaid
+flowchart LR
+    code["The code"] --> gen["Generated reference pages<br/>commands, settings, schemas, tables"]
+    gen -- "the gate compares" --> code
+    tut["Tutorials and how-to guides"] -- "each command block is run<br/>by a test against SQL Server" --> code
+    links["Every link between pages"] -- "checked by the gate" --> tut
+```
+
+1. **Reference pages are generated, never written by hand:**
+   - commands, by `tools/command_reference.py`, as now;
+   - settings, from the Phase 7 table;
+   - the schemas, from the same table;
+   - the records tables, from the migrations;
+   - the CMDB's tables, from the table plan.
+
+   The gate fails when a page differs from the code.
+2. **Every command in a tutorial or how-to guide is run by a test.** A fenced block marked
+   `console` is collected by `tests/test_manual.py` and run in a temporary workspace against
+   the integration SQL Server, with a fake Azure DevOps server. A command whose name, arguments
+   or output changes breaks the test, not the reader.
+3. **Every link between pages is checked by the gate**, so a renamed page can't leave a dead
+   link behind.
+
+## The steps
+
+1. **6.1 The generated reference:** settings, schemas, the records tables and the CMDB tables
+   join the command reference under `docs/manual/reference/`, each checked by the gate.
+2. **6.2 The test that runs the manual's command blocks**, and the link check.
+3. **6.3 The tutorials**, written and run.
+4. **6.4 The how-to guides**, one job per page, written and run.
+5. **6.5 The explanation pages**, drawing on `docs/architecture/` without copying it.
+6. **6.6 `README.md`**, short, pointing to the manual's index. The packages'
+   `pyproject.toml` files name it again.
+
+## Sources
+
+- [Diátaxis](https://diataxis.fr/), [Diátaxis in five minutes](https://www.diataxis.fr/start-here/), [the Diátaxis map](https://www.diataxis.fr/map/)
+- [Diátaxis, a new foundation for Canonical documentation](https://ubuntu.com/blog/diataxis-a-new-foundation-for-canonical-documentation)
+- [Diátaxis as a framework for technical documentation (Software Sustainability Institute)](https://www.software.ac.uk/handbook/diataxis-systematic-framework-technical-documentation-authoring)
+- [nix.dev: documentation framework](https://nix.dev/contributing/documentation/diataxis)

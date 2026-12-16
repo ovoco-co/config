@@ -468,6 +468,21 @@ class Settings:
             raise SettingMissing(f"Settings file names no designs.{name}.folders")
         return found.folders
 
+    @property
+    def cm_database_place(self) -> Place:
+        """Return the CM database's SQL Server and sign-in, which the warehouse section states."""
+        return self.warehouse_place
+
+    def require_cm_database(self) -> str:
+        """Return the CM database's name, or raise SettingMissing naming the first absent line."""
+        if not self.warehouse_server:
+            raise SettingMissing("Settings file names no warehouse.server")
+        if not self.warehouse_cm_database:
+            raise SettingMissing("Settings file names no cmdb.database or warehouse.cm_database")
+        if self.warehouse_authentication == "sql" and not self.warehouse_user:
+            raise SettingMissing("Settings file names no warehouse.user")
+        return self.warehouse_cm_database
+
     def require_warehouse(self) -> None:
         """Raise SettingMissing naming the first absent line the warehouse commands need."""
         for line in ("server", "cm_database"):

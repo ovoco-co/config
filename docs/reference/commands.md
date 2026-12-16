@@ -31,6 +31,7 @@ Every command also takes the global options before the module name:
 - [`status`](#status): the status reports, read from the store
 - [`project`](#project): the project's process on the server
 - [`warehouse`](#warehouse): the warehouse's tables, dimensions, and facts
+- [`database`](#database): the kit's records schema in the CM database
 - [`cmdb`](#cmdb): the CM database and its records (cmdb-kit 0.25.21)
 - [`platform`](#platform): the platform team's baselines, fielded and lab (cm-kit-platform 0.25.21)
 
@@ -1696,6 +1697,30 @@ cm warehouse settings [-h] --server SERVER --cm-database CM_DATABASE [--port POR
 | `--database` `<database>` | option | the warehouse database, the CM database when left out |
 | `--schema` `<schema>` | option | the warehouse's schema, wh when left out |
 | `--certificate` `<certificate>` | option | the file of the authority's certificate that signed the server's |
+
+## database
+
+The kit's records schema in the cm database.
+
+### `cm database status`
+
+Print the records schema's migration and the kit's latest.
+
+```text
+cm database status [-h]
+```
+
+### `cm database upgrade`
+
+Run the migrations the records schema lacks.
+
+```text
+cm database upgrade [-h] [--dry-run]
+```
+
+| Argument | Kind | Meaning |
+| --- | --- | --- |
+| `--dry-run` | option | list the migrations it would run, run none |
 
 ## cmdb
 

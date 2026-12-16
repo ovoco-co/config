@@ -1,0 +1,284 @@
+# Phase 9: SQL Server as the system of record, step by step
+
+Status: the architect's plan, 2026-12-15. It carries out ADR 0001
+(`adr-0001-sql-server-system-of-record.md`), under the rules in `how-we-build.md`, with the
+research in `research-2026-12-15.md` (sections 11 to 14). Step 1 is done. This document is the
+design for the rest, and it's updated as each step lands.
+
+## Where it starts and where it ends
+
+Today the kit keeps 69 record types in `record.db`, a SQLite file in each workspace, and 70
+modules of `cmkit` reach it directly. When Phase 9 ends, every record lives in the CM database,
+reached only through repositories and a unit of work, and `record.db` is gone.
+
+```mermaid
+flowchart LR
+    subgraph before["Before"]
+        direction TB
+        b_ado["Azure DevOps, builds, scanners"] --> b_rdb[("record.db<br/>per workspace")]
+        b_people(["Decisions"]) --> b_rdb
+        b_cm[("CM database: cm")] -- "copied" --> b_rdb
+        b_rdb -- "CSV" --> b_wh[("CM database: wh")]
+    end
+    subgraph after["After"]
+        direction TB
+        a_ado["Azure DevOps, builds, scanners"] --> a_rec
+        a_people(["Decisions"]) --> a_rec
+        subgraph a_db["CM database"]
+            a_rec[("records")]
+            a_cm[("cm")]
+            a_wh[("wh")]
+            a_rec --> a_wh
+            a_cm --> a_wh
+        end
+    end
+    before ~~~ after
+```
+
+## What moves: the record types by module and kind
+
+From the code (`cmkit/store/types/`). An asterisk marks a type the export writes only when
+asked.
+
+| Module | Decisions | Copies of the CMDB | Facts | Bookkeeping |
+| --- | --- | --- | --- | --- |
+| governance | finding, control_change, commit_acceptance, closed_release, acceptance | | | commit_flag |
+| release | release_decision, problem_declaration | release_value | release_audit, release_media, release_scan, design_object, design_finding, release_sbom, release_package, release_sbom_file, release_advisory | declared_problem |
+| transfer | transfer, transfer_item, receipt, receipt_item | | | |
+| excerpt | excerpt_mark | interface | component_map, excerpt | |
+| install | | site_expected | install | |
+| document | | document_revision, contract_deliverable | document_review, submission, delivery_bundle | |
+| service | | service | | |
+| intake | | | change_request | |
+| pipeline | | | gate_run, gate_step, atc_run, atc_evidence, atc_verification, atc_design, atc_test_total, atc_source_trace, atc_implementation, atc_authorship, atc_requirement_parent, atc_measure | |
+| record | | | work_item, work_item_state, commit, managed_repository, pull_request, pull_request_work_item, pull_request_vote, pull_request_commit, tag, tag_commit, commit_file, commit_scan, work_item_field, work_item_state_category, iteration, work_item_release, pi_objective, account*, group_member* | closed_commit, load_run |
+
+## Design
+
+### The shape of a module once it has moved
+
+Each module follows *Architecture Patterns with Python*: its rules are plain Python, its
+storage needs are repository protocols, and SQL Server sits behind an adapter.
+
+```mermaid
+classDiagram
+    class UnitOfWork {
+        <<Protocol>>
+        +commit()
+        +rollback()
+    }
+    class Acceptances {
+        <<Protocol>>
+        +on_branch(repository, branch) list~Acceptance~
+        +add(acceptance)
+    }
+    class SqlServerUnitOfWork {
+        +connection
+        +commit()
+        +rollback()
+    }
+    class SqlServerAcceptances {
+        +on_branch(repository, branch)
+        +add(acceptance)
+    }
+    class FakeAcceptances {
+        +items: list
+        +on_branch(repository, branch)
+        +add(acceptance)
+    }
+    UnitOfWork <|.. SqlServerUnitOfWork
+    Acceptances <|.. SqlServerAcceptances
+    Acceptances <|.. FakeAcceptances
+    SqlServerAcceptances --> SqlServerUnitOfWork : reads and writes through its connection
+```
+
+- **Files in a moved module:**
+  - `ports.py` holds the repository protocols and the plain data classes they pass;
+  - `sqlserver.py` holds the SQL Server repositories;
+  - the domain modules hold the logic, and know neither of them.
+- **Fakes** live in `tests/fakes/<module>.py`. They're in-memory repositories that behave like
+  the real ones, and the module's unit tests use them.
+- **The composition root** is the handler of each verb. It builds the unit of work from the
+  settings, gives the repositories its connection, calls the logic, and commits. No other code
+  opens a connection.
+- **Reading another module's records:** only through that module's repository protocol, never
+  by SQL against its tables. This keeps modules apart, and it lets a moved module and one not
+  yet moved work together during the transition.
+
+### A command that records a decision
+
+```mermaid
+sequenceDiagram
+    participant H as handler (cm governance accept)
+    participant U as SqlServerUnitOfWork
+    participant R as SqlServerAcceptances
+    participant L as governance logic
+    participant DB as CM database
+    H->>U: open, from the settings' CM database
+    H->>R: built on the unit's connection
+    H->>L: accept(finding, by, reason, repositories)
+    L->>R: on_branch(repository, branch)
+    R->>DB: SELECT ... FROM records.acceptance
+    L->>L: decide: refuse, or a new acceptance
+    L->>R: add(acceptance)
+    R->>DB: INSERT INTO records.acceptance
+    H->>U: commit
+    U->>DB: COMMIT
+```
+
+### The records schema's tables
+
+- **One table for each record type**, named as the type, in the `records` schema, made by a
+  numbered migration in `cmkit/database/schema.py`. Each module's step adds its tables in one
+  migration.
+- **Column types:**
+  - integers are `bigint`;
+  - text is `nvarchar(450)` where it's part of a key or index, else `nvarchar(max)`;
+  - numbers with fractions are `float`;
+  - times are `datetime2`.
+- **Keys:** the record type's key is the primary key. Every constraint and index is named
+  (`pk_`, `ux_`, `ix_`, `fk_`, `df_`, `ck_`).
+- **Facts carry their source in their key.** A work item, commit or pull request is keyed by
+  the `collection` it came from as well as its own key. Then repositories in several
+  collections share one database without their ids meeting. This is what lets one workspace
+  cover a program spread across collections (Phase 7).
+- **Decisions are SQL Server system-versioned temporal tables.** SQL Server then keeps every
+  earlier version of a decision row in a history table, `records_history.<table>`, with the
+  time it held. Each decision row also carries `recorded_by`, the account that made it, and
+  `recorded_at`. That gives an audit trail of who decided what and when, with no code of the
+  kit's own to keep it. Temporal tables are a SQL Server feature since 2016, and every
+  supported version has them.
+- **The `network` column goes from the records.** Each network runs its own SQL Server
+  (ADR 0001), so a row's network is its database's. The `transfer` module still carries
+  records between networks. The warehouse keeps `network` and `workspace` on its facts and
+  dimensions, where reports may bring networks together.
+
+### Facts: loading straight into SQL Server
+
+A loader reads its source and writes the rows in one unit of work.
+- **Small loads:** the repository's `MERGE` (or `UPDATE` then `INSERT`) by key.
+- **Large loads**, such as every work item revision: the rows go into a `#staging` temporary
+  table in the same transaction, then one set-based `MERGE` into the table. That's the
+  inside-the-database staging Redgate and Microsoft describe, with no file in between.
+
+`load_run`, the kit's record of each load and its watermark, moves with the first loader.
+
+### Copies of the CMDB: read, don't copy
+
+The six copies (release_value, site_expected, document_revision, contract_deliverable,
+interface, service) stop being loaded from exchange sheets into `record.db`. Their modules read
+them through `cmdbkit.access`, the CMDB module's read interface, which the warehouse already
+uses.
+
+**Design call:** cm-kit depends on cmdb-kit, no longer as an option. The CM database is the
+system of record, so the kit can't work without the code that reads it.
+
+### The warehouse
+
+The warehouse is built inside the CM database, by set-based SQL from `records` and `cm` into
+`wh`. `cm warehouse facts` stops reading CSV files. `cm record export` goes as an internal hop.
+If CSV files are still wanted for people, that's a separate, plain export of a query, not a
+step in loading the warehouse.
+
+### What stays a file, and why
+
+`cm governance decisions` writes the decisions of a repository's integration branch to a file
+on that branch, and the pipeline gate reads that file in the build. A build agent may have no
+access to the CM database, and the file is how the gate reads the decisions there. It stays. It
+isn't a second authority, because it's generated from the database, read-only, and its content
+is checked by its hash. That's the "system of reference" the research distinguishes from a
+source of truth.
+
+## The steps
+
+Each step is a short-lived branch, merged into `main` when its checks and CI pass, with the kit
+working throughout. No data moves between stores, since no one runs the kit yet: each module
+switches over.
+
+```mermaid
+flowchart LR
+    s1["1. The frame<br/>(done)"] --> s2a["2a. governance"]
+    s2a --> s2b["2b. release decisions"]
+    s2b --> s2c["2c. transfer"]
+    s2c --> s2d["2d. excerpt mark"]
+    s2d --> s3["3. Copies become<br/>CMDB reads"]
+    s3 --> s4["4. Facts, loader<br/>by loader"]
+    s4 --> s5["5. The warehouse<br/>in SQL"]
+    s5 --> s6["6. record.db goes"]
+```
+
+### Step 1: the frame (done)
+`kitcore.schema_migrations`, `cmkit.database` (the records schema, the unit of work, and
+`cm database status` and `upgrade`), with unit tests and SQL Server integration tests.
+
+### Step 2: decisions, the records that exist nowhere else
+- **2a governance:** finding, control_change, commit_acceptance, closed_release, acceptance,
+  and the bookkeeping commit_flag. Repositories `Findings`, `Acceptances`, `Controls`,
+  `ClosedReleases` and `Flags`; the decision tables temporal; `cm governance assign`,
+  `accept`, `control`, `settle`, `close` and `decisions` through the unit of work.
+  `pipeline gate` and the `status` reports read decisions through the repositories.
+- **2b release:** release_decision, problem_declaration, and the bookkeeping declared_problem.
+  `cm release promote`, `problems` and `confirm`.
+- **2c transfer:** transfer, transfer_item, receipt, receipt_item. `cm transfer request`,
+  `approve`, `receive`, `receipt`, `list` and `show`.
+- **2d excerpt:** excerpt_mark. `cm excerpt mark`.
+
+### Step 3: the copies become reads of the CMDB
+release_value (`cm release values`, the SVD), site_expected (`cm install expect` and
+`compare`), document_revision and contract_deliverable (`cm document ...`), interface
+(`cm excerpt interfaces`) and service (`cm service ...`). Their load-from-sheet commands either
+go, where the CMDB's workbooks already take the sheet, or become CMDB commands.
+
+### Step 4: facts, loader by loader
+In this order, each with its records' tables in one migration:
+1. `record load work-items` (work_item, work_item_state, work_item_field,
+   work_item_state_category, iteration, work_item_release), with `load_run`;
+2. `record load code` (commit, managed_repository, pull_request and its links and votes,
+   commit_file, commit_scan, closed_commit);
+3. `record load tags` (tag, tag_commit);
+4. `record load objectives` and `people` (pi_objective, account, group_member);
+5. intake's change_request;
+6. pipeline's gate and ATC records;
+7. release's audit, media, scans, design, SBOM and advisories;
+8. install's install, and document's review, submission and bundle records;
+9. excerpt's component_map and excerpt.
+
+The work-item loader also moves to the reporting revisions API, with backoff and
+`Retry-After` (Phase 8 and research section 7), since this is the load Microsoft names as the
+one that triggers rate limits.
+
+### Step 5: the warehouse in SQL
+`cm warehouse dimensions` and `facts` are built by set-based SQL from `records` and `cm` into
+`wh`. The CSV export goes as a step of the load.
+
+### Step 6: record.db goes
+Removed:
+- `record.db`;
+- `cmkit/store/`, kept until here only for the types catalog, which moves to
+  `cmkit/database/`;
+- `cm record create`, `join` and `export`;
+- the store's migrations, and the store format in the workspace pin;
+- the workspace lock, since SQL Server's transactions take its place.
+
+`cm record status` becomes the row counts of `cm database status`. A workspace becomes a folder
+of settings and output, with no data.
+
+## How each step is checked
+
+| Check | What it proves |
+| --- | --- |
+| Unit tests with the fakes | The module's rules, with no database |
+| Integration tests against SQL Server 2022 in CI | The module's tables, its repositories' SQL, and its unit of work: committed, rolled back, and refused where a rule refuses |
+| The command, run in a test against SQL Server | The verb works end to end through the composition root |
+| `cm database upgrade` against an empty database, and again against the result | The step's migration is right, and running it twice changes nothing |
+| The layer check | No module reaches past another's repository |
+| The installed-wheels job | The packages ship what the move needs |
+
+## Risks, and what's done about each
+
+| Risk | What's done |
+| --- | --- |
+| A command needs the CM database where it used to work offline | Settings commands still run with no database, and the error for an unreachable database names the server and the settings line |
+| A query that joined decisions to commits in one SQLite file now spans the moved and the not yet moved | During the transition, the join happens in Python through the repositories. Once both sides are in SQL Server (after step 4), it's one query in the repository |
+| A temporal table complicates a later schema change | Migrations that change a temporal table turn system versioning off and on around the change, and the integration tests run each migration against SQL Server |
+| The move drifts from this design | Each step updates this document. A step that can't follow it changes the document first, with the reason |
