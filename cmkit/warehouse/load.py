@@ -43,9 +43,15 @@ def add_unknown(connection: Any, schema: str, table: str) -> None:
 
 
 def change_dimension(
-    connection: Any, schema: str, dimension: Dimension, found: Changes, at: datetime
+    connection: Any,
+    schema: str,
+    dimension: Dimension,
+    found: Changes,
+    at: datetime,
+    network: str | None = None,
+    workspace: str | None = None,
 ) -> None:
-    """Close, retire, and open a dimension's rows at one time."""
+    """Close, retire, and open a dimension's rows at one time; a scoped one's under its source."""
     key = quote(dimension.key)
     table = named(schema, dimension.table)
     for closed in found.closed:
@@ -61,24 +67,38 @@ def change_dimension(
             f"[row_status] = N'retired' WHERE {key} = %s",
             (at, retired),
         )
-    columns = ["natural_key", "name", *(a.column for a in dimension.attributes)]
+    stated = ["natural_key", "name", *(a.column for a in dimension.attributes)]
+    source: tuple[str | None, ...] = (network, workspace) if dimension.scoped else ()
+    columns = [*stated, *(["network", "workspace"] if dimension.scoped else [])]
     marks = ", ".join(["%s"] * len(columns))
     for row in found.opened:
         database.execute(
             connection,
             f"INSERT INTO {table} ({listed(columns)}, [effective_from], "
             f"[is_current], [row_status]) VALUES ({marks}, %s, 1, N'current')",
-            (*(row[c] for c in columns), at),
+            (*(row[c] for c in stated), *source, at),
         )
 
 
-def current_rows(connection: Any, schema: str, dimension: Dimension) -> dict[str, Row]:
-    """Return a dimension's rows in effect now, keyed by natural key."""
+def current_rows(
+    connection: Any,
+    schema: str,
+    dimension: Dimension,
+    network: str | None = None,
+    workspace: str | None = None,
+) -> dict[str, Row]:
+    """Return a dimension's rows in effect now, keyed by natural key; a scoped one's of a source.
+
+    Outcomes: a scoped dimension's rows of the network and workspace, or of none, so a load
+    retires none of another workspace's rows.
+    """
     columns = [dimension.key, "natural_key", "name", *(a.column for a in dimension.attributes)]
-    rows = database.query(
-        connection,
-        f"SELECT {listed(columns)} FROM {named(schema, dimension.table)} WHERE [is_current] = 1",
-    )
+    text = f"SELECT {listed(columns)} FROM {named(schema, dimension.table)} WHERE [is_current] = 1"
+    values: tuple[Any, ...] = ()
+    if dimension.scoped:
+        text += f" AND {OF_SOURCE.removeprefix('WHERE ')}"
+        values = (network, workspace)
+    rows = database.query(connection, text, values)
     return {str(row[1]): dict(zip(columns, row, strict=True)) for row in rows}
 
 

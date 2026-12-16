@@ -94,6 +94,9 @@ class Dimension:
     table: str
     source: str
     attributes: tuple[Attribute, ...] = ()
+    # a dimension read from one workspace's record export keeps its rows apart by network and
+    # workspace, as the facts do; one read from the CM tables is shared
+    scoped: bool = False
 
     @property
     def key(self) -> str:
@@ -178,6 +181,10 @@ def dimension_table(cm: Listing, dimension: Dimension, schema: str) -> Table:
 
 
 PATH_TEXT = "nvarchar(512)"
+SOURCE = (
+    Column("network", "nvarchar(16)", True, "The network of the workspace whose export it is"),
+    Column("workspace", "nvarchar(64)", True, "The workspace whose export it is"),
+)
 FROM_EXPORT: tuple[tuple[Dimension, str, list[str]], ...] = (
     (
         Dimension(
@@ -188,6 +195,7 @@ FROM_EXPORT: tuple[tuple[Dimension, str, list[str]], ...] = (
                 Attribute("finish", "date", "finish"),
                 Attribute("increment", "reference", "increment"),
             ),
+            scoped=True,
         ),
         "An iteration of the project, with its first and last day, from the record export.",
         [
@@ -197,7 +205,7 @@ FROM_EXPORT: tuple[tuple[Dimension, str, list[str]], ...] = (
         ],
     ),
     (
-        Dimension("dim_area_path", "work_item"),
+        Dimension("dim_area_path", "work_item", scoped=True),
         "An area path the work items name, which names a team, from the record export.",
         [],
     ),
@@ -226,6 +234,7 @@ def _dimension_table(
             "The Name in lower case with outer spaces taken off, which a fact joins by",
         ),
         Column("name", width, False, "The Name as the record spells it"),
+        *(SOURCE if dimension.scoped else ()),
         *(
             Column(a.column, TYPES[a.kind], True, said)
             for a, said in zip(dimension.attributes, attributes, strict=True)
@@ -234,6 +243,7 @@ def _dimension_table(
     )
     statuses = ", ".join(f"'{s}'" for s in STATUSES)
     name = dimension.table
+    current_by = ("network", "workspace") if dimension.scoped else ()
     return Table(
         schema,
         name,
@@ -242,7 +252,7 @@ def _dimension_table(
         columns,
         (f"pk_{name}", (dimension.key,)),
         (
-            Index(f"ux_{name}__current", ("natural_key",), True, "[is_current] = 1"),
+            Index(f"ux_{name}__current", (*current_by, "natural_key"), True, "[is_current] = 1"),
             Index(f"ix_{name}__natural_key", ("natural_key", "effective_from"), False),
         ),
         (),

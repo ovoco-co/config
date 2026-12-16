@@ -427,13 +427,16 @@ def load_facts(
                     left.append((dimension.table, dimension.source))
                     continue
                 current = history.of_projects(
-                    load.current_rows(connection, schema, dimension), path_records[dimension.table]
+                    load.current_rows(connection, schema, dimension, read.network, read.workspace),
+                    path_records[dimension.table],
                 )
                 changes = history.changes(dimension, path_records[dimension.table], current)
                 opened[dimension.table] = summary.dimension_counts(changes)
                 if not dry_run:
                     load.add_unknown(connection, schema, dimension.table)
-                    load.change_dimension(connection, schema, dimension, changes, at)
+                    load.change_dimension(
+                        connection, schema, dimension, changes, at, read.network, read.workspace
+                    )
             if not dry_run:
                 load.record_run(
                     connection,

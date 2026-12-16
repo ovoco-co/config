@@ -5,6 +5,14 @@ that leave the kit's behavior as it was are in the commit history, not here.
 
 ## Unreleased
 
+### Restructure, phase 5: the review's defects (part 8)
+- The warehouse's `dim_iteration` and `dim_area_path` keep each workspace's rows apart, by
+  network and workspace, as the fact tables already do. Two workspaces that load one
+  warehouse with a project of the same name used to retire each other's area paths and
+  iterations on every load, so which rows were current depended on who loaded last. Each
+  table gains `network` and `workspace` columns, and its one current row is per source and
+  Name.
+
 ### Restructure, phase 5: the review's defects (part 7)
 - `cm warehouse facts` removes a fact row the export no longer has, such as a site system taken
   off the expected-releases sheet, a fixed design finding, or a deleted tag. Such rows used to
