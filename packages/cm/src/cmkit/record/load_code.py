@@ -6,14 +6,13 @@ from typing import Any, Protocol
 
 from kitcore import credentials
 
-from cmkit import branching, layout, output
+from cmkit import branching, output
 from cmkit import settings as settings_module
 from cmkit.ado import Client, CredentialRefused, ServerError, Unreachable
 from cmkit.database import closed_releases, records
 from cmkit.database.code import Commit, ManagedRepository, PullRequest, Vote
 from cmkit.errors import Failure
 from cmkit.record import report
-from cmkit.store import store
 
 __all__ = ["Client", "CodeReader", "command", "load"]
 
@@ -473,16 +472,11 @@ def command(settings: settings_module.Settings, dry_run: bool, as_json: bool) ->
         raise Failure(credentials.missing(settings.token_variable))
     client = Client(collection, token)
     try:
-        if layout.store(settings.folder).is_file():
-            store.create(settings.folder)
         result = load(settings, client, dry_run)
     except (
         CredentialRefused,
         Unreachable,
         ServerError,
-        store.NoStore,
-        store.NotAStore,
-        store.StoreBusy,
     ) as error:
         raise Failure(str(error)) from error
     note = ""

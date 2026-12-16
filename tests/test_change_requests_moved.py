@@ -11,7 +11,6 @@ from fakes.records import FakeRecords
 from cmkit.database import records
 from cmkit.database.work_items import Revision, StateChange
 from cmkit.intake import listing
-from cmkit.store import store
 
 
 @pytest.fixture
@@ -35,7 +34,6 @@ def test_the_intake_list_reads_change_requests_and_their_features(
         [Revision(7, 1, "Feature", "First", "Approved")],
         [StateChange(7, 1, "Approved", "Lead", "2026-12-01T10:00:00Z")],
     )
-    store.create(tmp_path)
     settings: Any = SimpleNamespace(
         approved_state="Approved",
         withdrawn_states=(),

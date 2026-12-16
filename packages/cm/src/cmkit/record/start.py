@@ -1,21 +1,16 @@
-"""Start a workspace folder: write the settings file and create the store."""
+"""Start a workspace folder: write the settings file."""
 
 import json
 import re
-import sqlite3
 import subprocess
-from contextlib import closing
 from dataclasses import dataclass, field
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
-from kitcore.messages import message_of
-
 from cmkit import layout
 from cmkit import settings as settings_module
-from cmkit.database import types
 from cmkit.errors import Failure
-from cmkit.store import store
+from cmkit.workspace import upgrade as workspace_upgrade
 
 OPTIONS = (
     "name",
@@ -217,23 +212,6 @@ def differences(chosen: dict[str, str], found: settings_module.Settings) -> list
     return result
 
 
-def _store_state(folder: Path) -> str:
-    """Return absent, whole, or lacking for the folder's store; raise Refused where it cannot."""
-    path = layout.store(folder)
-    if not path.exists():
-        return "absent"
-    try:
-        with closing(store.connect(folder, timeout=0.2)) as db:
-            present = {
-                r[0] for r in db.execute("SELECT name FROM sqlite_master WHERE type = 'table'")
-            }
-            db.execute("BEGIN IMMEDIATE")
-            db.rollback()
-    except (store.NotAStore, store.StoreBusy) as error:
-        raise Refused(str(error)) from error
-    return "whole" if all(t.name in present for t in types.RECORD_TYPES) else "lacking"
-
-
 def named(given: list[str]) -> list[tuple[str, str, str]]:
     """Return each repository given as <name>=<integration-branch>, with no clone.
 
@@ -332,36 +310,19 @@ def plan(
         planned.kept.append(settings_module.SETTINGS_FILE)
     else:
         planned.made.append(settings_module.SETTINGS_FILE)
-    state = _store_state(folder) if folder.is_dir() else "absent"
-    if state == "whole":
-        planned.kept.append(store.STORE_FILE)
-    else:
-        planned.made.append(store.STORE_FILE)
     return planned
 
 
-def make(folder: Path, planned: Planned) -> store.Created | store.Existed | None:
-    """Make the planned parts and return what creating the store did, or None where it was kept.
-
-    Outcomes: the store's result; None where the store was kept; Refused, with the settings file
-    it wrote removed, where creating the store fails.
-    """
+def make(folder: Path, planned: Planned) -> None:
+    """Make the planned parts: the folder, the settings file, and the pin of this kit."""
     folder.mkdir(exist_ok=True)
-    wrote = None
     if settings_module.SETTINGS_FILE in planned.made:
         text_of = settings_module.start_text(planned.values, planned.repositories, planned.projects)
-        wrote = settings_module.write_start(folder, text_of)
-    if store.STORE_FILE not in planned.made:
-        return None
-    try:
-        return store.create(folder)
-    except (OSError, sqlite3.Error, store.NotAStore, store.StoreBusy) as error:
-        if wrote is not None:
-            wrote.unlink()
-        raise Refused(f"Could not create {store.STORE_FILE}: {message_of(error)}") from error
+        settings_module.write_start(folder, text_of)
+    workspace_upgrade.upgrade(folder, dry_run=False)
 
 
-def text(planned: Planned, created: store.Created | store.Existed | None, as_json: bool) -> str:
+def text(planned: Planned, as_json: bool) -> str:
     """Return what start prints: each part made or kept and the next command, or the dry run."""
     if as_json:
         body = {
@@ -375,7 +336,6 @@ def text(planned: Planned, created: store.Created | store.Existed | None, as_jso
         return f"{planned.folder} is already started; nothing changed"
     would = planned.dry_run
     lines = []
-    count = len(types.RECORD_TYPES)
     for part in planned.made:
         if part == "folder":
             lines.append(f"{'Would make' if would else 'Made'} {planned.folder}")
@@ -390,12 +350,6 @@ def text(planned: Planned, created: store.Created | store.Existed | None, as_jso
                 f" {'from its clone' if clone else GIVEN}"
                 for name, branch, clone in planned.repositories[1:]
             ]
-        elif would:
-            lines.append(f"Would create {part} with {count} record types")
-        elif isinstance(created, store.Existed):
-            lines.append(f"Added {created.added} record types to {part}")
-        else:
-            lines.append(f"Created {part} with {count} record types")
     if would:
         return "\n".join([*lines, "Dry run: nothing written"])
     lines += [f"{part} kept" for part in planned.kept]
@@ -406,11 +360,15 @@ def _next_steps(planned: Planned) -> list[str]:
     """Return what to do after start: put the token where the kit reads it, then load."""
     variable = planned.values.get("token_variable")
     if not variable:
-        return ["Next: add the server to settings.toml, then run cm record load work-items"]
+        return [
+            "Next: add the server and the CM database to settings.toml, then run"
+            " cm database upgrade and cm record load work-items"
+        ]
     return [
         f"Next: set {variable} to a personal access token, or store it in Credential Manager"
         f" as cm-kit/{variable}",
-        "Then: cm record load work-items, cm record load code, cm record load tags",
+        "Then: cm database upgrade, then cm record load work-items, cm record load code,"
+        " cm record load tags",
     ]
 
 

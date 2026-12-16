@@ -219,8 +219,9 @@ The largest phase, done one module at a time so the kit works after each step:
 5. **The warehouse** is built inside SQL Server from those tables; the CSV export as an
    internal hop goes (done: the facts load reads the CM database; its rules move into
    set-based SQL only when a measured load needs it).
-6. **The store goes**: `record.db`, `cm record create` and `join`, the store's migrations, and
-   the store format in the pin.
+6. **The store goes (done)**: `record.db`, `cm record create`, `status`, `join` and
+   `export`, the store's migrations, the store format in the pin, and the workspace lock. A
+   last small step (6e) gives `cm database status` the row counts `cm record status` had.
 
 ### Phase 11: running the kit on Kubernetes (proposed)
 The design and the step-by-step build, with every command in bash and PowerShell, are in

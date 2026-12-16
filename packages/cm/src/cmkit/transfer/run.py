@@ -5,14 +5,13 @@ from collections.abc import Callable
 from datetime import UTC, datetime
 from pathlib import Path
 
-from cmkit import layout, table
 from cmkit import settings as settings_module
+from cmkit import table
 from cmkit.errors import Failure
-from cmkit.store import store
 from cmkit.transfer import book, manifest, receipts
 
 DRY = "Dry run: nothing written"
-FAULTS = (book.Refused, manifest.NoItems, store.NoStore, store.NotAStore, store.StoreBusy)
+FAULTS = (book.Refused, manifest.NoItems)
 
 
 def _now() -> str:
@@ -21,8 +20,6 @@ def _now() -> str:
 
 def _guard[Built](settings: settings_module.Settings, build: Callable[[], Built]) -> Built:
     try:
-        if layout.store(settings.folder).is_file():
-            store.create(settings.folder)
         return build()
     except FAULTS as error:
         raise Failure(str(error)) from error

@@ -21,7 +21,6 @@ from cmkit.pipeline import policies as pipeline_policies
 from cmkit.pipeline import ready as pipeline_ready
 from cmkit.pipeline import release_check as pipeline_release_check
 from cmkit.pipeline import template as pipeline_template
-from cmkit.store import store
 
 
 def _settings_or_none(args: argparse.Namespace) -> settings.Settings | None:
@@ -132,8 +131,6 @@ def collect(args: argparse.Namespace) -> tuple[int, str]:
     """Load ATC's run records."""
     s = api.settings_of(args)
     at = datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
-    if layout.store(s.folder).is_file():
-        store.create(s.folder)
     report = pipeline_atc.collect(s, at, args.dry_run, args.reload)
     code = 1 if report.flagged() else 0
     body = json.dumps(asdict(report), indent=2)
@@ -146,8 +143,6 @@ def collect(args: argparse.Namespace) -> tuple[int, str]:
 def runs(args: argparse.Namespace) -> tuple[int, str]:
     """List the ATC runs."""
     s = api.settings_of(args)
-    if layout.store(s.folder).is_file():
-        store.create(s.folder)
     rows = pipeline_atc.rows(s, args.verify)
     return (1 if pipeline_atc.flagged(rows) else 0), table.render(rows, as_json=args.json)
 

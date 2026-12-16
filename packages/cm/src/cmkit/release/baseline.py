@@ -14,7 +14,6 @@ from cmkit.database.problem_declarations import DeclaredProblem, ProblemDeclarat
 from cmkit.database.release_decisions import BASELINE_CONFIRMED, of_kind
 from cmkit.errors import Failure
 from cmkit.release import history
-from cmkit.store import store
 
 CONFIRMED = BASELINE_CONFIRMED
 CLOSED = frozenset({"Completed", "Removed"})
@@ -58,7 +57,6 @@ def repository_of(settings: settings_module.Settings, folder: Path, tag: str) ->
     Outcomes: the repository the store's tag names; the repository the settings name for a tag
     stored with none, or one the store lacks.
     """
-    store.create(folder)
     found = history.tag_row(tag, "repository")
     return str(found[0]) if found and found[0] else settings.require_repository()
 
@@ -68,7 +66,6 @@ def confirmation(settings: settings_module.Settings, folder: Path, tag: str) -> 
 
     Outcomes: withdrawn where the tag now names another commit than the one confirmed.
     """
-    store.create(folder)
     now = tag_commit(tag)
     held = records.current().release_decisions.of_release(repository_of(settings, folder, tag), tag)
     found = of_kind(held, CONFIRMED)
@@ -237,7 +234,6 @@ def declaration(settings: settings_module.Settings, folder: Path, tag: str) -> D
     Outcomes: the declaration not withdrawn, with each earlier one that a declaration made
     again took the place of; NoTag for a tag the store lacks.
     """
-    store.create(folder)
     tag_commit(tag)
     now = _states_now()
     held = records.current().problem_declarations.of_release(
@@ -275,7 +271,6 @@ def area_of(settings: settings_module.Settings, folder: Path, tag: str) -> str |
     for a tag stored with no repository; None where its table has no area line; NoTag for a
     tag the store lacks.
     """
-    store.create(folder)
     found = history.tag_row(tag, "repository")
     if not found:
         raise history.NoTag(f"Tag {tag} is not in the store; run cm record load tags")

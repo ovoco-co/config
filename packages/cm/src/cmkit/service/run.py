@@ -3,12 +3,11 @@
 import json
 from collections.abc import Callable
 
-from cmkit import layout, sheet, table
 from cmkit import settings as settings_module
+from cmkit import sheet, table
 from cmkit.api import csvfile, moment
 from cmkit.errors import Failure
 from cmkit.service import impact, register, requests
-from cmkit.store import store
 
 FAULTS = (
     sheet.NoFile,
@@ -16,16 +15,11 @@ FAULTS = (
     moment.NoLoad,
     impact.NoService,
     settings_module.SettingMissing,
-    store.NoStore,
-    store.NotAStore,
-    store.StoreBusy,
 )
 
 
 def _guard[Built](settings: settings_module.Settings, build: Callable[[], Built]) -> Built:
     try:
-        if layout.store(settings.folder).is_file():
-            store.create(settings.folder)
         return build()
     except FAULTS as error:
         raise Failure(str(error)) from error

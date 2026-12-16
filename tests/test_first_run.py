@@ -1,4 +1,4 @@
-"""The first run in an empty folder: start writes the settings and the store, and the reads work."""
+"""The first run in an empty folder: start writes the settings and the pin, and the reads work."""
 
 import tomllib
 from pathlib import Path
@@ -26,21 +26,14 @@ def test_start_dry_run_writes_nothing(isolated: Path) -> None:
     assert list(isolated.iterdir()) == []
 
 
-def test_start_writes_settings_and_store(isolated: Path) -> None:
+def test_start_writes_settings_and_the_pin(isolated: Path) -> None:
     assert cli.main(START) == 0
     settings = tomllib.loads((isolated / "settings.toml").read_text(encoding="utf-8"))
     assert settings["work_tracking"]["collection"] == "https://ado.example/DefaultCollection"
     assert settings["work_tracking"]["token_variable"] == "CM_TOKEN"
     assert settings["code"]["repositories"]["app"]["integration_branch"] == "develop"
-    assert (isolated / "record.db").is_file()
     assert (isolated / "workspace.toml").is_file()
-
-
-def test_status_counts_an_empty_store(isolated: Path, capsys: pytest.CaptureFixture[str]) -> None:
-    cli.main(START)
-    capsys.readouterr()
-    assert cli.main(["record", "status"]) == 0
-    assert "work_item" in capsys.readouterr().out
+    assert not (isolated / "record.db").exists()
 
 
 def test_change_list_says_what_it_needs_first(capsys: pytest.CaptureFixture[str]) -> None:
@@ -64,8 +57,8 @@ def test_workspace_option_reads_another_folder(
 ) -> None:
     cli.main(START)
     elsewhere = tmp_path_factory.mktemp("elsewhere")
-    assert cli.main(["--workspace", str(isolated), "record", "status"]) == 0
-    assert not (elsewhere / "record.db").exists()
+    assert cli.main(["--workspace", str(isolated), "workspace", "upgrade", "--dry-run"]) == 0
+    assert not (elsewhere / "workspace.toml").exists()
 
 
 def test_start_ends_with_the_next_steps(capsys: pytest.CaptureFixture[str]) -> None:
@@ -81,12 +74,12 @@ def test_a_manual_section_is_refused(isolated: Path, capsys: pytest.CaptureFixtu
         'format = 1\n[workspace]\nname = "x"\nnetwork = "local"\n[manual]\nkit-env = "C:/x"\n',
         encoding="utf-8",
     )
-    assert cli.main(["record", "create"]) == 2
+    assert cli.main(["workspace", "upgrade"]) == 2
     assert "manual" in capsys.readouterr().err
 
 
-def test_a_new_store_needs_no_upgrade(capsys: pytest.CaptureFixture[str]) -> None:
-    cli.main(["record", "start"])
+def test_a_new_workspace_needs_no_upgrade(capsys: pytest.CaptureFixture[str]) -> None:
+    cli.main(START)
     capsys.readouterr()
     assert cli.main(["workspace", "upgrade", "--dry-run"]) == 0
-    assert "format 1, the latest; nothing to upgrade" in capsys.readouterr().out
+    assert "nothing to upgrade" in capsys.readouterr().out

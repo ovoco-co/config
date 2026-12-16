@@ -18,7 +18,6 @@ from cmkit.errors import Failure
 from cmkit.governance import findings, settle
 from cmkit.record import load_code, load_work_items
 from cmkit.release import baseline, history, load_tags
-from cmkit.store import store
 
 VARIABLE = "BUILD_SOURCEBRANCH"
 PREFIX = "refs/tags/"
@@ -79,7 +78,6 @@ def run(
     Outcomes: history.NoTag where the tag load did not return the tag; the evidence written and
     the run recorded as a gate run of the tag's commit.
     """
-    store.create(folder)
     applied = settle.apply(settings, folder)
     loads: dict[str, Any] = {}
     if load:
@@ -173,8 +171,6 @@ def command(
         CredentialRefused,
         Unreachable,
         ServerError,
-        store.NotAStore,
-        store.StoreBusy,
         settle.Refused,
     ) as error:
         raise Failure(str(error)) from error

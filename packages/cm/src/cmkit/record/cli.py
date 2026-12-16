@@ -35,13 +35,6 @@ def add_verbs(verbs: Any) -> dict[str, str]:
     )
     started.add_argument("--integration-branch", help="the branch pull requests complete into")
     started.add_argument("--dry-run", action="store_true", help="print what it would make")
-    verbs.add_parser("create", help="create the record store in the workspace folder")
-    verbs.add_parser("status", help="count the rows of each record type")
-    joining = verbs.add_parser("join", help="copy a project workspace's records into the store")
-    joining.add_argument(
-        "project_workspace", metavar="project-workspace", help="the project workspace's folder"
-    )
-    joining.add_argument("--dry-run", action="store_true", help="name the counts, write nothing")
     kinds = verbs.add_parser("types", help="list the record types and their fields")
     kinds.add_argument("--markdown", action="store_true", help="print the records reference page")
     looked = verbs.add_parser("find", help="name the records a file or its checksum is")
@@ -49,12 +42,10 @@ def add_verbs(verbs: Any) -> dict[str, str]:
     named = verbs.add_parser("fields", help="list a work item type's fields on the server")
     named.add_argument("type", metavar="<work-item-type>", help="the type, such as Feature")
     verbs.add_parser("model", help="write the kit's modules and record types for a modeling tool")
-    exported = verbs.add_parser(
-        "export", help="write the records as CSV files for the warehouse, in the output folder"
+    shared = verbs.add_parser(
+        "accounts", help="write the accounts and memberships for cm cmdb exchange people"
     )
-    exported.add_argument(
-        "--type", action="append", default=[], help="a record type to write; default every one"
-    )
+    shared.add_argument("--out", required=True, help="the folder to write the two files into")
     load = verbs.add_parser("load", help="load records from a system the team uses")
     load.add_argument(
         "loader",
@@ -75,13 +66,10 @@ def add_verbs(verbs: Any) -> dict[str, str]:
     )
     return {
         "start": "cmkit.record.handlers:start",
-        "create": "cmkit.record.handlers:create",
-        "status": "cmkit.record.handlers:status",
-        "join": "cmkit.record.handlers:join",
+        "accounts": "cmkit.record.handlers:accounts",
         "types": "cmkit.record.handlers:types",
         "find": "cmkit.record.handlers:find",
         "fields": "cmkit.record.handlers:fields",
         "model": "cmkit.record.handlers:model",
-        "export": "cmkit.record.handlers:export",
         "load": "cmkit.record.handlers:load",
     }

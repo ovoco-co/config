@@ -10,7 +10,6 @@ from cmkit import settings as settings_module
 from cmkit.ado import BranchRefused, Client, ServerError
 from cmkit.database import records
 from cmkit.errors import Failure
-from cmkit.store import store
 
 __all__ = [
     "Client",
@@ -207,7 +206,6 @@ def run(
     if not number_field:
         raise NoNumberField(f"Settings file maps no server field for {settings.number_field}")
     report = Report(dry_run=dry_run)
-    store.create(folder)
     session = records.current()
     all_rows = [
         (

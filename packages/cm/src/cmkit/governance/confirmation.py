@@ -9,7 +9,6 @@ from cmkit.database import records
 from cmkit.database.release_decisions import ReleaseDecision
 from cmkit.governance import findings
 from cmkit.release import baseline
-from cmkit.store import store
 
 
 def confirm(
@@ -25,7 +24,6 @@ def confirm(
 
     Outcomes: Refused, recording nothing, while the release's findings say it may not ship.
     """
-    store.create(folder)
     report = findings.rows(settings, folder, tag, None)
     if not report.may_ship:
         stopping = [r for r in report.rows if r["Disposition"] in findings.STOPPING]

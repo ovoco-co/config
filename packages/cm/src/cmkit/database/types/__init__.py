@@ -47,14 +47,9 @@ def by_name(name: str) -> RecordType:
 def _writer(record_type: RecordType) -> str:
     if record_type.loader == "every":
         return "Owned by the `record` module and written by every loader."
-    asked = (
-        ""
-        if record_type.exported
-        else (f" `cm record export` writes it only where `--type {record_type.name}` names it.")
-    )
     return (
         f"Owned by the `{record_type.module}` module and written by the {record_type.loader}"
-        f" loader.{asked}"
+        " loader."
     )
 
 

@@ -13,7 +13,6 @@ from cmkit.database.code import same
 from cmkit.errors import Failure
 from cmkit.release import contents, history
 from cmkit.settings import TrackedFiles
-from cmkit.store import store
 
 COLUMNS = ["Class", "Language", "Files", "Added", "Removed"]
 SOURCE, GENERATED, UNTRACKED, OUTSIDE = "source", "generated", "untracked", "outside"
@@ -167,7 +166,7 @@ def command(
     try:
         as_of = moment.of("files")
         rows, uncounted = counts(tracked, _commits(settings, release, period))
-    except (moment.NoLoad, history.NoTag, store.NoStore, store.NotAStore, store.StoreBusy) as error:
+    except (moment.NoLoad, history.NoTag) as error:
         raise Failure(str(error)) from error
     path = csvfile.write(
         settings.output_folder,

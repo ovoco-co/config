@@ -425,7 +425,6 @@ TYPES: tuple[RecordType, ...] = (
         ),
         loader="people",
         key=("unique_name",),
-        exported=False,
         fields=(
             Field(
                 "unique_name",
@@ -447,7 +446,6 @@ TYPES: tuple[RecordType, ...] = (
         ),
         loader="people",
         key=("group_name", "unique_name"),
-        exported=False,
         fields=(
             Field("group_name", "text", "The group's name. With `unique_name`, the key."),
             Field("unique_name", "text", "The account's unique name."),

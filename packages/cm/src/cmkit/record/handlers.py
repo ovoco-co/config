@@ -7,26 +7,16 @@ from pathlib import Path
 from cmkit import api, extensions, layout, settings, table
 from cmkit.database import types as record_types
 from cmkit.errors import Failure
-from cmkit.record import export as record_export
+from cmkit.record import accounts as record_accounts
 from cmkit.record import fields as record_fields
 from cmkit.record import find as record_find
-from cmkit.record import join as record_join
 from cmkit.record import load_code, load_files, load_objectives, load_people, load_work_items
 from cmkit.record import model as record_model
 from cmkit.record import start as record_start
-from cmkit.store import store
-
-
-def _forward(folder: Path, s: settings.Settings) -> None:
-    """Add the tables and columns the store lacks; a store waiting for the upgrade still reads."""
-    store.create(folder)
-
-
-RECORDS = "records"
 
 
 def start(args: argparse.Namespace) -> tuple[int, str]:
-    """Write the settings file from its values and create the store."""
+    """Write the settings file from its values."""
     folder = settings.workspace_folder(args.workspace)
     paths = [Path(one) for one in args.clone]
     clone = paths[0] if paths else None
@@ -71,60 +61,9 @@ def start(args: argparse.Namespace) -> tuple[int, str]:
     planned = record_start.plan(folder, chosen, args.dry_run, sources, repositories, projects)
     if planned.differences:
         raise Failure(record_start.refusal(planned))
-    created = None if args.dry_run or planned.already else record_start.make(folder, planned)
-    return 0, record_start.text(planned, created, args.json)
-
-
-def create(args: argparse.Namespace) -> tuple[int, str]:
-    """Create the record store, or bring an existing one forward."""
-    s = api.settings_of(args)
-    folder = s.folder
-    result = store.create(folder)
-    if isinstance(result, store.Created):
-        return 0, f"Created {store.STORE_FILE} with {result.types} record types"
-    added = [
-        f"{n} {word if n == 1 else word + 's'}"
-        for n, word in ((result.added, "record type"), (result.columns, "column"))
-        if n
-    ]
-    if added:
-        lines = [f"{store.STORE_FILE} exists; added {' and '.join(added)}"]
-    elif result.backup is not None:
-        lines = [f"{store.STORE_FILE} exists; brought forward"]
-    else:
-        lines = [f"{store.STORE_FILE} exists; nothing changed"]
-    if result.backup is not None:
-        lines.append(f"Backed up to {result.backup}")
-    if result.waiting:
-        lines.append(
-            "A migration waits to change the store's keys. Run cm workspace upgrade --dry-run,"
-            " then cm workspace upgrade"
-        )
-    return 0, "\n".join(lines)
-
-
-def status(args: argparse.Namespace) -> tuple[int, str]:
-    """Count the rows of each record type."""
-    s = api.settings_of(args)
-    folder = s.folder
-    if layout.store(folder).is_file():
-        _forward(folder, s)
-    counts = store.status(folder)
-    if args.json:
-        return 0, json.dumps(counts, indent=2)
-    rows = [{"Record type": name, "Rows": count} for name, count in counts.items()]
-    return 0, table.render(rows)
-
-
-def join(args: argparse.Namespace) -> tuple[int, str]:
-    """Copy a project workspace's records into the store."""
-    s = api.settings_of(args)
-    store.create(s.folder)
-    at = api.now()
-    result = record_join.join(
-        s.folder, Path(args.project_workspace), at, args.dry_run, output_folder=s.output_folder
-    )
-    return 0, record_join.text(result, args.dry_run, s.folder)
+    if not (args.dry_run or planned.already):
+        record_start.make(folder, planned)
+    return 0, record_start.text(planned, args.json)
 
 
 def types(args: argparse.Namespace) -> tuple[int, str]:
@@ -167,20 +106,6 @@ def model(args: argparse.Namespace) -> tuple[int, str]:
     return 0, "\n".join(str(path) for path in record_model.export(api.settings_of(args)))
 
 
-def export(args: argparse.Namespace) -> tuple[int, str]:
-    """Write the records as CSV files for the warehouse, in the output folder."""
-    s = api.settings_of(args)
-    out = s.output_folder / RECORDS
-    if layout.store(s.folder).is_file():
-        _forward(s.folder, s)
-    written = record_export.write(s.folder, out, args.type, s.name, s.network)
-    manifest = out / record_export.MANIFEST
-    if args.json:
-        return 0, manifest.read_text(encoding="utf-8").rstrip()
-    rows = [{"Record type": w.type, "File": w.file, "Rows": w.rows} for w in written]
-    return 0, f"{table.render(rows)}\nWrote {manifest}"
-
-
 def load(args: argparse.Namespace) -> tuple[int, str]:
     """Run one loader: work items, code, tags, files, objectives, or people."""
     if args.reload and args.loader != "work-items":
@@ -204,3 +129,10 @@ def load(args: argparse.Namespace) -> tuple[int, str]:
     return api.per_project(
         args, lambda found: load_work_items.command(found, args.dry_run, args.json, args.reload)
     )
+
+
+def accounts(args: argparse.Namespace) -> tuple[int, str]:
+    """Write the accounts and group memberships for cm cmdb exchange people."""
+    api.settings_of(args)
+    made = record_accounts.write(Path(args.out))
+    return 0, "\n".join(f"Wrote {path}" for path in made)

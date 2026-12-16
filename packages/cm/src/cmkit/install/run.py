@@ -4,19 +4,13 @@ import json
 from dataclasses import asdict
 from pathlib import Path
 
-from cmkit import layout, output, sheet, table
+from cmkit import output, sheet, table
 from cmkit import settings as settings_module
 from cmkit.api import csvfile, moment
 from cmkit.errors import Failure
 from cmkit.install import compare, expected, reports
-from cmkit.store import store
 
-FAULTS = (sheet.NoFile, sheet.NoColumn, store.NoStore, store.NotAStore, store.StoreBusy)
-
-
-def _ready(settings: settings_module.Settings) -> None:
-    if layout.store(settings.folder).is_file():
-        store.create(settings.folder)
+FAULTS = (sheet.NoFile, sheet.NoColumn)
 
 
 def installs(
@@ -24,7 +18,6 @@ def installs(
 ) -> tuple[int, str]:
     """Load a table of install reports; exit 1 when a row was skipped."""
     try:
-        _ready(settings)
         output.ready(settings.output_folder, dry_run)
         report = reports.load(settings, Path(file), dry_run)
     except FAULTS as error:

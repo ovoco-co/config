@@ -9,7 +9,6 @@ from fakes.records import FakeRecords
 from cmkit.database import cmdb, records
 from cmkit.excerpt import components
 from cmkit.governance import decisions_file
-from cmkit.store import store
 
 
 @pytest.fixture
@@ -23,7 +22,6 @@ def test_interfaces_come_from_the_cmdb(held: FakeRecords, tmp_path: Path) -> Non
     held.cmdb.sheets[cmdb.INTERFACES] = [
         {"Interface": "Billing to Ledger", "Side A": "Billing", "Side B": "Ledger"}
     ]
-    store.create(tmp_path)
     assert components._interfaces() == [("Billing to Ledger", "Billing", "Ledger")]
     assert components.spelled("billing TO ledger") == "Billing to Ledger"
 

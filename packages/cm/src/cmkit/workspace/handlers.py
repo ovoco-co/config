@@ -8,19 +8,18 @@ from kitcore import pin as kitpin
 from cmkit import api, layout, settings
 from cmkit import pin as pin_module
 from cmkit.errors import Failure
-from cmkit.store import store
+from cmkit.workspace import upgrade as workspace_upgrade
 from cmkit.workspace import wheels as wheel_cleanup
 
 
 def upgrade(args: argparse.Namespace) -> tuple[int, str]:
-    """Back up, move the store to the latest format, and pin the kit."""
+    """Pin the workspace to this kit, or to the kit named."""
     folder = api.settings_of(args).folder
     if args.kit:
         code = pin_module.upgrade_to(folder, args.kit, args.wheels, args.dry_run)
         if code is not None:
             return code, ""
-    result = store.upgrade(folder, args.dry_run)
-    return 0, store.upgrade_text(layout.store(folder), result)
+    return 0, workspace_upgrade.text(workspace_upgrade.upgrade(folder, args.dry_run))
 
 
 def environment(args: argparse.Namespace) -> tuple[int, str]:

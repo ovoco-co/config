@@ -11,7 +11,7 @@ from typing import Any
 from kitcore import credentials
 from kitcore import sqlserver as sql
 
-from cmkit import layout, output, sheet, table
+from cmkit import output, sheet, table
 from cmkit import settings as settings_module
 from cmkit.ado import Client, CredentialRefused, ServerError, Unreachable
 from cmkit.api import csvfile, moment
@@ -32,7 +32,6 @@ from cmkit.release import (
     shipping,
     svd,
 )
-from cmkit.store import store
 from cmkit.transfer import manifest
 
 LIMITS = {"Title": 40}
@@ -66,9 +65,6 @@ def _build[Built](build: Callable[[], Built]) -> Built:
         manifest.NoItems,
         sheet.NoFile,
         sheet.NoColumn,
-        store.NoStore,
-        store.NotAStore,
-        store.StoreBusy,
     ) as error:
         raise Failure(str(error)) from error
 
@@ -170,7 +166,6 @@ def audits(
 
     With an iteration, it also compares the release with the changes planned for it.
     """
-    _ready(settings)
     report = _build(lambda: audit.rows(settings, tag, since, iteration))
     path = audit.record(settings, settings.folder, report, _now())
     line = change_listing.line_of(settings.as_code(report.repository))
@@ -210,11 +205,6 @@ def audits(
 DRY = "Dry run: nothing written"
 
 
-def _ready(settings: settings_module.Settings) -> None:
-    if layout.store(settings.folder).is_file():
-        store.create(settings.folder)
-
-
 def medias(
     settings: settings_module.Settings, tag: str, folder: str, dry_run: bool, as_json: bool
 ) -> tuple[int, str]:
@@ -222,7 +212,6 @@ def medias(
     earlier: list[str | None] = []
 
     def build() -> list[dict[str, Any]]:
-        _ready(settings)
         earlier.append(shipping.recorded_at(tag))
         return shipping.record_media(settings, tag, Path(folder), _now(), dry_run)
 
@@ -259,7 +248,6 @@ def scanned(
     """Load a release's scan results from a sheet or a SARIF file; exit 1 for a skipped row."""
 
     def build() -> shipping.Loaded:
-        _ready(settings)
         return shipping.load_scans(settings, tag, [Path(f) for f in files], _now(), dry_run, day)
 
     report = _build(build)
@@ -290,7 +278,6 @@ def decides(
     """
 
     def build() -> None:
-        _ready(settings)
         if kind == "promotion":
             baseline.require_confirmed(settings, settings.folder, tag)
         else:
@@ -339,7 +326,6 @@ def declares(
     """
 
     def build() -> baseline.Declaration:
-        _ready(settings)
         folder = settings.folder
         named = area or baseline.area_of(settings, folder, tag)
         if named and (again is not None or baseline.declaration(settings, folder, tag) is None):
@@ -401,7 +387,6 @@ def svds(settings: settings_module.Settings, tag: str, as_json: bool) -> tuple[i
     """Write a release's SVD, or name what it lacks and write nothing; exit 1 for the second."""
 
     def build() -> svd.Inputs:
-        _ready(settings)
         return svd.gather(settings, settings.folder, tag)
 
     made = _build(build)
@@ -476,7 +461,6 @@ def _compared(
     check: bool,
 ) -> tuple[int, str]:
     """Run the one comparison asked for, on the recorded bill of materials."""
-    _ready(settings)
     bill = _kept_bill(settings, tag)
     if compare:
         rows = sbom.compare(_kept_bill(settings, compare).packages, bill.packages)
@@ -529,7 +513,6 @@ def sboms(
         return _build(lambda: _compared(settings, tag, as_json, compare, check))
 
     def build() -> tuple[sbom.Bill, str]:
-        _ready(settings)
         if path is None:
             collection, project = settings.require_work_tracking()
             token = credentials.secret(settings.token_variable)
@@ -574,7 +557,6 @@ def designs(
 
     def build() -> tuple[list[design.DesignObject], bool]:
         found = settings.require_design(database)
-        _ready(settings)
         design.require_tag(tag)
         name = found.designed if side == "designed" else found.delivered
         with sql.connect(found.place, name, environ) as connection:
@@ -604,7 +586,6 @@ def design_checks(
 
     def build() -> tuple[list[design.Difference], str]:
         settings.require_design(database)
-        _ready(settings)
         found = design.compare(database, tag)
         at = _now()
         design.keep_findings(tag, database, "check", design.check_findings(database, found), at)
@@ -683,7 +664,6 @@ def design_audits(
     def build() -> tuple[str, design.Audit, str]:
         folders = list(settings.require_folders(database))
         clone = _clone(settings, tag)
-        _ready(settings)
         since, commits = design.release_commits(settings, tag, earlier)
         if since is None:
             raise design.Refused(f"No release before {tag}; the audit compares two releases")

@@ -9,7 +9,6 @@ from fakes.records import FakeRecords
 
 from cmkit.database import cmdb, records
 from cmkit.install import compare, expected
-from cmkit.store import store
 
 
 def _should(site: str, system: str, release: str, updates: str = "") -> dict[str, str]:
@@ -37,7 +36,6 @@ def test_the_expected_installs_are_the_cmdb_s_valid_rows(held: FakeRecords) -> N
 
 
 def test_compare_names_what_differs_from_the_cmdb(held: FakeRecords, tmp_path: Path) -> None:
-    store.create(tmp_path)
     held.facts.add(
         "install",
         [

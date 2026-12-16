@@ -6,7 +6,7 @@ import os
 from datetime import UTC, datetime
 from typing import Any
 
-from cmkit import api, layout, table
+from cmkit import api, table
 from cmkit.document import submissions
 from cmkit.status import changes as status_changes
 from cmkit.status import code_count as status_code_count
@@ -28,7 +28,6 @@ from cmkit.status import requirement_changes as status_requirement_changes
 from cmkit.status import reviews as status_reviews
 from cmkit.status import screening as status_screening
 from cmkit.status import trace_command, traces
-from cmkit.store import store
 
 
 def _unflagged(rows: list[dict[str, Any]]) -> bool:
@@ -64,8 +63,6 @@ def changes(args: argparse.Namespace) -> tuple[int, str]:
 def approved(args: argparse.Namespace) -> tuple[int, str]:
     """List the approved changes."""
     s = api.settings_of(args)
-    if args.iteration and layout.store(s.folder).is_file():
-        store.create(s.folder)
     return api.run_report(
         s,
         "approved",
@@ -79,8 +76,6 @@ def approved(args: argparse.Namespace) -> tuple[int, str]:
 def planned(args: argparse.Namespace) -> tuple[int, str]:
     """List the changes planned for an iteration."""
     s = api.settings_of(args)
-    if layout.store(s.folder).is_file():
-        store.create(s.folder)
     return api.run_report(
         s,
         "planned",
@@ -200,8 +195,6 @@ def evidence(args: argparse.Namespace) -> tuple[int, str]:
     """Assemble a deliverable's evidence."""
     s = api.settings_of(args)
     at = datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
-    if layout.store(s.folder).is_file():
-        store.create(s.folder)
     contract = submissions.chosen(s.document_contract, args.contract)
     found = status_evidence.rows(s, args.deliverable, contract, args.order)
     path = status_evidence.write(s, found, at)

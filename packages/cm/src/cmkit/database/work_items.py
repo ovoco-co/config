@@ -243,9 +243,9 @@ class MemoryWorkItems:
 class ScopedWorkItems:
     """The work item facts as a report shown for one project reads them.
 
-    A command's `--project` shows record.db for one project; this does the same for the work
-    item facts: the items whose area path is the project's or under it, or names no area, and
-    the project's iterations. Writing goes through as it is, since a load is never scoped.
+    A command's `--project` shows its reports for one project; for the work item facts that is
+    the items whose area path is the project's or under it, or names no area, and the
+    project's iterations. Writing goes through as it is, since a load is never scoped.
     """
 
     def __init__(self, inner: WorkItems, project: str) -> None:

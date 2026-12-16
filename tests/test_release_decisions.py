@@ -18,7 +18,6 @@ from cmkit.database.release_decisions import (
 from cmkit.database.tags import Tag
 from cmkit.governance import approvals, decisions_file, settle
 from cmkit.release import baseline, shipping
-from cmkit.store import store
 
 
 class Settings:
@@ -40,7 +39,6 @@ def held() -> Iterator[FakeRecords]:
 
 @pytest.fixture
 def folder(tmp_path: Path, held: FakeRecords) -> Path:
-    store.create(tmp_path)
     held.tags.put(Tag("v1.0", "lib", "a" * 40), [])
     return tmp_path
 

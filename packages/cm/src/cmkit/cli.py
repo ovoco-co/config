@@ -4,18 +4,15 @@ import argparse
 import os
 import sqlite3
 import sys
-from contextlib import AbstractContextManager, nullcontext
 from pathlib import Path
 from typing import Any
 
-from kitcore.lock import WorkspaceLock
 from kitcore.messages import message_of
 
 from cmkit import (
     __version__,
     api,
     extensions,
-    layout,
     settings,
 )
 from cmkit import pin as pin_module
@@ -154,28 +151,6 @@ def _blank(argv: list[str]) -> str | None:
     return None
 
 
-LOCK_WAIT = 30.0
-
-
-def _workspace_lock(args: argparse.Namespace) -> AbstractContextManager[object]:
-    """Take the workspace lock shared while a command runs in a folder with a store.
-
-    cm workspace upgrade takes the lock alone itself, so it starts when no command runs.
-    """
-    if (args.noun, args.verb) == ("workspace", "upgrade"):
-        return nullcontext()
-    folder = settings.workspace_folder(args.workspace)
-    if not layout.store(folder).is_file():
-        return nullcontext()
-    # a module whose command writes, such as the CMDB module's records load, takes the lock alone
-    module = next(
-        (m.found for m in (*extensions.KIT_MODULES, *extensions.LOADED) if m.name == args.noun),
-        None,
-    )
-    shared = module.shared(args) if module is not None and hasattr(module, "shared") else True
-    return WorkspaceLock(layout.lock_file(folder), timeout=LOCK_WAIT, shared=shared)
-
-
 def main(argv: list[str] | None = None) -> int:
     """Run the kit and return its exit code."""
     typed = list(sys.argv[1:] if argv is None else argv)
@@ -196,7 +171,7 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     if not args.noun or not args.verb:
         parser.print_help()
-        print("cm needs a command, such as cm record status", file=sys.stderr)
+        print("cm needs a command, such as cm database status", file=sys.stderr)
         return 2
     for stream in (sys.stdout, sys.stderr):
         if hasattr(stream, "reconfigure"):
@@ -220,7 +195,7 @@ def main(argv: list[str] | None = None) -> int:
         # the composition root: every command gets the CM database's records, opened only if
         # the command reads any (docs/architecture/phase-9-system-of-record.md)
         found = records.SqlServerRecords(lambda: api.settings_of(args))
-        with _workspace_lock(args), records.using(found):
+        with records.using(found):
             result: tuple[int, str] = args.handler(args)
     except Failure as error:
         print(error, file=sys.stderr)
