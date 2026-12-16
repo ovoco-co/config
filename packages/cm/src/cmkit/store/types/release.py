@@ -116,56 +116,6 @@ TYPES: tuple[RecordType, ...] = (
         ),
     ),
     RecordType(
-        name="problem_declaration",
-        kind="decision",
-        description=(
-            "The problems a release declared it ships with: its day and the count. A declaration"
-            " made again is a row of its own, and the row it replaces stays, marked withdrawn."
-        ),
-        loader="release",
-        key=("tag", "number"),
-        fields=(
-            Field("tag", "text", "The release's tag. With `number`, the key."),
-            Field("declared_on", "text", "The release's day, in UTC."),
-            Field("source", "text", "baseline confirmed or tagged: where the day came from."),
-            Field("recorded_at", "text", "When the declaration was recorded."),
-            Field("problems", "integer", "The count of problems declared."),
-            Field("number", "integer", "The declaration's number for the release, from 1."),
-            Field(
-                "area",
-                "text",
-                "The area path the declaration was made for. NULL where the command's `--area` and"
-                " the settings file's area line for the tag's repository are both left out.",
-            ),
-            Field("withdrawn_by", "text", "Who declared the release's problems again."),
-            Field("withdrawn_at", "text", "When the declaration made again took its place."),
-            Field("withdrawn_reason", "text", "Why the problems were declared again."),
-            Field(
-                "withdrawn_account",
-                "text",
-                "The signed-in account that declared the problems again.",
-            ),
-        ),
-    ),
-    RecordType(
-        name="declared_problem",
-        kind="bookkeeping",
-        description="One problem a release declared, with its state on the release's day.",
-        loader="release",
-        key=("tag", "declaration", "work_item_id"),
-        fields=(
-            Field(
-                "tag", "text", "The release's tag. With `declaration` and `work_item_id`, the key."
-            ),
-            Field("work_item_id", "integer", "The problem's work item."),
-            Field("type", "text", "The work item's type."),
-            Field("title", "text", "Its title on the release's day."),
-            Field("state", "text", "Its state on the release's day."),
-            Field("category", "text", "DR for a discrepancy report, NULL for a defect."),
-            Field("declaration", "integer", "The number of the declaration that lists it."),
-        ),
-    ),
-    RecordType(
         name="release_value",
         kind="copy",
         description="One value of a release's Software Version Description, from the CMDB.",

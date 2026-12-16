@@ -5,6 +5,11 @@ that leave the kit's behavior as it was are in the commit history, not here.
 
 ## Unreleased
 
+### Phase 9, step 2b-iii: problem declarations live in the CM database
+- `cm release problems` records the declaration, and the problems it lists, in the CM
+  database, kept for the tag's repository; declaring again marks the earlier one withdrawn
+  there. The release's status and its SVD read them there.
+
 ### Phase 9, step 2b-ii: release decisions live in the CM database
 - `cm release promote`, a scan exception and `cm governance confirm` record the decision in
   the CM database. The release's status, the baseline check, `cm governance approvals` and

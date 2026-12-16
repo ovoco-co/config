@@ -13,6 +13,7 @@ from cmkit.database.closed_releases import ClosedRelease
 from cmkit.database.commit_flags import CommitFlag
 from cmkit.database.controls import Control
 from cmkit.database.findings import Finding
+from cmkit.database.problem_declarations import ProblemDeclaration
 from cmkit.database.release_decisions import BASELINE_CONFIRMED, ReleaseDecision
 from cmkit.errors import Failure
 
@@ -285,6 +286,22 @@ class FileReleaseDecisions:
         raise ReadOnly("A build records no release decision; record it in a workspace")
 
 
+class NoProblemDeclarations:
+    """A build's problem declarations: none. The decisions file carries none, as before."""
+
+    def of_release(self, repository: str, tag: str) -> list[ProblemDeclaration]:
+        """Return none: a build reads no declaration."""
+        return []
+
+    def add(self, declaration: ProblemDeclaration) -> None:
+        """Refuse: a build declares no problems."""
+        raise ReadOnly("A build declares no problems; declare them in a workspace")
+
+    def withdraw(self, declaration: ProblemDeclaration) -> None:
+        """Refuse: a build declares no problems."""
+        raise ReadOnly("A build declares no problems; declare them in a workspace")
+
+
 class BuildCommitFlags:
     """The flags a build notes, kept for its command alone: a build's flags measure nothing."""
 
@@ -320,6 +337,7 @@ class FileRecords:
         self.findings = findings
         self.release_decisions = release_decisions
         self.commit_flags = BuildCommitFlags()
+        self.problem_declarations = NoProblemDeclarations()
 
     def commit(self) -> None:
         """Do nothing: the file's records are read-only, so there's nothing to keep."""

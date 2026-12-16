@@ -9,7 +9,8 @@ from kitcore import account
 
 from cmkit import settings as settings_module
 from cmkit.change.paths import under
-from cmkit.database import records
+from cmkit.database import problem_declarations, records
+from cmkit.database.problem_declarations import DeclaredProblem, ProblemDeclaration
 from cmkit.database.release_decisions import BASELINE_CONFIRMED, of_kind
 from cmkit.errors import Failure
 from cmkit.release import history
@@ -241,41 +242,40 @@ def _states_now(db: Any) -> dict[int, str]:
     }
 
 
-def declaration(folder: Path, tag: str) -> Declaration | None:
+def declaration(settings: settings_module.Settings, folder: Path, tag: str) -> Declaration | None:
     """Return the release's standing declaration with each problem's state now, or None.
 
     Outcomes: the declaration not withdrawn, with each earlier one that a declaration made
-    again took the place of; a store made before the declaration gains its tables first, and
-    one made before a declaration could be made again gains its key, its declaration the first.
+    again took the place of; NoTag for a tag the store lacks.
     """
     store.create(folder)
     with store.connect(folder) as db:
         tag_commit(db, tag)
-        head = db.execute(
-            "SELECT declared_on, source, recorded_at, number, area FROM problem_declaration"
-            " WHERE tag = ? AND withdrawn_at IS NULL",
-            (tag,),
-        ).fetchone()
-        if not head:
-            return None
-        rows = db.execute(
-            "SELECT work_item_id, type, title, state, category FROM declared_problem"
-            " WHERE tag = ? AND declaration = ? ORDER BY work_item_id",
-            (tag, head[3]),
-        ).fetchall()
-        earlier = db.execute(
-            "SELECT number, declared_on, problems, withdrawn_by, withdrawn_at, withdrawn_reason"
-            " FROM problem_declaration WHERE tag = ? AND withdrawn_at IS NOT NULL ORDER BY number",
-            (tag,),
-        ).fetchall()
         now = _states_now(db)
-    found = Declaration(tag, str(head[0]), str(head[1]), str(head[2]))
-    found.number, found.area = int(head[3] or 1), str(head[4] or "")
-    found.problems = [Problem(int(n), k, t, s, c or "") for n, k, t, s, c in rows]
+    held = records.current().problem_declarations.of_release(
+        repository_of(settings, folder, tag), tag
+    )
+    head = problem_declarations.standing(held)
+    if head is None:
+        return None
+    found = Declaration(tag, str(head.declared_on), str(head.source), str(head.recorded_at))
+    found.number, found.area = head.number, str(head.area or "")
+    found.problems = [
+        Problem(p.work_item_id, str(p.type), str(p.title), str(p.state), p.category or "")
+        for p in head.listed
+    ]
     found.now = {p.number: now.get(p.number, "") for p in found.problems}
     found.withdrawn = [
-        Withdrawn(int(n), str(day), int(count or 0), str(by or ""), str(at), str(why or ""))
-        for n, day, count, by, at, why in earlier
+        Withdrawn(
+            d.number,
+            str(d.declared_on),
+            int(d.problems or 0),
+            str(d.withdrawn_by or ""),
+            str(d.withdrawn_at),
+            str(d.withdrawn_reason or ""),
+        )
+        for d in held
+        if d.withdrawn_at
     ]
     return found
 
@@ -311,7 +311,7 @@ def declare(
     path and the paths under it alone; with again, a declaration with the next number, and the
     earlier one kept and marked withdrawn; NoDeclaration with again where the release has none.
     """
-    earlier = declaration(folder, tag)
+    earlier = declaration(settings, folder, tag)
     if earlier is not None and again is None:
         return earlier
     if earlier is None and again is not None:
@@ -343,28 +343,36 @@ def declare(
                     again.reason,
                 ),
             ]
-        if not dry_run:
-            if again is not None:
-                db.execute(
-                    "UPDATE problem_declaration SET withdrawn_by = ?, withdrawn_at = ?,"
-                    " withdrawn_reason = ?, withdrawn_account = ?"
-                    " WHERE tag = ? AND withdrawn_at IS NULL",
-                    (again.by, at, again.reason, account.signed_in(), tag),
+    if not dry_run:
+        session = records.current()
+        repository = repository_of(settings, folder, tag)
+        if earlier is not None and again is not None:
+            session.problem_declarations.withdraw(
+                ProblemDeclaration(
+                    repository,
+                    tag,
+                    earlier.number,
+                    withdrawn_by=again.by,
+                    withdrawn_at=at,
+                    withdrawn_reason=again.reason,
+                    withdrawn_account=account.signed_in(),
                 )
-            db.execute(
-                "INSERT INTO problem_declaration"
-                " (tag, declared_on, source, recorded_at, problems, number, area)"
-                " VALUES (?,?,?,?,?,?,?)",
-                (tag, made.day, source, at, len(problems), made.number, area or None),
             )
-            db.executemany(
-                "INSERT INTO declared_problem"
-                " (tag, work_item_id, type, title, state, category, declaration)"
-                " VALUES (?,?,?,?,?,?,?)",
-                [
-                    (tag, p.number, p.kind, p.title, p.state, p.category, made.number)
+        session.problem_declarations.add(
+            ProblemDeclaration(
+                repository,
+                tag,
+                made.number,
+                declared_on=made.day,
+                source=source,
+                recorded_at=at,
+                problems=len(problems),
+                area=area or None,
+                listed=[
+                    DeclaredProblem(p.number, p.kind, p.title, p.state, p.category or None)
                     for p in problems
                 ],
             )
-            db.commit()
+        )
+        session.commit()
     return made

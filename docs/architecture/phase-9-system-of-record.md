@@ -346,7 +346,12 @@ flowchart LR
     tag names, else the one the settings name (`baseline.repository_of`). A workspace with
     several repositories then keeps each release under its own. The decisions file carries
     baseline confirmations alone, as before: a build promotes nothing.
-  - **2b-iii:** problem declarations and declared problems.
+  - **2b-iii (problem declarations, done):** the `ProblemDeclarations` port (`of_release`,
+    `add`, `withdraw`) and the rule `standing`, in `cmkit/database/problem_declarations.py`.
+    A declaration and the problems it lists are added in one transaction. A build reads no
+    declaration, as before.
+
+  **2b is done:** `record.db` holds no release decision.
 - **2c transfer:** transfer, transfer_item, receipt, receipt_item. `cm transfer request`,
   `approve`, `receive`, `receipt`, `list` and `show`.
 - **2d excerpt:** excerpt_mark. `cm excerpt mark`.
