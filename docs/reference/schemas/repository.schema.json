@@ -1,0 +1,151 @@
+{
+  "$schema": "http://json-schema.org/draft-04/schema#",
+  "title": "cm-kit cm-repository.toml",
+  "type": "object",
+  "properties": {
+    "format": {
+      "type": "integer"
+    },
+    "work_tracking": {
+      "type": "object",
+      "properties": {
+        "approvers": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "The people who may approve a change, by display name or account"
+        }
+      },
+      "additionalProperties": false
+    },
+    "svd": {
+      "type": "object",
+      "properties": {
+        "sections_folder": {
+          "type": "string",
+          "description": "The folder of the version description's sections"
+        },
+        "title": {
+          "type": "string",
+          "description": "The version description's title",
+          "default": "Software Version Description"
+        },
+        "system": {
+          "type": "string",
+          "description": "The system the version description is of"
+        },
+        "markings": {
+          "type": "string",
+          "description": "The markings on each page"
+        },
+        "prepared_for": {
+          "type": "string",
+          "description": "Who the version description is for"
+        },
+        "prepared_by": {
+          "type": "string",
+          "description": "Who prepares the version description"
+        },
+        "distribution": {
+          "type": "string",
+          "description": "The distribution statement"
+        },
+        "fields": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "The work item fields the description lists"
+        },
+        "tailored_out": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "The sections tailored out of the description"
+        }
+      },
+      "additionalProperties": false
+    },
+    "branching": {
+      "type": "object",
+      "properties": {
+        "release_branches": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "The release branches, as names or patterns"
+        },
+        "protected_branches": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "The branches no one pushes to but through a pull request"
+        },
+        "work_item_in_branch": {
+          "type": "string",
+          "description": "The pattern of a branch name, with the work item's number in its one pair of brackets"
+        }
+      },
+      "additionalProperties": false
+    },
+    "atc": {
+      "type": "object",
+      "properties": {
+        "requirements": {
+          "type": "string",
+          "description": "The folder of ATC's requirement files"
+        },
+        "runs": {
+          "type": "boolean",
+          "description": "Whether the repository's builds run ATC"
+        }
+      },
+      "additionalProperties": false
+    },
+    "repository": {
+      "type": "object",
+      "properties": {
+        "release_branch": {
+          "type": "string",
+          "description": "The repository's release branch"
+        },
+        "build": {
+          "type": "string",
+          "description": "The build that gates the repository"
+        },
+        "approvers": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Who may approve the repository's changes"
+        },
+        "area": {
+          "type": "string",
+          "description": "The area path of the repository's work"
+        },
+        "release": {
+          "type": "string",
+          "description": "The release the repository is part of"
+        },
+        "parent_branch": {
+          "type": "string",
+          "description": "The branch it was made from"
+        }
+      },
+      "additionalProperties": false
+    },
+    "branch_policies": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "description": "The policies of one of the repository's branches"
+      }
+    }
+  },
+  "additionalProperties": false
+}

@@ -1,0 +1,62 @@
+{
+  "$schema": "http://json-schema.org/draft-04/schema#",
+  "title": "cm-kit cm-local.toml",
+  "type": "object",
+  "properties": {
+    "format": {
+      "type": "integer"
+    },
+    "code": {
+      "type": "object",
+      "properties": {
+        "clone": {
+          "type": "string",
+          "description": "Where the repository is cloned on this computer"
+        }
+      },
+      "additionalProperties": false
+    },
+    "warehouse": {
+      "type": "object",
+      "properties": {
+        "certificate": {
+          "type": "string",
+          "description": "The certificate of the authority that signed the server's; \"none\" accepts an unencrypted connection"
+        }
+      },
+      "additionalProperties": false
+    },
+    "clones": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string",
+        "description": "Where a repository is cloned on this computer"
+      }
+    },
+    "workspaces": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string",
+        "description": "Another workspace's folder on this computer"
+      }
+    },
+    "kit": {
+      "type": "object",
+      "properties": {
+        "wheels": {
+          "type": "string",
+          "description": "The folder of the kit's wheels on this computer"
+        }
+      },
+      "additionalProperties": false
+    },
+    "cmdb": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "description": "The CMDB module's lines on this computer"
+      }
+    }
+  },
+  "additionalProperties": false
+}

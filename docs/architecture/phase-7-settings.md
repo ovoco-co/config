@@ -148,9 +148,15 @@ flowchart LR
     t4 --> t5["7.5 A collection<br/>for each repository"]
 ```
 
-1. **7.1 The table.** Declare every line, and generate the schemas and the reference page from
-   it. The gate checks them. A test proves the table and today's parser agree: every line the
-   parser reads is declared, and every declared line is read.
+1. **7.1 The table (done).** Every line is declared in `cmkit/settings/lines.py`, 150 of
+   them across the three files; `tools/settings_reference.py` writes
+   `docs/reference/settings.md` and the three schemas in `docs/reference/schemas/`, and the
+   gate checks them. **Design calls:** the parser's `KNOWN` is worked out from the table now,
+   so the two can't disagree (a test holds them equal), and the rest of the parser moves onto
+   the table in 7.2; whether a project's table may set a line is worked out from the rule the
+   code already kept (the app's sections, but the server's lines and the app-alone
+   sections), not declared line by line; the schemas give `code.repositories` its table form,
+   since the one-file layout's list form goes in 7.3.
 2. **7.2 The parser.** Make reading, placement and `cm settings show` work from the table,
    with every fault at once. Remove the old tables `KNOWN`, `REPOSITORY_FILE_LINES`,
    `LIST_HOME` and the like.

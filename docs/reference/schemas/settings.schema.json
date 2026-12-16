@@ -1,0 +1,757 @@
+{
+  "$schema": "http://json-schema.org/draft-04/schema#",
+  "title": "cm-kit settings.toml",
+  "type": "object",
+  "properties": {
+    "format": {
+      "type": "integer"
+    },
+    "workspace": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "The workspace's name, which its facts and reports carry"
+        },
+        "network": {
+          "type": "string",
+          "description": "The network the workspace is on, such as low or high"
+        }
+      },
+      "additionalProperties": false
+    },
+    "work_tracking": {
+      "type": "object",
+      "properties": {
+        "collection": {
+          "type": "string",
+          "description": "The Azure DevOps collection the work items are in"
+        },
+        "project": {
+          "type": "string",
+          "description": "The Azure DevOps project of the app"
+        },
+        "token_variable": {
+          "type": "string",
+          "description": "The variable, or Credential Manager entry, that holds the personal access token",
+          "default": "CM_TOKEN"
+        },
+        "approved_state": {
+          "type": "string",
+          "description": "The state a change is in once it's approved",
+          "default": "Approved"
+        },
+        "withdrawn_states": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "The states that withdraw a change's approval",
+          "default": [
+            "Removed"
+          ]
+        },
+        "approvers": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "The people who may approve a change, by display name or account"
+        },
+        "approver_group": {
+          "type": "string",
+          "description": "The group whose members may approve a change",
+          "default": "Product Owners"
+        },
+        "design_document_field": {
+          "type": "string",
+          "description": "The work item field that links a change's design document"
+        },
+        "story_points_field": {
+          "type": "string",
+          "description": "The field of a work item's story points",
+          "default": "Microsoft.VSTS.Scheduling.StoryPoints"
+        },
+        "severity_field": {
+          "type": "string",
+          "description": "The field of a defect's severity",
+          "default": "Microsoft.VSTS.Common.Severity"
+        },
+        "defect_types": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "The work item types that are defects",
+          "default": [
+            "Bug"
+          ]
+        },
+        "change_types": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "The work item types that are changes"
+        },
+        "planned_increment_field": {
+          "type": "string",
+          "description": "The field of the program increment a work item is planned for",
+          "default": "Custom.PlannedProgramIncrement"
+        },
+        "increments": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "Each program increment with the iteration path it covers"
+        },
+        "cause_field": {
+          "type": "string",
+          "description": "The field of a defect's cause",
+          "default": "Custom.Cause"
+        },
+        "board_priority_field": {
+          "type": "string",
+          "description": "The field of a work item's board priority",
+          "default": "Custom.BoardPriority"
+        },
+        "found_in_release_field": {
+          "type": "string",
+          "description": "The field of the release a defect was found in",
+          "default": "Custom.FoundInRelease"
+        },
+        "proposed_fix_field": {
+          "type": "string",
+          "description": "The field of a defect's proposed fix",
+          "default": "Microsoft.VSTS.CMMI.ProposedFix"
+        },
+        "workaround_field": {
+          "type": "string",
+          "description": "The field of a defect's workaround",
+          "default": "Custom.Workaround"
+        }
+      },
+      "additionalProperties": false
+    },
+    "code": {
+      "type": "object",
+      "properties": {
+        "repository": {
+          "type": "string",
+          "description": "The repository, where the file lists one"
+        },
+        "integration_branch": {
+          "type": "string",
+          "description": "The branch pull requests complete into"
+        },
+        "release_branch": {
+          "type": "string",
+          "description": "The branch a release is cut from, where it isn't the tag's"
+        },
+        "repositories": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "properties": {
+              "<repository>": {
+                "type": "string",
+                "description": "The project the repository is in"
+              }
+            }
+          },
+          "description": "The other repositories, each with its integration branch"
+        },
+        "team_lead_group": {
+          "type": "string",
+          "description": "The group of team leads",
+          "default": "Team Leads"
+        },
+        "project_lead_group": {
+          "type": "string",
+          "description": "The group of project leads",
+          "default": "Project Leads"
+        },
+        "tag_groups": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "The groups whose members may make a release tag",
+          "default": [
+            "Build Engineers",
+            "Configuration Management"
+          ]
+        },
+        "report_period_days": {
+          "type": "integer",
+          "description": "The days a report looks back over",
+          "default": 90
+        },
+        "unit_test_evidence": {
+          "type": "string",
+          "description": "The name of the unit test evidence a pull request carries",
+          "default": "unit test"
+        },
+        "clone": {
+          "type": "string",
+          "description": "Where the repository is cloned on this computer"
+        },
+        "default": {
+          "type": "string",
+          "description": "The default repository among the tables of code.repositories"
+        }
+      },
+      "additionalProperties": false
+    },
+    "intake": {
+      "type": "object",
+      "properties": {
+        "export_type": {
+          "type": "string",
+          "description": "The work item type the tracker's export holds"
+        },
+        "number_field": {
+          "type": "string",
+          "description": "The export's field of a change request's number"
+        },
+        "reference_field": {
+          "type": "string",
+          "description": "The export's field of a change request's reference"
+        },
+        "category_field": {
+          "type": "string",
+          "description": "The export's field a change request's category is read from"
+        },
+        "feature_type": {
+          "type": "string",
+          "description": "The work item type a change request becomes",
+          "default": "Feature"
+        },
+        "fields": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "Each export field with the work item field it fills"
+        },
+        "categories": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "Each change request type with the category it is"
+        }
+      },
+      "additionalProperties": false
+    },
+    "release": {
+      "type": "object",
+      "properties": {
+        "blocking_categories": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "The scan categories whose findings block a release"
+        },
+        "blocking_levels": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "The finding levels that block a release"
+        },
+        "types": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "Each release type with what it means"
+        }
+      },
+      "additionalProperties": false
+    },
+    "service": {
+      "type": "object",
+      "properties": {
+        "request_type": {
+          "type": "string",
+          "description": "The work item type of a service request"
+        },
+        "change_type": {
+          "type": "string",
+          "description": "The work item type of a service change"
+        },
+        "service_field": {
+          "type": "string",
+          "description": "The field of the service a request is for"
+        },
+        "change_field": {
+          "type": "string",
+          "description": "The field that links a request to its change"
+        },
+        "board": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "The board columns of the service desk"
+        }
+      },
+      "additionalProperties": false
+    },
+    "svd": {
+      "type": "object",
+      "properties": {
+        "sections_folder": {
+          "type": "string",
+          "description": "The folder of the version description's sections"
+        },
+        "title": {
+          "type": "string",
+          "description": "The version description's title",
+          "default": "Software Version Description"
+        },
+        "system": {
+          "type": "string",
+          "description": "The system the version description is of"
+        },
+        "markings": {
+          "type": "string",
+          "description": "The markings on each page"
+        },
+        "prepared_for": {
+          "type": "string",
+          "description": "Who the version description is for"
+        },
+        "prepared_by": {
+          "type": "string",
+          "description": "Who prepares the version description"
+        },
+        "distribution": {
+          "type": "string",
+          "description": "The distribution statement"
+        },
+        "fields": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "The work item fields the description lists"
+        },
+        "tailored_out": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "The sections tailored out of the description"
+        }
+      },
+      "additionalProperties": false
+    },
+    "output": {
+      "type": "object",
+      "properties": {
+        "folder": {
+          "type": "string",
+          "description": "The folder reports are written into",
+          "default": "output"
+        }
+      },
+      "additionalProperties": false
+    },
+    "branching": {
+      "type": "object",
+      "properties": {
+        "release_branches": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "The release branches, as names or patterns"
+        },
+        "protected_branches": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "The branches no one pushes to but through a pull request"
+        },
+        "work_item_in_branch": {
+          "type": "string",
+          "description": "The pattern of a branch name, with the work item's number in its one pair of brackets"
+        }
+      },
+      "additionalProperties": false
+    },
+    "atc": {
+      "type": "object",
+      "properties": {
+        "evidence_store": {
+          "type": "string",
+          "description": "The folder ATC stores each run's evidence in"
+        },
+        "requirements": {
+          "type": "string",
+          "description": "The folder of ATC's requirement files"
+        },
+        "requirement_field": {
+          "type": "string",
+          "description": "The work item field that names a change's requirement"
+        },
+        "sources_folders": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "The folders ATC traces source files under"
+        },
+        "specifications": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "description": "Each specification with the paragraphs it has"
+        },
+        "minimum_gates": {
+          "type": "integer",
+          "description": "The fewest gates an ATC run has to pass"
+        }
+      },
+      "additionalProperties": false
+    },
+    "warehouse": {
+      "type": "object",
+      "properties": {
+        "server": {
+          "type": "string",
+          "description": "The SQL Server of the CM database and the warehouse"
+        },
+        "port": {
+          "type": "integer",
+          "description": "The SQL Server's port",
+          "default": 1433
+        },
+        "authentication": {
+          "type": "string",
+          "enum": [
+            "sql",
+            "windows"
+          ],
+          "description": "How to sign in to the SQL Server",
+          "default": "sql"
+        },
+        "user": {
+          "type": "string",
+          "description": "The SQL login, for a sql sign-in"
+        },
+        "password_variable": {
+          "type": "string",
+          "description": "The variable that holds the SQL login's password",
+          "default": "CM_WAREHOUSE_PASSWORD"
+        },
+        "cm_database": {
+          "type": "string",
+          "description": "The CM database: the CMDB, the records and the facts"
+        },
+        "database": {
+          "type": "string",
+          "description": "The warehouse's database, where it isn't the CM database"
+        },
+        "schema": {
+          "type": "string",
+          "description": "The warehouse's schema",
+          "default": "wh"
+        },
+        "rebuildable": {
+          "type": "boolean",
+          "description": "Whether the warehouse's tables may be dropped and made again",
+          "default": false
+        },
+        "rebuild_user": {
+          "type": "string",
+          "description": "The SQL login that may drop the warehouse's tables"
+        },
+        "rebuild_password_variable": {
+          "type": "string",
+          "description": "The variable that holds the rebuild login's password",
+          "default": "CM_WAREHOUSE_REBUILD_PASSWORD"
+        },
+        "certificate": {
+          "type": "string",
+          "description": "The certificate of the authority that signed the server's; \"none\" accepts an unencrypted connection"
+        }
+      },
+      "additionalProperties": false
+    },
+    "document": {
+      "type": "object",
+      "properties": {
+        "contract": {
+          "type": "string",
+          "description": "The contract the deliverables are under"
+        }
+      },
+      "additionalProperties": false
+    },
+    "tracked_files": {
+      "type": "object",
+      "properties": {
+        "folders": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "The folders whose files are counted, from the repository's top"
+        },
+        "generated": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "The generated files left out of the counts"
+        },
+        "languages": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "description": "Each language with its file extensions"
+        }
+      },
+      "additionalProperties": false
+    },
+    "policies": {
+      "type": "object",
+      "properties": {
+        "build": {
+          "type": "string",
+          "description": "The build a pull request has to pass"
+        },
+        "minimum_approver_count": {
+          "type": "integer",
+          "description": "The fewest approvals a pull request needs",
+          "default": 1
+        },
+        "creator_vote_counts": {
+          "type": "boolean",
+          "description": "Whether the creator's own vote counts"
+        },
+        "reset_on_source_push": {
+          "type": "boolean",
+          "description": "Whether a push resets the votes"
+        },
+        "block_last_pusher_vote": {
+          "type": "boolean",
+          "description": "Whether the last pusher's vote is refused"
+        },
+        "allow_squash": {
+          "type": "boolean",
+          "description": "Whether a squash merge is allowed"
+        },
+        "allow_no_fast_forward": {
+          "type": "boolean",
+          "description": "Whether a merge commit is allowed"
+        },
+        "allow_rebase": {
+          "type": "boolean",
+          "description": "Whether a rebase and fast-forward is allowed"
+        },
+        "allow_rebase_merge": {
+          "type": "boolean",
+          "description": "Whether a rebase with a merge commit is allowed"
+        },
+        "required_reviewers": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          },
+          "description": "The reviewers each pull request needs"
+        },
+        "builds": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "Each repository's build, where it isn't policies.build"
+        }
+      },
+      "additionalProperties": false
+    },
+    "designs": {
+      "type": "object",
+      "properties": {
+        "<database>": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "properties": {
+              "server": {
+                "type": "string",
+                "description": "The SQL Server of the design databases"
+              },
+              "port": {
+                "type": "integer",
+                "description": "The SQL Server's port",
+                "default": 1433
+              },
+              "authentication": {
+                "type": "string",
+                "enum": [
+                  "sql",
+                  "windows"
+                ],
+                "description": "How to sign in",
+                "default": "sql"
+              },
+              "user": {
+                "type": "string",
+                "description": "The SQL login, for a sql sign-in"
+              },
+              "password_variable": {
+                "type": "string",
+                "description": "The variable that holds the SQL login's password",
+                "default": "CM_DESIGN_PASSWORD"
+              },
+              "certificate": {
+                "type": "string",
+                "description": "The certificate of the server's authority"
+              },
+              "designed": {
+                "type": "string",
+                "description": "The database the design is kept in"
+              },
+              "delivered": {
+                "type": "string",
+                "description": "The database the release delivered"
+              },
+              "folders": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "The folders of the design's scripts"
+              }
+            }
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "settings": {
+      "type": "object",
+      "properties": {
+        "repository": {
+          "type": "string",
+          "description": "The repository that holds the settings"
+        },
+        "branch": {
+          "type": "string",
+          "description": "The settings repository's branch"
+        },
+        "project": {
+          "type": "string",
+          "description": "The settings repository's project"
+        },
+        "refuse_full_copy": {
+          "type": "boolean",
+          "description": "Whether a repository's file may not copy the app's whole"
+        },
+        "known_differences": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "The differences between files the team accepts"
+        },
+        "comment_limit": {
+          "type": "integer",
+          "description": "The longest comment a settings file may carry"
+        }
+      },
+      "additionalProperties": false
+    },
+    "repositories": {
+      "type": "object",
+      "properties": {
+        "<repository>": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "properties": {
+              "project": {
+                "type": "string",
+                "description": "The project the repository is in"
+              },
+              "integration_branch": {
+                "type": "string",
+                "description": "The branch the repository's pull requests complete into"
+              },
+              "release_branch": {
+                "type": "string",
+                "description": "The repository's release branch"
+              },
+              "release_branches": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "The repository's release branches"
+              },
+              "protected_branches": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "The repository's protected branches"
+              },
+              "build": {
+                "type": "string",
+                "description": "The build that gates the repository"
+              },
+              "approvers": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "Who may approve the repository's changes"
+              },
+              "atc": {
+                "type": "boolean",
+                "description": "Whether the repository's builds run ATC"
+              },
+              "area": {
+                "type": "string",
+                "description": "The area path of the repository's work"
+              },
+              "release": {
+                "type": "string",
+                "description": "The release the repository is part of"
+              },
+              "parent_branch": {
+                "type": "string",
+                "description": "The branch it was made from"
+              }
+            }
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "projects": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "description": "The lines of the app's sections set for one project"
+      }
+    }
+  },
+  "additionalProperties": false
+}
