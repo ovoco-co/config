@@ -1,0 +1,7 @@
+apiVersion: v2
+name: cm-kit
+description: The cm-kit's scheduled jobs and its database update, on Kubernetes
+type: application
+# Both follow the repository's VERSION, written by tools/bump_version.py.
+version: 0.25.21
+appVersion: "0.25.21"

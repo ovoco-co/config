@@ -1,0 +1,24 @@
+{{- if .Values.upgrade.enabled }}
+# The database update, once for each version, before the chart's jobs change: the kit's
+# migrations, then the CMDB's model into the job's workspace and its tables. A failed update
+# isn't retried, and its Job is kept for its log until the next install or upgrade.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: cm-upgrade-{{ .Chart.AppVersion | replace "." "-" }}
+  labels:
+    {{- include "cm-kit.labels" . | nindent 4 }}
+  annotations:
+    helm.sh/hook: pre-install,pre-upgrade
+    helm.sh/hook-delete-policy: before-hook-creation
+spec:
+  backoffLimit: 0
+  activeDeadlineSeconds: {{ .Values.upgrade.deadlineSeconds }}
+  template:
+    metadata:
+      labels:
+        {{- include "cm-kit.labels" . | nindent 8 }}
+        cm-kit/job: upgrade
+    spec:
+      {{- include "cm-kit.pod" (dict "root" . "command" (list "sh" "-c" "cm database upgrade && cm cmdb start && cm cmdb tables apply")) | nindent 6 }}
+{{- end }}

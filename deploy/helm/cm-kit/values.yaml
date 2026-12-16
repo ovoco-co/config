@@ -1,0 +1,64 @@
+# The cm-kit chart's values (Phase 11, step 11.2). Names such as registry.example.local are
+# examples: replace them with yours.
+
+image:
+  repository: registry.example.local/cm-kit
+  # Empty, the chart's appVersion: the kit's version.
+  tag: ""
+  pullPolicy: IfNotPresent
+
+# The ConfigMap of the workspace's settings files: settings.toml, the app's file from the
+# settings repository, and cm-local.toml, this network's. The GitOps tool keeps it from Git.
+# cm-local.toml carries the [cmdb] section, as the jobs can't write to it.
+settings:
+  configMap: cm-settings
+
+# The Secret of the variables the settings name: the CM database's password and the Azure
+# DevOps token. The chart reads it, and never makes or holds it.
+secrets:
+  name: cm-secrets
+
+# The claim of the file share the jobs write their output and read the ATC evidence from.
+share:
+  claim: cm-share
+
+timeZone: Etc/UTC
+
+# The database update, run once before each install or upgrade of the chart: the kit's
+# migrations, then the CMDB's tables. A failed update isn't retried; its log is kept.
+upgrade:
+  enabled: true
+  deadlineSeconds: 1800
+
+# The safety rules every scheduled job keeps.
+safety:
+  backoffLimit: 2
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 5
+
+# One CronJob for each. deadlineSeconds stops a run that hangs before the next is due.
+jobs:
+  - name: load-work-items
+    schedule: "5 * * * *"
+    args: [record, load, work-items]
+    deadlineSeconds: 3000
+  - name: load-code
+    schedule: "20 * * * *"
+    args: [record, load, code]
+    deadlineSeconds: 2400
+  - name: load-tags
+    schedule: "45 * * * *"
+    args: [record, load, tags]
+    deadlineSeconds: 900
+  - name: warehouse-dimensions
+    schedule: "0 1 * * *"
+    args: [warehouse, dimensions]
+    deadlineSeconds: 3600
+  - name: warehouse-facts
+    schedule: "0 2 * * *"
+    args: [warehouse, facts]
+    deadlineSeconds: 7200
+  - name: settings-check
+    schedule: "0 5 * * *"
+    args: [settings, check]
+    deadlineSeconds: 1800

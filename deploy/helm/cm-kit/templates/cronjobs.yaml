@@ -1,0 +1,27 @@
+{{- range .Values.jobs }}
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: {{ .name }}
+  labels:
+    {{- include "cm-kit.labels" $ | nindent 4 }}
+spec:
+  schedule: {{ .schedule | quote }}
+  timeZone: {{ $.Values.timeZone | quote }}
+  # Never two at once: a run due while the last is still going is skipped.
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: {{ $.Values.safety.successfulJobsHistoryLimit }}
+  failedJobsHistoryLimit: {{ $.Values.safety.failedJobsHistoryLimit }}
+  jobTemplate:
+    spec:
+      backoffLimit: {{ $.Values.safety.backoffLimit }}
+      activeDeadlineSeconds: {{ .deadlineSeconds }}
+      template:
+        metadata:
+          labels:
+            {{- include "cm-kit.labels" $ | nindent 12 }}
+            cm-kit/job: {{ .name }}
+        spec:
+          {{- include "cm-kit.pod" (dict "root" $ "args" .args) | nindent 10 }}
+{{- end }}

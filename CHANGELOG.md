@@ -5,6 +5,10 @@ that leave the kit's behavior as it was are in the commit history, not here.
 
 ## Unreleased
 
+### Phase 11, step 11.2: the Helm chart
+- `deploy/helm/cm-kit/`: the kit's scheduled jobs as CronJobs and the database update as a
+  pre-install and pre-upgrade hook, each keeping the safety rules, which CI checks.
+
 ### Phase 11, step 11.1: the image
 - `deploy/container/Dockerfile`: the kit's wheels on Python 3.13 slim, run as user 1000, its
   entry point `cm`. CI builds it and checks it prints the version and isn't root.

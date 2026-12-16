@@ -667,7 +667,18 @@ it. The examples in KEDA's documentation are for Azure DevOps Services.
    mirror of Docker Hub's library, as Docker Hub refused the runner a token. Scanning the
    image and its software bill of materials
    come with the chart's CI in 11.3.
-2. **11.2 The chart**, from steps 3, 5, 6 and 7.
+2. **11.2 The chart**, from steps 3, 5, 6 and 7. **(done)** `deploy/helm/cm-kit/`: one
+   CronJob for each row of 1.3 (the loads hourly, the warehouse and the settings check each
+   night), and the database update as a `pre-install,pre-upgrade` hook. Every pod runs as
+   user 1000 on a read-only root, with the settings ConfigMap, the share and the Secret the
+   values name. CI lints and renders it, checks it with kubeconform against the Kubernetes
+   schemas, and holds every job to 1.4's rules with `tools/check_chart.py`. **Design calls:**
+   the chart makes neither the Secret nor the ConfigMap, which come from the secret store and
+   the GitOps tool, so it never holds a secret; the update runs `cm cmdb start` before the
+   CMDB's tables, as a job's workspace starts empty and the tables need the model, so this
+   network's `cm-local.toml` carries the `[cmdb]` section; the warehouse's dimensions and
+   facts are two CronJobs an hour apart, as a CronJob runs one command; the chart's version
+   follows `VERSION`, written by `tools/bump_version.py` and held by the version test.
 3. **11.3 The chart tested in CI** on `kind`, with SQL Server.
 4. **11.4 The build agents** (step 9), as a separate, optional part of the chart.
 5. **11.5 The how-to guide** in the manual.
