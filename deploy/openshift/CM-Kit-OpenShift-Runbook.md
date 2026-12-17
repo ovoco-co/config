@@ -128,6 +128,10 @@ Verify the required PVC exists and is Bound:
 oc get pvc cm-share --namespace mission-planing
 ```
 
+The current cluster uses `ocs-storagecluster-cephfs` for this shared claim. Use
+`ReadWriteMany`; do not use a fixed UID/GID in the chart because the namespace SCC
+assigns the permitted UID range.
+
 ## 6. Validate and install Helm chart
 
 The chart must render `runAsNonRoot` and `seccompProfile.type: RuntimeDefault`. Do not set a fixed UID or GID: this OpenShift namespace uses the SCC-assigned range `1001170000-1001179999`.
@@ -141,6 +145,13 @@ helm template cm-kit .\deploy\helm\cm-kit --namespace mission-planing `
 helm upgrade --install cm-kit .\deploy\helm\cm-kit --namespace mission-planing `
   --set image.repository=image-registry.openshift-image-registry.svc:5000/mission-planing/cm-kit `
   --set image.tag=0.25.21 --wait --timeout 30m
+```
+
+If the pre-upgrade hook previously failed, remove only the failed hook Job and rerun
+the command after refreshing the ConfigMap:
+
+```powershell
+oc delete job cm-upgrade-0-25-21 --namespace mission-planing --ignore-not-found
 ```
 
 ## 7. Check the deployment

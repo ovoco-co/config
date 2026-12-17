@@ -1,5 +1,10 @@
 # Migrate cm-kit Settings For OpenShift
 
+> The active 0.25.21 deployment uses
+> `C:\cm\projects\cm-docker-settings\settings.toml` and
+> `C:\cm\projects\cm-docker-settings\cm-local.toml`. This document is only for
+> making a separate migration copy from the older workspace.
+
 This procedure makes a separate settings copy for the cm-kit image built from `C:\cm\kits\config`. It does not change the live workspace at `C:\cm\projects\cm-workspace`.
 
 The live workspace uses cm-kit 0.25.20 and has these files:
@@ -121,7 +126,10 @@ If the installed 0.25.21 package uses a different password variable, use that na
 
 The local file contains values specific to the OpenShift workload. Keep the certificate path inside the container and keep the output folder under the workspace.
 
-Use the current `config` settings reference to confirm the accepted section names. The intended values are:
+Use the current `config` settings reference to confirm the accepted section names. The
+current app file uses the split layout: `format = 2` with top-level
+`[repositories.<name>]` tables. Do not add `[code].default` to that app file. The
+intended local values are:
 
 ```toml
 format = 1

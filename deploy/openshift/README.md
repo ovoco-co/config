@@ -1,5 +1,10 @@
 # cm-kit On OpenShift
 
+The active deployment is cm-kit 0.25.21. Its settings files are
+`C:\cm\projects\cm-docker-settings\settings.toml` and
+`C:\cm\projects\cm-docker-settings\cm-local.toml`; do not substitute the older
+`C:\cm\projects\cm-workspace` files.
+
 This guide builds the cm-kit image and installs its Helm chart in the OpenShift project `mission-planing`. The build pulls the approved Boeing CWG Python image and stores the finished cm-kit image in the project.
 
 The source checkout is `C:\cm\kits\config`.
@@ -116,7 +121,10 @@ Do not write `-- cm --version`. That would run `cm cm --version`.
 
 ## Settings And Secret
 
-Create the ConfigMap from the current `settings.toml` and `cm-local.toml` files. Use a settings copy for OpenShift. Do not upload the live workstation files unchanged.
+Create the ConfigMap from the active deployment files in
+`C:\cm\projects\cm-docker-settings`. They use the split settings layout: `format = 2`
+with top-level `[repositories.<name>]` tables. Do not add `[code].default` to the app
+file or substitute the older `C:\cm\projects\cm-workspace` files.
 
 ```powershell
 oc create configmap cm-settings `
@@ -151,7 +159,13 @@ oc describe secret cm-secrets --namespace mission-planing
 
 ## Chart Install
 
-The chart expects `cm-settings`, `cm-secrets`, and the `cm-share` PVC. Create or request the PVC before installing the chart.
+The chart expects `cm-settings`, `cm-secrets`, and the `cm-share` PVC. The current
+cluster uses `ocs-storagecluster-cephfs` for shared files; `cm-share` must be a
+`ReadWriteMany` claim and must be `Bound` before installing the chart.
+
+```powershell
+oc get pvc cm-share --namespace mission-planing
+```
 
 Check Helm:
 
@@ -183,6 +197,12 @@ The pod template sets `runAsNonRoot` and
 `seccompProfile.type: RuntimeDefault` for the OpenShift `restricted` Pod Security
 profile. It does not set a fixed UID/GID; OpenShift assigns the namespace-approved
 UID range through its security context constraint.
+
+If a previous install or upgrade failed, delete only the failed hook Job before retrying:
+
+```powershell
+oc delete job cm-upgrade-0-25-21 --namespace mission-planing --ignore-not-found
+```
 
 ## Checks
 

@@ -1,4 +1,9 @@
-# cm-kit On OpenShift
+# cm-kit On OpenShift — legacy workspace reference
+
+> This document describes the older 0.25.20 `C:\cm\projects\cm-workspace` and SQLite
+> context. It is not the active 0.25.21 deployment procedure. Use
+> `CM-Kit-OpenShift-Runbook.md` for the current deployment and
+> `C:\cm\projects\cm-docker-settings` for the active settings.
 
 This guide runs the cm-kit workspace at `C:\cm\projects\cm-workspace` in the OpenShift project `mission-planing`.
 
@@ -121,7 +126,9 @@ Get-ChildItem packages
 Get-ChildItem deploy -Recurse -File
 ```
 
-The current deployment files are under `deploy/`. The workspace settings remain under `C:\cm\projects\cm-workspace`.
+The current deployment files are under `deploy/`. The active deployment settings are
+under `C:\cm\projects\cm-docker-settings`; the `cm-workspace` paths below describe the
+older workspace only.
 
 ## Build The Image
 
@@ -313,7 +320,7 @@ $token = Read-Host "Azure DevOps token" -AsSecureString
 $tokenText = [System.Net.NetworkCredential]::new("", $token).Password
 
 oc create secret generic cm-kit-secrets `
-  --from-literal=CM_WAREHOUSE_PASSWORD="$passwordText" `
+  --from-literal=CM_DATABASE_PASSWORD="$passwordText" `
   --from-literal=CM_TOKEN="$tokenText"
 
 Remove-Variable password, passwordText, token, tokenText

@@ -1,5 +1,9 @@
 # cm-kit SQLite Trial On OpenShift
 
+> Historical alternate procedure. Keep this 0.25.20 trial separate from the active
+> 0.25.21 SQL-backed deployment, its `cm-share` PVC, and the settings under
+> `C:\cm\projects\cm-docker-settings`.
+
 This guide runs cm-kit 0.25.20 with a SQLite `record.db` store in the OpenShift project `mission-planing`.
 
 Use this only as a temporary trial while the SQL Server deployment is being prepared. Keep it separate from the current `config` 0.25.21 image and from the live workspace at `C:\cm\projects\cm-workspace`.
