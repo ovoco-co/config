@@ -5,6 +5,12 @@ that leave the kit's behavior as it was are in the commit history, not here.
 
 ## Unreleased
 
+### Phase 8, step 8.3: a capture of the server's reporting answers
+- `tools/capture_reporting.py` asks a server for the first page of the reporting work item
+  revisions and links, as the loader would, and writes it with every person, the server's
+  address, the project and every field's text replaced, ids, states, types and dates kept.
+  A capture from the team's server is what 8.3 waits on; this makes one safe to hand over.
+
 ### Phase 11, step 11.5: run the kit on Kubernetes; Phase 11 done
 - `docs/manual/how-to/run-on-kubernetes.md`: the secrets, the settings, the image, the chart,
   a job run by hand, a new version, and the build agents.

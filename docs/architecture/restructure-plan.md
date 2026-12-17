@@ -185,7 +185,7 @@ the manual describes the final shape:
 3. The one-file layout removed. `cm record start` writes the split layout.
 4. `collection` and `token_variable` per repository, resolved for every server call.
 
-### Phase 8: the outside world, done as its owners advise (done, the reporting revisions API deferred)
+### Phase 8: the outside world, done as its owners advise (done, the reporting revisions API deferred until a capture from the team's server, which `tools/capture_reporting.py` makes)
 The design, step by step, is in `phase-8-outside-world.md`.
 
 Per `best-practices.md`, gaps 2 to 4:
