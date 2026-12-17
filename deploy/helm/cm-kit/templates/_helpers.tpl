@@ -12,7 +12,7 @@ app.kubernetes.io/managed-by: {{ .Release.Service }}
 {{- end -}}
 
 {{/*
-The pod every job runs: the cm-kit image as user 1000, on a read-only root, with the
+The pod every job runs: the cm-kit image as a non-root user assigned by OpenShift, on a read-only root, with the
 workspace's settings files from their ConfigMap, the share for its output and the ATC
 evidence, and the secrets as variables. It takes the root context as .root, and the
 container's command or args as .command or .args.
@@ -21,8 +21,8 @@ container's command or args as .command or .args.
 restartPolicy: Never
 securityContext:
   runAsNonRoot: true
-  runAsUser: 1000
-  runAsGroup: 1000
+  seccompProfile:
+    type: RuntimeDefault
 containers:
   - name: cm
     image: {{ include "cm-kit.image" .root }}

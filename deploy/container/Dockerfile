@@ -4,8 +4,7 @@
 #   docker build -f deploy/container/Dockerfile -t cm-kit:<version> .
 #
 # The SQL Server driver is python-tds, plain Python, so the image needs no ODBC driver. The
-# wheels' own dependencies come from the index the build can reach; on a closed network, put
-# them in dist/ beside the kit's wheels.
+# build is offline; put the kit wheels and all Linux-compatible dependencies in dist/.
 # The base image, by default Docker Hub's official Python. A closed network names its own
 # registry's copy, and CI the same image from Amazon's public mirror of Docker Hub's library:
 #   --build-arg BASE=public.ecr.aws/docker/library/python:3.13-slim
@@ -16,7 +15,7 @@ FROM ${BASE}
 RUN useradd --uid 1000 --create-home cm
 
 COPY dist/*.whl /tmp/wheels/
-RUN pip install --no-cache-dir --find-links /tmp/wheels \
+RUN python3.13 -m pip install --no-cache-dir --no-index --find-links /tmp/wheels \
       "kit-core[sqlserver]" cm-kit cmdb-kit \
  && rm -rf /tmp/wheels
 
